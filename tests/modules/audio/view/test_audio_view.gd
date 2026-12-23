@@ -79,6 +79,7 @@ func test_a_battle_sounds_when_it_is_shown_and_not_when_it_is_resolved() -> void
 	_view.sounds.hurt = _sound()
 	add_child_autofree(_view)
 	_encounters.battle_opened.emit(_battle)
+	EventBus.publish(AnimalAppearedEvent.new(1, AnimalType.new(), Vector2.ZERO))
 	EventBus.publish(ActorHurtEvent.new(1, 3))
 	assert_eq(_heard(_view), 0)
 	_battle.shown.emit(ActorHurtEvent.new(1, 3))

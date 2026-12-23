@@ -3,6 +3,7 @@
     accion_al_juego.py <video.webp> <nombre> --a modules/encounters/view/sheets [--escala .795] [--golpe] [--desde 0] [--hasta -1] [--mirar revision.png]
 
 --golpe: esta acción le pega a alguien (si no, es volver, caer, recibir…).
+--teñir: deja además su máscara: rojo la tela verde, verde las plumas claras.
 --escala: píxeles del juego por cada uno del video.
 Las fases salen de `accion.py`; si en <video>.json hay "fases" corregidas a mano con "a_mano": true, usa esas.
 """
@@ -91,10 +92,30 @@ def achicar(cuadro, escala):
     return Image.fromarray(contornear(o))
 
 
+def mascara(im):
+    """Por color: vale en cualquier pose, también caído."""
+    a = np.asarray(im)
+    h, s, v = (c.astype(float) for c in np.moveaxis(np.asarray(im.convert("RGB").convert("HSV")), 2, 0))
+    h, s, v, hay = h * 360 / 255, s / 255, v / 255, a[..., 3] > 0
+
+    def grandes(x, n):
+        z, k = ndimage.label(x, np.ones((3, 3)))
+        return x & (ndimage.sum(x, z, range(k + 1))[z] >= n) if k else x
+    # el pelo es más oscuro y el acero más gris; los huecos de los pliegues se rellenan
+    tela = grandes(hay & (h > 62) & (h < 170) & (s > .42) & (v > .22), 60)
+    tela &= ndimage.distance_transform_edt(~grandes(tela, 1000)) < 132   # lo verde que quedó lejos de la ropa no es ropa
+    tela = ndimage.binary_closing(tela, np.ones((3, 3)), 2) & hay & ~((h < 45) & (s > .4)) & (v > .12)
+    tela = ndimage.binary_fill_holes(tela)
+    # las plumas salen de la vincha: claras y pegadas a la tela, no la punta de la lanza
+    cerca = ndimage.binary_dilation(tela, iterations=22)
+    plumas = grandes(hay & ~tela & cerca & (h >= 40) & (h <= 80) & (s > .1) & (s < .62) & (v > .5), 12)
+    return Image.fromarray(np.dstack([tela * 255, plumas * 255, tela * 0]).astype(np.uint8))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("video"), p.add_argument("nombre"), p.add_argument("--a", default="modules/encounters/view/sheets")
-    p.add_argument("--escala", type=float, default=.795), p.add_argument("--golpe", action="store_true"), p.add_argument("--mirar")
+    p.add_argument("--escala", type=float, default=.795), p.add_argument("--golpe", action="store_true"), p.add_argument("--mirar"), p.add_argument("--teñir", action="store_true")
     p.add_argument("--desde", type=int, default=0), p.add_argument("--hasta", type=int, default=-1)
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
@@ -142,15 +163,19 @@ def main():
     destino = Path(a.a)
     destino.mkdir(parents=True, exist_ok=True)
     todo.save(destino / f"{a.nombre}.png")
+    if a.teñir:
+        mascara(todo).save(destino / f"{a.nombre}_mask.png")
+    recurso = f'[ext_resource type="Texture2D" path="res://{(destino / a.nombre).as_posix()}_mask.png" id="3_mask"]\n' if a.teñir else ""
+    usa_mascara = 'mask = ExtResource("3_mask")\n' if a.teñir else ""
     (destino / f"{a.nombre}_action.tres").write_text(f"""[gd_resource type="Resource" script_class="ActionSheet" format=3]
 
 [ext_resource type="Script" path="res://modules/encounters/view/action_sheet.gd" id="1_sheet"]
 [ext_resource type="Texture2D" path="res://{(destino / a.nombre).as_posix()}.png" id="2_texture"]
-
+{recurso}
 [resource]
 script = ExtResource("1_sheet")
 texture = ExtResource("2_texture")
-columns = {COLUMNAS}
+{usa_mascara}columns = {COLUMNAS}
 rows = {filas}
 foot = Vector2({izq}, {arriba})
 phases = Array[int]([{", ".join(str(FASES[f]) for f in fs)}])

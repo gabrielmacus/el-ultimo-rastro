@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://modules/encounters/view/jaguar_drawn.tscn" id="50_jaguar"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/puma_drawn.tscn" id="52_puma"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/explorer_drawn.tscn" id="51_explorer"]
 [ext_resource type="Script" path="res://modules/encounters/view/encounters_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://modules/encounters/view/battle_transition.gd" id="2_transition"]
@@ -33,7 +34,8 @@ ExtResource("31_type"): ExtResource("41_scene"),
 ExtResource("32_type"): ExtResource("42_scene")
 })
 drawn_fighters = Dictionary[ExtResource("5_type"), PackedScene]({
-ExtResource("6_jaguar"): ExtResource("50_jaguar")
+ExtResource("6_jaguar"): ExtResource("50_jaguar"),
+ExtResource("10_puma"): ExtResource("52_puma")
 })
 drawn_explorer = ExtResource("51_explorer")
 

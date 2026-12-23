@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/encounters/view/puma_fighter.tscn" id="base"]
+[ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
+[ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
+[ext_resource type="Resource" path="res://modules/animals/view/puma_run_sheet.tres" id="run"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_pounce_action.tres" id="puma_pounce"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_return_action.tres" id="puma_return"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_hurt_action.tres" id="puma_hurt"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_fall_action.tres" id="puma_fall"]
+
+[sub_resource type="Resource" id="back"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_return")
+first = 9
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="pounce"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_pounce")
+first = 4
+last = 39
+loops = false
+then = SubResource("back")
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_pounce")
+first = 0
+last = 0
+loops = false
+
+[sub_resource type="Resource" id="crouched"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_pounce")
+first = 4
+last = 14
+loops = false
+
+[sub_resource type="Resource" id="half"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_pounce")
+first = 4
+last = 7
+loops = false
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_hurt")
+first = 4
+last = 33
+loops = false
+
+[sub_resource type="Resource" id="low"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_hurt")
+first = 10
+last = 10
+loops = false
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_fall")
+first = 5
+last = -1
+loops = false
+
+[node name="Fighter" instance=ExtResource("base")]
+script = ExtResource("view")
+clips = Dictionary[StringName, ExtResource("clip")]({
+&"leap": SubResource("pounce"),
+&"claw": SubResource("pounce"),
+&"circle": SubResource("pounce"),
+&"leap_ready": SubResource("crouched"),
+&"claw_ready": SubResource("half"),
+&"hurt": SubResource("hurt"),
+&"flinch": SubResource("hurt"),
+&"scared": SubResource("low"),
+&"stunned": SubResource("low"),
+&"fall": SubResource("fall"),
+&"idle": SubResource("idle")
+})
+runs = ExtResource("run")
+run_size = 1.55
+chest = 150.0
+
+[node name="Drawing" type="Node2D" parent="." index="2"]
+scale = Vector2(-1, 1)
+
+[node name="Cast" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Underfoot" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Picture" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false

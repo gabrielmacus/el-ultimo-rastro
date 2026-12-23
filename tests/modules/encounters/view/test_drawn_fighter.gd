@@ -1,7 +1,7 @@
 extends GutTest
 ## Los que pelean dibujados: el pie que apoya no se mueve, sea quien sea.
 
-const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn"]
+const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn"]
 
 
 func test_it_only_moves_forward_in_the_air() -> void:

@@ -13,6 +13,8 @@ const PACE: Dictionary[Phase, float] = {
 const FREEZE := 0.1    # segundos que se clava en el cuadro del golpe
 
 @export var texture: Texture2D
+## Si se tiñe: rojo donde va el color de la tela y verde donde va el de las plumas.
+@export var mask: Texture2D
 @export var columns := 8
 @export var rows := 1
 ## Dónde está parado, en píxeles de su cuadro. Mientras un pie apoya, este punto no se mueve.

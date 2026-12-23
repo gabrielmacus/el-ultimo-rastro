@@ -56,6 +56,14 @@ first = 9
 last = 9
 loops = false
 
+[sub_resource type="Resource" id="held"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_guard")
+first = 9
+last = -1
+loops = false
+stays = true
+
 [sub_resource type="Resource" id="throw"]
 script = ExtResource("clip")
 sheet = ExtResource("explorer_throw")
@@ -83,7 +91,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"hurt": SubResource("hurt"),
 &"guard": SubResource("guard"),
 &"brace": SubResource("guard"),
-&"parry": SubResource("guard"),
+&"parry": SubResource("held"),
 &"guarding": SubResource("guarding"),
 &"shoot": SubResource("throw"),
 &"entangle": SubResource("throw"),

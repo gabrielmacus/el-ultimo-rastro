@@ -242,11 +242,19 @@ func _show_run(moved: Vector2) -> void:
 	var stride := IsoProjection.to_screen(STEP * runs.stride_of(FORWARD)).length() / runs.size * run_size
 	_run_turns += moved.length() / stride
 	var row := FORWARD if moved.x * _forward() >= 0 else BACKWARD
+	_dye_with(runs.mask)
 	_draw_frame(runs.texture, WalkSheet.STEPS + 1, runs.rows, row * (WalkSheet.STEPS + 1) + runs.column_at(_run_turns), runs.feet, run_size)
 
 
 func _show(sheet: ActionSheet) -> void:
+	_dye_with(sheet.mask)
 	_draw_frame(sheet.texture, sheet.columns, sheet.rows, _frame, sheet.foot, 1)
+
+
+## Los colores van en su escena; qué parte se tiñe lo dice cada hoja.
+func _dye_with(mask: Texture2D) -> void:
+	if mask != null:
+		(_picture.material as ShaderMaterial).set_shader_parameter("mask", mask)
 
 
 func _draw_frame(texture: Texture2D, columns: int, rows: int, frame: int, foot: Vector2, size: float) -> void:

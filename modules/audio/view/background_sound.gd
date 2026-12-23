@@ -1,0 +1,58 @@
+class_name BackgroundSound
+extends Node
+## Música o ambiente: uno a la vez, y pasa de uno a otro de a poco. Cuando un archivo está por terminar entra otro
+## encima, así no queda un hueco aunque no esté hecho para repetirse.
+
+const SILENT := -60.0   # decibeles
+
+@export var bus: StringName = &"Master"
+@export var fade_seconds := 2.0
+
+var playing: SoundType   # null = nada
+
+var _current: AudioStreamPlayer   # null = nada
+var _last: Dictionary[SoundType, AudioStream] = {}   # el último archivo de cada uno, aunque en el medio suene otra cosa
+
+
+func _process(_delta: float) -> void:
+	if _current == null:
+		return
+	var length := _current.stream.get_length()
+	# Uno más corto que dos fundidos se repite recién al terminar
+	var ahead := fade_seconds if length > fade_seconds * 2 else 0.0
+	if not _current.playing or length - _current.get_playback_position() < ahead:
+		_start()
+
+
+## Pasa a este sonido. Si ya es el que suena, sigue como está.
+func change_to(sound: SoundType) -> void:
+	if sound == playing:
+		return
+	playing = sound
+	_start()
+
+
+func _start() -> void:
+	_fade_out(_current)
+	_current = null
+	var file: AudioStream = null if playing == null else playing.file_after(_last.get(playing))
+	if file == null:
+		return
+	_last[playing] = file
+	_current = AudioStreamPlayer.new()
+	_current.stream = file
+	_current.bus = bus
+	_current.volume_db = SILENT
+	add_child(_current)
+	_current.play()
+	# Sube rápido y se acerca despacio: en decibeles, parejo sonaría como un hueco en el medio
+	create_tween().tween_property(_current, "volume_db", playing.volume, fade_seconds) \
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+
+func _fade_out(player: AudioStreamPlayer) -> void:
+	if player == null:
+		return
+	var tween := create_tween()
+	tween.tween_property(player, "volume_db", SILENT, fade_seconds).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tween.tween_callback(player.queue_free)

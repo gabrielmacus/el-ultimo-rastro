@@ -376,7 +376,24 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 
 El orden de `register()` en `main.gd` importa: un módulo va después de los que consulta, y los eventos llegan en ese orden.
 
-## 18. Lo que falta
+## 18. Sonido
+
+*Módulo `audio`.* **Todavía no hay archivos: las fichas están vacías y el juego suena mudo.**
+
+- `AudioView` escucha lo que pasa y busca en la ficha general (`SoundSet`, `sounds.tres`) qué suena. No cambia nada del juego.
+- Un sonido (`SoundType`) puede tener varios archivos: suena uno al azar, sin repetir el anterior y con el tono apenas cambiado.
+- **Música:** una para explorar y otra para pelear. Al terminar la pelea se apaga, y al volver al mapa vuelve la de explorar.
+  Si hay varios temas se alternan, sin repetir dos veces seguidas el mismo.
+- **Ambiente:** según la parte del día. Si amanece durante una pelea, se oye recién al volver al mapa.
+- Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.
+- **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve.
+- **Al juntar** suena un golpe cada 30 minutos del juego: un árbol son tres (`GatheringView.struck`).
+- **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
+- Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos.
+
+**Ampliar:** ver la tabla de AGENTS.md. Los sonidos se generan y se miden con `sonidos.py` y `escuchar.py`, en `comfy/herramientas/`.
+
+## 19. Lo que falta
 
 - **Sin definir en el mapa:** la gente de las historias está quieta en su lugar; nadie la ataca ni la cuida.
 - **Sin definir:** guardar la partida, una última zona y un final, si se juega en grupo, y un comienzo que cuente quién es el explorador.

@@ -1,0 +1,93 @@
+class_name AudioView
+extends Node
+## Le pone sonido a lo que pasa. Nadie más sabe que hay sonido: escucha los eventos y los avisos de las pantallas, y
+## busca en la ficha general qué suena.
+
+const EFFECTS := &"Effects"
+const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
+
+@export var sounds: SoundSet
+## De quién se oyen los pasos.
+@export var walker: WalkerSprite
+@export var gathering: GatheringView
+@export var encounters: EncountersView
+
+var _players: Dictionary[SoundType, AudioStreamPlayer] = {}
+var _is_fighting := false
+var _day := 0   # el último que se vio; 0 = recién empieza
+
+@onready var _music: BackgroundSound = $Music
+@onready var _ambience: BackgroundSound = $Ambience
+
+
+func _ready() -> void:
+	_music.change_to(sounds.exploring)
+	if walker != null:
+		walker.stepped.connect(func() -> void: play(sounds.step))
+	if gathering != null:
+		gathering.struck.connect(func(type: ResourceSourceType) -> void: play(sounds.strokes.get(type)))
+	if encounters != null:
+		encounters.battle_opened.connect(_on_battle_opened)
+	EventBus.subscribe(ResourceGatheredEvent, _on_gathered)
+
+
+func _exit_tree() -> void:
+	EventBus.unsubscribe(ResourceGatheredEvent, _on_gathered)
+
+
+# El día se consulta, como hace la luz: si se pierde una pelea ya amaneció, pero recién se oye al volver al mapa
+func _process(_delta: float) -> void:
+	if _is_fighting:
+		return
+	var day := DayModule.get_day.handle()
+	_ambience.change_to(sounds.ambience.get(day.phase()))
+	if _day != 0 and day.number() != _day:
+		play(sounds.dawn)
+	_day = day.number()
+
+
+## Un efecto, encima de lo que ya suena. Sin ficha o sin archivos, nada.
+func play(sound: SoundType) -> void:
+	if sound == null or sound.ready_files().is_empty():
+		return
+	if not _players.has(sound):
+		_players[sound] = _player_for(sound)
+	_players[sound].play()
+
+
+func _player_for(sound: SoundType) -> AudioStreamPlayer:
+	var versions := AudioStreamRandomizer.new()
+	versions.random_pitch_semitones = sound.pitch_change
+	for file in sound.ready_files():
+		versions.add_stream(-1, file)
+	var player := AudioStreamPlayer.new()
+	player.stream = versions
+	player.volume_db = sound.volume
+	player.bus = EFFECTS
+	player.max_polyphony = VOICES
+	add_child(player)
+	return player
+
+
+func _on_gathered(_event: ResourceGatheredEvent) -> void:
+	play(sounds.gathered)
+
+
+func _on_battle_opened(battle: BattleView) -> void:
+	_is_fighting = true
+	play(sounds.encounter)
+	_music.change_to(sounds.fighting)
+	battle.card_thrown.connect(func() -> void: play(sounds.card))
+	battle.shown.connect(_on_shown)
+	battle.closed.connect(_on_battle_closed)
+
+
+func _on_shown(event: GameEvent) -> void:
+	if event is EncounterEndedEvent:
+		_music.change_to(null)
+	play(sounds.in_battle(event))
+
+
+func _on_battle_closed() -> void:
+	_is_fighting = false
+	_music.change_to(sounds.exploring)

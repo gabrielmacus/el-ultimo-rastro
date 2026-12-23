@@ -2,8 +2,12 @@ class_name GatheringView
 extends Node2D
 ## Ofrece lo que el jugador tiene al alcance. Mantener la tecla llena una barrita, y al completarse lo junta.
 
+## Otro golpe mientras se junta: un hachazo, un tirón.
+signal struck(type: ResourceSourceType)
+
 ## Cuántos minutos del juego se trabajan por segundo real: un árbol son dos segundos de barrita.
 const MINUTES_PER_SECOND := 45.0
+const MINUTES_PER_STROKE := 30.0   # un árbol son tres golpes
 const FLOAT_HEIGHT := 40.0
 const FLOAT_SECONDS := 0.9
 
@@ -44,7 +48,10 @@ func _work(delta: float) -> void:
 	if not is_working:
 		return
 	_working_on = _nearby.id
+	var strokes := ceili(_worked / MINUTES_PER_STROKE)
 	_worked += MINUTES_PER_SECOND * delta
+	if ceili(_worked / MINUTES_PER_STROKE) > strokes and _worked < _nearby.type.minutes:
+		struck.emit(_nearby.type)
 	if _worked >= _nearby.type.minutes:
 		_worked = 0
 		_needs_release = true

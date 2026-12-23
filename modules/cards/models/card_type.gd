@@ -40,6 +40,11 @@ const COUNTER_TIMES := 2   # cuánto rinde contra el gesto indicado
 @export var counter_animation: StringName
 
 
+## Con qué animación se juega, según si es su momento.
+func act(is_counter: bool) -> StringName:
+	return counter_animation if is_counter and counter_animation != &"" else animation
+
+
 ## Cuánto de un estado deja, según si es su momento.
 func amount_of(status: StatusType, is_counter: bool) -> int:
 	return statuses[status] * (COUNTER_TIMES if is_counter and status.drains else 1)

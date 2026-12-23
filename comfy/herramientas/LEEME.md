@@ -84,3 +84,9 @@ Cada cosa se describe en la lista: qué es (`pide`), su `alto` o `ancho` en el j
 repite. Mirar solo `revision.png`. `pisos.py` escribe directo en `modules/world/view/ground/`.
 
 `raiz_guia.py` hace la raíz que lleva a la raíz madre, sin usar la placa.
+
+## Sonidos
+
+`sonidos.py` genera la música y los efectos de `sonidos.json` con Stable Audio 3 Medium (con `--modelo open-1.0`, el anterior), de a uno y al
+final de la cola. Sin `--enviar` solo revisa el pedido. `escuchar.py` los mide y arma una página para elegir: las mediciones encuentran
+cortes, silencios y saturación, pero no dicen si suena bien.

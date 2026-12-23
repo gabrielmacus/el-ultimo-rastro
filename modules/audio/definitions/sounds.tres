@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="SoundSet" format=3]
+
+[ext_resource type="Script" path="res://modules/audio/models/sound_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://modules/audio/models/sound_type.gd" id="2_type"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="3_source"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/tree.tres" id="4_tree"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/exploring.tres" id="s_exploring"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/fighting.tres" id="s_fighting"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/day_ambience.tres" id="s_day_ambience"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/night_ambience.tres" id="s_night_ambience"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/dawn.tres" id="s_dawn"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/step.tres" id="s_step"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/chop.tres" id="s_chop"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/gathered.tres" id="s_gathered"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/encounter.tres" id="s_encounter"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/card.tres" id="s_card"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/blade.tres" id="s_blade"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/roar.tres" id="s_roar"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hurt.tres" id="s_hurt"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/won.tres" id="s_won"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/lost.tres" id="s_lost"]
+
+[resource]
+script = ExtResource("1_set")
+exploring = ExtResource("s_exploring")
+fighting = ExtResource("s_fighting")
+ambience = Dictionary[int, ExtResource("2_type")]({
+0: ExtResource("s_day_ambience"),
+1: ExtResource("s_day_ambience"),
+2: ExtResource("s_night_ambience"),
+3: ExtResource("s_night_ambience")
+})
+dawn = ExtResource("s_dawn")
+step = ExtResource("s_step")
+strokes = Dictionary[ExtResource("3_source"), ExtResource("2_type")]({
+ExtResource("4_tree"): ExtResource("s_chop")
+})
+gathered = ExtResource("s_gathered")
+encounter = ExtResource("s_encounter")
+card = ExtResource("s_card")
+card_acts = Dictionary[StringName, ExtResource("2_type")]({
+&"strike": ExtResource("s_blade")
+})
+gestures = Dictionary[int, ExtResource("2_type")]({
+4: ExtResource("s_roar")
+})
+hurt = ExtResource("s_hurt")
+endings = Dictionary[int, ExtResource("2_type")]({
+0: ExtResource("s_won"),
+2: ExtResource("s_lost")
+})

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/audio/view/audio_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/audio/view/background_sound.gd" id="2_background"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds.tres" id="3_sounds"]
+
+[node name="Audio" type="Node"]
+process_mode = 3
+script = ExtResource("1_view")
+sounds = ExtResource("3_sounds")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("2_background")
+bus = &"Music"
+
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("2_background")
+bus = &"Ambience"
+fade_seconds = 4.0

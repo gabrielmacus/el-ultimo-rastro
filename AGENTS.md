@@ -55,6 +55,7 @@ addons/gut/               GUT 9.7.1 (de terceros, no se toca)
 | `journey` | El viaje de zona en zona: las raíces que llevan a la raíz madre y los recuerdos de la planta. Un mapa nuevo limpia lo del anterior: cada módulo escucha `MapGeneratedEvent` |
 | `stories` | Las historias (misiones secundarias): personas con nombre que siguen de una zona a otra. Cada encuentro es un lugar de `places`, y lo que se elige decide el paso siguiente |
 | `backpack` | La mochila: qué se lleva, para qué sirve y usarlo |
+| `audio` | Música, ambiente y efectos. Solo escucha: los demás módulos no saben que hay sonido. No tiene reglas, así que no se registra |
 
 Probar el juego: F5 en Godot. WASD o flechas para caminar, E (mantener) para juntar, C (mantener) para acampar, I para la mochila, N para otro mapa.
 Para repetir un mapa, poné su número en `Map Seed` del nodo `Main`.
@@ -132,4 +133,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | una planta de adorno, blanda: no se junta ni frena | una ficha `WildPlant`, con `Contact` en `SOFT` (se aparta y tapa los pies) o `FLAT` (queda debajo de los pies), y en `Bend` cuánto se inclina, sumada a `Plants` del nodo `Undergrowth` de `map.tscn` | `modules/world/view/undergrowth/` |
 | algo que pase con cada pisada (un sonido, polvo) | escuchar la señal `stepped` de `WalkerSprite`; qué piso hay ahí lo dice `SteppedFloor.kind_at` (`FloorKind`); en qué pasos pisa está en `Footfalls` de su ficha (`comfy/herramientas/pisadas.py <ficha>`) | `view/` |
 | el sprite de otra cosa | un nodo que reemplaza a su `...Shape` y escucha los mismos eventos | `view/` de su módulo |
+| un sonido, u otra versión de uno | el archivo en `Files` de su ficha `SoundType`: con varios suena uno al azar. Sin archivos queda mudo | `modules/audio/definitions/sounds/` |
+| qué suena en un momento | su lugar en la ficha general, `sounds.tres` (`SoundSet`): las cartas van por su `Animation`, los ataques por su gesto, y juntar por su `ResourceSourceType` | `modules/audio/definitions/` |
+| un momento nuevo que suene | un dato en `SoundSet`, y que `AudioView` escuche su evento. En la pelea no se usa el `EventBus`, que avisa antes de que se vea: se usa `shown` de `BattleView` | `modules/audio/` |
 | otra parte del juego | un módulo, registrado en `main.gd` | `modules/` |

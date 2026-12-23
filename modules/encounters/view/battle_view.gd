@@ -4,6 +4,11 @@ extends Control
 ## muestran de a uno, con su animación. No decide nada.
 
 signal closed
+## Una carta sale de la mano.
+signal card_thrown
+## Se empieza a ver lo que contó este evento. Las reglas ya lo resolvieron hace rato: para acompañar lo que se ve, como
+## el sonido, hay que escuchar esto y no el `EventBus`.
+signal shown(event: GameEvent)
 
 const HURT := Color("ff6b57")
 const HEALED := Color("8cf29a")
@@ -401,25 +406,31 @@ func _show_swap(event: CardSwappedEvent) -> void:
 func _show_card(event: CardPlayedEvent) -> void:
 	var card := event.card
 	_say("Jugaste %s%s." % [card.type.display_name, "" if event.for_id == 0 else " para el " + _ally_name])
+	card_thrown.emit()
 	await _hand.throw(card)
 	await _lead(0)
 	_was_countered = false
 	if event.target_id != 0:
 		await _step_up(event.target_id)
 	if event.is_counter:
-		await _show_counter(card.type, event.target_id)
+		await _show_counter(event)
 		return
-	await _explorer.act(card.type.animation, card.type.color)
+	await _explorer.settle()
+	shown.emit(event)
+	await _explorer.act(card.type.act(false), card.type.color)
 	if not card.type.statuses.is_empty():
 		_lost_poses[event.target_id] = &"scared"
 		await _animals[event.target_id].act(&"flinch")
 
 
 ## La carta contra el gesto indicado. Si lastima a uno, se mueven a la vez: el golpe llega en el mismo instante.
-func _show_counter(card: CardType, target_id: int) -> void:
+func _show_counter(event: CardPlayedEvent) -> void:
+	var card := event.card.type
+	var target_id := event.target_id
 	await _settle()
-	var act := card.counter_animation if card.counter_animation != &"" else card.animation
+	var act := card.act(true)
 	if target_id == 0:
+		shown.emit(event)
 		await _explorer.act(act, card.color)
 	else:
 		var animal := _animals[target_id]
@@ -428,12 +439,14 @@ func _show_counter(card: CardType, target_id: int) -> void:
 		var reaction := StringName(_gestures[target_id] + FighterView.COUNTERED)
 		var ahead := _explorer.time_to_hit(act) - animal.time_to_hit(reaction)
 		if ahead > 0:
+			shown.emit(event)
 			_explorer.act(act, card.color)
 			await _wait(ahead)
 			await animal.act(reaction)
 		else:
 			animal.act(reaction)
 			await _wait(-ahead)
+			shown.emit(event)
 			await _explorer.act(act, card.color)
 	_celebrate(CardText.gains(card)[0])
 	# Si además lastima, el paso siguiente ya da tiempo a leer
@@ -472,6 +485,7 @@ func _show_hurt(event: ActorHurtEvent, health: int) -> void:
 	if event.is_poison:
 		_say(("El veneno le hace %d." if is_animal else "El veneno te hace %d.") % event.amount)
 	(_panels[event.actor_id].box if is_animal else _explorer_box).show_health(health)
+	shown.emit(event)
 	_pop("-%d" % event.amount, fighter, poison.color if event.is_poison else HURT)
 	if not event.is_poison:
 		_shake(event.amount)
@@ -540,6 +554,8 @@ func _show_animal_act(event: AnimalActedEvent) -> void:
 		await _lead(_ally_id if is_at_ally else 0)
 		await _step_up(event.animal_id, 0 if is_at_ally else event.target_id)
 	_was_countered = false
+	await animal.settle()
+	shown.emit(event)
 	if event.lost_move:
 		_say("No llega a atacar.")
 		await animal.act(&"flinch")
@@ -595,6 +611,7 @@ func _show_ally_fall() -> void:
 
 
 func _show_ending(event: EncounterEndedEvent) -> void:
+	shown.emit(event)
 	_hand.close()
 	_explorer_box.show_statuses({})
 	match event.result:

@@ -1,6 +1,7 @@
 """Le pregunta a Qwen3-VL (el que ya está instalado) si una cara está bien dibujada."""
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 from comfy import correr, nodo
 from tramo import caja_cuerpo, cuerpo
@@ -23,6 +24,19 @@ def cabeza(cuadro, lado=640):
     fondo = Image.new("RGBA", r.size, (150, 165, 150, 255))
     fondo.alpha_composite(r)
     return fondo.convert("RGB").resize((lado, lado), Image.NEAREST)
+
+
+def blanco_del_ojo(cuadro):
+    """Dónde hay blanco pegado a algo oscuro y rodeado de piel. En una cara sin ojos no hay nada."""
+    _, y0, _, y1 = map(int, caja_cuerpo(cuadro))
+    a = np.asarray(cuadro)[y0:y0 + int((y1 - y0) * .3)]
+    if cuadro.width > 256:   # un dibujo quieto: al tamaño de la celda
+        a = a[::4, ::4]
+    tono, tinte, luz = np.moveaxis(np.asarray(Image.fromarray(a[..., :3]).convert("HSV")).astype(int), -1, 0)
+    opaco = a[..., 3] > 0
+    piel = opaco & (tono < 28) & (tinte > 70) & (luz > 110)
+    oscuro = ndimage.binary_dilation(opaco & (luz < 70), iterations=2)
+    return opaco & (tinte < 75) & (luz > 150) & oscuro & (ndimage.uniform_filter(piel.astype(float), 9) > .25)
 
 
 ESPALDA = "Is most of this character's back visible? Answer only yes or no."

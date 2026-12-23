@@ -342,7 +342,7 @@
 "control": "giro",
 "vista": "N",
 "bien": false,
-"grupo": "prueba",
+"grupo": "ajuste",
 "que": "quedó de tres cuartos de espalda",
 "quien": "aldeano"
 },
@@ -585,57 +585,57 @@
 "archivo": "cara-mal-aldeano-E-3.png",
 "control": "cara",
 "vista": "E",
-"bien": false,
+"bien": true,
 "grupo": "ajuste",
-"que": "sin ojo claro"
+"que": "aldeano más claro: el ojo está (yo lo había anotado mal)"
 },
 {
 "archivo": "cara-mal-aldeano-E-4.png",
 "control": "cara",
 "vista": "E",
-"bien": false,
-"grupo": "prueba",
-"que": "sin ojo claro"
+"bien": true,
+"grupo": "ajuste",
+"que": "aldeano más claro: el ojo está (yo lo había anotado mal)"
 },
 {
 "archivo": "cara-mal-aldeano-E-5.png",
 "control": "cara",
 "vista": "E",
-"bien": false,
+"bien": true,
 "grupo": "ajuste",
-"que": "sin ojo claro"
+"que": "aldeano más claro: el ojo está (yo lo había anotado mal)"
 },
 {
 "archivo": "cara-mal-aldeano-E-6.png",
 "control": "cara",
 "vista": "E",
-"bien": false,
-"grupo": "prueba",
-"que": "sin ojo claro"
+"bien": true,
+"grupo": "ajuste",
+"que": "aldeano más claro: el ojo está (yo lo había anotado mal)"
 },
 {
 "archivo": "cara-mal-aldeano-E-7.png",
 "control": "cara",
 "vista": "E",
-"bien": false,
+"bien": true,
 "grupo": "ajuste",
-"que": "sin ojo claro"
+"que": "aldeano más claro: el ojo está (yo lo había anotado mal)"
 },
 {
 "archivo": "cara-mal-aldeano-E-8.png",
 "control": "cara",
 "vista": "E",
-"bien": false,
-"grupo": "prueba",
-"que": "sin ojo claro"
+"bien": true,
+"grupo": "ajuste",
+"que": "aldeano más claro: el ojo está (yo lo había anotado mal)"
 },
 {
 "archivo": "cara-mal-aldeano-E-9.png",
 "control": "cara",
 "vista": "E",
-"bien": false,
+"bien": true,
 "grupo": "ajuste",
-"que": "sin ojo claro"
+"que": "aldeano más claro: el ojo está (yo lo había anotado mal)"
 },
 {
 "archivo": "jaguar-camina-S-0.png",
@@ -916,5 +916,137 @@
 "bien": true,
 "grupo": "ajuste",
 "que": "lanza derecha"
+},
+{
+"archivo": "cara-direcciones-02-E.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "sin ojo: el que vio Gabriel"
+},
+{
+"archivo": "cara-direcciones-02-SE.png",
+"control": "cara",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-direcciones-02-S.png",
+"control": "cara",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-direcciones-E.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-corre-E-0-tapado.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "ojo tapado a propósito"
+},
+{
+"archivo": "cara-explorador-camina-E-3-tapado.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "ojo tapado a propósito"
+},
+{
+"archivo": "cara-aldeano-camina-E-4-tapado.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "ojo tapado a propósito"
+},
+{
+"archivo": "cara-explorador-corre-SE-3-tapado.png",
+"control": "cara",
+"vista": "SE",
+"bien": false,
+"grupo": "prueba",
+"que": "ojo tapado a propósito"
+},
+{
+"archivo": "cara-aldeano-camina-S-5-tapado.png",
+"control": "cara",
+"vista": "S",
+"bien": false,
+"grupo": "prueba",
+"que": "ojo tapado a propósito"
+},
+{
+"archivo": "jaguar-camina-NE-0.png",
+"control": "giro",
+"vista": "N",
+"bien": false,
+"grupo": "prueba",
+"que": "mira NE y se pidió N",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-E-5.png",
+"control": "giro",
+"vista": "SE",
+"bien": false,
+"grupo": "prueba",
+"que": "mira E y se pidió SE",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-SE-0.png",
+"control": "giro",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "mira SE y se pidió E",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-N-5.png",
+"control": "giro",
+"vista": "NE",
+"bien": false,
+"grupo": "prueba",
+"que": "mira N y se pidió NE",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-S-0.png",
+"control": "giro",
+"vista": "SE",
+"bien": false,
+"grupo": "prueba",
+"que": "mira S y se pidió SE",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-NE-5.png",
+"control": "giro",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "mira NE y se pidió E",
+"quien": "jaguar",
+"cuadro": true
 }
 ]

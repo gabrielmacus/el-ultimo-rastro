@@ -45,7 +45,7 @@ delantera izquierda adelante. Se hace en dos pasos, para mirar los dibujos antes
     hoja.py --patas 4 --personaje <dibujo SE> --salida jaguar-02-vistas --solo-vistas --retoque "<qué corregirle, en inglés>"
     hoja.py --patas 4 --vistas <carpeta con las 5 vistas> --salida jaguar-02
 
-El segundo tardó 23 minutos. El control de la diagonal de espalda (NE) puede avisar de más: mirar `revision.png` antes de rehacerla.
+El segundo tardó 23 minutos. Con `--desde`, sumar `--vistas <carpeta>`: hacia dónde mira cada cuadro se compara con los dibujos quietos.
 `hojas_del_juego.py` arma la hoja que usa el juego, con la columna de quieto.
 
 ## Que los pies no patinen
@@ -70,4 +70,4 @@ mal: se tocan las que hay que rehacer y el pedido queda escrito abajo. Un agente
 ## Cuando un control se equivoca
 
 `casos\` (las imágenes quedan en la PC de dibujos, fuera del repositorio) guarda los errores y las falsas alarmas que ya tuvimos, con su respuesta correcta. Sumá la imagen y su línea a `casos.json`, corregí
-el control y corré `medir_controles.py` (con `--sin-placa` mide solo color y arma). Los casos de `prueba` no se usan para ajustar.
+el control y corré `medir_controles.py` (con `--sin-placa` mide solo color y arma). Los casos de `prueba` no se usan para ajustar. Ojo: los de cara y giro ya se miraron al ajustar; para medirlos de nuevo en serio, sumar casos de otro personaje.

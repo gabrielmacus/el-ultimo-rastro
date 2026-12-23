@@ -212,6 +212,41 @@ def mal_color(imagen, modelo):
     return [f"cambió el color (lo claro, {claro:.2f} veces; {lejos:.0%} de colores nuevos)"] if not .6 < claro < 1.22 or lejos > .15 else []
 
 
+def _miniatura(imagen, lado=32):
+    """El cuerpo centrado y chico, para comparar poses."""
+    ys, xs = np.nonzero(cuerpo(imagen))
+    a = np.asarray(imagen, float)[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+    a[..., :3] *= a[..., 3:] / 255
+    n = max(a.shape[:2])
+    b, y, x = np.zeros((n, n, 4)), (n - a.shape[0]) // 2, (n - a.shape[1]) // 2
+    b[y:y + a.shape[0], x:x + a.shape[1]] = a
+    return np.asarray(Image.fromarray(b.astype(np.uint8)).resize((lado, lado), Image.BOX), float)
+
+
+def distancia(a, b):
+    """0 = el mismo dibujo; dos vistas distintas del mismo personaje dan más de 12."""
+    return float(np.abs(_miniatura(a) - _miniatura(b)).mean())
+
+
+def sin_girar(vista, nueva, vistas):
+    """Si el dibujo nuevo quedó casi igual a otra vista: el modelo a veces devuelve la misma sin girarla."""
+    lejos = {v: distancia(nueva, x) for v, x in vistas.items() if v != vista}
+    iguales = [v for v, d in lejos.items() if d < 11]
+    # de espalda es fácil que quede a medio girar: se parece mucho más a la diagonal que al frente
+    if vista == "N" and "NE" in lejos and "S" in lejos and lejos["NE"] < .7 * lejos["S"]:
+        iguales.append("NE")
+    return [f"quedó como la vista {iguales[0]}"] if iguales else []
+
+
+def se_dio_vuelta(vista, cuadro, vistas):
+    """En un video, si el cuadro se parece más a otra dirección que a la suya."""
+    lejos = {v: distancia(cuadro, x) for v, x in vistas.items()}
+    cerca = min(lejos, key=lejos.get)
+    if {cerca, vista} == {"S", "N"}:   # de frente y de espalda la silueta es la misma: eso lo dice la placa
+        return None
+    return [f"mira como la vista {cerca}"] if cerca != vista else []
+
+
 def angulo_del_arma(c):
     """Cuánto se aparta de la vertical lo largo y fino que lleva en la mano, en grados. None si no se ve."""
     a = np.asarray(c.getchannel("A")) > 127

@@ -30,6 +30,12 @@ def abrir(nombre):
 def dice_bien(c):
     im, v, animal = abrir(c["archivo"]), c["vista"], c.get("quien") == "jaguar"
     if c["control"] == "giro":
+        if hasattr(tramo, "se_dio_vuelta"):
+            quietos = {x: abrir(f"{c['quien']}-{x}.png") for x in ("S", "SE", "E", "NE", "N")}
+            if c.get("cuadro"):
+                return not cuatro_patas.girado_en_video(v, im, quietos)
+            if tramo.sin_girar(v, im, quietos):
+                return False
         return not cuatro_patas.mal_girado(v, im, contar=False) if animal else caras.bien_girado(v, im)
     if c["control"] == "color":
         modelo = abrir(c["modelo"])
@@ -41,7 +47,7 @@ def dice_bien(c):
     if c["control"] == "arma":
         celdas = [im.crop((x, 0, x + 256, 256)) for x in range(0, im.width, 256)]
         return not hasattr(tramo, "angulo_del_arma") or not tramo.revolea(celdas)
-    return caras.bien(v, caras.preguntar([(v, im)])[0])
+    return caras.bien(v, caras.preguntar([(v, im)])[0]) or hasattr(caras, "blanco_del_ojo") and bool(caras.blanco_del_ojo(im).any())
 
 
 def main():

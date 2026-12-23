@@ -211,9 +211,15 @@ def problemas(celdas, medidas, bucle):
     return malos
 
 
-def revisar_giro(hechas):
+def girado_en_video(vista, cuadro, vistas):
+    """Se compara con los dibujos quietos; si faltan, o si es frente contra espalda, se le pregunta a la placa."""
+    malos = tramo.se_dio_vuelta(vista, cuadro, vistas) if len(vistas) == 5 else None
+    return mal_girado(vista, cuadro, contar=False) if malos is None else malos
+
+
+def revisar_giro(hechas, vistas):
     """En el video no tiene que darse vuelta: se miran dos cuadros de cada dirección."""
     for v, h in hechas.items():
         if h["celdas"]:
             for i in (0, len(h["celdas"]) // 2):
-                h["problemas"] += [f"cuadro {i + 1}: {m}" for m in mal_girado(v, h["celdas"][i], contar=False)]
+                h["problemas"] += [f"cuadro {i + 1}: {m}" for m in girado_en_video(v, h["celdas"][i], vistas)]

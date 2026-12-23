@@ -14,7 +14,8 @@ algo nuevo, sumalo.
 
 ## Trabajar de a dos
 
-- Una rama por tarea, salida de `main` actualizada. No se trabaja directo en `main`.
+- No se trabaja directo en `main`. Todo lo de Gabriel va en su rama, `gabriel`; lo demás, en una rama por tarea salida de `main` actualizada.
+- Antes de empezar en `gabriel`, traerle lo nuevo de `main` (`git merge`).
 - Antes de juntar: todas las pruebas pasan y el juego arranca.
 - No se reescribe el historial: ni `push --force`, ni `rebase` o `amend` de algo que ya se subió.
 - Un conflicto en una escena (`.tscn`) o una ficha se resuelve preguntando, no eligiendo un lado.

@@ -197,7 +197,7 @@ def revisar_caras(hechas):
     if casos:
         dicho = caras.preguntar([(v, c) for v, _, c in casos])
         for (v, i, _), r in zip(casos, dicho):
-            if not caras.bien(v, r):
+            if not caras.bien(v, r) and not caras.blanco_del_ojo(hechas[v]["celdas"][i]).any():   # tienen que coincidir los dos
                 hechas[v]["caras_mal"].append(i + 1)
         for v, h in hechas.items():
             if h["caras_mal"]:
@@ -303,7 +303,7 @@ def main():
     informe = {"vistas": {}, "direcciones": {}}
 
     vistas = {}
-    if rehacer or not a.desde:
+    if rehacer or a.vistas or not a.desde:
         if a.vistas or a.desde:
             for f in (a.vistas or a.desde).glob("*.png"):
                 v = f.stem.split("-")[-1]
@@ -334,7 +334,7 @@ def main():
                     nueva = girar(v, vistas, a.semilla + i, a.arma, con_guia)
                     nueva.save(inter / f"prueba{i + 1}-{v}.png")
                     if ANIMAL:
-                        malos = cuatro_patas.mal_girado(v, nueva) + tramo.mal_color(nueva, vistas["SE"])
+                        malos = cuatro_patas.mal_girado(v, nueva) + tramo.sin_girar(v, nueva, vistas) + tramo.mal_color(nueva, vistas["SE"])
                         print("  " + ("bien" if not malos else "; ".join(malos)), flush=True)
                         if mejor is None or len(malos) < len(mejor[1]):
                             mejor = nueva, malos
@@ -345,11 +345,11 @@ def main():
                     b = tramo.caja_cuerpo(nueva)
                     dif = (b[3] - b[1]) / nueva.height / alto
                     malos = [] if .85 <= dif <= 1.15 else [f"alto {dif:.2f} veces el original"]
-                    if v in caras.PREGUNTA and not caras.bien(v, caras.preguntar([(v, nueva)])[0]):
+                    if v in caras.PREGUNTA and not caras.bien(v, caras.preguntar([(v, nueva)])[0]) and not caras.blanco_del_ojo(nueva).any():
                         malos.append("cara mal dibujada")
                     if not caras.bien_girado(v, nueva):
                         malos.append("no mira para donde debe")
-                    malos += tramo.mal_color(nueva, vistas["SE"])
+                    malos += tramo.sin_girar(v, nueva, vistas) + tramo.mal_color(nueva, vistas["SE"])
                     if a.arma and v != "E" and MANO[v] not in caras.lado_del_arma(nueva, a.arma):
                         malos.append("el arma está en la otra mano")
                     print("  " + ("bien" if not malos else "; ".join(malos)), flush=True)
@@ -388,7 +388,7 @@ def main():
             for v, (celdas, medidas, malos) in zip(faltan, e.map(lambda v: animar(videos[v], v, bucle, a.cuadros, a.arma), faltan)):
                 nuevas[v] = {"celdas": celdas, "medidas": medidas, "problemas": malos, "caras_mal": [], "intento": i + 1}
         if ANIMAL:
-            cuatro_patas.revisar_giro(nuevas)
+            cuatro_patas.revisar_giro(nuevas, vistas)
         else:
             revisar_caras(nuevas)
         for v, h in nuevas.items():   # otra toma con la misma queja: o lo dibuja siempre así o el control se equivoca. Que lo mire alguien

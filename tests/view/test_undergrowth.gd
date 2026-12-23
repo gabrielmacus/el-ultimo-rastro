@@ -36,3 +36,14 @@ func test_the_same_map_always_has_the_same_plants() -> void:
 	EventBus.publish(MapGeneratedEvent.new(_map))
 	await wait_physics_frames(2)
 	assert_eq((view.get_child(view.get_child_count() - 1) as Node2D).position, place)
+
+
+func test_beyond_the_border_there_is_jungle_with_ground_under_it() -> void:
+	var ground := (_main.get_node("Map/Beyond") as Polygon2D).polygon
+	var outside := 0
+	for child: Node2D in (_main.get_node("Map/Undergrowth") as UndergrowthView).get_children():
+		if not Geometry2D.is_point_in_polygon(child.position, ground):
+			fail_test("sin piso en %s" % child.position)
+			return
+		outside += int(not _map.has_cell(Vector2i(IsoProjection.to_world(child.position).floor())))
+	assert_gt(outside, 300)

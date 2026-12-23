@@ -12,6 +12,10 @@ func test_at_night_they_almost_disappear() -> void:
 	assert_lt(ShadowLayer.strength_at(16 * 60), ShadowLayer.strength_at(6 * 60) / 2)
 
 
+func test_they_can_be_seen_from_the_first_minute_of_the_day() -> void:
+	assert_gt(ShadowLayer.strength_at(5), ShadowLayer.strength_at(6 * 60) * 0.7)
+
+
 func test_they_change_little_by_little_all_day_long() -> void:
 	for minute in 24 * 60:
 		var next := fmod(minute + 1, 24 * 60)

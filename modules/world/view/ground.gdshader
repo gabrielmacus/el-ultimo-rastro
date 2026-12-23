@@ -31,7 +31,10 @@ float noise(vec2 p) {
 
 int kind_at(vec2 meters) {
 	vec2 wander = vec2(noise(meters * 1.3), noise(meters * 1.3 + 50.0)) + 0.35 * vec2(noise(meters * 5.0), noise(meters * 5.0 + 50.0)) - 0.675;
-	ivec2 cell = clamp(ivec2(floor(meters + wander * WANDER)), ivec2(0), textureSize(terrain, 0) - 1);
+	ivec2 cell = ivec2(floor(meters + wander * WANDER));
+	if (cell != clamp(cell, ivec2(0), textureSize(terrain, 0) - 1)) {
+		return 4;   // fuera del mapa todo es matorral
+	}
 	return int(round(texelFetch(terrain, cell, 0).r * 255.0));
 }
 

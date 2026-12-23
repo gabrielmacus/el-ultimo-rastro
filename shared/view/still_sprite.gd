@@ -11,6 +11,9 @@ const FADE := 0.25   # segundos
 const BODY: Array[Vector2] = [Vector2(0, -14), Vector2(0, -34), Vector2(0, -54)]   # piernas, pecho y cabeza de quien pasa
 const EDGE := 10.0   # píxeles: sale de atrás recién cuando se aleja esto, para que no parpadee
 
+const GROUNDED: Shader = preload("res://shared/view/grounded.gdshader")
+
+static var _on_ground: ShaderMaterial   # el mismo para todos
 static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada imagen tapa
 
 @export var pictures: Array[Texture2D] = []:
@@ -24,6 +27,8 @@ static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada im
 	set(value):
 		sink = value
 		queue_redraw()
+## Si cada imagen se apoya distinto: una por imagen, en lugar de `Sink`.
+@export var sinks := PackedFloat32Array()
 ## Algo chato, como un piso de piedra, no hace sombra.
 @export var has_shadow := true
 
@@ -40,6 +45,11 @@ func _ready() -> void:
 	var layer := ShadowLayer.under(self)
 	if layer == null:
 		return
+	if _on_ground == null:
+		_on_ground = ShaderMaterial.new()
+		_on_ground.shader = GROUNDED
+	if material == null:
+		material = _on_ground
 	if _picture().get_height() * SIZE - sink > TALL:
 		add_to_group(SeeThrough.COVERS)
 	if not has_shadow:
@@ -127,4 +137,5 @@ func _is_mirrored() -> bool:
 
 # Dónde se apoya, en píxeles de la imagen
 func _foot(picture: Texture2D) -> Vector2:
-	return Vector2(picture.get_width() / 2.0, picture.get_height() - sink / SIZE)
+	var below := sink if sinks.is_empty() else sinks[pictures.find(picture)]
+	return Vector2(picture.get_width() / 2.0, picture.get_height() - below / SIZE)

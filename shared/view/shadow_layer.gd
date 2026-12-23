@@ -6,7 +6,8 @@ extends CanvasGroup
 const COLOR := Color(0.03, 0.13, 0.15)
 const DAY := 12 * 60.0       # minutos con sol
 const DUSK := 2 * 60.0       # lo que tarda en irse la luz
-const BY_DAY := 0.42
+const DAWN := 45.0           # y lo que tarda en venir: empieza antes de que amanezca
+const BY_DAY := 0.5
 const BY_NIGHT := 0.14
 const LONG := Vector2(1.0, 0.45)    # cuánto se corre y cuánto sube la sombra por cada píxel de alto
 const SHORT := Vector2(0.35, 0.28)
@@ -61,6 +62,7 @@ static func reach_at(minutes_since_dawn: float) -> Vector2:
 
 
 static func strength_at(minutes_since_dawn: float) -> float:
-	var rising := smoothstep(0, DUSK / 2, minutes_since_dawn)
+	var night_left := DayData.MINUTES_PER_DAY - minutes_since_dawn
+	var rising := smoothstep(DAWN, -DAWN / 2, night_left) if minutes_since_dawn > DAY + DUSK else smoothstep(-DAWN, DAWN / 2, minutes_since_dawn)
 	var setting := smoothstep(DAY + DUSK, DAY, minutes_since_dawn)
-	return lerpf(BY_NIGHT, BY_DAY, minf(rising, setting))
+	return lerpf(BY_NIGHT, BY_DAY, rising if minutes_since_dawn > DAY + DUSK else minf(rising, setting))

@@ -50,6 +50,10 @@
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/low_roots.tres" id="u_low_roots"]
 [ext_resource type="Script" path="res://modules/world/view/wild_plant.gd" id="u_plant"]
 [ext_resource type="Script" path="res://shared/view/see_through.gd" id="see_through"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/tree_1.png" id="far_1"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/tree_3.png" id="far_3"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/tree_5.png" id="far_5"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/tree_6.png" id="far_6"]
 
 [sub_resource type="ShaderMaterial" id="Ground"]
 shader = ExtResource("g_shader")
@@ -78,6 +82,10 @@ ExtResource("13_rgo62"): ExtResource("14_31jjj"),
 ExtResource("15_c2paf"): ExtResource("16_d6qkc")
 })
 
+[node name="Beyond" type="Polygon2D" parent="."]
+z_index = -3
+material = SubResource("Ground")
+
 [node name="Ground" type="TileMapLayer" parent="." unique_id=794305001]
 z_index = -2
 material = SubResource("Ground")
@@ -92,6 +100,7 @@ y_sort_enabled = true
 script = ExtResource("u_view")
 plants = Array[ExtResource("u_plant")]([ExtResource("u_fern_1"), ExtResource("u_fern_2"), ExtResource("u_monstera"), ExtResource("u_broad_leaves"), ExtResource("u_tall_blades"), ExtResource("u_reeds"), ExtResource("u_taro"), ExtResource("u_bush"), ExtResource("u_mushrooms"), ExtResource("u_fallen_log"), ExtResource("u_leaf_litter"), ExtResource("u_low_roots")])
 tree = ExtResource("3_lse5w")
+far_trees = Array[Texture2D]([ExtResource("far_1"), ExtResource("far_3"), ExtResource("far_5"), ExtResource("far_6")])
 
 [node name="Flat" type="Node2D" parent="Undergrowth"]
 z_index = -1

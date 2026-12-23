@@ -43,6 +43,7 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - Los lugares únicos son un `ThingKind` con `Amount`.
 - El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
 - El sotobosque (`UndergrowthView`) es adorno: no frena, no se junta y deja libre lo que sí. Es más denso al pie de los árboles.
+  Sigue más allá del borde del mapa, donde no se camina.
 - Lo alto se vuelve medio transparente si tapa al explorador o a quien avisa, persigue o pelea (`SeeThrough`). Solo dibujo: choca y se junta igual.
 - Las sombras cambian con la hora: largas a la mañana y a la tarde, cortas al mediodía y casi nada de noche. Son solo dibujo.
 

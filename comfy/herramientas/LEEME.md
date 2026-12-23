@@ -82,3 +82,5 @@ el control y corré `medir_controles.py` (con `--sin-placa` mide solo color y ar
 
 Cada cosa se describe en la lista: qué es (`pide`), su `alto` o `ancho` en el juego y, si es adorno, cuánto `apagar` el color. Lo ya dibujado no se
 repite. Mirar solo `revision.png`. `pisos.py` escribe directo en `modules/world/view/ground/`.
+
+`raiz_guia.py` hace la raíz que lleva a la raíz madre, sin usar la placa.

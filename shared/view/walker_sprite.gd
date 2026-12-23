@@ -11,7 +11,10 @@ const LUNGE := 14.0   # píxeles
 const STILL := 0.2         # metros por segundo: más despacio que esto está quieto
 const FASTEST := 3.0       # vueltas por segundo: más rápido, las piernas no se entienden
 const BREATH := 0.015      # cuánto se estira al respirar, quieto
+const LIFTED := 3.0        # con más separación que esto está en el aire
 const BREATHS := 2.2       # más alto, respira más rápido
+
+const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
 
 @export var sheet: WalkSheet
 
@@ -21,6 +24,7 @@ var is_fighting := false
 var picture := Sprite2D.new()
 
 var _shadow: CastShadow
+var _underfoot := Sprite2D.new()   # lo oscuro pegado al pie
 var _gait: WalkSheet   # la hoja que se está viendo
 var _direction := Vector2(1, 1)
 var _row := 0
@@ -35,6 +39,12 @@ func _ready() -> void:
 	picture.centered = false
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # cambia en cada cuadro, no con la física
+	_underfoot.hframes = picture.hframes
+	_underfoot.centered = false
+	_underfoot.show_behind_parent = true
+	_underfoot.material = ShaderMaterial.new()
+	(_underfoot.material as ShaderMaterial).shader = UNDERFOOT
+	picture.add_child(_underfoot)
 	add_child(picture)
 	_last_place = global_position
 	_use(sheet)
@@ -98,6 +108,7 @@ func stop() -> void:
 	picture.scale.y = _gait.size
 	if is_instance_valid(_shadow):
 		_shadow.hide()
+	_underfoot.hide()
 
 
 # Los pasos siguen por donde iban: todas las hojas arrancan con el mismo pie
@@ -107,6 +118,10 @@ func _use(gait: WalkSheet) -> void:
 	picture.vframes = gait.rows
 	picture.offset = -gait.feet
 	picture.scale = Vector2.ONE * gait.size
+	_underfoot.texture = gait.texture
+	_underfoot.vframes = gait.rows
+	_underfoot.offset = -gait.feet
+	(_underfoot.material as ShaderMaterial).set_shader_parameter("slack", 40.0 if gait.is_long else 10.0)
 
 
 func _show_frame() -> void:
@@ -115,3 +130,15 @@ func _show_frame() -> void:
 	if is_instance_valid(_shadow):
 		_shadow.visible = is_visible_in_tree()
 		_shadow.follow(picture, _is_mirrored, _gait.slope_of(_row))
+		_darken_underfoot()
+	else:
+		_underfoot.hide()
+
+
+# Solo bajo el pie que pisa: en el aire, nada
+func _darken_underfoot() -> void:
+	var footing := Footing.of(picture.texture, picture.hframes, picture.vframes)
+	_underfoot.frame = picture.frame
+	_underfoot.visible = footing.gap(picture.frame) < LIFTED
+	var row_top := _row * picture.texture.get_height() / float(picture.vframes)
+	(_underfoot.material as ShaderMaterial).set_shader_parameter("floor_at", row_top + footing.point(picture.frame, _gait.feet).y)

@@ -21,6 +21,7 @@ polygon = PackedVector2Array(12.8, 6.4, 6.9273095, 8.362003, 0, 9.050967, -6.927
 script = ExtResource("2_fuvge")
 pictures = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5")])
 can_mirror = true
+sinks = PackedFloat32Array(7, 4, 7, 3, 15, 16)
 
 [node name="Gatherable" type="Node2D" parent="." unique_id=1894199760]
 script = ExtResource("3_gcemo")

@@ -18,6 +18,7 @@ func _ready() -> void:
 	_collision.polygon = IsoProjection.circle_to_screen(body_radius)
 	explorer_id = ActorsModule.add_explorer.handle(IsoProjection.to_world(global_position), speed, kit)
 	_shape.actor_id = explorer_id
+	SeeThrough.keep_seen(self, true)
 	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.subscribe(WokeUpEvent, _on_woke_up)
 

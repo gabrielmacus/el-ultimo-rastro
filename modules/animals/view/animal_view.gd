@@ -60,6 +60,7 @@ func _move_shape(mood: Mood.Kind) -> void:
 
 func _show_mood(mood: Mood.Kind) -> void:
 	_alert.visible = SIGNS.has(mood)
+	SeeThrough.keep_seen(self, _alert.visible)   # que un árbol no esconda a quien ataca
 	if _alert.visible:
 		_alert.text = SIGNS[mood]
 

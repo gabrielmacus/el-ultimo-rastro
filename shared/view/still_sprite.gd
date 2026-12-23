@@ -5,6 +5,13 @@ extends Node2D
 ## está: siempre la misma para el mismo lugar.
 
 const SIZE := 0.34   # píxeles del juego por cada uno del dibujo: el tamaño de los cuadraditos, el mismo que las personas
+const TALL := 45.0   # píxeles del juego: lo más bajo no llega a tapar a nadie
+const CLEAR := 0.4   # cuánto se ve lo que deja ver a quien está detrás
+const FADE := 0.25   # segundos
+const BODY: Array[Vector2] = [Vector2(0, -14), Vector2(0, -34), Vector2(0, -54)]   # piernas, pecho y cabeza de quien pasa
+const EDGE := 10.0   # píxeles: sale de atrás recién cuando se aleja esto, para que no parpadee
+
+static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada imagen tapa
 
 @export var pictures: Array[Texture2D] = []:
 	set(value):
@@ -20,15 +27,22 @@ const SIZE := 0.34   # píxeles del juego por cada uno del dibujo: el tamaño de
 ## Algo chato, como un piso de piedra, no hace sombra.
 @export var has_shadow := true
 
+var is_clear := false   # si está dejando ver a alguien
+
 var _shadow: CastShadow
+var _fading: Tween
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	if Engine.is_editor_hint() or not has_shadow or pictures.is_empty():
+	if Engine.is_editor_hint() or pictures.is_empty():
 		return
 	var layer := ShadowLayer.under(self)
 	if layer == null:
+		return
+	if _picture().get_height() * SIZE - sink > TALL:
+		add_to_group(SeeThrough.COVERS)
+	if not has_shadow:
 		return
 	_shadow = layer.cast()
 	set_notify_transform(true)
@@ -53,6 +67,44 @@ func _draw() -> void:
 	var picture := _picture()
 	draw_set_transform(Vector2.ZERO, 0, Vector2(-SIZE if _is_mirrored() else SIZE, SIZE))
 	draw_texture(picture, -_foot(picture))
+
+
+## Si tapa a quien está parado ahí. Mira el dibujo de verdad: al lado de un tronco fino no tapa nada.
+func hides(body: Vector2) -> bool:
+	if body.y >= global_position.y or not is_visible_in_tree():
+		return false
+	var picture := _picture()
+	var box := Rect2(-_foot(picture) * SIZE, picture.get_size() * SIZE)
+	var from := body - global_position
+	if is_clear:
+		return BODY.any(func(part: Vector2) -> bool: return box.grow(EDGE).has_point(from + part))
+	return BODY.any(func(part: Vector2) -> bool: return box.has_point(from + part) and _is_solid(picture, from + part))
+
+
+## Se vuelve medio transparente, o vuelve a como era.
+func let_see(is_hiding: bool) -> void:
+	if is_hiding == is_clear:
+		return
+	is_clear = is_hiding
+	if _fading != null:
+		_fading.kill()
+	_fading = create_tween()
+	_fading.tween_property(self, "modulate:a", CLEAR if is_clear else 1.0, FADE)
+
+
+# Si en ese lugar, contado desde donde se apoya, la imagen tiene algo pintado
+func _is_solid(picture: Texture2D, place: Vector2) -> bool:
+	if not _solids.has(picture):
+		var solid := BitMap.new()
+		var image := picture.get_image()
+		if image != null and not image.is_empty():
+			solid.create_from_image_alpha(image)
+		_solids[picture] = solid
+	var bits := _solids[picture]
+	if bits.get_size() == Vector2i.ZERO:
+		return true   # sin pantalla no hay imagen
+	var pixel := Vector2i((place * Vector2(-1 if _is_mirrored() else 1, 1)) / SIZE + _foot(picture))
+	return Rect2i(Vector2i.ZERO, bits.get_size()).has_point(pixel) and bits.get_bitv(pixel)
 
 
 ## Cuál de tantas toca en un lugar.

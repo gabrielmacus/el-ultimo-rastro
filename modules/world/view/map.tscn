@@ -49,6 +49,7 @@
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/leaf_litter.tres" id="u_leaf_litter"]
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/low_roots.tres" id="u_low_roots"]
 [ext_resource type="Script" path="res://modules/world/view/wild_plant.gd" id="u_plant"]
+[ext_resource type="Script" path="res://shared/view/see_through.gd" id="see_through"]
 
 [sub_resource type="ShaderMaterial" id="Ground"]
 shader = ExtResource("g_shader")
@@ -94,3 +95,6 @@ tree = ExtResource("3_lse5w")
 
 [node name="Flat" type="Node2D" parent="Undergrowth"]
 z_index = -1
+
+[node name="SeeThrough" type="Node" parent="."]
+script = ExtResource("see_through")

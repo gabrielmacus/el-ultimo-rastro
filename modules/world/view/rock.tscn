@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://modules/gathering/view/gatherable_view.gd" id="3_nyxfm"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/sources/rock.tres" id="4_xf8wx"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/rock_1.png" id="p0"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/rock_2.png" id="p1"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/rock_3.png" id="p2"]
 
 [node name="Rock" type="StaticBody2D" unique_id=292549705]
 script = ExtResource("1_icsj8")
@@ -15,9 +17,9 @@ polygon = PackedVector2Array(22.4, 11.2, 12.122791, 14.633505, 0, 15.839191, -12
 
 [node name="Shape" type="Node2D" parent="." unique_id=1566173728]
 script = ExtResource("2_33gm2")
-pictures = Array[Texture2D]([ExtResource("p0")])
+pictures = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 can_mirror = true
-shadow_radius = 0.65
+sink = 11.0
 
 [node name="Gatherable" type="Node2D" parent="." unique_id=540100852]
 script = ExtResource("3_nyxfm")

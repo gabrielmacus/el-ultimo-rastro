@@ -1,11 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://modules/world/view/ruin_shape.gd" id="1_ruin"]
+[ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="1_ruin"]
 [ext_resource type="PackedScene" path="res://modules/world/view/moon_flower.tscn" id="5_flower"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/moon_ruin.png" id="p0"]
 
 [node name="MoonRuin" type="Node2D"]
 
 [node name="Ruin" type="Node2D" parent="."]
 script = ExtResource("1_ruin")
+pictures = Array[Texture2D]([ExtResource("p0")])
+sink = 34.0
+has_shadow = false
 
 [node name="Flower" parent="." instance=ExtResource("5_flower")]

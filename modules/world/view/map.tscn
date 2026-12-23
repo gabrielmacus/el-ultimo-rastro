@@ -35,6 +35,20 @@
 [ext_resource type="Texture2D" path="res://modules/world/view/ground/dirt.png" id="g_dirt"]
 [ext_resource type="Texture2D" path="res://modules/world/view/ground/water.png" id="g_water"]
 [ext_resource type="Texture2D" path="res://modules/world/view/ground/thicket.png" id="g_thicket"]
+[ext_resource type="Script" path="res://modules/world/view/undergrowth_view.gd" id="u_view"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/fern_1.tres" id="u_fern_1"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/fern_2.tres" id="u_fern_2"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/monstera.tres" id="u_monstera"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/broad_leaves.tres" id="u_broad_leaves"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/tall_blades.tres" id="u_tall_blades"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/reeds.tres" id="u_reeds"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/taro.tres" id="u_taro"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/bush.tres" id="u_bush"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/mushrooms.tres" id="u_mushrooms"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/fallen_log.tres" id="u_fallen_log"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/leaf_litter.tres" id="u_leaf_litter"]
+[ext_resource type="Resource" path="res://modules/world/view/undergrowth/low_roots.tres" id="u_low_roots"]
+[ext_resource type="Script" path="res://modules/world/view/wild_plant.gd" id="u_plant"]
 
 [sub_resource type="ShaderMaterial" id="Ground"]
 shader = ExtResource("g_shader")
@@ -71,3 +85,12 @@ tile_set = ExtResource("17_6r57c")
 
 [node name="Things" type="Node2D" parent="." unique_id=606302014]
 y_sort_enabled = true
+
+[node name="Undergrowth" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("u_view")
+plants = Array[ExtResource("u_plant")]([ExtResource("u_fern_1"), ExtResource("u_fern_2"), ExtResource("u_monstera"), ExtResource("u_broad_leaves"), ExtResource("u_tall_blades"), ExtResource("u_reeds"), ExtResource("u_taro"), ExtResource("u_bush"), ExtResource("u_mushrooms"), ExtResource("u_fallen_log"), ExtResource("u_leaf_litter"), ExtResource("u_low_roots")])
+tree = ExtResource("3_lse5w")
+
+[node name="Flat" type="Node2D" parent="Undergrowth"]
+z_index = -1

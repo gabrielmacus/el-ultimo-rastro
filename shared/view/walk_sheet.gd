@@ -22,6 +22,8 @@ const SLACK := deg_to_rad(8)   # para no saltar entre dos direcciones cuando cam
 @export var strides := PackedFloat32Array([1.8])
 ## Al caer queda panza arriba, como un animal de cuatro patas. Si no, queda acostado.
 @export var falls_on_back := false
+## Es más largo que ancho, como un animal: en diagonal, pisa a distinta altura adelante y atrás.
+@export var is_long := false
 @export_group("Ir más rápido")
 ## La hoja que se usa desde esa velocidad, por ejemplo corriendo. Sin ninguna, usa siempre esta.
 @export var faster: WalkSheet
@@ -53,6 +55,14 @@ func gait_at(speed: float, current: WalkSheet) -> WalkSheet:
 	if faster == null or speed < faster_from * (SLOWER if current != self else 1.0):
 		return self
 	return faster.gait_at(speed, current)
+
+
+## Cuánto baja la línea donde pisa, hacia la derecha: la de la diagonal del mundo hacia la que mira.
+func slope_of(row: int) -> float:
+	if not is_long or row % 2 == 0:
+		return 0
+	# Hacia el lado al que cae la sombra se inclina menos: si no, quedaría aplastada en una línea
+	return 0.5 if row in [1, 5] else -0.2
 
 
 func stride_of(row: int) -> float:

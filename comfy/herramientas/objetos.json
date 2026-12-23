@@ -1,8 +1,8 @@
 {
  "tree_1": {"pide": "one tall jungle kapok tree with a thick brown trunk, buttress roots at the base and a wide dense dark green leafy crown", "alto": 142},
  "tree_2": {"pide": "one jungle palm tree with a slender curved ringed trunk and a crown of long green fronds", "alto": 138},
- "tree_3": {"pide": "one jungle fig tree with a twisted trunk, a few hanging lianas and a round lush green crown in two leafy masses", "alto": 134},
- "tree_4": {"pide": "one young straight jungle tree with a thin trunk and a tall narrow bright green leafy crown", "alto": 128},
+ "tree_3": {"pide": "one jungle fig tree with a twisted trunk, a few hanging lianas and a round lush green crown in two leafy masses", "alto": 134, "apagar": 0.72},
+ "tree_4": {"pide": "one young straight jungle tree with a thin trunk and a tall narrow bright green leafy crown", "alto": 128, "apagar": 0.55},
  "rock_1": {"pide": "one big gray boulder with flat facets and a little moss on top", "ancho": 64},
  "rock_2": {"pide": "a cluster of three gray boulders of different sizes touching each other", "ancho": 68},
  "rock_3": {"pide": "one low wide cracked gray rock slab with small stones at its foot", "ancho": 66},

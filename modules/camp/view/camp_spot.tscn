@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://modules/camp/view/camp_spot_view.gd" id="1_view"]
-[ext_resource type="Script" path="res://modules/camp/view/fire_shape.gd" id="2_fire"]
+[ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="2_still"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/tent.png" id="3_tent"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/campfire_lit.png" id="4_fire"]
 
 [sub_resource type="CanvasItemMaterial" id="Unshaded"]
 light_mode = 1
@@ -33,6 +35,11 @@ script = ExtResource("1_view")
 polygon = PackedVector2Array(-92, -4, -60, -20, -14, -8, -46, 6)
 disabled = true
 
+[node name="Shape" type="Node2D" parent="Tent"]
+position = Vector2(-53, 8)
+script = ExtResource("2_still")
+pictures = Array[Texture2D]([ExtResource("3_tent")])
+
 [node name="Prompt" type="Label" parent="."]
 visible = false
 z_index = 10
@@ -48,7 +55,9 @@ label_settings = SubResource("PromptText")
 [node name="Fire" type="Node2D" parent="."]
 material = SubResource("Unshaded")
 position = Vector2(46, 14)
-script = ExtResource("2_fire")
+script = ExtResource("2_still")
+pictures = Array[Texture2D]([ExtResource("4_fire")])
+has_shadow = false
 
 [node name="Light" type="PointLight2D" parent="Fire"]
 scale = Vector2(2.4, 1.2)

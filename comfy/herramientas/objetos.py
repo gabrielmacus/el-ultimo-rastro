@@ -31,7 +31,7 @@ def pedir(que, semilla, origen=None, texto=None):
     return hoja.dibujar(texto, {"x": hoja.recortar(Image.open(ESTILO))}, semilla)
 
 
-def achicar(imagen, alto=None, ancho=None, motas=.004):
+def achicar(imagen, alto=None, ancho=None, motas=.004, apagar=1):
     """Al tamaño del juego, recortado justo y con el contorno firme."""
     a = np.asarray(imagen.crop(imagen.getchannel("A").getbbox()), np.float32) / 255
     f = (alto / a.shape[0] if alto else ancho / a.shape[1]) / ESCALA
@@ -43,6 +43,9 @@ def achicar(imagen, alto=None, ancho=None, motas=.004):
     tamanos = ndimage.sum_labels(np.ones_like(zonas), zonas, range(1, k + 1))
     for z in np.nonzero(tamanos < tamanos.max() * motas)[0]:
         c[zonas == z + 1] = 0
+    if apagar < 1:   # lo decorativo, con menos color: lo que se junta es lo que resalta
+        gris = c[..., :3].mean(-1, keepdims=True)
+        c[..., :3] = ((gris + (c[..., :3] - gris) * apagar) * .5 + .5 * apagar * c[..., :3] ).clip(0, 255)
     c = contornear(c)
     c[c[..., 3] == 0] = 0
     rgb = Image.fromarray(c[..., :3]).quantize(96, Image.MEDIANCUT, kmeans=2, dither=Image.NONE).convert("RGB")
@@ -70,7 +73,7 @@ def main():
             print("dibujando", nombre, flush=True)
             origen = hoja.recortar(Image.open(grandes / f"{d['de']}.png")) if "de" in d else None
             pedir(d["pide"], d.get("semilla", a.semilla), origen).save(grandes / f"{nombre}.png")
-        achicar(Image.open(grandes / f"{nombre}.png"), d.get("alto"), d.get("ancho")).save(ruta)
+        achicar(Image.open(grandes / f"{nombre}.png"), d.get("alto"), d.get("ancho"), apagar=d.get("apagar", 1)).save(ruta)
         hechos.append(nombre)
     # todos juntos y a su tamaño relativo: lo único que hay que mirar
     fotos = [Image.open(a.salida / f"{n}.png") for n in hechos]

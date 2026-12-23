@@ -12,4 +12,5 @@ size = 0.4
 feet = Vector2(128, 212)
 strides = PackedFloat32Array(0.97, 1.29, 1.24, 0.84, 0.84, 0.84, 1.24, 1.29)
 falls_on_back = true
+is_long = true
 faster = ExtResource("4_run")

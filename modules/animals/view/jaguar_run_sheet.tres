@@ -10,3 +10,4 @@ size = 0.5
 feet = Vector2(128, 212)
 strides = PackedFloat32Array(2.51)
 falls_on_back = true
+is_long = true

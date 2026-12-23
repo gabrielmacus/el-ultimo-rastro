@@ -11,11 +11,10 @@ const BREATH := 0.015      # cuánto se estira al respirar, quieto
 const BREATHS := 2.2       # más alto, respira más rápido
 
 @export var sheet: WalkSheet
-@export var shadow_radius := 0.25   # metros: la mancha donde pisa. Con 0 no hace sombra
 
 var speed := 0.0   # a cuánto se movió recién, en metros por segundo; 0 = quieto
 var is_fighting := false
-## Lo que se tumba al caer: la mancha de la sombra queda en el piso.
+## Lo que se tumba al caer.
 var picture := Sprite2D.new()
 
 var _shadow: CastShadow
@@ -31,12 +30,15 @@ var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 func _ready() -> void:
 	picture.hframes = WalkSheet.STEPS + 1
 	picture.centered = false
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # cambia en cada cuadro, no con la física
 	add_child(picture)
 	_last_place = global_position
 	_use(sheet)
-	if ShadowLayer.current != null and shadow_radius > 0:
-		_shadow = ShadowLayer.current.cast(shadow_radius)
+	var layer := ShadowLayer.under(self)
+	if layer != null:
+		_shadow = layer.cast()
+		_shadow.move_to(global_position)
 	_show_frame()
 
 
@@ -49,6 +51,8 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	var meters := IsoProjection.to_world(global_position - _last_place).length()
 	_last_place = global_position
+	if is_instance_valid(_shadow):
+		_shadow.move_to(global_position)
 	speed = meters / delta if meters / delta > STILL else 0.0
 	var gait := sheet.gait_at(speed, _gait)
 	if gait != _gait:
@@ -86,7 +90,7 @@ func stop() -> void:
 	picture.position = Vector2.ZERO
 	picture.scale.y = _gait.size
 	if is_instance_valid(_shadow):
-		_shadow.drop_silhouette()
+		_shadow.hide()
 
 
 # Los pasos siguen por donde iban: todas las hojas arrancan con el mismo pie
@@ -102,5 +106,5 @@ func _show_frame() -> void:
 	picture.scale.x = -_gait.size if _is_mirrored else _gait.size
 	picture.frame_coords = Vector2i(sheet.column_at(_turns) if speed > 0 else 0, _row)
 	if is_instance_valid(_shadow):
-		_shadow.global_position = global_position
-		_shadow.follow(picture, _is_mirrored)
+		_shadow.visible = is_visible_in_tree()
+		_shadow.follow(picture, _is_mirrored, _gait.slope_of(_row))

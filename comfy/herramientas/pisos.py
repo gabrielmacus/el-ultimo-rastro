@@ -12,11 +12,11 @@ R = Path(__file__).resolve().parents[1]
 LADO = 512    # píxeles de la textura; en el juego cada uno mide 0,68 × 0,34
 # qué se pide y hacia qué color se la lleva: el que ya tenía ese terreno, para que se siga reconociendo
 PISOS = {
-    "grass": ("short jungle grass, mostly plain, with a few small darker tufts and tiny fallen leaves", (74, 118, 58), .55),
-    "tall_grass": ("dense tall jungle grass blades, darker green, many soft tufts", (52, 94, 48), .7),
-    "dirt": ("a trodden jungle dirt path: plain brown earth with a few tiny pebbles and small cracks", (142, 108, 72), .6),
-    "water": ("calm river water: plain deep blue-green with a few short thin lighter horizontal ripples", (40, 98, 142), .6),
-    "thicket": ("an impenetrable thicket: overlapping big dark green jungle leaves and ferns with deep shadows between them", (22, 62, 38), .9),
+    "grass": ("damp dark jungle forest floor: short moss and grass with irregular patches of bare dark earth and scattered dry leaves", (62, 88, 48), .85),
+    "tall_grass": ("dense tall jungle grass blades, darker green, many soft tufts", (44, 76, 42), .75),
+    "dirt": ("a trodden jungle dirt path: plain brown earth with a few tiny pebbles and small cracks", (126, 95, 64), .65),
+    "water": ("calm river water: plain deep blue-green with a few short thin lighter horizontal ripples", (36, 86, 110), .7),
+    "thicket": ("an impenetrable thicket: overlapping big dark green jungle leaves and ferns with deep shadows between them", (20, 50, 34), .9),
 }
 
 

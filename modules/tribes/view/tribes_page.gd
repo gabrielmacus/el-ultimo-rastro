@@ -32,7 +32,6 @@ func _row_of(tribe: TribeType) -> Control:
 	picture.custom_minimum_size = PICTURE
 	var shape := TribesmanSprite.new()
 	shape.sheet = SHEET
-	shape.shadow_radius = 0   # no está en el mapa
 	shape.wear(tribe)
 	shape.position = Vector2(PICTURE.x / 2, PICTURE.y - 8)
 	shape.scale = Vector2.ONE * 1.5

@@ -17,23 +17,29 @@ const SIZE := 0.34   # píxeles del juego por cada uno del dibujo: el tamaño de
 	set(value):
 		sink = value
 		queue_redraw()
-## Radio de la mancha donde se apoya, en metros. Con 0 no hace sombra.
-@export var shadow_radius := 0.5
-## Si la sombra es su silueta volcada. En algo ancho y chato queda rara: ahí, solo la mancha.
-@export var casts_silhouette := true
+## Algo chato, como un piso de piedra, no hace sombra.
+@export var has_shadow := true
 
 var _shadow: CastShadow
 
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if Engine.is_editor_hint() or ShadowLayer.current == null or shadow_radius <= 0 or pictures.is_empty():
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if Engine.is_editor_hint() or not has_shadow or pictures.is_empty():
 		return
-	_shadow = ShadowLayer.current.cast(shadow_radius)
-	_shadow.global_position = global_position
-	if casts_silhouette:
-		var picture := _picture()
-		_shadow.show_picture(picture, _foot(picture), SIZE, _is_mirrored())
+	var layer := ShadowLayer.under(self)
+	if layer == null:
+		return
+	_shadow = layer.cast()
+	set_notify_transform(true)
+	_place_shadow()
+	var picture := _picture()
+	_shadow.show_picture(picture, _foot(picture), SIZE, _is_mirrored())
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_TRANSFORM_CHANGED, NOTIFICATION_VISIBILITY_CHANGED] and is_instance_valid(_shadow):
+		_place_shadow()
 
 
 func _exit_tree() -> void:
@@ -52,6 +58,11 @@ func _draw() -> void:
 ## Cuál de tantas toca en un lugar.
 static func pick(place: Vector2i, count: int) -> int:
 	return hash(place) % count
+
+
+func _place_shadow() -> void:
+	_shadow.move_to(global_position)
+	_shadow.visible = is_visible_in_tree()
 
 
 func _picture() -> Texture2D:

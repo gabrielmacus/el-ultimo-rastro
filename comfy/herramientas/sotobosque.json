@@ -1,0 +1,16 @@
+{
+ "tree_5": {"pide": "one huge old jungle ceiba tree with a very wide dense dark green crown, many long thin lianas hanging down from its branches, and a massive trunk with broad flat buttress roots", "alto": 176},
+ "tree_6": {"pide": "one big strangler fig tree with a trunk made of many braided roots spreading wide at the base, a broad heavy dark green crown and hanging lianas with small leaves", "alto": 166},
+ "fern_1": {"pide": "one low jungle fern with arching feathery dark green fronds spreading from the center", "alto": 25, "apagar": 0.7},
+ "fern_2": {"pide": "a low cluster of three small ferns with curled young fronds, deep green", "alto": 20, "apagar": 0.7},
+ "monstera": {"pide": "one low monstera plant with a few big dark green split leaves close to the ground", "alto": 27, "apagar": 0.7},
+ "broad_leaves": {"pide": "one low young banana plant without fruit: five wide long dark green leaves opening from the ground, no trunk", "alto": 30, "apagar": 0.7},
+ "tall_blades": {"pide": "one tuft of tall thin jungle grass blades, dark olive green", "alto": 24, "apagar": 0.7},
+ "reeds": {"pide": "a small patch of short bent jungle grass and tiny leaves, dark green", "alto": 14, "apagar": 0.7},
+ "low_roots": {"pide": "a few thin brown roots creeping flat over the ground with a little moss", "ancho": 46, "apagar": 0.75},
+ "fallen_log": {"pide": "one small fallen rotten log lying sideways on the ground, mossy, with one tiny fern on it", "ancho": 56, "apagar": 0.75},
+ "leaf_litter": {"pide": "a flat low scatter of dry brown and olive fallen leaves lying on the ground", "ancho": 40, "apagar": 0.75},
+ "mushrooms": {"pide": "a tiny cluster of five pale brown mushrooms with moss at the foot", "alto": 13, "apagar": 0.75},
+ "taro": {"pide": "one low taro plant with four heart-shaped dark blue-green leaves on short stems", "alto": 24, "apagar": 0.7},
+ "bush": {"pide": "one low dense round dark green bush of small leaves, no flowers, no fruit", "alto": 26, "apagar": 0.7}
+}

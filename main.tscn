@@ -34,6 +34,7 @@ outline_size = 6
 outline_color = Color(0.05, 0.1, 0.07, 1)
 
 [node name="Main" type="Node2D" unique_id=9408244]
+physics_interpolation_mode = 2
 y_sort_enabled = true
 script = ExtResource("1_lquwl")
 
@@ -42,15 +43,19 @@ script = ExtResource("1_lquwl")
 [node name="RootTrail" parent="." instance=ExtResource("18_trail")]
 
 [node name="Shadows" type="CanvasGroup" parent="."]
+physics_interpolation_mode = 1
 z_index = -1
 script = ExtResource("23_shadows")
 
 [node name="Player" parent="." unique_id=723990914 instance=ExtResource("3_272bh")]
+physics_interpolation_mode = 1
 kit = ExtResource("12_kit")
 
 [node name="Animals" parent="." instance=ExtResource("14_animals")]
+physics_interpolation_mode = 1
 
 [node name="Tribes" parent="." node_paths=PackedStringArray("explorer") instance=ExtResource("20_tribes")]
+physics_interpolation_mode = 1
 explorer = NodePath("../Player")
 
 [node name="Stories" parent="." instance=ExtResource("22_stories")]
@@ -59,6 +64,7 @@ explorer = NodePath("../Player")
 explorer = NodePath("../Player")
 
 [node name="Daylight" parent="." node_paths=PackedStringArray("explorer") instance=ExtResource("7_daylight")]
+physics_interpolation_mode = 1
 explorer = NodePath("../Player")
 
 [node name="Gathering" parent="." unique_id=1206794763 node_paths=PackedStringArray("gatherer") instance=ExtResource("4_5vw27")]

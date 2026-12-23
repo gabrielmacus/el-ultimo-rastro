@@ -9,9 +9,6 @@ extends Node2D
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, 0), 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 26, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
 	for x: float in [-17, -9, 9, 16]:
 		draw_line(Vector2(x, -12), Vector2(x, 0), fur.darkened(0.2), 5)
 	draw_polyline([Vector2(-20, -18), Vector2(-32, -24), Vector2(-36, -36)] as PackedVector2Array, fur, 4)

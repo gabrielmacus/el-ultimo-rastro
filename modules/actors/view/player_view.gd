@@ -47,4 +47,5 @@ func _on_woke_up(event: WokeUpEvent) -> void:
 func _appear_at(place: Vector2) -> void:
 	global_position = IsoProjection.to_screen(place)
 	ActorsModule.place_actor.handle(explorer_id, place)
+	reset_physics_interpolation()   # apareció ahí, no lo caminó
 	_camera.reset_smoothing()

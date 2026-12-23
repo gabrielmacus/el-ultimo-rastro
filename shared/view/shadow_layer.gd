@@ -12,24 +12,34 @@ const LONG := Vector2(1.0, 0.45)    # cuánto se corre y cuánto sube la sombra 
 const SHORT := Vector2(0.35, 0.28)
 const NOTICEABLE := 0.01     # con menos cambio, no se tocan
 
-## La del mapa que se está viendo.
-static var current: ShadowLayer
+static var _current: ShadowLayer
 
 var _reach := SHORT
 
 
 func _enter_tree() -> void:
-	current = self
+	_current = self
 
 
 func _exit_tree() -> void:
-	if current == self:
-		current = null
+	if _current == self:
+		_current = null
+
+
+## La del mapa donde está eso, o nada: lo que se ve en una ventana o en una escena de cerca no hace sombra en el mapa.
+static func under(thing: CanvasItem) -> ShadowLayer:
+	return _current if _current != null and thing.get_canvas() == _current.get_canvas() else null
+
+
+## La hora que se está viendo.
+static func shine_at(minutes_since_dawn: float) -> void:
+	if _current != null:
+		_current.shine(minutes_since_dawn)
 
 
 ## Una sombra nueva. Quien la pide la mueve, y la saca al irse.
-func cast(contact_radius: float) -> CastShadow:
-	var shadow := CastShadow.new(contact_radius)
+func cast() -> CastShadow:
+	var shadow := CastShadow.new()
 	add_child(shadow)
 	shadow.stretch(_reach)
 	return shadow

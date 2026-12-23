@@ -65,10 +65,3 @@ func _on_fire_lit(_event: FireLitEvent) -> void:
 
 func _on_fire_went_out(_event: FireWentOutEvent) -> void:
 	_fire.hide()
-
-
-func _draw() -> void:
-	# La carpa: un frente y un costado
-	draw_colored_polygon([Vector2(-92, -4), Vector2(-66, -52), Vector2(-46, 6)], Color(0.78, 0.68, 0.45))
-	draw_colored_polygon([Vector2(-46, 6), Vector2(-66, -52), Vector2(-36, -58), Vector2(-14, -8)], Color(0.6, 0.5, 0.32))
-	draw_colored_polygon([Vector2(-74, -1), Vector2(-66, -34), Vector2(-59, 2)], Color(0.2, 0.17, 0.12))

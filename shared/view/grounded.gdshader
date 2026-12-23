@@ -7,6 +7,7 @@ uniform float tallest = 11.0;                                 // hasta dónde su
 uniform float clump = 2.0;                                    // de qué ancho es cada hoja o terrón
 // Si hay alguien adentro (SoftThing): se inclina entero desde la base, que no se mueve
 uniform float lean = 0.0;       // cuánto se corre la punta
+uniform float wind = 0.0;       // cuánto la mece el viento, en la punta
 uniform bool is_front = false;  // lo que va delante de quien entró: solo de `line` para abajo
 uniform float line = 0.0;
 
@@ -22,7 +23,10 @@ void vertex() {
 	vec2 side = UV * 2.0 - 1.0;
 	VERTEX += side * MARGIN;
 	UV += side * MARGIN * TEXTURE_PIXEL_SIZE;
-	VERTEX.x += lean * (1.0 - UV.y);
+	// Cada una a su tiempo, según dónde está. Solo por el costado: las dos partes de una misma planta tienen que ir juntas
+	float phase = MODEL_MATRIX[3].x * 0.021;
+	float breeze = wind * (sin(TIME * 1.1 + phase) + 0.4 * sin(TIME * 2.3 + phase * 3.1));
+	VERTEX.x += (lean + breeze) * (1.0 - UV.y);
 }
 
 #define SOLID(at) (at.x < 0.0 || at.y < 0.0 || at.x > 1.0 || at.y > 1.0 ? 0.0 : step(0.5, textureLod(TEXTURE, at, 0.0).a))

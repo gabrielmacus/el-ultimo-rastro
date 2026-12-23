@@ -18,6 +18,7 @@ const SOIL := Color(0.4, 0.29, 0.19)
 
 static var _on_grass: ShaderMaterial   # los mismos para todos
 static var _on_soil: ShaderMaterial
+static var _windy: Dictionary[Array, ShaderMaterial] = {}
 static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada imagen tapa
 
 @export var pictures: Array[Texture2D] = []:
@@ -96,6 +97,15 @@ static func ground_material(on_soil: bool) -> ShaderMaterial:
 		_on_soil.set_shader_parameter("tallest", 7.0)
 		_on_soil.set_shader_parameter("clump", 5.0)
 	return _on_soil if on_soil else _on_grass
+
+
+## El mismo material, mecido por el viento. Las que se mecen igual lo comparten.
+static func in_the_wind(still: ShaderMaterial, wind: float) -> ShaderMaterial:
+	var key := [still, wind]
+	if not _windy.has(key):
+		_windy[key] = still.duplicate()
+		_windy[key].set_shader_parameter("wind", wind)
+	return _windy[key]
 
 
 ## Si tapa a quien está parado ahí. Mira el dibujo de verdad: al lado de un tronco fino no tapa nada.

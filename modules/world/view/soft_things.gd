@@ -5,6 +5,11 @@ extends Node2D
 const ALL := &"soft_things"
 const CELL := 64.0   # píxeles
 
+## Cuánto se mueven todas las plantas cuando alguien pasa: 0 = nada, 1 = lo normal, 2 = el doble.
+@export_range(0, 3, 0.1) var strength := 1.0
+## Cuánto las mece el viento cuando no pasa nadie: 0 = nada.
+@export_range(0, 0.3, 0.01) var wind := 0.06
+
 var _cells: Dictionary[Vector2i, Array] = {}
 var _moving: Dictionary[SoftThing, bool] = {}
 
@@ -23,6 +28,8 @@ static func add(near: Node, thing: SoftThing) -> void:
 	var all: SoftThings = near.get_tree().get_first_node_in_group(ALL)
 	if all == null:
 		return
+	if all.wind > 0:
+		thing.wave(all.wind)
 	var cell := _cell_of(thing.place)
 	if not all._cells.has(cell):
 		all._cells[cell] = []
@@ -50,7 +57,7 @@ func _process(delta: float) -> void:
 		if thing.is_gone():
 			thing.join()
 			_moving.erase(thing)
-		elif not thing.sway(walkers, self, minf(delta, 0.05)):
+		elif not thing.sway(walkers, self, minf(delta, 0.05), strength):
 			_moving.erase(thing)
 
 

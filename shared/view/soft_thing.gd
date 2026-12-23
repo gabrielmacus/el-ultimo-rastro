@@ -3,9 +3,11 @@ extends RefCounted
 ## Algo blando del mapa. Mientras hay alguien adentro se lo dibuja en dos partes, una detrás y otra delante de quien entró,
 ## y se inclina entero hacia donde va el que pasa; después vuelve a ser un solo dibujo.
 
-const EASES := 9.0       # qué tan rápido siente a quien pasa: si no, arrancaría de golpe
+const EASES := 14.0      # qué tan rápido siente a quien pasa: si no, arrancaría de golpe
 const STIFF := 90.0      # el resorte que la trae de vuelta
-const LOOSE := 10.0      # con esto rebota una sola vez
+const LOOSE := 5.0       # con esto va y viene dos veces antes de quedarse quieta
+const MOST := 1.5        # cuántas veces lo de su ficha llega a inclinarse
+const RUNNING := 4.0     # metros por segundo: más despacio, la mueve menos
 const ANKLE := 8.0       # píxeles del juego que tapa, por lo menos
 const KNEE := 16.0       # y a lo sumo
 const FULL := 8.0        # píxeles del juego detrás del tallo para que lo tape entera
@@ -36,6 +38,12 @@ func _init(source: CanvasItem, picture: Texture2D, foot: Vector2, is_mirrored: b
 	_bend = bend / StillSprite.SIZE
 
 
+## La mece el viento: esa parte de lo que se inclina al pasar.
+func wave(wind: float) -> void:
+	_material = StillSprite.in_the_wind(_material, _bend * wind)
+	_source.material = _material
+
+
 func is_gone() -> bool:
 	return not is_instance_valid(_source) or _source.is_queued_for_deletion()
 
@@ -48,7 +56,7 @@ func touches(feet: Vector2) -> bool:
 
 
 ## Un cuadro. `inside` son los que la tocan. Devuelve si todavía hay algo que mover.
-func sway(inside: Array[WalkerSprite], layer: Node2D, delta: float) -> bool:
+func sway(inside: Array[WalkerSprite], layer: Node2D, delta: float, strength := 1.0) -> bool:
 	if _back == null:
 		_split(layer)
 	var pull := 0.0
@@ -59,20 +67,22 @@ func sway(inside: Array[WalkerSprite], layer: Node2D, delta: float) -> bool:
 			if walker.feet_near(place).y > last.y:
 				last = walker.feet_near(place)
 			first.y = minf(first.y, walker.feet().y)
-			pull += walker.push().x * _closeness(walker.feet_near(place))
+			pull += walker.push().x * _closeness(walker.feet_near(place)) * clampf(walker.speed / RUNNING, 0.5, 1.2)
 		_back.global_position.y = minf(place.y, first.y - 1)
 		_front.global_position.y = maxf(place.y, last.y + 1)
 		# Parado detrás del tallo lo tapa entera; delante, solo le llega a los tobillos. En el medio, va de una cosa a la otra
 		var behind := clampf((place.y - last.y) / FULL, 0, 1)
 		var line := last.y - _cover() - behind * _picture.get_height() * StillSprite.SIZE
 		_tell("line", (line - place.y) / StillSprite.SIZE + _foot.y)
-	pull = clampf(pull, -1, 1) * (-_bend if _is_mirrored else _bend)
+	pull = clampf(pull, -1.2, 1.2) * strength * (-_bend if _is_mirrored else _bend)
 	_pull = lerpf(_pull, pull, 1 - exp(-EASES * delta))
 	_swing += ((_pull - _lean) * STIFF - _swing * LOOSE) * delta
 	_lean += _swing * delta
 	for part: Sprite2D in [_back, _front]:
 		part.offset.y = -_foot.y + (place.y - part.global_position.y) / StillSprite.SIZE
-	_tell("lean", _lean)
+	# Se acerca a su límite sin chocarlo: si no, al darse vuelta adentro se acostaría
+	var most := maxf(_bend * strength * MOST, 0.01)
+	_tell("lean", most * tanh(_lean / most))
 	if inside.is_empty() and absf(_lean) < 0.3 and absf(_pull) < 0.3 and absf(_swing) < 2:
 		join()
 		return false

@@ -6,7 +6,7 @@ extends Resource
 ## Cómo responde a quien la pisa o la toca.
 @export var contact := Contact.Kind.UNSET
 ## Si es blanda, cuántos píxeles se le inclina la punta cuando alguien pasa.
-@export var bend := 5.0
+@export var bend := 16.0
 ## Probabilidad de que haya una en cada metro cuadrado, según el terreno.
 @export var chances: Dictionary[Terrain.Kind, float] = {}
 ## Metros libres hasta la cosa más cercana.

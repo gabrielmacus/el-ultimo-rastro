@@ -14,3 +14,4 @@ chances = Dictionary[int, float]({
 })
 by_a_tree = 1.5
 contact = 3
+bend = 9.0

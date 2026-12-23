@@ -10,6 +10,6 @@ extends Resource
 ## Cómo responde a quien la pisa: `FLAT`, como la hojarasca, o `SOFT`.
 @export var contact := Contact.Kind.UNSET
 ## Si es blanda, cuántos píxeles se le inclina la punta cuando alguien pasa.
-@export var bend := 5.0
+@export var bend := 16.0
 ## Son hojas secas sueltas: ahí el pasto no tapa la suela ni quedan huellas.
 @export var is_litter := false

@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1_sheet")
 texture = ExtResource("2_texture")
-size = 0.5
+size = 0.425
 feet = Vector2(128, 212)
-strides = PackedFloat32Array(2.51)
+strides = PackedFloat32Array(2.13)
 footfalls = PackedInt32Array(5, 9)
 falls_on_back = true
 is_long = true

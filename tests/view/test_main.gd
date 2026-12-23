@@ -259,6 +259,10 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 	var foe: TribesmanView = people.filter(func(man: TribesmanView) -> bool: return man.tribe == tender)[0]
 	var place := _clear_place()
 	_player.global_position = IsoProjection.to_screen(place)
+	# Con un enemigo cerca, el amigo no charla: lo defiende
+	for man: TribesmanView in people:
+		if man.tribe == tender:
+			man.global_position = IsoProjection.to_screen(_map.start)
 	friend.global_position = _player.global_position + Vector2(40, 0)
 	await _frames(3)
 	assert_eq(PlacesModule.find_place.handle(_where()).type, burner.meeting)

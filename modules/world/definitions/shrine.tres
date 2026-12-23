@@ -10,6 +10,7 @@ outlines = Array[PackedVector2Array]([PackedVector2Array(0.552, -1.047, 0.844, -
 [resource]
 script = ExtResource("1_kind")
 id = &"shrine"
+contact = 4
 spacing = 9.0
 amount = 1
 far_from_start = 18.0

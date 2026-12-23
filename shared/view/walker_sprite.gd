@@ -7,7 +7,9 @@ extends Node2D
 ## Se apoyó un pie: una vez por pisada, caminando o corriendo.
 signal stepped
 
+const ALL := &"walkers"
 const LUNGE := 14.0   # píxeles
+const LONG := 26.0         # píxeles del medio a las patas, en un cuerpo largo visto de costado
 const STILL := 0.2         # metros por segundo: más despacio que esto está quieto
 const FASTEST := 3.0       # vueltas por segundo: más rápido, las piernas no se entienden
 const BREATH := 0.015      # cuánto se estira al respirar, quieto
@@ -36,6 +38,7 @@ var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 
 
 func _ready() -> void:
+	add_to_group(ALL)
 	picture.hframes = WalkSheet.STEPS + 1
 	picture.centered = false
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -88,6 +91,22 @@ func _process(delta: float) -> void:
 	var breath := sin(_time * BREATHS) * BREATH if speed == 0 and not is_fighting else 0.0
 	picture.scale.y = _gait.size * (1 + breath)
 	_show_frame()
+
+
+## Dónde pisa, en pantalla: ahí se decide qué lo tapa.
+func feet() -> Vector2:
+	return global_position
+
+
+## Lo mismo, pero lo más cerca de ese lugar: un cuerpo largo pisa adelante y atrás.
+func feet_near(place: Vector2) -> Vector2:
+	var half := absf(IsoProjection.to_screen(_direction).normalized().x) * LONG if sheet.is_long else 0.0
+	return global_position + Vector2(clampf(place.x - global_position.x, -half, half), 0)
+
+
+## Hacia dónde empuja lo que atraviesa, en pantalla. Quieto, nada.
+func push() -> Vector2:
+	return IsoProjection.to_screen(_direction).normalized() if speed > 0 else Vector2.ZERO
 
 
 ## Hacia dónde mira, en el plano del mundo.

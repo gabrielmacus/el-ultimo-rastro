@@ -1,13 +1,20 @@
 [gd_resource type="Resource" script_class="ThingKind" format=3]
 
 [ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_v6vqb"]
+[ext_resource type="Script" path="res://modules/world/models/solid_base.gd" id="base"]
+
+[sub_resource type="Resource" id="Base_0"]
+script = ExtResource("base")
+outlines = Array[PackedVector2Array]([PackedVector2Array(0.122, -0.510, 0.239, -0.308, 0.239, -0.074, 0.122, 0.128, -0.080, 0.244, -0.313, 0.244, -0.515, 0.128, -0.632, -0.074, -0.632, -0.308, -0.515, -0.510, -0.313, -0.627, -0.080, -0.627)])
 
 [resource]
 script = ExtResource("1_v6vqb")
 id = &"fruit_bush"
+contact = 4
 chances = Dictionary[int, float]({
 0: 0.01,
 1: 0.008
 })
 spacing = 1.6
 can_mirror = true
+bases = Array[ExtResource("base")]([SubResource("Base_0")])

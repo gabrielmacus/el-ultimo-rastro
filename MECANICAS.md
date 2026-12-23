@@ -41,11 +41,13 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - Se camina con WASD. Lo que choca se rodea: `WorldModule.find_way` da el próximo punto y `trace_way` el camino entero.
 - Cada mapa nuevo publica `MapGeneratedEvent`, y **cada módulo limpia lo suyo** al escucharlo.
 - Los lugares únicos son un `ThingKind` con `Amount`.
-- **Lo duro no se atraviesa** (árboles, tocones, rocas, troncos caídos, chozas, ruinas, columnas, carpa, fogata); lo blando sí
-  (plantas, frutales, hojarasca, raíz guía). Vale igual para el explorador, los animales y la gente. La forma es la base del
+- **Cada cosa dice en su ficha cómo responde a quien la pisa** (`Contact`): frena (`SOLID`), se sube por sus accesos (`RAISED`), se aparta y tapa los pies (`SOFT`), o
+  queda debajo de los pies (`FLAT`). Vale igual para el explorador, los animales y la gente. Lo blando es solo dibujo: no frena ni esconde.
+- **Lo duro no se atraviesa** (árboles, tocones, rocas, troncos caídos, chozas, ruinas, columnas, frutales, carpa, fogata); lo blando sí
+  (plantas, hojarasca, raíz guía). Vale igual para el explorador, los animales y la gente. La forma es la base del
   dibujo y está en `Bases` de su ficha.
 - **A lo elevado se sube por sus accesos** (`RaisedGround`): una escalera o una rampa. El resto del borde frena, de abajo y de arriba. Ahí todos van a la mitad de
-  velocidad (`GetPaceHandler`) y se los dibuja más arriba según cuánto subieron; las distancias no cambian. Hoy solo la plataforma de la flor de luna, con dos escaleras.
+  velocidad (`GetPaceHandler`) y se los dibuja más arriba según cuánto subieron; las distancias no cambian. Hoy solo la plataforma de la flor de luna, con dos rampas.
 - Al armar el mapa se saca lo que deje un lugar encerrado, así que siempre se llega a todo. Delante de los lugares queda un claro.
 - El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
 - El sotobosque (`UndergrowthView`) es adorno: no frena, no se junta y deja libre lo que sí. Es más denso al pie de los árboles.

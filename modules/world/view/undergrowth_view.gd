@@ -39,7 +39,7 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = hash([event.map.start, event.map.things.size()])
 	var by_trees := _cells_near(event.map, func(thing: ThingPlacement) -> float: return BY_A_TREE if thing.kind == tree else 0.0)
-	var cleared := _cells_near(event.map, func(thing: ThingPlacement) -> float: return 0.0 if thing.kind == tree else maxf(CLEAR, thing.kind.clearing * 0.8))
+	var cleared := _cells_near(event.map, func(thing: ThingPlacement) -> float: return 0.0 if thing.kind == tree else maxf(maxf(CLEAR, thing.kind.clearing * 0.8), 0.0 if thing.kind.raised == null else thing.reach() + CLEAR))
 	for x in range(-BEYOND, event.map.size + BEYOND):
 		for y in range(-BEYOND, event.map.size + BEYOND):
 			var cell := Vector2i(x, y)
@@ -79,10 +79,12 @@ func _grow(plant: WildPlant, place: Vector2, is_mirrored: bool, ground: Terrain.
 	view.scale = Vector2(-1 if is_mirrored else 1, 1) * StillSprite.SIZE
 	view.offset = Vector2(-plant.picture.get_width() / 2.0, SINK / StillSprite.SIZE - plant.picture.get_height())
 	view.position = IsoProjection.to_screen(place)
-	(_flat if plant.is_flat else self as Node2D).add_child(view)
+	(_flat if plant.contact == Contact.Kind.FLAT else self as Node2D).add_child(view)
+	if plant.contact == Contact.Kind.SOFT and ground != Terrain.Kind.THICKET:
+		SoftThings.add(self, SoftThing.new(view, plant.picture, -view.offset, is_mirrored, view.material, view.global_position))
 	# En el matorral están amontonadas: no se distinguiría
 	var layer := ShadowLayer.under(self)
-	if layer == null or plant.is_flat or ground == Terrain.Kind.THICKET:
+	if layer == null or plant.contact == Contact.Kind.FLAT or ground == Terrain.Kind.THICKET:
 		return
 	var shadow := layer.cast()
 	shadow.move_to(view.position)

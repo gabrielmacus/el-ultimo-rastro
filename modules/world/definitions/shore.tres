@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_cbgko")
 id = &"shore"
+contact = 1
 chances = Dictionary[int, float]({
 3: 1.0
 })

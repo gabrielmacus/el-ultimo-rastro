@@ -10,6 +10,7 @@ outlines = Array[PackedVector2Array]([PackedVector2Array(-1.441, 0.901, -1.999, 
 [resource]
 script = ExtResource("1_kind")
 id = &"abandoned_camp"
+contact = 4
 spacing = 9.0
 amount = 1
 far_from_start = 10.0

@@ -10,6 +10,7 @@ outlines = Array[PackedVector2Array]([PackedVector2Array(0.229, -0.154, 0.299, -
 [resource]
 script = ExtResource("1_3gyc6")
 id = &"vines"
+contact = 4
 chances = Dictionary[int, float]({
 0: 0.004,
 1: 0.05

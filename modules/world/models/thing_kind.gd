@@ -3,6 +3,8 @@ extends Resource
 ## Ficha de algo que el mapa reparte solo (árboles, rocas, plantas): dónde aparece y cuánto.
 
 @export var id: StringName
+## Cómo responde a quien la pisa o la toca.
+@export var contact := Contact.Kind.UNSET
 ## Probabilidad de que haya una en cada metro cuadrado, según el terreno.
 @export var chances: Dictionary[Terrain.Kind, float] = {}
 ## Metros libres hasta la cosa más cercana.

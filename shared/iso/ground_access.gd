@@ -6,7 +6,7 @@ extends Resource
 @export var foot := Vector2.ZERO
 ## Donde termina, ya arriba: justo en el borde.
 @export var top := Vector2.ZERO
-@export var width := 1.4
+@export var width := 1.3
 
 
 ## Cuánto se lleva subido ahí: 0 al pie y 1 arriba.

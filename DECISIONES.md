@@ -32,6 +32,7 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 
 ## Rechazado
 
+- Escalones para subir a algo: con estas animaciones se ve raro. Se sube por rampas.
 - Cartas que brillan para decir cuál jugar.
 - Carteles como "¡Justo!" o "¡Lo descubriste!".
 - Peleas dentro de un recuadro.

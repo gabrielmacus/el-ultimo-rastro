@@ -2,9 +2,9 @@ extends GutTest
 ## Lo duro frena, lo blando no, y nada queda encerrado. Con las fichas y los dibujos de verdad.
 
 const SOLID: Array[StringName] = [
-	&"tree", &"rock", &"vines", &"fallen_log", &"village", &"sealed_ruin", &"shrine", &"abandoned_camp", &"mother_root", &"moon_ruin",
+	&"tree", &"rock", &"vines", &"fallen_log", &"village", &"sealed_ruin", &"shrine", &"abandoned_camp", &"mother_root", &"moon_ruin", &"fruit_bush",
 ]
-const SOFT: Array[StringName] = [&"fruit_bush", &"healing_herb", &"poison_herb", &"shore"]
+const SOFT: Array[StringName] = [&"healing_herb", &"poison_herb", &"shore"]
 
 var _view: MapView
 var _map: MapData
@@ -36,6 +36,15 @@ func test_hard_things_stop_you_and_soft_ones_do_not() -> void:
 			assert_false(grid.is_clear(middle, middle + Vector2(0.01, 0)), kind.id)
 	for id in SOLID + SOFT:
 		assert_has(ids, id)
+
+
+func test_everything_says_how_it_answers_to_who_steps_on_it() -> void:
+	for kind: ThingKind in _view.things:
+		assert_ne(kind.contact, Contact.Kind.UNSET, "%s: falta `Contact` en su ficha" % kind.id)
+		assert_eq(kind.contact == Contact.Kind.RAISED, kind.raised != null, "%s: lo elevado tiene sus accesos" % kind.id)
+		assert_eq(kind.contact in [Contact.Kind.SOLID, Contact.Kind.RAISED], not kind.bases.is_empty(), "%s: lo que frena tiene su base" % kind.id)
+	for plant in (_view.get_node("Undergrowth") as UndergrowthView).plants:
+		assert_true(plant.contact in [Contact.Kind.SOFT, Contact.Kind.FLAT], "%s: las de adorno no frenan" % plant.resource_path)
 
 
 func test_every_picture_has_its_base_and_it_is_as_wide_as_the_drawing() -> void:

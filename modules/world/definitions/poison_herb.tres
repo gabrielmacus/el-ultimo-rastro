@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_hi5e6")
 id = &"poison_herb"
+contact = 3
 chances = Dictionary[int, float]({
 1: 0.025
 })

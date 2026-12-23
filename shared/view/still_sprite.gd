@@ -138,6 +138,12 @@ func _is_solid(picture: Texture2D, place: Vector2) -> bool:
 	return Rect2i(Vector2i.ZERO, bits.get_size()).has_point(pixel) and bits.get_bitv(pixel)
 
 
+## Lo mismo que dibuja, para apartarlo cuando alguien lo atraviesa.
+func as_soft() -> SoftThing:
+	var picture := _picture()
+	return SoftThing.new(self, picture, _foot(picture), _is_mirrored(), ground_material(is_on_soil), global_position)
+
+
 ## Cuál de tantas toca en un lugar.
 static func pick(place: Vector2i, count: int) -> int:
 	return hash(place) % count

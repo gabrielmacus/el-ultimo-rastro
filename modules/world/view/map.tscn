@@ -51,6 +51,7 @@
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/low_roots.tres" id="u_low_roots"]
 [ext_resource type="Script" path="res://modules/world/view/wild_plant.gd" id="u_plant"]
 [ext_resource type="Script" path="res://shared/view/see_through.gd" id="see_through"]
+[ext_resource type="Script" path="res://modules/world/view/soft_things.gd" id="soft_things"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_1.png" id="far_1"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_3.png" id="far_3"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_5.png" id="far_5"]
@@ -105,6 +106,10 @@ tile_set = ExtResource("17_6r57c")
 
 [node name="Things" type="Node2D" parent="." unique_id=606302014]
 y_sort_enabled = true
+
+[node name="SoftThings" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("soft_things")
 
 [node name="Undergrowth" type="Node2D" parent="."]
 y_sort_enabled = true

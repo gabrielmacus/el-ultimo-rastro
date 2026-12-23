@@ -10,6 +10,7 @@ outlines = Array[PackedVector2Array]([PackedVector2Array(-0.428, 0.008, -0.200, 
 [resource]
 script = ExtResource("1_kind")
 id = &"village"
+contact = 4
 spacing = 9.0
 amount = 1
 far_from_start = 18.0

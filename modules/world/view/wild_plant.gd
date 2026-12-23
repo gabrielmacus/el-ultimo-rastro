@@ -7,5 +7,5 @@ extends Resource
 @export var chances: Dictionary[Terrain.Kind, float] = {}
 ## Cuánto más probable es al pie de un árbol.
 @export var by_a_tree := 2.0
-## Pegada al piso, como la hojarasca: nunca tapa a nadie.
-@export var is_flat := false
+## Cómo responde a quien la pisa: `FLAT`, como la hojarasca, o `SOFT`.
+@export var contact := Contact.Kind.UNSET

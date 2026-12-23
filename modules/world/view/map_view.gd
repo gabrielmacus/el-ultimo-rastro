@@ -62,3 +62,5 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 			obstacle.outlines = thing.outlines()
 			view.add_child(obstacle)
 		_things.add_child(view)
+		if thing.kind.contact == Contact.Kind.SOFT and picture != null:
+			SoftThings.add(self, picture.as_soft())

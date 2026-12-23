@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TribeType" format=3]
+
+[ext_resource type="Script" path="res://modules/tribes/models/tribe_type.gd" id="1_tribe"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/hidden_fighter.tres" id="2_fighter"]
+[ext_resource type="Resource" path="res://modules/places/definitions/hidden_meeting.tres" id="3_meeting"]
+
+[resource]
+script = ExtResource("1_tribe")
+display_name = "Los Escondidos"
+bond = 2
+fighter = ExtResource("2_fighter")
+meeting = ExtResource("3_meeting")
+cloth = Color(0.42, 0.45, 0.62, 1)
+feathers = Color(0.88, 0.88, 0.95, 1)

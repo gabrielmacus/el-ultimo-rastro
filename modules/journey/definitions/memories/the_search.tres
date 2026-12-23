@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MemoryType" format=3]
+
+[ext_resource type="Script" path="res://modules/journey/models/memory_type.gd" id="1_memory"]
+
+[resource]
+script = ExtResource("1_memory")
+text = "Tuve hambre, y ya no quedaba nadie.
+Entonces mandé mis raíces a buscarte."
+growth = 1.0
+people = 0

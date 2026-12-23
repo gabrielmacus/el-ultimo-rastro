@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"spear"
+display_name = "Lanza"
+uses = 4
+color = Color(0.65, 0.42, 0.25, 1)
+animation = &"thrust"
+damage = 9
+counters = 2
+counter_prevents = 100
+counter_animation = &"brace"

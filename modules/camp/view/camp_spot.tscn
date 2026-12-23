@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/camp/view/camp_spot_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/camp/view/fire_shape.gd" id="2_fire"]
+
+[sub_resource type="CanvasItemMaterial" id="Unshaded"]
+light_mode = 1
+
+[sub_resource type="LabelSettings" id="PromptText"]
+font_size = 15
+outline_size = 6
+outline_color = Color(0.05, 0.1, 0.07, 1)
+
+[sub_resource type="Gradient" id="Glow"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.7, 0.35, 1, 0.5, 0.32, 0.15, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GlowTexture"]
+gradient = SubResource("Glow")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="CampSpot" type="Node2D"]
+process_mode = 3
+script = ExtResource("1_view")
+
+[node name="Tent" type="StaticBody2D" parent="."]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Tent"]
+polygon = PackedVector2Array(-92, -4, -60, -20, -14, -8, -46, 6)
+disabled = true
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+z_index = 10
+material = SubResource("Unshaded")
+offset_left = -115.0
+offset_top = -86.0
+offset_right = 9.0
+offset_bottom = -62.0
+text = "[C] Campamento"
+horizontal_alignment = 1
+label_settings = SubResource("PromptText")
+
+[node name="Fire" type="Node2D" parent="."]
+material = SubResource("Unshaded")
+position = Vector2(46, 14)
+script = ExtResource("2_fire")
+
+[node name="Light" type="PointLight2D" parent="Fire"]
+scale = Vector2(2.4, 1.2)
+energy = 0.8
+texture = SubResource("GlowTexture")

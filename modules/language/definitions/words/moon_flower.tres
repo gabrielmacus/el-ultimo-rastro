@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WordType" format=3]
+
+[ext_resource type="Script" path="res://modules/language/models/word_type.gd" id="1_word"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/moon_flower.tres" id="2_meaning"]
+
+[resource]
+script = ExtResource("1_word")
+id = &"moon_flower"
+meaning = ExtResource("2_meaning")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0.707, 0.524, 0.635, 0.584, 0.547, 0.616, 0.453, 0.616, 0.365, 0.584, 0.293, 0.524, 0.246, 0.442, 0.23, 0.35, 0.246, 0.258, 0.293, 0.176, 0.365, 0.116, 0.453, 0.0841, 0.547, 0.0841, 0.635, 0.116, 0.707, 0.176), PackedVector2Array(0.5, 0.62, 0.5, 0.92), PackedVector2Array(0.5, 0.78, 0.75, 0.68)])
+clue = "Dibuja la luna en la tierra, y al lado algo que se abre despacio."

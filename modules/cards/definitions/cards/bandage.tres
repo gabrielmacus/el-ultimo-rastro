@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"bandage"
+display_name = "Venda"
+uses = 1
+color = Color(0.92, 0.9, 0.82, 1)
+animation = &"heal"
+heal = 7

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"scared"
+display_name = "Asustado"
+color = Color(1, 0.85, 0.4, 1)
+on_animal = "no te ataca"
+on_explorer = "jugás una carta menos"
+actions_lost = 1
+turns_away = true

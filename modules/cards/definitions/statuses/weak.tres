@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatusType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"weak"
+display_name = "Débil"
+color = Color(0.55, 0.8, 1, 1)
+on_animal = "pega la mitad"
+on_explorer = "pegás la mitad"
+hit_percent = 50

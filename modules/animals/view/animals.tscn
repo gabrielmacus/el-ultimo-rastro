@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/animals/view/animals_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/animals/models/animal_type.gd" id="2_type"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/jaguar.tres" id="3_jaguar"]
+[ext_resource type="PackedScene" path="res://modules/animals/view/jaguar.tscn" id="4_jaguar"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/puma.tres" id="10_puma"]
+[ext_resource type="PackedScene" path="res://modules/animals/view/puma.tscn" id="20_puma"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/ocelot.tres" id="11_ocelot"]
+[ext_resource type="PackedScene" path="res://modules/animals/view/ocelot.tscn" id="21_ocelot"]
+[ext_resource type="PackedScene" path="res://modules/animals/view/bundle.tscn" id="30_bundle"]
+
+[node name="Animals" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_view")
+bundle_scene = ExtResource("30_bundle")
+animals = Dictionary[ExtResource("2_type"), PackedScene]({
+ExtResource("3_jaguar"): ExtResource("4_jaguar"),
+ExtResource("10_puma"): ExtResource("20_puma"),
+ExtResource("11_ocelot"): ExtResource("21_ocelot")
+})

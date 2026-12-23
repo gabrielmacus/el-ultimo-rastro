@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/day/view/daylight_view.gd" id="1_view"]
+
+[sub_resource type="Gradient" id="Tints"]
+offsets = PackedFloat32Array(0, 0.04, 0.46, 0.54, 0.6, 0.96, 1)
+colors = PackedColorArray(0.72, 0.7, 0.8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.95, 0.62, 0.42, 1, 0.08, 0.1, 0.2, 1, 0.08, 0.1, 0.2, 1, 0.72, 0.7, 0.8, 1)
+
+[sub_resource type="Gradient" id="Glow"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.8, 0.75, 0.6, 1, 0.45, 0.42, 0.34, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GlowTexture"]
+gradient = SubResource("Glow")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Daylight" type="CanvasModulate"]
+process_mode = 3
+script = ExtResource("1_view")
+tints = SubResource("Tints")
+
+[node name="Light" type="PointLight2D" parent="."]
+scale = Vector2(1.6, 0.8)
+energy = 0.0
+texture = SubResource("GlowTexture")

@@ -1,0 +1,46 @@
+class_name AnimalsView
+extends Node2D
+## Pone en pantalla los animales que aparecen, y lo que se le cae al que pierde una pelea con otro.
+
+## Qué animales hay y con qué escena se ve cada uno.
+@export var animals: Dictionary[AnimalType, PackedScene] = {}
+@export var bundle_scene: PackedScene
+
+var _bundles: Array = []   # sin tipo: los que se juntaron ya no existen
+
+
+func _ready() -> void:
+	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
+	EventBus.subscribe(AnimalAppearedEvent, _on_appeared)
+	EventBus.subscribe(ClashEndedEvent, _on_clash_ended)
+
+
+func _exit_tree() -> void:
+	EventBus.unsubscribe(MapGeneratedEvent, _on_map_generated)
+	EventBus.unsubscribe(AnimalAppearedEvent, _on_appeared)
+	EventBus.unsubscribe(ClashEndedEvent, _on_clash_ended)
+
+
+func _on_map_generated(event: MapGeneratedEvent) -> void:
+	for bundle: Variant in _bundles:
+		if is_instance_valid(bundle):
+			(bundle as Node2D).queue_free()
+	_bundles.clear()
+	AnimalsModule.start_populating.handle(event.map, animals.keys())
+
+
+func _on_appeared(event: AnimalAppearedEvent) -> void:
+	var view: AnimalView = animals[event.type].instantiate()
+	view.animal_id = event.animal_id
+	view.position = IsoProjection.to_screen(event.position)
+	add_child(view)
+
+
+func _on_clash_ended(event: ClashEndedEvent) -> void:
+	if event.dropped == null:
+		return
+	var bundle: Node2D = bundle_scene.instantiate()
+	(bundle.get_node("Gatherable") as GatherableView).type = event.dropped
+	bundle.position = IsoProjection.to_screen(event.position)
+	add_child(bundle)
+	_bundles.append(bundle)

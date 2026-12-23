@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="2_res"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/stone.tres" id="3_stone"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"machete"
+display_name = "Machete"
+uses = 12
+copies = 3
+color = Color(0.7, 0.72, 0.75, 1)
+animation = &"strike"
+repair_cost = Dictionary[ExtResource("2_res"), int]({
+ExtResource("3_stone"): 1
+})
+repair_name = "Afilar"
+worn_name = "Sin filo"
+damage = 5
+counters = 1
+counter_prevents = 50

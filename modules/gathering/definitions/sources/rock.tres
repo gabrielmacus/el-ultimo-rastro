@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ResourceSourceType" format=3]
+
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/stone.tres" id="1_gi52t"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="2_0vwsy"]
+
+[resource]
+script = ExtResource("2_0vwsy")
+resource = ExtResource("1_gi52t")
+uses = 2
+energy_cost = 12
+minutes = 60
+verb = "Picar"

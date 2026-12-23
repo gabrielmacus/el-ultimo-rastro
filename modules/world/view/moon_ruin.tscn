@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/world/view/ruin_shape.gd" id="1_ruin"]
+[ext_resource type="PackedScene" path="res://modules/world/view/moon_flower.tscn" id="5_flower"]
+
+[node name="MoonRuin" type="Node2D"]
+
+[node name="Ruin" type="Node2D" parent="."]
+script = ExtResource("1_ruin")
+
+[node name="Flower" parent="." instance=ExtResource("5_flower")]

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_ujcct"]
+
+[resource]
+script = ExtResource("1_ujcct")
+id = &"wood"
+display_name = "Madera"
+family = &"wood"
+description = "Sale de talar árboles. Es para la fogata y para fabricar lanzas y dardos."
+color = Color(0.6627451, 0.44313726, 0.24705882, 1)

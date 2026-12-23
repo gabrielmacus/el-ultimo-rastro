@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/tribes/view/tribes_page.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/tribes/models/tribe_type.gd" id="2_type"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/tender.tres" id="10_tribe"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/burner.tres" id="11_tribe"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/hidden.tres" id="12_tribe"]
+
+[node name="TribesPage" type="VBoxContainer"]
+theme_override_constants/separation = 12
+script = ExtResource("1_view")
+tribes = Array[ExtResource("2_type")]([ExtResource("10_tribe"), ExtResource("11_tribe"), ExtResource("12_tribe")])

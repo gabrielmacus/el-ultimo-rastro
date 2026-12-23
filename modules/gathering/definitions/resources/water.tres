@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_2k81w"]
+
+[resource]
+script = ExtResource("1_2k81w")
+id = &"water"
+display_name = "Agua"
+family = &"water"
+max_carried = 3
+description = "Se saca de la orilla."
+use_name = "Tomar"
+energy_when_used = 5
+color = Color(0.23137255, 0.53333336, 0.78431374, 1)

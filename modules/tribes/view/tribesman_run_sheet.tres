@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WalkSheet" format=3]
+
+[ext_resource type="Script" path="res://shared/view/walk_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://modules/tribes/view/tribesman_run.png" id="2_texture"]
+[ext_resource type="Texture2D" path="res://modules/tribes/view/tribesman_run_mask.png" id="3_mask"]
+
+[resource]
+script = ExtResource("1_sheet")
+texture = ExtResource("2_texture")
+mask = ExtResource("3_mask")
+size = 0.391
+strides = PackedFloat32Array(3.08)

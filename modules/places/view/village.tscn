@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/world/view/obstacle_view.gd" id="1_obstacle"]
+[ext_resource type="PackedScene" path="res://modules/places/view/village_shape.tscn" id="2_shape"]
+[ext_resource type="PackedScene" path="res://modules/places/view/place.tscn" id="3_place"]
+[ext_resource type="Resource" path="res://modules/places/definitions/village.tres" id="4_type"]
+
+[node name="Village" type="StaticBody2D"]
+script = ExtResource("1_obstacle")
+base_radius = 1.2
+
+[node name="Collision" type="CollisionPolygon2D" parent="."]
+
+[node name="Shape" parent="." instance=ExtResource("2_shape")]
+
+[node name="Place" parent="." instance=ExtResource("3_place")]
+type = ExtResource("4_type")

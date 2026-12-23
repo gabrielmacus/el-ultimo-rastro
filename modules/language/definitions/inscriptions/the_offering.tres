@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="InscriptionType" format=3]
+
+[ext_resource type="Script" path="res://modules/language/models/inscription_type.gd" id="1_inscription"]
+
+[resource]
+script = ExtResource("1_inscription")
+text = "Le llevamos {water} y creció. Le llevamos {fruit} y nos habló. Pidió {meat} y se la dimos. Ya no pide: toma. Ni la {stone} ni el fuego la frenan. Solo la {moon_flower} la hace dormir."

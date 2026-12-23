@@ -1,0 +1,64 @@
+class_name WalkSheet
+extends Resource
+## Ficha del dibujo de alguien que camina: su hoja y cómo se la lee. Cada fila es una dirección. En cada fila, la primera
+## columna es quieto y las demás son los pasos.
+
+const STEPS := 10
+const SLOWER := 0.85   # cuánto tiene que bajar esa velocidad para volver: así no va y viene en el límite
+const SLACK := deg_to_rad(8)   # para no saltar entre dos direcciones cuando camina justo en el medio
+
+@export var texture: Texture2D
+## Si se tiñe: rojo donde va el color de la tela y verde donde va el de las plumas.
+@export var mask: Texture2D
+## 8 = una por dirección: frente, y sigue girando por la derecha hasta dar la vuelta.
+## 1 = solo la diagonal de frente a la derecha, que se espeja para ir a la izquierda.
+@export_enum("Espejada:1", "Ocho direcciones:8") var rows := 8
+## De píxeles de la hoja a píxeles del juego.
+@export var size := 0.34
+## Dónde pisa, en píxeles de su cuadro.
+@export var feet := Vector2(128, 228)
+## Cuántos metros avanza en una vuelta entera de la animación, en cada fila. Sale de medir los pies en la hoja
+## (`comfy/herramientas/zancada.py`). Con uno solo, vale para todas.
+@export var strides := PackedFloat32Array([1.8])
+## Al caer queda panza arriba, como un animal de cuatro patas. Si no, queda acostado.
+@export var falls_on_back := false
+@export_group("Ir más rápido")
+## La hoja que se usa desde esa velocidad, por ejemplo corriendo. Sin ninguna, usa siempre esta.
+@export var faster: WalkSheet
+## Metros por segundo.
+@export var faster_from := 2.5
+
+
+## La fila para mirar hacia ese lado del mundo. Sigue en la que está si la diferencia es poca.
+func row_toward(direction: Vector2, current: int) -> int:
+	if rows == 1:
+		return 0
+	# En el mundo, el frente es la diagonal (1, 1)
+	var turned := (PI / 4 - direction.angle()) / (PI / 4)
+	if absf(wrapf(turned - current, -4, 4)) * PI / 4 <= PI / 8 + SLACK:
+		return current
+	return posmod(roundi(turned), rows)
+
+
+## Si hay que espejar el dibujo. Yendo derecho hacia arriba o hacia abajo, queda como estaba.
+func is_mirrored_toward(direction: Vector2, current: bool) -> bool:
+	if rows != 1:
+		return false
+	var sideways := direction.normalized().x - direction.normalized().y
+	return current if absf(sideways) < 0.2 else sideways < 0
+
+
+## La hoja para esa velocidad. Sigue en la que está si la diferencia es poca.
+func gait_at(speed: float, current: WalkSheet) -> WalkSheet:
+	if faster == null or speed < faster_from * (SLOWER if current != self else 1.0):
+		return self
+	return faster.gait_at(speed, current)
+
+
+func stride_of(row: int) -> float:
+	return strides[mini(row, strides.size() - 1)]
+
+
+## La columna, según cuántas vueltas lleva dadas.
+func column_at(turns: float) -> int:
+	return 1 + posmod(floori(turns * STEPS), STEPS)

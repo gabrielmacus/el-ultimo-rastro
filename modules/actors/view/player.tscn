@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/actors/view/player_view.gd" id="1_1qp1c"]
+[ext_resource type="Script" path="res://modules/actors/view/player_sprite.gd" id="2_byddx"]
+[ext_resource type="Resource" path="res://modules/actors/view/explorer_sheet.tres" id="3_sheet"]
+
+[node name="Player" type="CharacterBody2D" unique_id=723990914]
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("1_1qp1c")
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=213885560]
+polygon = PackedVector2Array(9.6, 4.8, 5.1954823, 6.2715025, 0, 6.788225, -5.1954823, 6.2715025, -9.6, 4.8, -12.543005, 2.597742, -13.57645, 0, -12.543005, -2.5977411, -9.599999, -4.8000007, -5.1954823, -6.2715025, -9.536743e-07, -6.788225, 5.1954813, -6.271503, 9.6, -4.8, 12.543005, -2.59774, 13.57645, -1.1920929e-06, 12.543006, 2.5977416)
+
+[node name="Shape" type="Node2D" parent="." unique_id=2077679459]
+script = ExtResource("2_byddx")
+sheet = ExtResource("3_sheet")
+shadow_radius = 0.35
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1306010755]
+position = Vector2(0, -24)
+zoom = Vector2(1.6, 1.6)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0

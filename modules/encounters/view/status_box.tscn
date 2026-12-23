@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/encounters/view/status_box.gd" id="1_box"]
+
+[sub_resource type="StyleBoxFlat" id="Back"]
+bg_color = Color(0.06, 0.1, 0.08, 0.82)
+corner_radius_top_left = 14
+corner_radius_top_right = 4
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Empty"]
+bg_color = Color(0.2, 0.25, 0.22, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Full"]
+bg_color = Color(0.45, 0.8, 0.4, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="LabelSettings" id="Title"]
+font_size = 20
+
+[sub_resource type="LabelSettings" id="Small"]
+font_size = 17
+outline_size = 6
+outline_color = Color(0.06, 0.1, 0.08, 1)
+
+[sub_resource type="LabelSettings" id="Note"]
+font_size = 16
+
+[node name="StatusBox" type="Panel"]
+custom_minimum_size = Vector2(270, 84)
+offset_right = 270.0
+offset_bottom = 84.0
+theme_override_styles/panel = SubResource("Back")
+script = ExtResource("1_box")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 6.0
+offset_right = -16.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Title" type="Label" parent="Rows"]
+mouse_filter = 2
+layout_mode = 2
+label_settings = SubResource("Title")
+
+[node name="Bar" type="ProgressBar" parent="Rows"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Empty")
+theme_override_styles/fill = SubResource("Full")
+step = 0.01
+show_percentage = false
+
+[node name="Amount" type="Label" parent="Rows/Bar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+label_settings = SubResource("Small")
+
+[node name="Note" type="Label" parent="Rows"]
+layout_mode = 2
+label_settings = SubResource("Note")
+
+[node name="Statuses" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_constants/separation = -2

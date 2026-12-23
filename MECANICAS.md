@@ -1,0 +1,370 @@
+# Mecánicas
+
+Qué hace hoy cada mecánica de *El último rastro*, con qué reglas y cómo se amplía. Está escrito para que lo lea una IA que
+va a programar acá. Las reglas de código están en [AGENTS.md](AGENTS.md).
+
+**Cómo usar este archivo**
+
+- Los números son los de hoy y se van a ajustar. **El que vale es el del código o la ficha**, que se nombra en cada sección.
+- Casi todo lo nuevo es **contenido**: una ficha `.tres`, sin tocar código. Cada sección dice cuál.
+- Si cambiás una regla o sumás una mecánica, actualizá este archivo en la misma entrega.
+- Los textos, los animales, las cartas y las historias actuales son ejemplos para probar las mecánicas.
+
+## 1. De qué se trata
+
+Un explorador infectado por una planta avanza por la selva siguiendo sus raíces. La planta y todo lo infectado son un mismo
+ser. En la selva viven tribus que eran un solo pueblo y se dividieron por ella: unas la cuidan, otras la queman y otras se
+esconden.
+
+**La vuelta del juego:** llegar a una zona → elegir en el mapa qué juntar, a quién acercarse y qué evitar → resolver los
+encuentros con cartas u opciones → preparar cartas en el campamento → seguir las raíces hasta la raíz madre → zona nueva.
+
+### Decisiones de diseño que no se cambian sin preguntar
+
+1. **Es un juego de cartas y de rol, no de supervivencia.** El mapa es para elegir; lo importante se juega en los encuentros.
+2. **Las peleas son por turnos** y en su propia escena. No en tiempo real, ni en un recuadro.
+3. **Es para gente que no juega mucho.** Todo se tiene que entender mirando, sin tutorial.
+4. **El juego nunca recomienda qué carta usar.** La regla está escrita en la carta y el jugador saca la conclusión.
+5. **Las reglas son agnósticas.** Miran datos ("si es de otro bando", "si va a golpear"), nunca nombres ("si es un jaguar").
+   Animales y personas usan las mismas.
+6. **Del enemigo se ve el gesto y la vida.** No se explica cuánto daño va a hacer (solo en el detalle, al pasar el mouse).
+7. **La sorpresa es parte de la gracia.** Lo incierto dice "Puede salir bien o mal". En las historias no se anticipa lo que se gana.
+8. **La confianza de las tribus no muestra un número.** Se dice con palabras y se nota en cómo te tratan.
+9. **Las consecuencias tienen que tener sentido.** Una tribu solo reacciona a lo que alguno de los suyos vio.
+10. **Antes de inventar una mecánica, mirar cómo la resuelven otros juegos.** Cada sección dice cuál se tomó de modelo.
+
+## 2. Mapa y movimiento
+
+*Módulos `world`, `actors`.*
+
+- Mapa isométrico de 60 × 60 m, distinto según una semilla (`Map Seed` en `Main`). Tiene río, sendero, árboles y cosas.
+- Se camina con WASD. Lo que choca se rodea: `WorldModule.find_way` da el próximo punto y `trace_way` el camino entero.
+- Cada mapa nuevo publica `MapGeneratedEvent`, y **cada módulo limpia lo suyo** al escucharlo.
+- Los lugares únicos son un `ThingKind` con `Amount`.
+- El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
+
+**Ampliar:** otra cosa del mapa es una ficha `ThingKind` y su escena, sumadas a `Things` en `map.tscn`.
+
+## 3. Recursos
+
+*Módulo `gathering`.*
+
+- Se mantiene E cerca de algo. Cuesta energía y empuja el reloj, según su `ResourceSourceType`. Soltar cancela y no cuesta nada.
+- Ejemplos: un árbol da 2 de madera por 15 de energía y 1 h 30; una hierba, 1 por 2 de energía y 10 min.
+- De noche, juntar cuesta el doble de energía.
+- Hay un solo inventario. Cada recurso puede tener un tope (`Max Carried`).
+
+**Ampliar:** `ResourceType` (qué es) y `ResourceSourceType` (de dónde sale y cuánto cuesta).
+
+## 4. Energía y tiempo
+
+*Módulos `energy`, `day`.*
+
+- La energía va de 0 a 100. Se recupera durmiendo, descansando o comiendo (fruta +10, carne +25, agua +5).
+- El día empieza a las 6:00 y corre solo mientras se está en el mapa: 14 minutos reales por día (`Real Minutes Per Day` en
+  `Daylight`). Se frena en el campamento, la pelea, los lugares y la mochila.
+- Además, cada trabajo lo empuja lo que dice su ficha.
+- Atardece a las 18:00 y es de noche desde las 20:00: se ve poco y algunos animales ven más lejos.
+
+**Para sumar algo que lleve tiempo:** poné los minutos en su evento y que `day` lo escuche. No adelantes el reloj desde otro módulo.
+
+## 5. Campamento
+
+*Módulo `camp`.*
+
+- C (mantener) lo arma en un lugar despejado. Lleva 1 h 30. Hay uno solo: queda donde se armó y volver a entrar es gratis.
+- Fogata: 2 de madera, dura hasta el amanecer. Sin madera se arma igual, sin fuego. El fuego aleja a los animales, no a la gente.
+- Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, y también cura. Descansar 1 h: 10 o 5 de energía.
+- Ahí se fabrican cartas (`RecipeType`) y se arreglan las que tienen `Repair Cost`.
+
+**Ampliar:** los números en `camp.tres`; las recetas, en `Recipes` de `camp.tscn`.
+
+## 6. Cartas
+
+*Módulo `cards`.*
+
+- **El mazo es el personaje.** Arma, cura y defensa son la misma clase, `CardType`; no importa si se fabricó, se ganó o se regaló.
+- Cada carta tiene `Uses` (0 = no se gasta). Al terminarse se pierde, salvo que se pueda arreglar: entonces pega la mitad.
+- `Copies`: un objeto puede dar varias cartas que comparten el desgaste. El machete da 3, con 12 usos, y se afila con 1 piedra.
+- **Contra un gesto:** `Counters` nombra un gesto (golpear, saltar, rodear, rugir). Si el enemigo está por hacerlo, la carta
+  hace el doble de daño, suma `Counter Damage` y le saca `Counter Prevents` % al golpe. Con 100, el enemigo pierde la jugada.
+- El texto se escribe solo desde los datos (`CardText`). **No escribas reglas a mano en una carta.**
+
+**Ampliar:** una ficha `CardType`. Un efecto nuevo es un dato en `CardType`, aplicado en `PlayCardHandler` y escrito en `CardText`.
+**Cuidado:** una carta que no aporta en su turno empeora el mazo. Simulá la pelea con y sin ella.
+
+## 7. La pelea
+
+*Módulo `encounters`. Modelos: Slay the Spire, SteamWorld Quest, Midnight Suns; y para varios bandos, Into the Breach.*
+
+**Turno:**
+
+1. Cada enemigo elige una jugada (`AnimalMove`) distinta de la anterior y muestra su gesto.
+2. El explorador tiene 4 cartas en la mano y juega 2, más una por cada enemigo extra. Puede cambiar 1 carta por turno.
+3. Lo que no se juega queda en la mano; al empezar el turno solo se repone lo que falta.
+4. Los enemigos actúan. Lo que se frena (`Block`) se reparte entre los golpes y dura ese turno.
+
+**Contra varios:** entran hasta 3. Las cartas que lastiman piden contra quién; las de defensa valen contra todos los que van
+contra el explorador.
+
+**De distinto bando (pelea de a 3):**
+
+- En cada turno, cada uno elige al azar a quién ataca: el explorador o alguien de otro bando. Se ve debajo de su vida.
+- Un estado con `Turns Away` (asustado) manda al enemigo contra otro, si hay. Si no hay, pierde la jugada.
+- Si tumban al que alguien iba a atacar, ese pierde la jugada.
+- Lo que deja el que cae es del explorador, lo haya tumbado quien lo haya tumbado.
+
+**Con un compañero** (`EncounterData.ally`). *Modelos: invitados de Final Fantasy, Osty de Slay the Spire 2, aliados de Griftlands.*
+
+- Entra solo: el más cercano que confíe en el explorador, a menos de 7 m, si ninguno de los enemigos es de su bando y no les
+  escapa (`Company.ally_against`). Uno a la vez. Vale para gente o animales: usa la misma ficha que cuando está en contra.
+- Actúa por su cuenta, antes que los enemigos, y se ve su gesto. El explorador no lo maneja.
+- Los enemigos eligen al azar entre él y el explorador, y se ve contra quién van. Asustar a uno lo manda contra el compañero.
+- Las cartas que cuidan (frenar, curar) preguntan para quién son. Lo que frenan vale solo para ese.
+- Si cae (`AllyFellEvent`) muere, y no deja nada. Si el explorador huye o pierde, él sigue peleando en el mapa.
+- Su tribu lo recuerda (`Deed`): ganar juntos +1, que caiga y ganar igual +1, huir y dejarlo solo -2. Si ya lo estaban
+  atacando cuando entró el explorador, ganar vale +2 (`SAVED`) en lugar de +1.
+
+**Finales** (`EncounterEndedEvent`):
+
+| Final | Qué pasa |
+|---|---|
+| Ganar | Lo que deja cada uno (`Loot`) y elegir 1 de 3 cartas, o ninguna (`Rewards`) |
+| Huir | Te alcanza solo el más fuerte de los que iban contra vos, y pasa 1 h. Si quedan dos bandos, siguen peleando en el mapa hasta que uno cae |
+| Perder | Despertás a la mañana siguiente en el campamento, sin la mitad de los recursos. No termina la partida |
+
+**Estados** (`StatusType`): valen igual para los dos lados.
+
+| Estado | Efecto |
+|---|---|
+| Envenenado | Pierde N de vida por turno, y no se va solo |
+| Débil | Pega la mitad |
+| Atrapado | No puede pegar |
+| Asustado | Una acción menos; un enemigo no ataca, o ataca a otro |
+| Al acecho | Su próximo golpe suma N |
+
+Un golpe frenado entero no deja su estado.
+
+**La pantalla** (`battle_view.gd`): las reglas resuelven todo de una vez y publican eventos; la vista los pone en fila y los
+anima de a uno. Todo `await` tiene que terminar siempre, o la pelea se traba: no esperes nada entre crear un `Tween` y su `finished`.
+
+**Medido** con el mazo inicial y leyendo las cartas: jaguar 91 % de victorias, jaguar + aldeano 91 %, dos aldeanos 95 %,
+jaguar + puma 34 %, tres aldeanos 49 %. Jugando al azar, contra el jaguar, 29 %. Con un cuidador al lado: jaguar 100 %
+(al azar 90 %), jaguar + puma 85 %; pero si no se lo cuida, muere en el 43 % de las victorias contra el jaguar y en el 74 %
+contra los dos. Sin jugar cartas, el compañero no gana solo. Es difícil a propósito: invita a prepararse.
+
+## 8. Quienes andan por el mapa
+
+*Módulo `animals`. Modelo: Don't Starve.*
+
+Animales y gente de las tribus usan **la misma regla**, `GuideAnimalHandler`. Cada uno mira a quién tiene cerca y actúa según
+lo que ese otro le provoca (`Feeling`):
+
+| Lo que provoca | Qué hace | Cuándo |
+|---|---|---|
+| `ATTACKS` | Persigue | Carácter `HUNTS`, o el otro es de un bando enemigo |
+| `GUARDS` | Avisa, y ataca si se acercan a menos de `Space` | Carácter `DEFENDS` |
+| `AVOIDS` | Escapa | Carácter `FLEES` |
+| `GREETS` | Se acerca a saludar | Gente que confía en el explorador |
+| `IGNORES` | Sigue de largo | Mismo bando, o gente que duda del explorador |
+
+- El bando es `Side` y los enemigos son `Enemies`, en la ficha. Los del mismo bando no se pelean.
+- Hoy: jaguar persigue; puma, cuidadores y quemadores se defienden; ocelote y escondidos escapan. Cuidadores y quemadores son enemigos.
+- **Pelea entre ellos** (`Clash`): al tocarse pelean 5 s. Gana al azar, con más chance el de más vida, y queda con la
+  mitad. El otro cae: el cuerpo se ve un rato y deja algo para juntar. A la mañana aparece otro. Pasa solo a menos de 13 m del explorador, y después hay 4 h del juego sin otra.
+
+**Acción y consecuencia.** Nadie actúa solo: `Company` decide a quién ayuda cada uno y si le conviene pelear.
+
+| Pasa esto | Consecuencia |
+|---|---|
+| A uno lo están peleando | Los suyos a menos de 9 m van a ayudarlo (`Walks Together`), salvo los que escapan de todos |
+| Algo persigue al explorador | El que confía en él y está a menos de 9 m se cruza y lo pelea. Si igual lo alcanza, entra a la pelea de su lado |
+| El otro lado suma más de 1,5 veces su aguante | No se le planta. Si ya estaba peleando, abandona y escapa |
+| Cae el que ayudaban | El que ganó sigue contra los demás |
+| Un animal gana (`Eats Prey`) | Se queda comiendo 45 min del juego y después no busca al explorador por un rato, salvo que lo toque |
+| El explorador pelea con uno de una tribu | Entran los suyos que estén a menos de 7 m, hasta 3 en total |
+| El explorador levanta lo que dejó uno de una tribu | Si alguno de ellos lo ve, es un robo (`LOOTED`) |
+
+Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le importa y qué hace. No esperes a que te lo pidan.
+
+- **Contacto con el explorador** a menos de 1 m: `ExplorerCaughtEvent`. Entran también los hostiles que ya peleaban o
+  perseguían a menos de 7 m, hasta 3. Un amistoso cercano entra del lado del explorador; si lo estaban
+  atacando, además se lo cuenta como salvado (`saved`).
+- Después de una pelea, los que quedan en pie se alejan y por un rato ignoran al explorador, salvo que los toque.
+- El fuego aleja a quien tenga `Fears Fire`.
+
+**Ampliar:** otro animal es una ficha `AnimalType` con sus jugadas y dos escenas (mapa y pelea). Ver la tabla de AGENTS.md.
+
+## 9. La infección
+
+*Módulo `infection`. Modelo: los tratos de Slay the Spire y The Binding of Isaac.*
+
+- La primera vez que el explorador está por perder (mitad de la vida, o un turno que lo puede tumbar), la planta le habla.
+- Desde ahí puede **escucharla** en una pelea: crece una raíz, pierde 2 de vida máxima y recibe la carta Raíces (2 usos).
+  Hasta 5 veces. Las raíces se ven en el cuerpo.
+- La **flor de luna** saca una raíz y su carta, y devuelve los 2 de vida.
+- Tener raíces cambia la primera impresión de las tribus.
+
+## 10. Lugares
+
+*Módulo `places`. Modelo: Curious Expedition.*
+
+- Con E se entra a un lugar cercano (3 m). Se ve una escena con un texto y hasta 3 opciones.
+- **`PlaceType`**: texto, opciones, intercambios y, si es alguien con nombre, `Person`.
+- **`PlaceOption`**: lo que cuesta (`Resources`, `Energy`, `Minutes`), si pide que la tribu no te quiera lejos
+  (`Needs Welcome`) y si anticipa lo que se gana (`Tells Gains`).
+- **`PlaceOutcome`**: lo que pasa. Con más de uno, sale uno al azar según `Weight` y la opción dice "Puede salir bien o mal".
+  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), una emboscada (`Ambush`), el paso a otra zona
+  (`Opens Way`) o el paso siguiente de una historia (`Next Step`).
+- Se elige **una sola vez**. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
+- `places` no aplica nada: publica `OptionChosenEvent` y **cada módulo aplica lo suyo**.
+
+**Ampliar:** una ficha `PlaceType`. Un efecto nuevo es un dato en `PlaceOutcome`, un módulo que lo aplique al escuchar
+`OptionChosenEvent`, y su texto en `PlaceText`.
+**Límite:** `Ambush` acepta solo animales que estén en `Animals` de `animals.tscn`. Con gente de una tribu, falla.
+
+## 11. Tribus
+
+*Módulo `tribes`.*
+
+| Tribu | Vínculo con la planta (`Bond`) | Sin raíces | Con raíces |
+|---|---|---|---|
+| Los Cuidadores | `TENDS` | Te quieren lejos | Confían |
+| Los Quemadores | `BURNS` | Confían | Te quieren lejos |
+| Los Escondidos | `HIDES` | Dudan | Dudan |
+
+- Hay dos por zona: una dueña, con aldea y 3 personas, y otra de paso, con 2. Cada mañana se repone la gente que falta.
+- La dueña nunca se repite en la zona siguiente. En la primera zona no es una que reciba mal.
+- Los de la aldea no se alejan de ella, y los de la misma tribu caminan juntos.
+- A quien no sea hostil se le puede hablar una vez. Cada tribu tiene su encuentro (`Meeting`, un `PlaceType`).
+
+## 12. Confianza (karma)
+
+*Módulo `tribes`.*
+
+Opinión = primera impresión (+2, 0 o -2, por las raíces) + confianza (de -4 a +4, por lo que hizo el explorador).
+
+| Opinión | Trato (`Attitude`) | Efecto |
+|---|---|---|
+| 2 o más | Confían | Se acercan a saludar, hablan e intercambian |
+| de -1 a 1 | Dudan | Dejan pasar y se les puede hablar |
+| -2 o menos | Te quieren lejos | Avisan, atacan, no intercambian ni curan |
+
+| Lo que pasó (`Deed`) | Confianza |
+|---|---|
+| Intercambiar con ellos | +1 |
+| Vencer a quien peleaba con uno de los suyos | +2 |
+| Vencer a uno de sus enemigos | +1 |
+| Vencer a uno de los suyos | -1 |
+| Elegir algo en un lugar | Lo que diga `Trust` (compartir comida +2, robar y que te vean -3) |
+
+- **Solo cuenta lo que vieron.** Vencer a alguien cuenta si hay uno de esa tribu, en pie, a menos de 13 m. Robar sin que nadie se
+  despierte no cambia nada. Al escribir una opción, poné `Trust` solo si la tribu se entera, y que el texto lo diga.
+- La confianza va con el explorador de zona en zona. Es de la tribu entera, no de cada persona.
+- Se ve en un aviso al volver al mapa, con el motivo (`NewsNotice`), y en la pestaña "Tribus" de la mochila.
+
+**Ampliar:** un `Deed` nuevo se avisa en `RememberDeedHandler` y se escribe en `OpinionText`.
+
+## 13. Idioma e intercambios
+
+*Módulo `language`. Modelo: Chants of Sennaar.*
+
+- Todas las tribus hablan el mismo idioma. Hay 10 palabras, una por recurso, con su símbolo y un gesto de pista.
+- En "Intercambiar" hay 3 ofertas escritas en símbolos. Se elige una y se muestra lo que uno cree que piden. Acertar enseña
+  las palabras; errar gasta paciencia (3).
+- Las mejores ofertas piden saber cierta cantidad de palabras (`Words Needed`). Siempre hay una que no pide ninguna.
+- También se aprende de los dibujos de la ruina y pidiéndole a alguien que enseñe.
+- La pestaña "Cuaderno" traduce sola el texto de la ruina a medida que se aprende.
+
+**Ampliar:** `WordType` para una palabra, `TradeType` para un intercambio.
+
+## 14. Historias (misiones secundarias)
+
+*Módulo `stories`. Modelos: King of Dragon Pass, Reigns.*
+
+Gente con nombre que pide algo, y se acuerda de lo que elegiste zonas después. **No es una lista de encargos:** lo que importa
+es la decisión y su consecuencia.
+
+**Cómo funciona:**
+
+- Una historia (`StoryType`) es una lista de pasos (`StoryStep`). Empieza por el primero.
+- Cada paso es un encuentro: una persona espera al costado del camino a la raíz madre, con su nombre y un "!".
+- La escena del paso es un `PlaceType` común con `Person`. Todo lo de la sección 10 sirve: pedir recursos, dar cartas,
+  cambiar la confianza de su tribu, emboscar.
+- Cada `PlaceOutcome` dice en `Next Step` a qué paso va. Así se arman las ramas.
+- `Zones Later` dice cuántas zonas después aparece ese paso. Con 0, en el mismo mapa, más adelante.
+- **Un paso sin `Scene` es un final:** solo queda su nota. Un `Next Step` vacío termina la historia sin nota.
+- Si el explorador pasa de largo, la persona lo espera en la zona siguiente, salvo que su paso tenga plazo
+  (`Waits Zones`): ahí la historia sigue sola por `If Late`.
+- `Note` es lo que el explorador anota al llegar al paso, en primera persona: qué pasó y a quién busca. Es la única guía del
+  jugador, así que tiene que decir qué sigue. Se lee en la pestaña "Historias" de la mochila.
+
+**Sumar una historia (sin código):**
+
+1. Si hace falta, una ficha `PersonType` por persona en `modules/stories/definitions/people/`: nombre y tribu.
+2. Una ficha `StoryType` en `modules/stories/definitions/`. Usá `yaras_brother.tres` como plantilla: los pasos, sus escenas,
+   opciones y resultados van adentro como subrecursos.
+3. En cada opción, `Tells Gains` en falso: se ve lo que se entrega, no lo que se gana.
+   Para que un paso no espere siempre: `Waits Zones` (cuántas zonas espera desde que aparece) e `If Late` (a qué paso va si se
+   vence). Al explorador no se le avisa antes.
+4. Sumarla a `Stories` en `stories.tscn`.
+5. Correr las pruebas: `test_stories.gd` controla que cada `Next Step` exista, que todos los pasos se alcancen y que tengan
+   nota y persona.
+
+**Mapa del ejemplo, "El hermano de Yara":**
+
+```
+start (Yara) ── prometer ──> brother (Tupa, 1 zona después)
+             ├─ pedir algo ──> brother_paid (la misma escena de Tupa)
+             └─ negarse ──> refused (final)
+brother ── escucharlo / dejarlo en paz ──> return (Yara, 1 zona después)
+        └─ obligarlo ──> forced (Yara, 1 zona después) ──> end_sorry | end_proud
+brother, si pasan 2 zonas ──> claim (Yara) ──> end_admitted | otra vez brother | mentir
+brother_paid, si pasan 2 zonas ──> claim_paid (Yara) ──> end_admitted | devolver las hierbas: end_returned | mentir
+mentir, al azar ──> end_unsaid | end_caught
+return ── la verdad ──> end_truth
+       ├─ no lo encontré ──> end_unsaid
+       └─ decir que murió ──> lie (Yara, 1 zona después) ──> end_lie_told | end_lie
+```
+
+**Límites de hoy:** un paso no puede depender de otra historia, de la confianza ni de ganar una pelea.
+La ropa sale de la tribu: no hay un dibujo propio por persona.
+
+## 15. El viaje
+
+*Módulo `journey`.*
+
+- Unas raíces por el piso llevan siempre a la raíz madre. Entrar cuesta 1 h, muestra un recuerdo de la planta y abre otra zona.
+- **No se vuelve atrás.** El explorador conserva lo que lleva, su mazo, sus raíces, la confianza, las palabras y las historias.
+  El campamento queda atrás.
+- Los recuerdos (`MemoryType`) salen en orden; después se repite el último. Todavía no hay una última zona.
+
+## 16. Mochila
+
+*Módulo `backpack`.* Se abre con I y frena el juego. Pestañas: Cosas (usar comida, remedios y la flor), Cartas, Cuaderno,
+Tribus e Historias.
+
+**Ampliar:** otra pestaña es una escena sumada a `Tabs` en `backpack.tscn`; el nombre del nodo es el título.
+
+## 17. Cómo se conectan
+
+Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica su parte.
+
+| Evento | Quiénes reaccionan |
+|---|---|
+| `MapGeneratedEvent` | Todos los que tienen algo en el mapa |
+| `ExplorerCaughtEvent` | `encounters` empieza la pelea; `tribes` recuerda a quién se salvó |
+| `AllyFellEvent` | `animals` lo saca del mapa; `tribes` lo recuerda si el explorador gana |
+| `AnimalFellEvent` | `gathering` suma lo que deja; `animals` lo saca del mapa; `tribes` cambia la confianza |
+| `EncounterEndedEvent` | `encounters` ofrece cartas; `animals` los aleja; `gathering`, `day` y `camp` aplican la derrota o la huida |
+| `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `language`, `tribes` y `stories` aplican lo suyo |
+| `PlaceLeftEvent` | `animals` larga la emboscada; `journey` pasa de zona |
+| `ItemUsedEvent` | `gathering`, `energy`, `health` e `infection` aplican lo que da |
+
+El orden de `register()` en `main.gd` importa: un módulo va después de los que consulta, y los eventos llegan en ese orden.
+
+## 18. Lo que falta
+
+- **Sin definir en el mapa:** la gente de las historias está quieta en su lugar; nadie la ataca ni la cuida.
+- **Sin definir:** guardar la partida, una última zona y un final, si se juega en grupo, y un comienzo que cuente quién es el explorador.
+- **Descartado:** pelear en tiempo real, resaltar la carta que conviene, y mostrar por adelantado la jugada del enemigo a cambio de vida.

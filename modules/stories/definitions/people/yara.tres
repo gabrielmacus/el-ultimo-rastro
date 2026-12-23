@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PersonType" format=3]
+
+[ext_resource type="Script" path="res://modules/tribes/models/person_type.gd" id="1_type"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/tender.tres" id="2_tribe"]
+
+[resource]
+script = ExtResource("1_type")
+display_name = "Yara"
+tribe = ExtResource("2_tribe")

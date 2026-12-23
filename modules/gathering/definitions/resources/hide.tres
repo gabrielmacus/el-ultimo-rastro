@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"hide"
+display_name = "Cuero"
+family = &"hide"
+description = "Lo dejan los animales vencidos. Es para fabricar escudos."
+color = Color(0.62, 0.44, 0.28, 1)

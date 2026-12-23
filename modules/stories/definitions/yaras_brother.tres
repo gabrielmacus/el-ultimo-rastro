@@ -1,0 +1,406 @@
+[gd_resource type="Resource" script_class="StoryType" format=3]
+
+[ext_resource type="Script" path="res://modules/stories/models/story_type.gd" id="story"]
+[ext_resource type="Script" path="res://modules/stories/models/story_step.gd" id="step"]
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="place"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="option"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="resource"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="card"]
+[ext_resource type="Resource" path="res://modules/stories/definitions/people/yara.tres" id="person_yara"]
+[ext_resource type="Resource" path="res://modules/stories/definitions/people/tupa.tres" id="person_tupa"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/healing_herb.tres" id="healing_herb"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="fruit"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/torch.tres" id="torch"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/net.tres" id="net"]
+
+[sub_resource type="Resource" id="start_0_outcome"]
+script = ExtResource("outcome")
+text = "Te ata en la muñeca una pulsera de semillas. «Tupa la va a conocer.»"
+next_step = &"brother"
+
+[sub_resource type="Resource" id="start_0_option"]
+script = ExtResource("option")
+text = "Prometerle que lo vas a buscar"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("start_0_outcome")])
+
+[sub_resource type="Resource" id="start_1_outcome"]
+script = ExtResource("outcome")
+text = "Duda. Después vacía su bolsa en tus manos, sin mirarte. La pulsera de su hermano te la deja igual."
+resources = Dictionary[ExtResource("resource"), int]({
+ExtResource("healing_herb"): 3
+})
+next_step = &"brother_paid"
+
+[sub_resource type="Resource" id="start_1_option"]
+script = ExtResource("option")
+text = "Pedirle algo a cambio"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("start_1_outcome")])
+
+[sub_resource type="Resource" id="start_2_outcome"]
+script = ExtResource("outcome")
+text = "Asiente, como si ya lo supiera. Cuando te das vuelta, la escuchás llorar."
+next_step = &"refused"
+
+[sub_resource type="Resource" id="start_2_option"]
+script = ExtResource("option")
+text = "Decirle que no podés"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("start_2_outcome")])
+
+[sub_resource type="Resource" id="start_scene"]
+script = ExtResource("place")
+id = &"yaras_brother_start"
+display_name = "Yara"
+text = "Sale de atrás de un árbol con las manos vacías. «No grites. Los míos no saben que hablo con vos.» Aprendió tu idioma de otra expedición, y le cuesta. «Mi hermano se fue con los que queman. ¿Lo buscás por mí?»"
+options = Array[ExtResource("option")]([SubResource("start_0_option"), SubResource("start_1_option"), SubResource("start_2_option")])
+person = ExtResource("person_yara")
+
+[sub_resource type="Resource" id="start"]
+script = ExtResource("step")
+id = &"start"
+scene = SubResource("start_scene")
+
+[sub_resource type="Resource" id="brother_0_outcome"]
+script = ExtResource("outcome")
+text = "Las raíces ya le llegaban al cuello, y fue ella la que se lo pidió. Nunca se animó a contarlo. «Decile lo que quieras.»"
+next_step = &"return"
+
+[sub_resource type="Resource" id="brother_0_option"]
+script = ExtResource("option")
+text = "Escucharlo hasta el final"
+minutes = 60
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("brother_0_outcome")])
+
+[sub_resource type="Resource" id="brother_1_outcome"]
+script = ExtResource("outcome")
+text = "Forcejean. Te corta el brazo, pero al final baja la cabeza y se va caminando, solo, por donde viniste. Los suyos lo vieron todo."
+health = -5
+trust = -2
+next_step = &"forced"
+
+[sub_resource type="Resource" id="brother_1_option"]
+script = ExtResource("option")
+text = "Obligarlo a volver"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("brother_1_outcome")])
+
+[sub_resource type="Resource" id="brother_2_outcome"]
+script = ExtResource("outcome")
+text = "Te agarra las manos un momento. Después te da su antorcha y se pierde en el humo."
+cards = Array[ExtResource("card")]([ExtResource("torch")])
+next_step = &"return"
+
+[sub_resource type="Resource" id="brother_2_option"]
+script = ExtResource("option")
+text = "Dejarlo en paz"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("brother_2_outcome")])
+
+[sub_resource type="Resource" id="brother_scene"]
+script = ExtResource("place")
+id = &"yaras_brother_brother"
+display_name = "Tupa"
+text = "Tiene la cara pintada de ceniza. Ve la pulsera y se le va el enojo. «¿Te mandó Yara? No puedo volver. El fuego que mató a nuestra madre lo prendí yo.»"
+options = Array[ExtResource("option")]([SubResource("brother_0_option"), SubResource("brother_1_option"), SubResource("brother_2_option")])
+person = ExtResource("person_tupa")
+
+[sub_resource type="Resource" id="brother"]
+script = ExtResource("step")
+id = &"brother"
+note = "Yara busca a su hermano Tupa, que se fue con los Quemadores. Me dio una pulsera para que él la reconozca. Las raíces siguen: capaz lo cruzo más adelante."
+scene = SubResource("brother_scene")
+zones_later = 1
+waits_zones = 2
+if_late = &"claim"
+
+[sub_resource type="Resource" id="brother_paid"]
+script = ExtResource("step")
+id = &"brother_paid"
+note = "Yara busca a su hermano Tupa, que se fue con los Quemadores. Me dio una pulsera para que él la reconozca, y todas sus hierbas. Las raíces siguen: capaz lo cruzo más adelante."
+scene = SubResource("brother_scene")
+zones_later = 1
+waits_zones = 2
+if_late = &"claim_paid"
+
+[sub_resource type="Resource" id="return_0_outcome"]
+script = ExtResource("outcome")
+text = "Se queda callada un rato largo. «Entonces sé por qué no vuelve.» Te abraza fuerte. Huele a tierra mojada. Esa noche les cuenta a los suyos quién sos."
+cards = Array[ExtResource("card")]([ExtResource("net")])
+trust = 2
+next_step = &"end_truth"
+
+[sub_resource type="Resource" id="return_0_option"]
+script = ExtResource("option")
+text = "Contarle toda la verdad"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("return_0_outcome")])
+
+[sub_resource type="Resource" id="return_1_outcome"]
+script = ExtResource("outcome")
+text = "Cierra los ojos y te agradece que se lo digas de frente. Te llena la bolsa para el viaje."
+resources = Dictionary[ExtResource("resource"), int]({
+ExtResource("healing_herb"): 3,
+ExtResource("fruit"): 2
+})
+next_step = &"lie"
+
+[sub_resource type="Resource" id="return_1_option"]
+script = ExtResource("option")
+text = "Decirle que murió"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("return_1_outcome")])
+
+[sub_resource type="Resource" id="return_2_outcome"]
+script = ExtResource("outcome")
+text = "«Seguí buscando», te pide. Vos sabés que no lo vas a hacer."
+next_step = &"end_unsaid"
+
+[sub_resource type="Resource" id="return_2_option"]
+script = ExtResource("option")
+text = "Decirle que no lo encontraste"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("return_2_outcome")])
+
+[sub_resource type="Resource" id="return_scene"]
+script = ExtResource("place")
+id = &"yaras_brother_return"
+display_name = "Yara"
+text = "Te espera sobre una raíz. No pregunta nada: te mira la muñeca, buscando la pulsera."
+options = Array[ExtResource("option")]([SubResource("return_0_option"), SubResource("return_1_option"), SubResource("return_2_option")])
+person = ExtResource("person_yara")
+
+[sub_resource type="Resource" id="return"]
+script = ExtResource("step")
+id = &"return"
+note = "Encontré a Tupa. Está vivo, pero no va a volver: el fuego que mató a su madre lo prendió él. Tengo que ver qué le digo a Yara."
+scene = SubResource("return_scene")
+zones_later = 1
+
+[sub_resource type="Resource" id="forced_0_outcome"]
+script = ExtResource("outcome")
+text = "No te contesta. Pero se sienta al lado tuyo, y miran el agua hasta que se hace tarde."
+next_step = &"end_sorry"
+
+[sub_resource type="Resource" id="forced_0_option"]
+script = ExtResource("option")
+text = "Pedirle perdón"
+minutes = 60
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("forced_0_outcome")])
+
+[sub_resource type="Resource" id="forced_1_outcome"]
+script = ExtResource("outcome")
+text = "«Sí», dice. «Cumpliste.» Escupe al piso y se va a contárselo a los suyos."
+trust = -2
+next_step = &"end_proud"
+
+[sub_resource type="Resource" id="forced_1_option"]
+script = ExtResource("option")
+text = "Decirle que cumpliste"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("forced_1_outcome")])
+
+[sub_resource type="Resource" id="forced_scene"]
+script = ExtResource("place")
+id = &"yaras_brother_forced"
+display_name = "Yara"
+text = "Te espera de brazos cruzados. «Volvió. No habló, no comió. Anoche se fue otra vez, y no sé a dónde. ¿Qué le hiciste?»"
+options = Array[ExtResource("option")]([SubResource("forced_0_option"), SubResource("forced_1_option")])
+person = ExtResource("person_yara")
+
+[sub_resource type="Resource" id="forced"]
+script = ExtResource("step")
+id = &"forced"
+note = "Obligué a Tupa a volver con su hermana. Se fue sin decir una palabra. Ojalá haya hecho bien."
+scene = SubResource("forced_scene")
+zones_later = 1
+
+[sub_resource type="Resource" id="lie_0_outcome"]
+script = ExtResource("outcome")
+text = "Te escucha hasta el final. «Eso me lo tenía que decir él. O vos.» Se va, pero sin correr."
+next_step = &"end_lie_told"
+
+[sub_resource type="Resource" id="lie_0_option"]
+script = ExtResource("option")
+text = "Explicarle por qué mentiste"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("lie_0_outcome")])
+
+[sub_resource type="Resource" id="lie_1_outcome"]
+script = ExtResource("outcome")
+text = "Te saca la pulsera de un tirón. Las semillas quedan en el barro. A la noche, todos los suyos lo saben."
+trust = -3
+next_step = &"end_lie"
+
+[sub_resource type="Resource" id="lie_1_option"]
+script = ExtResource("option")
+text = "No decirle nada"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("lie_1_outcome")])
+
+[sub_resource type="Resource" id="lie_scene"]
+script = ExtResource("place")
+id = &"yaras_brother_lie"
+display_name = "Yara"
+text = "«Lo vi», te dice. «En el humo, del otro lado del agua. Está vivo.» Y espera a ver qué le contestás."
+options = Array[ExtResource("option")]([SubResource("lie_0_option"), SubResource("lie_1_option")])
+person = ExtResource("person_yara")
+
+[sub_resource type="Resource" id="lie"]
+script = ExtResource("step")
+id = &"lie"
+note = "Le dije a Yara que su hermano murió. Me agradeció. Todavía me pesa."
+scene = SubResource("lie_scene")
+zones_later = 1
+
+[sub_resource type="Resource" id="refused"]
+script = ExtResource("step")
+id = &"refused"
+note = "Una chica me pidió que buscara a su hermano, y le dije que no. No sé ni cómo se llama."
+
+[sub_resource type="Resource" id="end_truth"]
+script = ExtResource("step")
+id = &"end_truth"
+note = "Yara sabe todo. Dice que algún día va a ir a buscarlo ella."
+
+[sub_resource type="Resource" id="end_unsaid"]
+script = ExtResource("step")
+id = &"end_unsaid"
+note = "Yara todavía cree que estoy buscando a su hermano."
+
+[sub_resource type="Resource" id="end_sorry"]
+script = ExtResource("step")
+id = &"end_sorry"
+note = "Tupa se volvió a ir. Yara me perdonó, creo."
+
+[sub_resource type="Resource" id="end_proud"]
+script = ExtResource("step")
+id = &"end_proud"
+note = "Hice lo que Yara me pidió. No fue lo que ella quería."
+
+[sub_resource type="Resource" id="end_lie_told"]
+script = ExtResource("step")
+id = &"end_lie_told"
+note = "Yara sabe que le mentí, y por qué. No sé si alcanza."
+
+[sub_resource type="Resource" id="end_lie"]
+script = ExtResource("step")
+id = &"end_lie"
+note = "Yara sabe que le mentí. No la volví a ver."
+
+[sub_resource type="Resource" id="claim_lie_ok"]
+script = ExtResource("outcome")
+text = "«Gracias por buscarlo», dice, y te aprieta la mano. No podés mirarla a la cara."
+next_step = &"end_unsaid"
+
+[sub_resource type="Resource" id="claim_lie_bad"]
+script = ExtResource("outcome")
+text = "«Los míos te siguieron», dice despacio. «No le preguntaste a nadie.» Atrás de ella, entre las hojas, hay otros escuchando."
+trust = -3
+next_step = &"end_caught"
+
+[sub_resource type="Resource" id="claim_lie"]
+script = ExtResource("option")
+text = "Decirle que lo buscaste por todos lados"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("claim_lie_ok"), SubResource("claim_lie_bad")])
+
+[sub_resource type="Resource" id="claim_0_outcome"]
+script = ExtResource("outcome")
+text = "Tarda en contestar. «Al menos no me mentiste.» Te saca la pulsera, con cuidado, y se la pone ella."
+next_step = &"end_admitted"
+
+[sub_resource type="Resource" id="claim_0_option"]
+script = ExtResource("option")
+text = "Admitir que no lo buscaste"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("claim_0_outcome")])
+
+[sub_resource type="Resource" id="claim_1_outcome"]
+script = ExtResource("outcome")
+text = "Te mira un rato largo. «Una más», dice. «Pero esta vez acordate de su nombre. Tupa.»"
+next_step = &"brother"
+
+[sub_resource type="Resource" id="claim_1_option"]
+script = ExtResource("option")
+text = "Pedirle otra oportunidad"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("claim_1_outcome")])
+
+[sub_resource type="Resource" id="claim_scene"]
+script = ExtResource("place")
+id = &"yaras_brother_claim"
+display_name = "Yara"
+text = "Te estaba esperando. Está más flaca. «Pasaron muchas lunas. ¿Lo encontraste?»"
+options = Array[ExtResource("option")]([SubResource("claim_0_option"), SubResource("claim_1_option"), SubResource("claim_lie")])
+person = ExtResource("person_yara")
+
+[sub_resource type="Resource" id="claim"]
+script = ExtResource("step")
+id = &"claim"
+note = "Nunca busqué a Tupa. Yara me encontró a mí."
+scene = SubResource("claim_scene")
+
+[sub_resource type="Resource" id="claim_paid_0_outcome"]
+script = ExtResource("outcome")
+text = "«Eran todas las que tenía», dice. No grita. Pero esa noche se lo cuenta a los suyos."
+trust = -1
+next_step = &"end_admitted"
+
+[sub_resource type="Resource" id="claim_paid_0_option"]
+script = ExtResource("option")
+text = "Admitir que no lo buscaste"
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("claim_paid_0_outcome")])
+
+[sub_resource type="Resource" id="claim_paid_1_outcome"]
+script = ExtResource("outcome")
+text = "Las cuenta una por una y las guarda. «Entonces voy yo», dice, y te saca la pulsera de la muñeca."
+next_step = &"end_returned"
+
+[sub_resource type="Resource" id="claim_paid_1_option"]
+script = ExtResource("option")
+text = "Devolverle sus hierbas"
+resources = Dictionary[ExtResource("resource"), int]({
+ExtResource("healing_herb"): 3
+})
+tells_gains = false
+outcomes = Array[ExtResource("outcome")]([SubResource("claim_paid_1_outcome")])
+
+[sub_resource type="Resource" id="claim_paid_scene"]
+script = ExtResource("place")
+id = &"yaras_brother_claim_paid"
+display_name = "Yara"
+text = "Te estaba esperando. Está más flaca, y tiene un corte en el brazo que no cerró. «Te di todas mis hierbas. ¿Lo encontraste?»"
+options = Array[ExtResource("option")]([SubResource("claim_paid_0_option"), SubResource("claim_paid_1_option"), SubResource("claim_lie")])
+person = ExtResource("person_yara")
+
+[sub_resource type="Resource" id="claim_paid"]
+script = ExtResource("step")
+id = &"claim_paid"
+note = "Me quedé con las hierbas de Yara y nunca busqué a su hermano. Ella me encontró a mí."
+scene = SubResource("claim_paid_scene")
+
+[sub_resource type="Resource" id="end_admitted"]
+script = ExtResource("step")
+id = &"end_admitted"
+note = "Le dije a Yara que no busqué a su hermano. Se quedó con la pulsera."
+
+[sub_resource type="Resource" id="end_returned"]
+script = ExtResource("step")
+id = &"end_returned"
+note = "Le devolví las hierbas a Yara. Se fue a buscar a Tupa ella sola."
+
+[sub_resource type="Resource" id="end_caught"]
+script = ExtResource("step")
+id = &"end_caught"
+note = "Le mentí a Yara, y los suyos lo sabían. Me fui sin mirar atrás."
+
+[resource]
+script = ExtResource("story")
+title = "El hermano de Yara"
+steps = Array[ExtResource("step")]([SubResource("start"), SubResource("brother"), SubResource("brother_paid"), SubResource("claim"), SubResource("claim_paid"), SubResource("return"), SubResource("forced"), SubResource("lie"), SubResource("refused"), SubResource("end_truth"), SubResource("end_unsaid"), SubResource("end_sorry"), SubResource("end_proud"), SubResource("end_lie_told"), SubResource("end_lie"), SubResource("end_admitted"), SubResource("end_returned"), SubResource("end_caught")])

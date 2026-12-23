@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StartingKit" format=3]
+
+[ext_resource type="Script" path="res://modules/actors/models/starting_kit.gd" id="1_type"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="2_res"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="3_card"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/machete.tres" id="4_machete"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/take_cover.tres" id="5_cover"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/torch.tres" id="6_torch"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/bandage.tres" id="7_bandage"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="8_fruit"]
+
+[resource]
+script = ExtResource("1_type")
+cards = Array[ExtResource("3_card")]([ExtResource("4_machete"), ExtResource("5_cover"), ExtResource("5_cover"), ExtResource("5_cover"), ExtResource("6_torch"), ExtResource("7_bandage")])
+resources = Dictionary[ExtResource("2_res"), int]({
+ExtResource("8_fruit"): 2
+})

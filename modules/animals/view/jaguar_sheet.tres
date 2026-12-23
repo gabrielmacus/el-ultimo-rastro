@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WalkSheet" format=3]
+
+[ext_resource type="Script" path="res://shared/view/walk_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://modules/animals/view/jaguar.png" id="2_texture"]
+[ext_resource type="Resource" path="res://modules/animals/view/jaguar_run_sheet.tres" id="4_run"]
+
+[resource]
+script = ExtResource("1_sheet")
+texture = ExtResource("2_texture")
+rows = 8
+size = 0.4
+feet = Vector2(128, 212)
+strides = PackedFloat32Array(0.97, 1.29, 1.24, 0.84, 0.84, 0.84, 1.24, 1.29)
+falls_on_back = true
+faster = ExtResource("4_run")

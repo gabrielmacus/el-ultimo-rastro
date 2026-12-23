@@ -1,0 +1,29 @@
+class_name AnimalData
+extends WalkState
+## Uno de los que andan por el mapa, animal o persona: qué es y en qué anda.
+
+var type: AnimalType
+var is_person := false
+var welcome := Feeling.Kind.IGNORES   # si es una persona, lo que le provoca un explorador: lo dice su tribu
+var has_home := false
+var home := Vector2.ZERO   # si vive en algún lado, no se aleja
+var mood := Mood.Kind.ROAMING
+var target := 0   # a quién le presta atención
+var rival := 0   # con quién se está peleando
+var busy_for := 0.0   # segundos que lleva peleando, persiguiendo a otro o saludando
+var calm_until := 0.0   # minuto del juego hasta el que no le presta atención a un explorador
+var eats_until := 0.0   # minuto del juego hasta el que come lo que cazó
+var leaves_until := 0.0   # minuto del juego hasta el que se aleja, si antes no llega lejos
+
+
+func _init(animal_type: AnimalType) -> void:
+	type = animal_type
+
+
+func feeling_for_explorers() -> Feeling.Kind:
+	return welcome if is_person else Feeling.by_temper(type.temper)
+
+
+## Si al encontrarse con un explorador puede haber pelea.
+func would_fight_explorers() -> bool:
+	return feeling_for_explorers() not in [Feeling.Kind.IGNORES, Feeling.Kind.GREETS]

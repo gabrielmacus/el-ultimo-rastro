@@ -1,0 +1,27 @@
+class_name PlaceOutcome
+extends Resource
+## Lo que pasa al elegir una opción. Cada módulo aplica lo suyo.
+
+@export_multiline var text: String
+## Cuánto pesa frente a las otras: 3 sale el triple que 1.
+@export var weight := 1.0
+@export_group("Lo que deja")
+@export var resources: Dictionary[ResourceType, int] = {}
+@export var cards: Array[CardType] = []
+## Negativo = lastima, pero nunca tumba.
+@export var health := 0
+@export var energy := 0
+## Lo que da la planta. Crece una raíz, con lo que cuesta.
+@export var gift: CardType
+## Cuántas palabras de las tribus se aprenden.
+@export var teaches := 0
+## Copia en el cuaderno lo que está escrito ahí.
+@export var shows_writing := false
+## Cuánto más confía en el explorador la tribu de ahí. Negativo = menos.
+@export var trust := 0
+## Si es de una historia, a qué paso va. Vacío = se termina ahí.
+@export var next_step: StringName
+## Al irse, pasa a la zona siguiente.
+@export var opens_way := false
+## Al irse, lo ataca.
+@export var ambush: AnimalType

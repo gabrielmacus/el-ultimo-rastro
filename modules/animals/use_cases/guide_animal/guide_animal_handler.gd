@@ -1,0 +1,289 @@
+class_name GuideAnimalHandler
+extends RefCounted
+## Hacia dónde va uno de los que andan por el mapa, animal o persona. Las reglas son las mismas para todos: mira quién
+## tiene cerca, y lo que hace depende de lo que ese otro le provoca (`Feeling`). Rodea lo que tenga en el medio.
+## Devuelve su velocidad en metros por segundo.
+
+const CATCH := 1.0       # metros
+const JOIN_REACH := Company.JOINS_FROM   # metros hasta donde otro que también andaba peleando entra en la pelea
+const PACK := 3   # cuántos entran, a lo sumo
+const FIRE_REACH := 6.0  # metros
+const KEEPS_TRACK := 1.5   # cuánto más lejos ve si ya le estaba prestando atención
+const TALKS_AT := 2.5   # metros: se queda quieto para que le hablen
+const GREETS_FOR := 8.0   # segundos; después sigue con lo suyo
+const CALM_MINUTES := 150.0   # hasta volver a arrimarse
+const TOGETHER := 4.0   # metros: con uno de los suyos a esta distancia, caminan juntos
+const CATCHES_UP := 1.4   # cuánto más rápido camina el que se quedó atrás
+const HOME_REACH := 8.0   # metros
+const SEEN_FROM := 13.0   # metros: entre ellos se buscan solo si hay un explorador para verlo
+const GIVES_UP := 12.0   # segundos persiguiendo a otro sin alcanzarlo
+const RESTS_MINUTES := 60.0   # hasta buscar a otro, si no lo alcanzó
+const LEAVES_MINUTES := 20.0   # lo más que tarda en irse el que abandona una pelea
+
+var _animals: AnimalRepository
+var _get_position: GetPositionHandler
+var _get_day: GetDayHandler
+var _get_camp: GetCampHandler
+var _steering: Steering
+var _clash: Clash
+var _company: Company
+var _random: RandomNumberGenerator
+
+
+func _init(
+		animals: AnimalRepository, get_position: GetPositionHandler, get_day: GetDayHandler,
+		get_camp: GetCampHandler, steering: Steering, random: RandomNumberGenerator,
+) -> void:
+	_animals = animals
+	_get_position = get_position
+	_get_day = get_day
+	_get_camp = get_camp
+	_steering = steering
+	_random = random
+	_clash = Clash.new(animals, random)
+	_company = Company.new(animals, get_position)
+
+
+func handle(id: int, delta: float) -> Vector2:
+	var animal := _animals.get_animal(id)
+	var position := _get_position.handle(id)
+	var explorer_id := _nearest_explorer(position)
+	var explorer := _get_position.handle(explorer_id)
+	_clash.forget_if_gone(animal)
+	if animal.rival == 0 and _is_free(animal):
+		animal.rival = _company.whom_to_fight(id)
+	var mood := Mood.Kind.CLASHING if animal.rival != 0 else _look_around(id, animal, position, explorer_id)
+	if mood != animal.mood:
+		animal.looks_in = 0
+		animal.busy_for = 0
+	animal.looks_in -= delta
+	animal.busy_for += delta
+	animal.mood = mood
+	if animal.type.fears_fire and _is_by_the_fire(position):
+		return _steering.run_from(animal, position, _get_camp.handle().position) * animal.type.chase_speed
+	if animal.would_fight_explorers() and mood != Mood.Kind.LEAVING and position.distance_to(explorer) <= CATCH \
+			and not _is_safe(animal, explorer) and _get_day.handle().minutes >= animal.leaves_until:
+		var pack := _pack(id, explorer)
+		var ally := _company.ally_against(pack.keys(), explorer_id)
+		var left_out := _stop_clashes(pack)
+		if ally != 0:
+			_clash.stop(ally)
+		EventBus.publish(ExplorerCaughtEvent.new(
+			explorer_id, pack, left_out, ally, null if ally == 0 else _animals.get_animal(ally).type))
+		return Vector2.ZERO
+	match mood:
+		Mood.Kind.CLASHING:
+			return _fight(id, animal, position)
+		Mood.Kind.CHASING:
+			return _chase(id, animal, position)
+		Mood.Kind.LEAVING:
+			return _steering.run_from(animal, position, _place_of(animal.target, explorer)) * animal.type.chase_speed
+		Mood.Kind.WARNING, Mood.Kind.EATING:
+			animal.direction = Vector2.ZERO
+			return Vector2.ZERO
+		Mood.Kind.GREETING:
+			return _greet(animal, position, explorer)
+	return _wander(id, animal, position, explorer, delta) * animal.type.roam_speed
+
+
+# Si puede ir a ayudar: no se está yendo ni persigue a un explorador
+func _is_free(animal: AnimalData) -> bool:
+	return _get_day.handle().minutes >= animal.leaves_until \
+		and not (animal.mood == Mood.Kind.CHASING and animal.target in _animals.explorers)
+
+
+# El más cercano de los que le provocan algo. Al que ya seguía lo suelta más tarde
+func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: int) -> Mood.Kind:
+	var now := _get_day.handle().minutes
+	var explorer := _get_position.handle(explorer_id)
+	var sight := _sight(animal)
+	if now < animal.leaves_until and position.distance_to(_place_of(animal.target, explorer)) <= sight * KEEPS_TRACK:
+		return Mood.Kind.LEAVING
+	animal.leaves_until = 0
+	if now < animal.eats_until:
+		return Mood.Kind.EATING
+	var is_attentive := animal.mood in [Mood.Kind.WARNING, Mood.Kind.CHASING, Mood.Kind.LEAVING]
+	var nearest := INF
+	var found := 0
+	var mood := Mood.Kind.ROAMING
+	var others := _animals.ids()
+	others.append(explorer_id)
+	for other in others:
+		if other == id:
+			continue
+		var distance := position.distance_to(_get_position.handle(other))
+		var reach := sight * KEEPS_TRACK if is_attentive and other == animal.target else sight
+		if distance > reach or distance >= nearest:
+			continue
+		var wants := _towards_explorer(animal, explorer, distance) if other == explorer_id \
+			else _towards_other(id, animal, other, distance, position.distance_to(explorer))
+		if wants != Mood.Kind.ROAMING:
+			nearest = distance
+			found = other
+			mood = wants
+	if mood != Mood.Kind.ROAMING:
+		animal.target = found
+		return mood
+	return _welcome(animal, position.distance_to(explorer))
+
+
+func _towards_explorer(animal: AnimalData, explorer: Vector2, distance: float) -> Mood.Kind:
+	if _is_calm(animal) or _is_safe(animal, explorer):
+		return Mood.Kind.ROAMING
+	match animal.feeling_for_explorers():
+		Feeling.Kind.ATTACKS:
+			return Mood.Kind.CHASING
+		Feeling.Kind.GUARDS:
+			return Mood.Kind.CHASING if animal.mood == Mood.Kind.CHASING or distance <= animal.type.space \
+				else Mood.Kind.WARNING
+		Feeling.Kind.AVOIDS:
+			return Mood.Kind.ROAMING if distance <= CATCH else Mood.Kind.LEAVING
+	return Mood.Kind.ROAMING
+
+
+# Buscarse, se buscan de vez en cuando y si hay alguien para verlo. Escapar, siempre
+func _towards_other(id: int, animal: AnimalData, other_id: int, distance: float, explorer_distance: float) -> Mood.Kind:
+	var other := _animals.get_animal(other_id)
+	var now := _get_day.handle().minutes
+	var feeling := Feeling.between(animal.type, other.type)
+	if feeling == Feeling.Kind.AVOIDS:
+		return Mood.Kind.LEAVING
+	if feeling == Feeling.Kind.IGNORES or now < _animals.quiet_until or explorer_distance > SEEN_FROM \
+			or now < other.leaves_until or other.rival != 0:
+		return Mood.Kind.ROAMING
+	if _company.is_outmatched(id, other_id):
+		return Mood.Kind.LEAVING
+	var is_after := animal.mood == Mood.Kind.CHASING and animal.target == other_id
+	if feeling == Feeling.Kind.ATTACKS or is_after or distance <= animal.type.space:
+		return Mood.Kind.CHASING
+	# Al que ya viene por él, lo espera
+	return Mood.Kind.WARNING if other.target == id and other.mood == Mood.Kind.CHASING else Mood.Kind.ROAMING
+
+
+func _welcome(animal: AnimalData, distance: float) -> Mood.Kind:
+	if animal.would_fight_explorers():
+		return Mood.Kind.ROAMING
+	var comes := animal.feeling_for_explorers() == Feeling.Kind.GREETS and not _is_calm(animal)
+	return Mood.Kind.GREETING if distance <= TALKS_AT or (comes and distance <= _sight(animal)) else Mood.Kind.ROAMING
+
+
+func _chase(id: int, animal: AnimalData, position: Vector2) -> Vector2:
+	var target := _get_position.handle(animal.target)
+	if _animals.has_animal(animal.target):
+		if position.distance_to(target) <= Clash.REACH:
+			_clash.start(id, animal.target, _get_day.handle().minutes)
+			return Vector2.ZERO
+		if animal.busy_for >= GIVES_UP:
+			_animals.quiet_until = _get_day.handle().minutes + RESTS_MINUTES
+	return _steering.go_to(animal, position, target) * animal.type.chase_speed
+
+
+func _fight(id: int, animal: AnimalData, position: Vector2) -> Vector2:
+	var place := _get_position.handle(animal.rival)
+	var rival := _animals.get_animal(animal.rival)
+	if rival.rival != id and rival.mood not in [Mood.Kind.CHASING, Mood.Kind.CLASHING]:
+		animal.rival = 0   # ya no hace falta
+		return Vector2.ZERO
+	if position.distance_to(place) > Clash.REACH:
+		return _steering.go_to(animal, position, place) * animal.type.chase_speed
+	if rival.rival == 0:
+		_clash.start(id, animal.rival, _get_day.handle().minutes)
+	elif rival.rival == id and _company.is_outmatched(id, animal.rival):
+		return _give_up(id, animal, position)
+	_clash.finish_if_over(id, animal, (position + place) / 2, _get_day.handle().minutes)
+	return Vector2.ZERO
+
+
+# Les cayeron encima los amigos del otro
+func _give_up(id: int, animal: AnimalData, position: Vector2) -> Vector2:
+	animal.target = animal.rival
+	animal.leaves_until = _get_day.handle().minutes + LEAVES_MINUTES
+	_clash.stop(id)
+	return _steering.run_from(animal, position, _get_position.handle(animal.target)) * animal.type.chase_speed
+
+
+# Se arrima, espera un rato por si le hablan, y sigue
+func _greet(animal: AnimalData, position: Vector2, explorer: Vector2) -> Vector2:
+	if animal.busy_for >= GREETS_FOR:
+		animal.busy_for = 0
+		animal.calm_until = maxf(animal.calm_until, _get_day.handle().minutes + CALM_MINUTES)
+	if position.distance_to(explorer) <= TALKS_AT:
+		return Vector2.ZERO
+	return _steering.go_to(animal, position, explorer) * animal.type.roam_speed * 1.5
+
+
+# Sin nadie que le importe: con los suyos, cerca de su casa, o para el lado de los exploradores
+func _wander(id: int, animal: AnimalData, position: Vector2, explorer: Vector2, delta: float) -> Vector2:
+	if animal.type.walks_together:
+		for other in _animals.ids():
+			var friend := _animals.get_animal(other)
+			var place := _get_position.handle(other)
+			if other < id and friend.type.side == animal.type.side and friend.mood == Mood.Kind.ROAMING \
+					and position.distance_to(place) <= TOGETHER:
+				if position.distance_to(place) > Clash.REACH:
+					return _steering.go_to(animal, position, place) * CATCHES_UP
+				animal.direction = friend.direction
+				return animal.direction
+	var towards := position.direction_to(explorer)
+	if animal.has_home:
+		towards = position.direction_to(animal.home) if position.distance_to(animal.home) > HOME_REACH \
+			else Vector2.from_angle(_random.randf() * TAU)
+	elif _is_calm(animal):
+		towards = -towards
+	return _steering.roam(animal, position, towards, delta)
+
+
+# El que alcanzó al explorador, los suyos, y los que ya andaban peleando cerca. Entran los que le harían frente
+func _pack(id: int, explorer: Vector2) -> Dictionary[int, AnimalType]:
+	var pack: Dictionary[int, AnimalType] = {id: _animals.get_animal(id).type}
+	for other in _animals.ids():
+		var animal := _animals.get_animal(other)
+		var is_in := animal.mood in [Mood.Kind.CHASING, Mood.Kind.CLASHING] \
+			or _company.are_friends(animal, _animals.get_animal(id))
+		if pack.size() < PACK and is_in \
+				and animal.would_fight_explorers() and _get_position.handle(other).distance_to(explorer) <= JOIN_REACH:
+			pack[other] = animal.type
+	return pack
+
+
+# Los que entran dejan lo que estaban haciendo. Devuelve contra quiénes era, si no entran también
+func _stop_clashes(pack: Dictionary[int, AnimalType]) -> Array[int]:
+	var left_out: Array[int] = []
+	for id in pack:
+		var rival := _animals.get_animal(id).rival
+		if rival != 0 and rival not in pack and rival not in left_out:
+			left_out.append(rival)
+		_clash.stop(id)
+	return left_out
+
+
+func _is_calm(animal: AnimalData) -> bool:
+	return _get_day.handle().minutes < animal.calm_until
+
+
+func _sight(animal: AnimalData) -> float:
+	var is_night := _get_day.handle().phase() == DayPhase.Kind.NIGHT
+	return animal.type.sight_at_night if is_night else animal.type.sight
+
+
+func _is_safe(animal: AnimalData, place: Vector2) -> bool:
+	return animal.type.fears_fire and _is_by_the_fire(place)
+
+
+func _is_by_the_fire(position: Vector2) -> bool:
+	var camp := _get_camp.handle()
+	return camp.has_fire and camp.position.distance_to(position) <= FIRE_REACH
+
+
+# Si ya no está, no importa dónde: el explorador
+func _place_of(id: int, explorer: Vector2) -> Vector2:
+	return _get_position.handle(id) if _animals.has_animal(id) else explorer
+
+
+func _nearest_explorer(position: Vector2) -> int:
+	var nearest := _animals.explorers[0]
+	for explorer_id in _animals.explorers:
+		if _get_position.handle(explorer_id).distance_squared_to(position) \
+				< _get_position.handle(nearest).distance_squared_to(position):
+			nearest = explorer_id
+	return nearest

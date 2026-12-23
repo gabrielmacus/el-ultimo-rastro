@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
+
+[sub_resource type="Resource" id="out_0_0"]
+script = ExtResource("3_place_outcome")
+text = "La madera se abre, tibia, y te deja pasar. Adentro, alguien está recordando."
+opens_way = true
+
+[sub_resource type="Resource" id="option_0"]
+script = ExtResource("2_place_option")
+text = "Entrar en la raíz"
+minutes = 60
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0_0")])
+
+[resource]
+script = ExtResource("1_place_type")
+id = &"mother_root"
+display_name = "La raíz madre"
+text = "Todas las raíces terminan acá. Entre ellas hay un hueco, y del otro lado sopla el aire de otra selva."
+options = Array[ExtResource("2_place_option")]([SubResource("option_0")])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"lurking"
+display_name = "Al acecho"
+color = Color(1, 0.5, 0.4, 1)
+on_animal = "su próximo golpe pega %d más"
+on_explorer = "tu próximo golpe pega %d más"
+lasts_turns = false
+powers_next_hit = true

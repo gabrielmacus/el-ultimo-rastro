@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ResourceSourceType" format=3]
+
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="1_qch5h"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="2_r4fxg"]
+
+[resource]
+script = ExtResource("2_r4fxg")
+resource = ExtResource("1_qch5h")
+energy_cost = 2
+verb = "Juntar fruta"

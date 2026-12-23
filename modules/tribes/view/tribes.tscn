@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/tribes/view/tribes_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/tribes/models/tribe_type.gd" id="2_type"]
+[ext_resource type="PackedScene" path="res://modules/tribes/view/tribesman.tscn" id="3_man"]
+[ext_resource type="Resource" path="res://modules/world/definitions/village.tres" id="5_village"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/tender.tres" id="10_tribe"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/burner.tres" id="11_tribe"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/hidden.tres" id="12_tribe"]
+
+[node name="Tribes" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_view")
+tribes = Array[ExtResource("2_type")]([ExtResource("10_tribe"), ExtResource("11_tribe"), ExtResource("12_tribe")])
+tribesman_scene = ExtResource("3_man")
+home = ExtResource("5_village")

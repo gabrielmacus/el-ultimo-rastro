@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/view/gatherable_view.gd" id="1_h5q1p"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/shore.tres" id="2_gbpao"]
+
+[node name="Shore" type="Node2D" unique_id=861197289]
+
+[node name="Gatherable" type="Node2D" parent="." unique_id=755904355]
+script = ExtResource("1_h5q1p")
+type = ExtResource("2_gbpao")

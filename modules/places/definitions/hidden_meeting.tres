@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="4_resource"]
+[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="5_trade_type"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="20_r"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/fiber_for_poison.tres" id="21_r"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/fruit_for_herbs.tres" id="22_r"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="23_r"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/hide_for_shield.tres" id="24_r"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/herbs_for_net.tres" id="25_r"]
+
+[sub_resource type="Resource" id="out_0"]
+script = ExtResource("3_place_outcome")
+text = "Come sin sacarte los ojos de encima. Recién entonces habla, muy bajito."
+trust = 1
+teaches = 2
+
+[sub_resource type="Resource" id="option_0"]
+script = ExtResource("2_place_option")
+text = "Dejarle comida en el piso"
+resources = Dictionary[ExtResource("4_resource"), int]({
+ExtResource("20_r"): 1
+})
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0")])
+
+[resource]
+script = ExtResource("1_place_type")
+id = &"hidden_meeting"
+display_name = "Un escondido"
+text = "No se acerca, pero tampoco corre. Mira para los costados, como si alguien pudiera oírlos."
+options = Array[ExtResource("2_place_option")]([SubResource("option_0")])
+trades = Array[ExtResource("5_trade_type")]([ExtResource("21_r"), ExtResource("22_r"), ExtResource("23_r"), ExtResource("24_r"), ExtResource("25_r")])

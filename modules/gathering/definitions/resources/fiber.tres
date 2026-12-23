@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_haadu"]
+
+[resource]
+script = ExtResource("1_haadu")
+id = &"fiber"
+display_name = "Fibra"
+family = &"fiber"
+description = "Sale de las lianas. Es para fabricar lanzas, vendas y escudos."
+color = Color(0.7176471, 0.7882353, 0.3529412, 1)

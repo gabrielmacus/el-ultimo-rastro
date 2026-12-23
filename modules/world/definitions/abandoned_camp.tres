@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ThingKind" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"abandoned_camp"
+spacing = 9.0
+amount = 1
+far_from_start = 10.0
+clearing = 4.0

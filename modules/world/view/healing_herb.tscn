@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/world/view/plant_shape.gd" id="1_5lmmv"]
+[ext_resource type="Script" path="res://modules/gathering/view/gatherable_view.gd" id="2_msygv"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/healing_herb.tres" id="3_k0v8v"]
+
+[node name="HealingHerb" type="Node2D" unique_id=571133776]
+
+[node name="Shape" type="Node2D" parent="." unique_id=541229928]
+script = ExtResource("1_5lmmv")
+leaves = Color(0.30980393, 0.68235296, 0.41568628, 1)
+dots = Color(0.95686275, 0.94509804, 1, 1)
+height = 18.0
+
+[node name="Gatherable" type="Node2D" parent="." unique_id=300678755]
+script = ExtResource("2_msygv")
+type = ExtResource("3_k0v8v")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_3mhut"]
+
+[resource]
+script = ExtResource("1_3mhut")
+id = &"healing_herb"
+display_name = "Hierba curativa"
+family = &"herbs"
+description = "Crece entre los árboles. También se fabrican vendas con ella, que curan más."
+use_name = "Masticar"
+health_when_used = 3
+color = Color(0.95686275, 0.94509804, 1, 1)

@@ -1,0 +1,50 @@
+class_name PlayerView
+extends CharacterBody2D
+## El jugador en pantalla: lee el teclado, pregunta a las reglas a qué velocidad va, choca y avisa dónde quedó.
+## No decide nada.
+
+@export var speed := 4.0          # metros por segundo
+@export var body_radius := 0.3    # metros
+@export var kit: StartingKit
+
+var explorer_id: int
+
+@onready var _shape: PlayerSprite = $Shape
+@onready var _collision: CollisionPolygon2D = $Collision
+@onready var _camera: Camera2D = $Camera
+
+
+func _ready() -> void:
+	_collision.polygon = IsoProjection.circle_to_screen(body_radius)
+	explorer_id = ActorsModule.add_explorer.handle(IsoProjection.to_world(global_position), speed, kit)
+	_shape.actor_id = explorer_id
+	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
+	EventBus.subscribe(WokeUpEvent, _on_woke_up)
+
+
+func _exit_tree() -> void:
+	EventBus.unsubscribe(MapGeneratedEvent, _on_map_generated)
+	EventBus.unsubscribe(WokeUpEvent, _on_woke_up)
+
+
+func _physics_process(_delta: float) -> void:
+	var pressed := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# "Arriba" es arriba de la pantalla, que en el mundo es una diagonal
+	var direction := pressed.rotated(-PI / 4)
+	velocity = IsoProjection.to_screen(ActorsModule.move_actor.handle(explorer_id, direction))
+	move_and_slide()
+	ActorsModule.place_actor.handle(explorer_id, IsoProjection.to_world(global_position))
+
+
+func _on_map_generated(event: MapGeneratedEvent) -> void:
+	_appear_at(event.map.start)
+
+
+func _on_woke_up(event: WokeUpEvent) -> void:
+	_appear_at(event.position)
+
+
+func _appear_at(place: Vector2) -> void:
+	global_position = IsoProjection.to_screen(place)
+	ActorsModule.place_actor.handle(explorer_id, place)
+	_camera.reset_smoothing()

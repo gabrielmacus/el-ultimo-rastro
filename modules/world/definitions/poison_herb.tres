@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ThingKind" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_hi5e6"]
+
+[resource]
+script = ExtResource("1_hi5e6")
+id = &"poison_herb"
+chances = Dictionary[int, float]({
+1: 0.025
+})
+spacing = 1.3

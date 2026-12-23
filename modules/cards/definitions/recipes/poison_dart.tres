@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/recipe_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="2_res"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/poison_dart.tres" id="3_card"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/wood.tres" id="4_wood"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/poison_herb.tres" id="5_poison_herb"]
+
+[resource]
+script = ExtResource("1_type")
+card = ExtResource("3_card")
+ingredients = Dictionary[ExtResource("2_res"), int]({
+ExtResource("4_wood"): 1,
+ExtResource("5_poison_herb"): 1
+})

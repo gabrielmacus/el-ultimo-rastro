@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MemoryType" format=3]
+
+[ext_resource type="Script" path="res://modules/journey/models/memory_type.gd" id="1_memory"]
+
+[resource]
+script = ExtResource("1_memory")
+text = "Yo era una semilla, sola, en la oscuridad.
+Alguien me encontró y me trajo agua."
+growth = 0.1
+people = 1

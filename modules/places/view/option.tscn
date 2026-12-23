@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/places/view/option_view.gd" id="1_view"]
+
+[sub_resource type="StyleBoxFlat" id="Normal"]
+bg_color = Color(0.93, 0.89, 0.78, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.36, 0.22, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(1, 0.97, 0.88, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.75, 0.25, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="LabelSettings" id="Title"]
+font_size = 19
+font_color = Color(0.15, 0.1, 0.05, 1)
+
+[sub_resource type="LabelSettings" id="Cost"]
+font_size = 16
+font_color = Color(0.62, 0.2, 0.08, 1)
+
+[sub_resource type="LabelSettings" id="Promise"]
+font_size = 16
+font_color = Color(0.14, 0.4, 0.16, 1)
+
+[node name="Option" type="Button"]
+custom_minimum_size = Vector2(250, 176)
+focus_mode = 0
+theme_override_styles/normal = SubResource("Normal")
+theme_override_styles/hover = SubResource("Hover")
+theme_override_styles/pressed = SubResource("Hover")
+theme_override_styles/disabled = SubResource("Normal")
+script = ExtResource("1_view")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = -12.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+label_settings = SubResource("Title")
+
+[node name="Cost" type="Label" parent="Rows"]
+layout_mode = 2
+horizontal_alignment = 1
+label_settings = SubResource("Cost")
+
+[node name="Promise" type="Label" parent="Rows"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+label_settings = SubResource("Promise")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ThingKind" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_cbgko"]
+
+[resource]
+script = ExtResource("1_cbgko")
+id = &"shore"
+chances = Dictionary[int, float]({
+3: 1.0
+})
+spacing = 0.0
+only_on_shore = true

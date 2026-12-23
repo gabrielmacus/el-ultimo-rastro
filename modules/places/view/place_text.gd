@@ -1,0 +1,61 @@
+class_name PlaceText
+extends RefCounted
+## Escribe lo que cuesta una opción y lo que dejó, a partir de su ficha.
+
+
+## Vacío si es gratis.
+static func cost(option: PlaceOption) -> String:
+	var parts := _amounts(option.resources, "-%d %s")
+	if option.energy > 0:
+		parts.append("-%d energía" % option.energy)
+	if option.needs_welcome:
+		parts.append("Si no desconfían de vos")
+	if option.minutes > 0:
+		parts.append(GameTime.duration(option.minutes))
+	if not option.is_risky() and option.outcomes[0].gift != null:
+		parts.append(_gift_price())
+	return "\n".join(parts)
+
+
+## Lo que se puede esperar. Si puede pasar más de una cosa, no se sabe.
+static func promise(option: PlaceOption) -> String:
+	if not option.tells_gains:
+		return ""
+	return "Puede salir bien o mal" if option.is_risky() else "\n".join(_given(option.outcomes[0]))
+
+
+static func gains(outcome: PlaceOutcome) -> String:
+	var parts := _given(outcome)
+	if outcome.gift != null:
+		parts.append(_gift_price())
+	return "\n".join(parts)
+
+
+static func _given(outcome: PlaceOutcome) -> Array[String]:
+	var parts := _amounts(outcome.resources, "+%d %s")
+	for card in outcome.cards:
+		parts.append("Carta: %s" % card.display_name)
+	if outcome.health != 0:
+		parts.append("%+d de vida" % outcome.health)
+	if outcome.energy != 0:
+		parts.append("%+d energía" % outcome.energy)
+	if outcome.gift != null:
+		parts.append("Carta: %s" % outcome.gift.display_name)
+	if outcome.teaches > 0:
+		parts.append("+1 palabra" if outcome.teaches == 1 else "+%d palabras" % outcome.teaches)
+	if outcome.trust != 0:
+		parts.append("Confían más en vos" if outcome.trust > 0 else "Confían menos en vos")
+	if outcome.opens_way:
+		parts.append("Pasás a otra zona.\nNo se vuelve")
+	return parts
+
+
+static func _gift_price() -> String:
+	return "-%d de vida, para siempre" % ListenHandler.HEALTH_COST
+
+
+static func _amounts(resources: Dictionary[ResourceType, int], pattern: String) -> Array[String]:
+	var parts: Array[String] = []
+	for resource in resources:
+		parts.append(pattern % [resources[resource], resource.display_name.to_lower()])
+	return parts

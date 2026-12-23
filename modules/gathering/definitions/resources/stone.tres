@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_85bnn"]
+
+[resource]
+script = ExtResource("1_85bnn")
+id = &"stone"
+display_name = "Piedra"
+family = &"stone"
+description = "Sale de las rocas. Con una se afila el machete en el campamento."
+color = Color(0.58431375, 0.6156863, 0.6666667, 1)

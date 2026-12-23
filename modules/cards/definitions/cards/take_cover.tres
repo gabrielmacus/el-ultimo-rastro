@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"take_cover"
+display_name = "Cubrirse"
+uses = 0
+color = Color(0.3, 0.55, 0.75, 1)
+animation = &"guard"
+block = 4
+counters = 2
+counter_prevents = 50

@@ -1,0 +1,24 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Editor, sistema y exportaciones
+.vscode/
+.idea/
+.claude/
+*.tmp
+*.log
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+/build/
+/export/
+export_credentials.cfg
+
+# Los dibujos de prueba y las copias viejas quedan donde se generaron. Se guardan solo los programas
+/comfy/*
+!/comfy/.gdignore
+!/comfy/herramientas/
+/comfy/herramientas/casos/*.png
+__pycache__/

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ThingKind" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"moon_ruin"
+spacing = 14.0
+amount = 2
+far_from_start = 14.0
+clearing = 3.6

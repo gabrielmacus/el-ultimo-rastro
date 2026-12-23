@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_lquwl"]
+[ext_resource type="PackedScene" path="res://modules/world/view/map.tscn" id="2_7mycd"]
+[ext_resource type="PackedScene" path="res://modules/actors/view/player.tscn" id="3_272bh"]
+[ext_resource type="PackedScene" path="res://modules/gathering/view/gathering.tscn" id="4_5vw27"]
+[ext_resource type="PackedScene" path="res://modules/gathering/view/inventory.tscn" id="5_kek77"]
+[ext_resource type="PackedScene" path="res://modules/energy/view/energy.tscn" id="6_energy"]
+[ext_resource type="PackedScene" path="res://modules/day/view/daylight.tscn" id="7_daylight"]
+[ext_resource type="Script" path="res://modules/day/view/day_view.gd" id="8_day"]
+[ext_resource type="PackedScene" path="res://modules/backpack/view/backpack.tscn" id="16_backpack"]
+[ext_resource type="PackedScene" path="res://modules/camp/view/camp_spot.tscn" id="10_spot"]
+[ext_resource type="PackedScene" path="res://modules/camp/view/camp.tscn" id="11_camp"]
+[ext_resource type="Resource" path="res://modules/actors/definitions/starting_kit.tres" id="12_kit"]
+[ext_resource type="PackedScene" path="res://modules/health/view/health.tscn" id="13_health"]
+[ext_resource type="PackedScene" path="res://modules/animals/view/animals.tscn" id="14_animals"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/encounters.tscn" id="15_encounter"]
+[ext_resource type="PackedScene" path="res://modules/places/view/places.tscn" id="17_places"]
+[ext_resource type="PackedScene" path="res://modules/journey/view/root_trail.tscn" id="18_trail"]
+[ext_resource type="PackedScene" path="res://modules/journey/view/journey.tscn" id="19_journey"]
+[ext_resource type="PackedScene" path="res://modules/tribes/view/tribes.tscn" id="20_tribes"]
+[ext_resource type="PackedScene" path="res://modules/backpack/view/news_notice.tscn" id="21_notice"]
+[ext_resource type="PackedScene" path="res://modules/stories/view/stories.tscn" id="22_stories"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_2ktl4"]
+font_size = 15
+outline_size = 6
+outline_color = Color(0.05, 0.1, 0.07, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_day"]
+font_size = 20
+outline_size = 6
+outline_color = Color(0.05, 0.1, 0.07, 1)
+
+[node name="Main" type="Node2D" unique_id=9408244]
+y_sort_enabled = true
+script = ExtResource("1_lquwl")
+
+[node name="Map" parent="." unique_id=1387227799 instance=ExtResource("2_7mycd")]
+
+[node name="RootTrail" parent="." instance=ExtResource("18_trail")]
+
+[node name="Player" parent="." unique_id=723990914 instance=ExtResource("3_272bh")]
+kit = ExtResource("12_kit")
+
+[node name="Animals" parent="." instance=ExtResource("14_animals")]
+
+[node name="Tribes" parent="." node_paths=PackedStringArray("explorer") instance=ExtResource("20_tribes")]
+explorer = NodePath("../Player")
+
+[node name="Stories" parent="." instance=ExtResource("22_stories")]
+
+[node name="CampSpot" parent="." node_paths=PackedStringArray("explorer") instance=ExtResource("10_spot")]
+explorer = NodePath("../Player")
+
+[node name="Daylight" parent="." node_paths=PackedStringArray("explorer") instance=ExtResource("7_daylight")]
+explorer = NodePath("../Player")
+
+[node name="Gathering" parent="." unique_id=1206794763 node_paths=PackedStringArray("gatherer") instance=ExtResource("4_5vw27")]
+gatherer = NodePath("../Player")
+
+[node name="Screen" type="CanvasLayer" parent="." unique_id=340319846]
+
+[node name="Energy" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("6_energy")]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 250.0
+offset_bottom = 58.0
+explorer = NodePath("../../Player")
+
+[node name="Health" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("13_health")]
+offset_left = 16.0
+offset_top = 66.0
+offset_right = 250.0
+offset_bottom = 108.0
+explorer = NodePath("../../Player")
+
+[node name="Inventory" parent="Screen" unique_id=746900450 instance=ExtResource("5_kek77")]
+offset_left = 16.0
+offset_top = 116.0
+offset_right = 16.0
+offset_bottom = 116.0
+
+[node name="Day" type="Label" parent="Screen" node_paths=PackedStringArray("daylight")]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 16.0
+offset_bottom = 42.0
+grow_horizontal = 2
+label_settings = SubResource("LabelSettings_day")
+script = ExtResource("8_day")
+process_mode = 3
+daylight = NodePath("../../Daylight")
+
+[node name="Help" type="Label" parent="Screen" unique_id=520890983]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -38.0
+offset_right = 17.0
+offset_bottom = -16.0
+grow_vertical = 0
+label_settings = SubResource("LabelSettings_2ktl4")
+
+[node name="NewsNotice" parent="Screen" instance=ExtResource("21_notice")]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 56.0
+offset_bottom = 56.0
+grow_horizontal = 2
+
+[node name="Camp" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("11_camp")]
+explorer = NodePath("../../Player")
+
+[node name="Backpack" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("16_backpack")]
+explorer = NodePath("../../Player")
+
+[node name="Encounters" parent="." node_paths=PackedStringArray("daylight") instance=ExtResource("15_encounter")]
+daylight = NodePath("../Daylight")
+
+[node name="Places" parent="." node_paths=PackedStringArray("explorer", "daylight") instance=ExtResource("17_places")]
+explorer = NodePath("../Player")
+daylight = NodePath("../Daylight")
+
+[node name="Journey" parent="." instance=ExtResource("19_journey")]

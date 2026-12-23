@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"poisoned"
+display_name = "Envenenado"
+color = Color(0.81, 0.55, 1, 1)
+on_animal = "-%d por turno"
+on_explorer = "-%d por turno"
+lasts_turns = false
+drains = true

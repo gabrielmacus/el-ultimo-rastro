@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="WalkSheet" format=3]
+
+[ext_resource type="Script" path="res://shared/view/walk_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://modules/actors/view/explorer_run.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_sheet")
+texture = ExtResource("2_texture")
+strides = PackedFloat32Array(3.28)

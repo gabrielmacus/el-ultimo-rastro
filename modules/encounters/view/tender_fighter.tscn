@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/encounters/view/jaguar_fighter.tscn" id="1_base"]
+[ext_resource type="Script" path="res://modules/encounters/view/tribesman_fighter_shape.gd" id="2_shape"]
+
+[node name="Fighter" instance=ExtResource("1_base")]
+
+[node name="Shadow" parent="." index="0"]
+scale = Vector2(0.55, 0.7)
+
+[node name="Shape" parent="Body" index="0"]
+script = ExtResource("2_shape")
+cloth = Color(0.36, 0.66, 0.3, 1)
+feathers = Color(0.71, 1, 0.48, 1)

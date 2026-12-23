@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/world/view/map_view.gd" id="1_1wk7o"]
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="2_86w52"]
+[ext_resource type="Resource" path="res://modules/world/definitions/tree.tres" id="3_lse5w"]
+[ext_resource type="PackedScene" path="res://modules/world/view/tree.tscn" id="4_evpwg"]
+[ext_resource type="Resource" path="res://modules/world/definitions/rock.tres" id="5_yypkv"]
+[ext_resource type="PackedScene" path="res://modules/world/view/rock.tscn" id="6_hg3vs"]
+[ext_resource type="Resource" path="res://modules/world/definitions/vines.tres" id="7_mw6it"]
+[ext_resource type="PackedScene" path="res://modules/world/view/vines.tscn" id="8_54guf"]
+[ext_resource type="Resource" path="res://modules/world/definitions/healing_herb.tres" id="9_kpwx7"]
+[ext_resource type="PackedScene" path="res://modules/world/view/healing_herb.tscn" id="10_u4rxk"]
+[ext_resource type="Resource" path="res://modules/world/definitions/poison_herb.tres" id="11_40ibb"]
+[ext_resource type="PackedScene" path="res://modules/world/view/poison_herb.tscn" id="12_p2tdc"]
+[ext_resource type="Resource" path="res://modules/world/definitions/fruit_bush.tres" id="13_rgo62"]
+[ext_resource type="PackedScene" path="res://modules/world/view/fruit_bush.tscn" id="14_31jjj"]
+[ext_resource type="Resource" path="res://modules/world/definitions/shore.tres" id="15_c2paf"]
+[ext_resource type="PackedScene" path="res://modules/world/view/shore.tscn" id="16_d6qkc"]
+[ext_resource type="Resource" path="res://modules/world/definitions/moon_ruin.tres" id="20_ruin"]
+[ext_resource type="PackedScene" path="res://modules/world/view/moon_ruin.tscn" id="21_ruin"]
+[ext_resource type="Resource" path="res://modules/world/definitions/village.tres" id="30_kind"]
+[ext_resource type="PackedScene" path="res://modules/places/view/village.tscn" id="31_scene"]
+[ext_resource type="Resource" path="res://modules/world/definitions/sealed_ruin.tres" id="32_kind"]
+[ext_resource type="PackedScene" path="res://modules/places/view/sealed_ruin.tscn" id="33_scene"]
+[ext_resource type="Resource" path="res://modules/world/definitions/abandoned_camp.tres" id="34_kind"]
+[ext_resource type="PackedScene" path="res://modules/places/view/abandoned_camp.tscn" id="35_scene"]
+[ext_resource type="Resource" path="res://modules/world/definitions/shrine.tres" id="36_kind"]
+[ext_resource type="PackedScene" path="res://modules/places/view/shrine.tscn" id="37_scene"]
+[ext_resource type="Resource" path="res://modules/world/definitions/mother_root.tres" id="38_kind"]
+[ext_resource type="PackedScene" path="res://modules/places/view/mother_root.tscn" id="39_scene"]
+[ext_resource type="TileSet" path="res://modules/world/view/greybox_tiles.tres" id="17_6r57c"]
+
+[node name="Map" type="Node2D" unique_id=1387227799]
+y_sort_enabled = true
+script = ExtResource("1_1wk7o")
+things = Dictionary[ExtResource("2_86w52"), PackedScene]({
+ExtResource("38_kind"): ExtResource("39_scene"),
+ExtResource("30_kind"): ExtResource("31_scene"),
+ExtResource("32_kind"): ExtResource("33_scene"),
+ExtResource("34_kind"): ExtResource("35_scene"),
+ExtResource("36_kind"): ExtResource("37_scene"),
+ExtResource("20_ruin"): ExtResource("21_ruin"),
+ExtResource("3_lse5w"): ExtResource("4_evpwg"),
+ExtResource("5_yypkv"): ExtResource("6_hg3vs"),
+ExtResource("7_mw6it"): ExtResource("8_54guf"),
+ExtResource("9_kpwx7"): ExtResource("10_u4rxk"),
+ExtResource("11_40ibb"): ExtResource("12_p2tdc"),
+ExtResource("13_rgo62"): ExtResource("14_31jjj"),
+ExtResource("15_c2paf"): ExtResource("16_d6qkc")
+})
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=794305001]
+z_index = -1
+position = Vector2(-32, 0)
+tile_set = ExtResource("17_6r57c")
+
+[node name="Things" type="Node2D" parent="." unique_id=606302014]
+y_sort_enabled = true

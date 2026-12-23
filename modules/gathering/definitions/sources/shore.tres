@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResourceSourceType" format=3]
+
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/water.tres" id="1_gwbd2"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="2_6588h"]
+
+[resource]
+script = ExtResource("2_6588h")
+resource = ExtResource("1_gwbd2")
+uses = 0
+energy_cost = 2
+verb = "Cargar agua"

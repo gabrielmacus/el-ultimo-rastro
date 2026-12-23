@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="4_resource_type"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/moon_flower.tres" id="5_moon_flower"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/stone.tres" id="6_stone"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/jaguar.tres" id="7_jaguar"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="8_card_type"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/spear.tres" id="9_spear"]
+
+[sub_resource type="Resource" id="out_0_0"]
+script = ExtResource("3_place_outcome")
+text = "Era el viento. Al fondo, donde entra un hilo de luz, crece una flor pálida."
+weight = 3.0
+resources = Dictionary[ExtResource("4_resource_type"), int]({
+ExtResource("5_moon_flower"): 1,
+ExtResource("6_stone"): 2
+})
+
+[sub_resource type="Resource" id="out_0_1"]
+script = ExtResource("3_place_outcome")
+text = "No era el viento. Dos ojos se abren en la oscuridad."
+weight = 2.0
+ambush = ExtResource("7_jaguar")
+
+[sub_resource type="Resource" id="option_0"]
+script = ExtResource("2_place_option")
+text = "Correr la piedra"
+energy = 20
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0_0"), SubResource("out_0_1")])
+
+[sub_resource type="Resource" id="out_1_0"]
+script = ExtResource("3_place_outcome")
+text = "Un cazador, una lanza, un animal en el aire. Te armás una igual. Al lado de cada dibujo hay un símbolo, y empezás a entenderlos."
+teaches = 2
+shows_writing = true
+cards = Array[ExtResource("8_card_type")]([ExtResource("9_spear")])
+
+[sub_resource type="Resource" id="option_1"]
+script = ExtResource("2_place_option")
+text = "Estudiar los dibujos"
+minutes = 90
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_1_0")])
+
+[sub_resource type="Resource" id="out_2_0"]
+script = ExtResource("3_place_outcome")
+text = "Buenas para afilar."
+resources = Dictionary[ExtResource("4_resource_type"), int]({
+ExtResource("6_stone"): 3
+})
+
+[sub_resource type="Resource" id="option_2"]
+script = ExtResource("2_place_option")
+text = "Llevarte piedras sueltas"
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_2_0")])
+
+[resource]
+script = ExtResource("1_place_type")
+id = &"sealed_ruin"
+display_name = "La ruina cerrada"
+text = "Una piedra tallada tapa la entrada. Si apoyás la oreja, adentro algo respira."
+options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_2")])

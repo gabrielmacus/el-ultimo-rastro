@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MemoryType" format=3]
+
+[ext_resource type="Script" path="res://modules/journey/models/memory_type.gd" id="1_memory"]
+
+[resource]
+script = ExtResource("1_memory")
+text = "Un día pedí más. Algunos me lo dieron.
+Otros se fueron. Todavía los oigo caminar."
+growth = 0.7
+people = 3

@@ -1,0 +1,33 @@
+class_name DaylightView
+extends CanvasModulate
+## Hace correr el día y tiñe el mapa según la hora. De noche solo se ve alrededor del explorador.
+
+## Cuántos minutos reales dura un día entero si no se trabaja. La noche llega un poco después de la mitad.
+@export var real_minutes_per_day := 14.0
+## El color de la luz a lo largo del día.
+@export var tints: Gradient
+@export var explorer: Node2D
+
+## La hora que se ve. Cuando un trabajo o dormir empujan el reloj, la alcanza rápido en vez de saltar.
+var shown := DayData.new()
+
+var _background := RenderingServer.get_default_clear_color()
+
+@onready var _light: PointLight2D = $Light
+
+
+func _exit_tree() -> void:
+	RenderingServer.set_default_clear_color(_background)
+
+
+func _process(delta: float) -> void:
+	# En pausa el día no corre solo, pero se sigue viendo pasar lo que se descansa
+	if not get_tree().paused:
+		DayModule.advance_day.handle(delta / (real_minutes_per_day * 60) * DayData.MINUTES_PER_DAY)
+	var now := DayModule.get_day.handle().minutes
+	shown.minutes = move_toward(shown.minutes, now, maxf(60, (now - shown.minutes) * 4) * delta)
+	color = tints.sample(shown.minutes_since_dawn() / DayData.MINUTES_PER_DAY)
+	RenderingServer.set_default_clear_color(_background * color)
+	_light.global_position = explorer.global_position
+	# Al atardecer todavía se ve bien: el círculo aparece recién cuando oscurece
+	_light.energy = smoothstep(0.6, 0.1, color.get_luminance())

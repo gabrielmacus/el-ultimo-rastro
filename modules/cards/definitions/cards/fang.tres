@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"fang"
+display_name = "Colmillo"
+uses = 6
+color = Color(0.95, 0.92, 0.8, 1)
+animation = &"strike"
+damage = 7
+counters = 4
+counter_prevents = 50

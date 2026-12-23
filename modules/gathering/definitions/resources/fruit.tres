@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_yhb7i"]
+
+[resource]
+script = ExtResource("1_yhb7i")
+id = &"fruit"
+display_name = "Fruta"
+family = &"food"
+energy_when_used = 10
+description = "Sale de los arbustos."
+use_name = "Comer"
+color = Color(0.9098039, 0.32941177, 0.24705882, 1)

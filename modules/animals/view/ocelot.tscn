@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/animals/view/feline.tscn" id="1_feline"]
+
+[node name="Ocelot" instance=ExtResource("1_feline")]
+
+[node name="Shape" parent="." index="1"]
+scale = Vector2(0.65, 0.65)
+fur = Color(0.86, 0.76, 0.55, 1)
+spots = Color(0.25, 0.17, 0.12, 1)
+eyes = Color(0.95, 0.75, 0.4, 1)

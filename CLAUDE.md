@@ -1,0 +1,2 @@
+@AGENTS.md
+@MECANICAS.md

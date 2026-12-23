@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/backpack/view/backpack_view.gd" id="1_view"]
+[ext_resource type="PackedScene" path="res://modules/cards/view/card.tscn" id="20_card"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="2_6mc1s"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/wood.tres" id="3_n8avq"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/stone.tres" id="4_5hebc"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/water.tres" id="5_bbcdn"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fiber.tres" id="6_o0va7"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/healing_herb.tres" id="7_tq2ae"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/poison_herb.tres" id="8_u3dbm"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="9_1xwm2"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/meat.tres" id="10_meat"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/hide.tres" id="11_hide"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/moon_flower.tres" id="12_flower"]
+[ext_resource type="PackedScene" path="res://modules/language/view/notebook.tscn" id="21_notebook"]
+[ext_resource type="PackedScene" path="res://modules/tribes/view/tribes_page.tscn" id="22_tribes"]
+[ext_resource type="PackedScene" path="res://modules/stories/view/stories_page.tscn" id="23_stories"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.05, 0.12, 0.09, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.36, 0.22, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="Slot"]
+bg_color = Color(0.12, 0.22, 0.17, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="SlotChosen"]
+bg_color = Color(0.2, 0.33, 0.25, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.75, 0.25, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Main"]
+bg_color = Color(0.95, 0.73, 0.27, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.22, 0.08, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="Off"]
+bg_color = Color(0.3, 0.32, 0.28, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.2, 0.18, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="Details"]
+bg_color = Color(0.08, 0.17, 0.13, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="Theme" id="Slots"]
+Button/styles/normal = SubResource("Slot")
+Button/styles/hover = SubResource("SlotChosen")
+Button/styles/pressed = SubResource("SlotChosen")
+Button/styles/hover_pressed = SubResource("SlotChosen")
+
+[sub_resource type="Theme" id="Buttons"]
+Button/colors/font_color = Color(0.2, 0.13, 0.06, 1)
+Button/colors/font_hover_color = Color(0.2, 0.13, 0.06, 1)
+Button/colors/font_pressed_color = Color(0.2, 0.13, 0.06, 1)
+Button/colors/font_disabled_color = Color(0.8, 0.8, 0.75, 1)
+Button/font_sizes/font_size = 18
+Button/styles/normal = SubResource("Main")
+Button/styles/hover = SubResource("Main")
+Button/styles/pressed = SubResource("Main")
+Button/styles/disabled = SubResource("Off")
+
+[sub_resource type="LabelSettings" id="Title"]
+font_size = 26
+
+[sub_resource type="LabelSettings" id="Effect"]
+font_size = 18
+font_color = Color(0.65, 1, 0.6, 1)
+
+[node name="Backpack" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_view")
+items = Array[ExtResource("2_6mc1s")]([ExtResource("3_n8avq"), ExtResource("4_5hebc"), ExtResource("5_bbcdn"), ExtResource("6_o0va7"), ExtResource("7_tq2ae"), ExtResource("8_u3dbm"), ExtResource("9_1xwm2"), ExtResource("10_meat"), ExtResource("11_hide"), ExtResource("12_flower")])
+card_scene = ExtResource("20_card")
+
+[node name="Open" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -156.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 60.0
+focus_mode = 0
+theme = SubResource("Buttons")
+text = "Mochila  [I]"
+
+[node name="Window" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0.03, 0.02, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="Window"]
+custom_minimum_size = Vector2(900, 560)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Rows" type="VBoxContainer" parent="Window/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Tabs" type="TabContainer" parent="Window/Panel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+current_tab = 0
+
+[node name="Cosas" type="HBoxContainer" parent="Window/Panel/Rows/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Slots" type="GridContainer" parent="Window/Panel/Rows/Tabs/Cosas"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme = SubResource("Slots")
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 4
+
+[node name="Empty" type="Label" parent="Window/Panel/Rows/Tabs/Cosas/Slots"]
+layout_mode = 2
+text = "Todavía no llevás nada"
+
+[node name="Details" type="PanelContainer" parent="Window/Panel/Rows/Tabs/Cosas"]
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Details")
+
+[node name="Rows" type="VBoxContainer" parent="Window/Panel/Rows/Tabs/Cosas/Details"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Name" type="Label" parent="Window/Panel/Rows/Tabs/Cosas/Details/Rows"]
+layout_mode = 2
+label_settings = SubResource("Title")
+
+[node name="About" type="Label" parent="Window/Panel/Rows/Tabs/Cosas/Details/Rows"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Effect" type="Label" parent="Window/Panel/Rows/Tabs/Cosas/Details/Rows"]
+layout_mode = 2
+autowrap_mode = 2
+label_settings = SubResource("Effect")
+
+[node name="Use" type="Button" parent="Window/Panel/Rows/Tabs/Cosas/Details/Rows"]
+layout_mode = 2
+focus_mode = 0
+theme = SubResource("Buttons")
+
+[node name="Cartas" type="ScrollContainer" parent="Window/Panel/Rows/Tabs"]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="HFlowContainer" parent="Window/Panel/Rows/Tabs/Cartas"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+
+[node name="Cuaderno" parent="Window/Panel/Rows/Tabs" instance=ExtResource("21_notebook")]
+visible = false
+layout_mode = 2
+
+[node name="Tribus" parent="Window/Panel/Rows/Tabs" instance=ExtResource("22_tribes")]
+visible = false
+layout_mode = 2
+
+[node name="Historias" parent="Window/Panel/Rows/Tabs" instance=ExtResource("23_stories")]
+visible = false
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Window/Panel/Rows"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme = SubResource("Buttons")
+text = "Cerrar  [I]"
+

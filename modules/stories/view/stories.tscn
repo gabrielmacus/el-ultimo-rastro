@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/stories/view/stories_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/stories/models/story_type.gd" id="2_type"]
+[ext_resource type="PackedScene" path="res://modules/stories/view/story_person.tscn" id="3_person"]
+[ext_resource type="Resource" path="res://modules/world/definitions/mother_root.tres" id="4_target"]
+[ext_resource type="Resource" path="res://modules/stories/definitions/yaras_brother.tres" id="10_story"]
+
+[node name="Stories" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_view")
+stories = Array[ExtResource("2_type")]([ExtResource("10_story")])
+person_scene = ExtResource("3_person")
+target = ExtResource("4_target")

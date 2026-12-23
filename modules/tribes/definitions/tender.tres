@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TribeType" format=3]
+
+[ext_resource type="Script" path="res://modules/tribes/models/tribe_type.gd" id="1_tribe"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/tender_fighter.tres" id="2_fighter"]
+[ext_resource type="Resource" path="res://modules/places/definitions/tender_meeting.tres" id="3_meeting"]
+
+[resource]
+script = ExtResource("1_tribe")
+display_name = "Los Cuidadores"
+bond = 0
+fighter = ExtResource("2_fighter")
+meeting = ExtResource("3_meeting")
+cloth = Color(0.36, 0.66, 0.3, 1)
+feathers = Color(0.71, 1, 0.48, 1)

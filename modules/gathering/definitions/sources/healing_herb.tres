@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ResourceSourceType" format=3]
+
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/healing_herb.tres" id="1_foku0"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="2_t0dex"]
+
+[resource]
+script = ExtResource("2_t0dex")
+resource = ExtResource("1_foku0")
+energy_cost = 2
+verb = "Juntar hierba curativa"

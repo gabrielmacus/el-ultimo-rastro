@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/journey/view/journey_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/journey/view/memory_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://modules/journey/models/memory_type.gd" id="3_type"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_seed.tres" id="10_memory"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_voice.tres" id="11_memory"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_hunger.tres" id="12_memory"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_search.tres" id="13_memory"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_call.tres" id="14_memory"]
+
+[sub_resource type="LabelSettings" id="Text"]
+line_spacing = 10.0
+font_size = 26
+font_color = Color(0.72, 1, 0.55, 1)
+
+[sub_resource type="LabelSettings" id="Title"]
+font_size = 54
+font_color = Color(1, 0.86, 0.45, 1)
+
+[node name="Journey" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_view")
+memories = Array[ExtResource("3_type")]([ExtResource("10_memory"), ExtResource("11_memory"), ExtResource("12_memory"), ExtResource("13_memory"), ExtResource("14_memory")])
+
+[node name="Veil" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.06, 0.04, 1)
+
+[node name="Memory" type="Control" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Picture" type="Control" parent="Veil/Memory"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 40.0
+offset_bottom = -250.0
+mouse_filter = 2
+script = ExtResource("2_shape")
+
+[node name="Text" type="Label" parent="Veil/Memory"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -230.0
+offset_bottom = -120.0
+label_settings = SubResource("Text")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Continue" type="Button" parent="Veil/Memory"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -90.0
+offset_right = 110.0
+offset_bottom = -40.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Seguir la raíz"
+
+[node name="Title" type="Label" parent="Veil"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1

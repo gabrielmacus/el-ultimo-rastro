@@ -1,0 +1,73 @@
+# Hoja de sprites con un solo comando
+
+De una imagen del personaje a su hoja animada en 8 direcciones. ComfyUI tiene que estar abierto. Usa solo modelos ya instalados.
+
+```
+$py = "$env:LOCALAPPDATA\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Scripts\python.exe"
+& $py comfy\herramientas\hoja.py --personaje comfy\estilos\explorador-pixel-art.png --movimiento caminar --tipo bucle --salida comfy\explorador-caminar
+```
+
+- `--personaje`: mirando en diagonal, hacia abajo a la derecha.
+- `--movimiento`: `caminar`, `correr`, `quieto`, o la acción descripta en inglés ("swings a machete").
+- `--tipo`: `bucle` se repite; `unica` pasa una vez (atacar, caer).
+- `--arma "wooden spear"`: lo que lleva en la mano derecha. Controla que cada vista la tenga de ese lado.
+- `--alto`: alto del cuerpo en la celda, sin contar plumas ni armas (191 es el explorador con sombrero).
+- `--direcciones`: por defecto S,SE,E,NE,N. Las otras tres salen espejadas.
+- `--vistas carpeta`: usa direcciones ya dibujadas (`…-sur.png`, `…-sureste.png`…). Conviene para que todas las animaciones partan de las mismas.
+- `--desde carpeta\intermedios`: rehace la hoja con videos ya generados, sin usar la placa salvo para las caras.
+- `--desde … --rehacer E,N --personaje …`: vuelve a dibujar y filmar solo esas direcciones y reutiliza las demás.
+- `--intentos`: cuántas veces filma cada dirección si no pasa el control (3).
+- `--salida`: carpeta nueva o vacía. Nunca pisa una con archivos.
+
+Qué deja: `hoja.png`, `orden-de-filas.txt`, una tira y una animación por dirección, `vista-todas.webp`, `informe.json`,
+los videos en `intermedios`, y **`revision.png`, que es lo único que hay que mirar**: los cuadros finales y las caras ampliadas.
+
+Qué revisa solo, y si falla regenera con otra semilla hasta 2 veces: que el bucle cierre, que no se corte, que no cambie de
+tamaño, que no le falte una parte, que los ojos estén dibujados y que no revolee el arma.
+**Si dos tomas distintas reciben la misma queja, no filma más:** la marca `DUDA` y sigue. O el video sale siempre así o el control se equivoca, y lo decide alguien.
+En las direcciones nuevas mira además que apunten para donde deben, que no cambie el color y que el arma esté en su mano. Si igual no pasa, entrega el mejor intento,
+dice `REVISAR` y termina con código 2.
+
+Si una dirección no sale en 3 intentos, prueba una vez más copiando la pose del explorador (`guias`). Si tampoco, no la filma
+y la hoja sale sin ella.
+
+Límites: la pierna de arranque está pensada para alguien de dos piernas. No detecta manos raras, ropa que cambia ni un arma
+que aparece: eso se ve en `revision.png`. En una acción única no controla el tamaño, porque agacharse o caer lo cambia,
+y la cara la revisa solo en los cuadros en que está erguido.
+
+Falla conocida: de espalda, si el personaje quedó apenas girado, los pies se cruzan y puede arrancar corrido unos cuadros.
+
+## Animales de cuatro patas
+
+El mismo comando con `--patas 4`: cambia lo que se pide, controla el lado, el color y las patas, y elige el bucle. Arranca con la pata
+delantera izquierda adelante. Se hace en dos pasos, para mirar los dibujos antes de filmar:
+
+    hoja.py --patas 4 --personaje <dibujo SE> --salida jaguar-02-vistas --solo-vistas --retoque "<qué corregirle, en inglés>"
+    hoja.py --patas 4 --vistas <carpeta con las 5 vistas> --salida jaguar-02
+
+El segundo tardó 23 minutos. El control de la diagonal de espalda (NE) puede avisar de más: mirar `revision.png` antes de rehacerla.
+`hojas_del_juego.py` arma la hoja que usa el juego, con la columna de quieto.
+
+## Que los pies no patinen
+
+`zancada.py <ficha _sheet.tres>` mide en la hoja del juego cuánto avanza el pie apoyado en una vuelta, para cada dirección, y lo escribe en
+`strides` de la ficha. `hojas_del_juego.py` ya lo hace solo. En el juego los pasos avanzan con los metros recorridos (`WalkerSprite`), con un
+tope de 3 vueltas por segundo: quien va más rápido que `3 x paso` patina lo que falte, y necesita un dibujo de correr.
+
+**Correr:** es otra ficha `_run_sheet.tres`, puesta en `Faster` de la de caminar; el juego cambia sola según la velocidad (`Faster From`).
+Su paso se mide en los videos (`zancada.corriendo`), porque en la hoja el pie da saltos demasiado grandes. Un arma en alto o un animal
+estirado no entran en el cuadro al tamaño normal: van más chicos en la hoja y `Size` lo compensa.
+
+## Muchos de una vez
+
+    tanda.py lista.json comfy\tanda-01 --mostrar     (dice qué haría)
+    tanda.py lista.json comfy\tanda-01               (lo hace)
+
+La lista: `[{"nombre": "puma-correr", "vistas": "comfy/puma-vistas", "movimiento": "correr", "patas": 4}, …]`; cada dato es una opción de
+`hoja.py`. Si una falla, sigue con la otra. Al final deja `resumen.txt` y `pagina\index.html`, con todas las animaciones marcadas bien, duda o
+mal: se tocan las que hay que rehacer y el pedido queda escrito abajo. Un agente mira solo `pagina\dudas.png`.
+
+## Cuando un control se equivoca
+
+`casos\` (las imágenes quedan en la PC de dibujos, fuera del repositorio) guarda los errores y las falsas alarmas que ya tuvimos, con su respuesta correcta. Sumá la imagen y su línea a `casos.json`, corregí
+el control y corré `medir_controles.py` (con `--sin-placa` mide solo color y arma). Los casos de `prueba` no se usan para ajustar.

@@ -1,0 +1,44 @@
+class_name SettleTribesHandler
+extends RefCounted
+## Al llegar a una zona: qué tribu es la dueña y cuál anda de paso. La dueña nunca es la de la zona anterior, y en la
+## primera es una que no reciba mal.
+
+var _tribes: TribeRepository
+var _get_attitude: GetAttitudeHandler
+var _review_welcome: ReviewWelcomeHandler
+var _populate: PopulateTribesHandler
+var _random: RandomNumberGenerator
+
+
+func _init(
+		tribes: TribeRepository, get_attitude: GetAttitudeHandler, review_welcome: ReviewWelcomeHandler,
+		populate: PopulateTribesHandler, random: RandomNumberGenerator,
+) -> void:
+	_tribes = tribes
+	_get_attitude = get_attitude
+	_review_welcome = review_welcome
+	_populate = populate
+	_random = random
+
+
+func handle(map: MapData, types: Array[TribeType], home: ThingKind) -> void:
+	if types.size() < 2:
+		return
+	for tribe in types:
+		_review_welcome.meet(tribe, _tribes.explorers[0])
+	var is_first := _tribes.owner == null
+	var candidates := types.filter(func(tribe: TribeType) -> bool:
+		return not _is_hostile(tribe) if is_first else tribe != _tribes.owner)
+	_tribes.owner = candidates[_random.randi_range(0, candidates.size() - 1)]
+	var others := types.filter(func(tribe: TribeType) -> bool: return tribe != _tribes.owner)
+	_tribes.visitor = others[_random.randi_range(0, others.size() - 1)]
+	_tribes.map = map
+	_tribes.home = map.start
+	for thing in map.things:
+		if thing.kind == home:
+			_tribes.home = thing.position
+	_populate.handle()
+
+
+func _is_hostile(tribe: TribeType) -> bool:
+	return _get_attitude.handle(tribe, _tribes.explorers[0]) == Attitude.Kind.HOSTILE

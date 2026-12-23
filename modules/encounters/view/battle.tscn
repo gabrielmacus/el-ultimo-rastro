@@ -1,0 +1,424 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/encounters/view/battle_view.gd" id="1_battle"]
+[ext_resource type="Script" path="res://modules/encounters/view/battle_backdrop.gd" id="2_back"]
+[ext_resource type="Script" path="res://modules/encounters/view/hand_view.gd" id="3_hand"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/explorer_fighter.tscn" id="4_explorer"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/status_box.tscn" id="5_box"]
+[ext_resource type="PackedScene" path="res://modules/cards/view/card.tscn" id="6_card"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/roots.tres" id="7_roots"]
+[ext_resource type="Script" path="res://modules/encounters/view/reward_view.gd" id="8_reward"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/statuses/poisoned.tres" id="9_poison"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/foe_panel.tscn" id="10_panel"]
+
+[sub_resource type="StyleBoxFlat" id="Strip"]
+bg_color = Color(0.06, 0.1, 0.08, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Main"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.95, 0.73, 0.27, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.22, 0.08, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="MainHover"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(1, 0.84, 0.42, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.22, 0.08, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Other"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.93, 0.89, 0.78, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.36, 0.22, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="OtherHover"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(1, 0.97, 0.88, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.36, 0.22, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Theme" id="Buttons"]
+Button/colors/font_color = Color(0.2, 0.13, 0.06, 1)
+Button/colors/font_hover_color = Color(0.2, 0.13, 0.06, 1)
+Button/colors/font_pressed_color = Color(0.2, 0.13, 0.06, 1)
+Button/colors/font_hover_pressed_color = Color(0.2, 0.13, 0.06, 1)
+Button/font_sizes/font_size = 18
+Button/styles/normal = SubResource("Main")
+Button/styles/hover = SubResource("MainHover")
+Button/styles/pressed = SubResource("MainHover")
+
+[sub_resource type="LabelSettings" id="Message"]
+font_size = 24
+
+[sub_resource type="LabelSettings" id="Achievement"]
+font_size = 66
+font_color = Color(1, 0.85, 0.3, 1)
+outline_size = 20
+outline_color = Color(0.25, 0.1, 0.05, 1)
+
+[sub_resource type="LabelSettings" id="Plays"]
+font_size = 16
+outline_size = 6
+outline_color = Color(0.06, 0.1, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="Roots"]
+bg_color = Color(0.1, 0.22, 0.1, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.85, 0.35, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="RootsHover"]
+bg_color = Color(0.18, 0.38, 0.16, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.65, 1, 0.5, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="Voice"]
+line_spacing = 10.0
+font_size = 40
+font_color = Color(0.72, 1, 0.55, 1)
+outline_size = 14
+outline_color = Color(0.03, 0.1, 0.03, 1)
+
+[node name="Battle" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_battle")
+gift = ExtResource("7_roots")
+panel_scene = ExtResource("10_panel")
+poison = ExtResource("9_poison")
+
+[node name="Behind" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.1, 0.2, 0.13, 1)
+
+[node name="Scenery" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Backdrop" type="Control" parent="Scenery"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_back")
+
+[node name="Stage" type="Control" parent="Scenery"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="AnimalSpot" type="Marker2D" parent="Scenery/Stage"]
+position = Vector2(254, -318)
+
+[node name="Explorer" parent="Scenery/Stage" instance=ExtResource("4_explorer")]
+position = Vector2(-286, -218)
+
+[node name="Panels" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="ExplorerBox" parent="." instance=ExtResource("5_box")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -298.0
+offset_top = -300.0
+offset_right = -28.0
+offset_bottom = -216.0
+grows_up = true
+
+[node name="Hand" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -220.0
+mouse_filter = 2
+script = ExtResource("3_hand")
+card_scene = ExtResource("6_card")
+
+[node name="Actions" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -100.0
+mouse_filter = 2
+
+[node name="Plays" type="Label" parent="Actions"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -238.0
+offset_right = -28.0
+offset_bottom = 24.0
+horizontal_alignment = 1
+label_settings = SubResource("Plays")
+
+[node name="EndTurn" type="Button" parent="Actions"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -238.0
+offset_top = 30.0
+offset_right = -28.0
+offset_bottom = 76.0
+focus_mode = 0
+theme = SubResource("Buttons")
+text = "Terminar turno"
+
+[node name="Swap" type="Button" parent="Actions"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -238.0
+offset_top = -62.0
+offset_right = -28.0
+offset_bottom = -18.0
+focus_mode = 0
+theme = SubResource("Buttons")
+theme_override_colors/font_disabled_color = Color(0.2, 0.13, 0.06, 0.4)
+theme_override_styles/normal = SubResource("Other")
+theme_override_styles/hover = SubResource("OtherHover")
+theme_override_styles/pressed = SubResource("OtherHover")
+theme_override_styles/disabled = SubResource("Other")
+text = "Cambiar una carta"
+
+[node name="Flee" type="Button" parent="Actions"]
+layout_mode = 1
+offset_left = 28.0
+offset_top = 30.0
+offset_right = 198.0
+offset_bottom = 76.0
+focus_mode = 0
+theme = SubResource("Buttons")
+theme_override_styles/normal = SubResource("Other")
+theme_override_styles/hover = SubResource("OtherHover")
+theme_override_styles/pressed = SubResource("OtherHover")
+
+[node name="Listen" type="Button" parent="Actions"]
+layout_mode = 1
+offset_left = 28.0
+offset_top = -66.0
+offset_right = 238.0
+offset_bottom = 18.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.75, 1, 0.65, 1)
+theme_override_colors/font_hover_color = Color(0.9, 1, 0.85, 1)
+theme_override_colors/font_disabled_color = Color(0.75, 1, 0.65, 0.4)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Roots")
+theme_override_styles/hover = SubResource("RootsHover")
+theme_override_styles/pressed = SubResource("RootsHover")
+theme_override_styles/disabled = SubResource("Roots")
+
+[node name="Message" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -124.0
+offset_right = -28.0
+offset_bottom = -28.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Strip")
+
+[node name="Label" type="Label" parent="Message"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_right = -200.0
+vertical_alignment = 1
+autowrap_mode = 2
+label_settings = SubResource("Message")
+
+[node name="Continue" type="Button" parent="Message"]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -172.0
+offset_top = -24.0
+offset_right = -24.0
+offset_bottom = 24.0
+focus_mode = 0
+theme = SubResource("Buttons")
+text = "Continuar"
+
+[node name="Flash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.97, 0.8, 0)
+
+[node name="Veil" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.1, 0.03, 0.82)
+
+[node name="Voice" type="Label" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_right = -80.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+label_settings = SubResource("Voice")
+
+[node name="Achievement" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 428.0
+offset_bottom = 518.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+horizontal_alignment = 1
+vertical_alignment = 1
+label_settings = SubResource("Achievement")
+
+[node name="Reward" type="ColorRect" parent="."]
+visible = false
+z_index = 20
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.08, 0.05, 0.78)
+script = ExtResource("8_reward")
+card_scene = ExtResource("6_card")
+
+[node name="Title" type="Label" parent="Reward"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 116.0
+offset_bottom = 156.0
+text = "Ganaste. Elegí una carta para tu mazo"
+horizontal_alignment = 1
+label_settings = SubResource("Message")
+
+[node name="Cards" type="HBoxContainer" parent="Reward"]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -120.0
+offset_bottom = 100.0
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="None" type="Button" parent="Reward"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -105.0
+offset_top = -150.0
+offset_right = 105.0
+offset_bottom = -104.0
+focus_mode = 0
+theme = SubResource("Buttons")
+theme_override_styles/normal = SubResource("Other")
+theme_override_styles/hover = SubResource("OtherHover")
+theme_override_styles/pressed = SubResource("OtherHover")
+text = "No llevar ninguna"

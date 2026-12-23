@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ResourceSourceType" format=3]
+
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/poison_herb.tres" id="1_2gl00"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="2_350of"]
+
+[resource]
+script = ExtResource("2_350of")
+resource = ExtResource("1_2gl00")
+energy_cost = 2
+verb = "Juntar hierba venenosa"

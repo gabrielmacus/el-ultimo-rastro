@@ -1,0 +1,36 @@
+class_name MoveActorHandler
+extends RefCounted
+## Un actor quiere ir hacia un lado (o quedarse quieto, con dirección cero). Decide a qué velocidad va y avisa
+## solo los cambios: empezó a caminar, paró o giró. Los choques los resuelve la pantalla.
+
+var _actors: ActorRepository
+
+
+func _init(actors: ActorRepository) -> void:
+	_actors = actors
+
+
+## Dirección en el plano del mundo. Devuelve la velocidad, en metros por segundo.
+func handle(id: int, direction: Vector2) -> Vector2:
+	var actor := _actors.get_actor(id)
+	if direction.is_zero_approx():
+		if actor.is_walking:
+			actor.is_walking = false
+			EventBus.publish(ActorStoppedWalkingEvent.new(id))
+		return Vector2.ZERO
+
+	var heading := direction.normalized()
+	_face(id, actor, heading)
+	if not actor.is_walking:
+		actor.is_walking = true
+		EventBus.publish(ActorStartedWalkingEvent.new(id))
+	return heading * actor.speed
+
+
+func _face(id: int, actor: ActorData, heading: Vector2) -> void:
+	var eighth := snappedf(heading.angle(), PI / 4)
+	var facing := Vector2i(Vector2.from_angle(eighth).round())
+	if facing == actor.facing:
+		return
+	actor.facing = facing
+	EventBus.publish(ActorTurnedEvent.new(id, facing))

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="5_status"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/statuses/scared.tres" id="6_scared"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"torch"
+display_name = "Antorcha"
+uses = 3
+color = Color(0.95, 0.5, 0.15, 1)
+animation = &"scare"
+statuses = Dictionary[ExtResource("5_status"), int]({
+ExtResource("6_scared"): 1
+})
+counters = 3
+counter_damage = 6

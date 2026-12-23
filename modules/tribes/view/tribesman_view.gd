@@ -1,0 +1,98 @@
+class_name TribesmanView
+extends CharacterBody2D
+## Alguien de una tribu en pantalla: pregunta a las reglas hacia dónde va, choca y avisa dónde quedó. Mientras no sea
+## hostil, se le puede hablar una vez.
+
+## Lo que se le ve arriba, para saber en qué anda.
+const SIGNS: Dictionary[Mood.Kind, String] = {
+	Mood.Kind.WARNING: "¡Fuera!",
+	Mood.Kind.CHASING: "!",
+	Mood.Kind.CLASHING: "!!",
+}
+const FRIEND := Color("b6ff7a")
+const FOE := Color("ff5940")
+
+@export var body_radius := 0.3   # metros
+
+var tribesman_id: int
+var tribe: TribeType
+var explorer_id: int   # con quién hablaría
+
+var _place_id := 0   # 0 = no se le puede hablar
+var _has_met := false
+var _has_fallen := false
+
+@onready var _shape: TribesmanSprite = $Shape
+@onready var _alert: Label = $Alert
+
+
+func _ready() -> void:
+	($Collision as CollisionPolygon2D).polygon = IsoProjection.circle_to_screen(body_radius)
+	_shape.wear(tribe)
+	EventBus.subscribe(AnimalLeftEvent, _on_left)
+	EventBus.subscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.subscribe(OptionChosenEvent, _on_option_chosen)
+
+
+func _exit_tree() -> void:
+	EventBus.unsubscribe(AnimalLeftEvent, _on_left)
+	EventBus.unsubscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.unsubscribe(OptionChosenEvent, _on_option_chosen)
+
+
+func _physics_process(delta: float) -> void:
+	if _has_fallen:
+		return
+	velocity = IsoProjection.to_screen(AnimalsModule.guide_animal.handle(tribesman_id, delta))
+	# Pudo caer recién
+	if _has_fallen:
+		return
+	move_and_slide()
+	var position_now := IsoProjection.to_world(global_position)
+	ActorsModule.place_actor.handle(tribesman_id, position_now)
+	var mood := AnimalsModule.get_mood.handle(tribesman_id)
+	_shape.walk(velocity)
+	_shape.is_fighting = mood == Mood.Kind.CLASHING and _shape.speed == 0
+	_open_to_talk(mood, position_now)
+	_show_sign(mood)
+
+
+func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:
+	var is_open := not _has_met and mood in [Mood.Kind.ROAMING, Mood.Kind.GREETING] \
+		and TribesModule.get_attitude.handle(tribe, explorer_id) != Attitude.Kind.HOSTILE
+	if is_open and _place_id == 0:
+		_place_id = PlacesModule.add_place.handle(tribe.meeting, place)
+	elif not is_open and _place_id != 0:
+		PlacesModule.remove_place.handle(_place_id)
+		_place_id = 0
+	PlacesModule.move_place.handle(_place_id, place)
+
+
+func _show_sign(mood: Mood.Kind) -> void:
+	var is_greeting := mood == Mood.Kind.GREETING and not _has_met
+	_alert.visible = SIGNS.has(mood) or is_greeting
+	if _alert.visible:
+		_alert.text = "?" if is_greeting else SIGNS[mood]
+		_alert.modulate = FRIEND if is_greeting else FOE
+
+
+func _on_option_chosen(event: OptionChosenEvent) -> void:
+	if event.place.id == _place_id:
+		_has_met = true
+		_place_id = 0
+
+
+func _on_left(event: AnimalLeftEvent) -> void:
+	if event.animal_id != tribesman_id:
+		return
+	PlacesModule.remove_place.handle(_place_id)
+	if not _has_fallen:
+		set_physics_process(false)   # puede quedar un cuadro más
+		queue_free()
+
+
+func _on_clash_ended(event: ClashEndedEvent) -> void:
+	if event.loser_id == tribesman_id:
+		_has_fallen = true
+		_shape.stop()
+		FallenBody.lay(self, _shape.picture)

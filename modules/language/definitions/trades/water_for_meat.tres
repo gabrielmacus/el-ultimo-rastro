@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TradeType" format=3]
+
+[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="1_trade"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="2_res"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/water.tres" id="3_asks"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/meat.tres" id="4_gives"]
+
+[resource]
+script = ExtResource("1_trade")
+asks = ExtResource("3_asks")
+amount = 2
+resources = Dictionary[ExtResource("2_res"), int]({
+ExtResource("4_gives"): 1
+})

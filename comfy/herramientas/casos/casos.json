@@ -1,0 +1,920 @@
+[
+{
+"archivo": "aldeano-S.png",
+"control": "giro",
+"vista": "S",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-S.png",
+"control": "color",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "aldeano-SE.png",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-S.png",
+"control": "mano",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza en la mano correcta",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-S-otra-mano.png",
+"control": "mano",
+"vista": "S",
+"bien": false,
+"grupo": "prueba",
+"que": "lanza en la otra mano (dibujo espejado)",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-E.png",
+"control": "giro",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-E.png",
+"control": "color",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "aldeano-SE.png",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-NE.png",
+"control": "giro",
+"vista": "NE",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-NE.png",
+"control": "color",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "aldeano-SE.png",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-NE.png",
+"control": "mano",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza en la mano correcta",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-NE-otra-mano.png",
+"control": "mano",
+"vista": "NE",
+"bien": false,
+"grupo": "prueba",
+"que": "lanza en la otra mano (dibujo espejado)",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-N.png",
+"control": "giro",
+"vista": "N",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-N.png",
+"control": "color",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "aldeano-SE.png",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-N.png",
+"control": "mano",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza en la mano correcta",
+"quien": "aldeano"
+},
+{
+"archivo": "aldeano-N-otra-mano.png",
+"control": "mano",
+"vista": "N",
+"bien": false,
+"grupo": "prueba",
+"que": "lanza en la otra mano (dibujo espejado)",
+"quien": "aldeano"
+},
+{
+"archivo": "explorador-S.png",
+"control": "giro",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "vista buena",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-S.png",
+"control": "color",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "explorador-SE.png",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-SE.png",
+"control": "giro",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "vista buena",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-E.png",
+"control": "giro",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "vista buena",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-E.png",
+"control": "color",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "explorador-SE.png",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-NE.png",
+"control": "giro",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "vista buena",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-NE.png",
+"control": "color",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "explorador-SE.png",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-N.png",
+"control": "giro",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "vista buena",
+"quien": "explorador"
+},
+{
+"archivo": "explorador-N.png",
+"control": "color",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "explorador-SE.png",
+"quien": "explorador"
+},
+{
+"archivo": "jaguar-S.png",
+"control": "giro",
+"vista": "S",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-S.png",
+"control": "color",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "jaguar-SE.png",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-SE.png",
+"control": "giro",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "vista buena",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-E.png",
+"control": "giro",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-E.png",
+"control": "color",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "jaguar-SE.png",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-NE.png",
+"control": "giro",
+"vista": "NE",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-NE.png",
+"control": "color",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "jaguar-SE.png",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-N.png",
+"control": "giro",
+"vista": "N",
+"bien": true,
+"grupo": "ajuste",
+"que": "vista buena",
+"quien": "jaguar"
+},
+{
+"archivo": "jaguar-N.png",
+"control": "color",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "mismos colores",
+"modelo": "jaguar-SE.png",
+"quien": "jaguar"
+},
+{
+"archivo": "mal-aldeano-E.png",
+"control": "giro",
+"vista": "E",
+"bien": false,
+"grupo": "ajuste",
+"que": "quedó de tres cuartos de espalda",
+"quien": "aldeano"
+},
+{
+"archivo": "mal-aldeano-E.png",
+"control": "color",
+"vista": "E",
+"bien": false,
+"grupo": "ajuste",
+"que": "salió más claro",
+"modelo": "aldeano-SE.png",
+"quien": "aldeano"
+},
+{
+"archivo": "mal-aldeano-N.png",
+"control": "giro",
+"vista": "N",
+"bien": false,
+"grupo": "prueba",
+"que": "quedó de tres cuartos de espalda",
+"quien": "aldeano"
+},
+{
+"archivo": "mal-aldeano-N.png",
+"control": "color",
+"vista": "N",
+"bien": false,
+"grupo": "prueba",
+"que": "salió más claro",
+"modelo": "aldeano-SE.png",
+"quien": "aldeano"
+},
+{
+"archivo": "mal-aldeano-N2.png",
+"control": "giro",
+"vista": "N",
+"bien": false,
+"grupo": "prueba",
+"que": "quedó de tres cuartos de espalda",
+"quien": "aldeano"
+},
+{
+"archivo": "mal-jaguar-N.png",
+"control": "giro",
+"vista": "N",
+"bien": false,
+"grupo": "ajuste",
+"que": "quedó de tres cuartos de espalda",
+"quien": "jaguar"
+},
+{
+"archivo": "mal-jaguar-N.png",
+"control": "color",
+"vista": "N",
+"bien": false,
+"grupo": "prueba",
+"que": "salió más claro",
+"modelo": "jaguar-SE.png",
+"quien": "jaguar"
+},
+{
+"archivo": "cara-explorador-corre-E-0.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-1.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-2.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-3.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-4.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-5.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-6.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-7.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-8.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-E-9.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "falsa alarma de hoy: la cara quedaba cortada"
+},
+{
+"archivo": "cara-explorador-corre-SE-0.png",
+"control": "cara",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-corre-SE-3.png",
+"control": "cara",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-corre-SE-6.png",
+"control": "cara",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-corre-S-0.png",
+"control": "cara",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-corre-S-3.png",
+"control": "cara",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-corre-S-6.png",
+"control": "cara",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-aldeano-camina-E-0.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-aldeano-camina-E-2.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-aldeano-camina-E-4.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-aldeano-camina-E-6.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-aldeano-camina-E-8.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-aldeano-camina-S-0.png",
+"control": "cara",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-aldeano-camina-S-5.png",
+"control": "cara",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-camina-E-0.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-camina-E-3.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-camina-E-6.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-explorador-camina-E-9.png",
+"control": "cara",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cara bien"
+},
+{
+"archivo": "cara-mal-aldeano-E-3.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "ajuste",
+"que": "sin ojo claro"
+},
+{
+"archivo": "cara-mal-aldeano-E-4.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "sin ojo claro"
+},
+{
+"archivo": "cara-mal-aldeano-E-5.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "ajuste",
+"que": "sin ojo claro"
+},
+{
+"archivo": "cara-mal-aldeano-E-6.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "sin ojo claro"
+},
+{
+"archivo": "cara-mal-aldeano-E-7.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "ajuste",
+"que": "sin ojo claro"
+},
+{
+"archivo": "cara-mal-aldeano-E-8.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "prueba",
+"que": "sin ojo claro"
+},
+{
+"archivo": "cara-mal-aldeano-E-9.png",
+"control": "cara",
+"vista": "E",
+"bien": false,
+"grupo": "ajuste",
+"que": "sin ojo claro"
+},
+{
+"archivo": "jaguar-camina-S-0.png",
+"control": "giro",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-S-5.png",
+"control": "giro",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-SE-0.png",
+"control": "giro",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-SE-5.png",
+"control": "giro",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-E-0.png",
+"control": "giro",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-E-5.png",
+"control": "giro",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-NE-0.png",
+"control": "giro",
+"vista": "NE",
+"bien": true,
+"grupo": "ajuste",
+"que": "cuadro bien (falsa alarma)",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-NE-5.png",
+"control": "giro",
+"vista": "NE",
+"bien": true,
+"grupo": "ajuste",
+"que": "cuadro bien (falsa alarma)",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-N-0.png",
+"control": "giro",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-camina-N-5.png",
+"control": "giro",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-S-0.png",
+"control": "giro",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-S-5.png",
+"control": "giro",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-SE-0.png",
+"control": "giro",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-SE-5.png",
+"control": "giro",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-E-0.png",
+"control": "giro",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-E-5.png",
+"control": "giro",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-NE-0.png",
+"control": "giro",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien (falsa alarma)",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-NE-5.png",
+"control": "giro",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien (falsa alarma)",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-N-0.png",
+"control": "giro",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "jaguar-corre-N-5.png",
+"control": "giro",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "cuadro bien",
+"quien": "jaguar",
+"cuadro": true
+},
+{
+"archivo": "tira-revolea-SE.png",
+"control": "arma",
+"vista": "SE",
+"bien": false,
+"grupo": "ajuste",
+"que": "revolea la lanza"
+},
+{
+"archivo": "tira-camina-S.png",
+"control": "arma",
+"vista": "S",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-camina-SE.png",
+"control": "arma",
+"vista": "SE",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-camina-E.png",
+"control": "arma",
+"vista": "E",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-camina-NE.png",
+"control": "arma",
+"vista": "NE",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-camina-N.png",
+"control": "arma",
+"vista": "N",
+"bien": true,
+"grupo": "prueba",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-corre-S.png",
+"control": "arma",
+"vista": "S",
+"bien": true,
+"grupo": "ajuste",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-corre-E.png",
+"control": "arma",
+"vista": "E",
+"bien": true,
+"grupo": "ajuste",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-corre-NE.png",
+"control": "arma",
+"vista": "NE",
+"bien": true,
+"grupo": "ajuste",
+"que": "lanza derecha"
+},
+{
+"archivo": "tira-corre-N.png",
+"control": "arma",
+"vista": "N",
+"bien": true,
+"grupo": "ajuste",
+"que": "lanza derecha"
+}
+]

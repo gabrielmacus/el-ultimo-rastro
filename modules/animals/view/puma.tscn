@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/animals/view/feline.tscn" id="1_feline"]
+
+[node name="Puma" instance=ExtResource("1_feline")]
+
+[node name="Shape" parent="." index="1"]
+scale = Vector2(1.0, 1.0)
+fur = Color(0.72, 0.5, 0.33, 1)
+spots = Color(0.64, 0.43, 0.28, 1)
+eyes = Color(1, 0.8, 0.35, 1)

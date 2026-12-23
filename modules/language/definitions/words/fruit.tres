@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WordType" format=3]
+
+[ext_resource type="Script" path="res://modules/language/models/word_type.gd" id="1_word"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="2_meaning"]
+
+[resource]
+script = ExtResource("1_word")
+id = &"fruit"
+meaning = ExtResource("2_meaning")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0.8, 0.6, 0.77, 0.73, 0.687, 0.835, 0.567, 0.892, 0.433, 0.892, 0.313, 0.835, 0.23, 0.73, 0.2, 0.6, 0.23, 0.47, 0.313, 0.365, 0.433, 0.308, 0.567, 0.308, 0.687, 0.365, 0.77, 0.47, 0.8, 0.6), PackedVector2Array(0.5, 0.3, 0.5, 0.08, 0.75, 0.08)])
+clue = "Se frota la panza y señala para arriba, entre las ramas."

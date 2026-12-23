@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/encounters/view/encounters_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/encounters/view/battle_transition.gd" id="2_transition"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/battle.tscn" id="3_battle"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/jaguar_fighter.tscn" id="4_jaguar"]
+[ext_resource type="Script" path="res://modules/animals/models/animal_type.gd" id="5_type"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/jaguar.tres" id="6_jaguar"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/puma.tres" id="10_puma"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/puma_fighter.tscn" id="20_puma"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/ocelot.tres" id="11_ocelot"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/ocelot_fighter.tscn" id="21_ocelot"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/tender_fighter.tres" id="30_type"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/tender_fighter.tscn" id="40_scene"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/burner_fighter.tres" id="31_type"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/burner_fighter.tscn" id="41_scene"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/hidden_fighter.tres" id="32_type"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/hidden_fighter.tscn" id="42_scene"]
+
+[node name="Encounters" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_view")
+battle_scene = ExtResource("3_battle")
+fighters = Dictionary[ExtResource("5_type"), PackedScene]({
+ExtResource("6_jaguar"): ExtResource("4_jaguar"),
+ExtResource("10_puma"): ExtResource("20_puma"),
+ExtResource("11_ocelot"): ExtResource("21_ocelot"),
+ExtResource("30_type"): ExtResource("40_scene"),
+ExtResource("31_type"): ExtResource("41_scene"),
+ExtResource("32_type"): ExtResource("42_scene")
+})
+
+[node name="Transition" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_transition")

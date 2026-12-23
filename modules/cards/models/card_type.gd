@@ -1,0 +1,50 @@
+class_name CardType
+extends Resource
+## Ficha de una carta. Un arma, una cura o una defensa son la misma clase, venga de donde venga: lo que hace sale
+## de sus datos.
+
+const COUNTER_TIMES := 2   # cuánto rinde contra el gesto indicado
+
+@export var id: StringName
+@export var display_name: String
+## Cuántas veces se puede usar cada una (0 = no se gasta).
+@export var uses := 1
+## Cuántas cartas da el objeto. Comparten el desgaste, así que si son varias tiene que poder arreglarse.
+@export var copies := 1
+## Color provisorio.
+@export var color := Color.WHITE
+## Qué hace el explorador al jugarla: el nombre de una animación de `explorer_fighter.tscn`.
+@export var animation: StringName = &"strike"
+@export_group("Arreglarla")
+## Con qué se deja como nueva en el campamento. Si tiene, gastada no se pierde: pega la mitad.
+@export var repair_cost: Dictionary[ResourceType, int] = {}
+## Cómo se dice arreglarla: "Afilar".
+@export var repair_name: String
+## Cómo se dice que está gastada: "Sin filo".
+@export var worn_name: String
+@export_group("Lo que hace")
+@export var damage := 0
+## Cuánto daño frena en este turno.
+@export var block := 0
+@export var heal := 0
+## Los estados que le deja al animal, y cuánto de cada uno.
+@export var statuses: Dictionary[StatusType, int] = {}
+@export_group("En su momento")
+## Contra qué gesto rinde más: su daño y lo que le saca por turno valen el doble, y suma lo de abajo.
+@export var counters := Gesture.Kind.NONE
+## Daño que hace de más. Para las que solas no lastiman, como la antorcha.
+@export var counter_damage := 0
+## Cuánto de su golpe evita, en porcentaje. Con 100 pierde la jugada.
+@export var counter_prevents := 0
+## Cómo se mueve el explorador. Vacío = como siempre con esa carta.
+@export var counter_animation: StringName
+
+
+## Cuánto de un estado deja, según si es su momento.
+func amount_of(status: StatusType, is_counter: bool) -> int:
+	return statuses[status] * (COUNTER_TIMES if is_counter and status.drains else 1)
+
+
+## Si va contra uno. Las que curan o defienden no.
+func needs_target() -> bool:
+	return damage > 0 or counter_damage > 0 or not statuses.is_empty()

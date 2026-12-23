@@ -33,15 +33,24 @@ const SLACK := deg_to_rad(8)   # para no saltar entre dos direcciones cuando cam
 @export var faster_from := 2.5
 
 
-## La fila para mirar hacia ese lado del mundo. Sigue en la que está si la diferencia es poca.
+## La fila para mirar hacia ese lado del mundo: la que en pantalla mira más parecido. Sigue en la que está si la diferencia
+## es poca. Se compara en pantalla porque ahí el mundo se ve aplastado: si no, yendo en diagonal quedaba de frente.
 func row_toward(direction: Vector2, current: int) -> int:
 	if rows == 1:
 		return 0
-	# En el mundo, el frente es la diagonal (1, 1)
-	var turned := (PI / 4 - direction.angle()) / (PI / 4)
-	if absf(wrapf(turned - current, -4, 4)) * PI / 4 <= PI / 8 + SLACK:
-		return current
-	return posmod(roundi(turned), rows)
+	var toward := IsoProjection.to_screen(direction).angle()
+	var best := current
+	var smallest := _turn_to(current, toward) - SLACK
+	for row in rows:
+		if _turn_to(row, toward) < smallest:
+			smallest = _turn_to(row, toward)
+			best = row
+	return best
+
+
+# Cuánto le falta girar a lo dibujado en esa fila. En el mundo, el frente es la diagonal (1, 1)
+func _turn_to(row: int, toward: float) -> float:
+	return absf(angle_difference(IsoProjection.to_screen(Vector2.from_angle(PI / 4 - row * PI / 4)).angle(), toward))
 
 
 ## Si hay que espejar el dibujo. Yendo derecho hacia arriba o hacia abajo, queda como estaba.
@@ -63,8 +72,8 @@ func gait_at(speed: float, current: WalkSheet) -> WalkSheet:
 func slope_of(row: int) -> float:
 	if not is_long or row % 2 == 0:
 		return 0
-	# Hacia el lado al que cae la sombra se inclina menos: si no, quedaría aplastada en una línea
-	return 0.5 if row in [1, 5] else -0.2
+	# Hacia el lado al que cae la sombra, un poco menos: si no, quedaría aplastada en una línea
+	return 0.5 if row in [1, 5] else -0.38
 
 
 func stride_of(row: int) -> float:

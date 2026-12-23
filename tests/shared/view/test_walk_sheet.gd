@@ -26,10 +26,20 @@ func test_the_row_matches_what_is_seen_on_screen() -> void:
 
 
 func test_between_two_directions_it_does_not_flicker() -> void:
-	var middle := PI / 8   # justo entre frente (0) y frente-derecha (1)
+	var middle := deg_to_rad(58.3)   # en pantalla, justo entre frente (0) y frente-derecha (1)
 	for shake: float in [-0.05, 0.05]:
-		assert_eq(_sheet.row_toward(Vector2.from_angle(middle + shake), 0), 0)
-		assert_eq(_sheet.row_toward(Vector2.from_angle(middle + shake), 1), 1)
+		assert_eq(_sheet.row_toward(IsoProjection.to_world(Vector2.from_angle(middle + shake)), 0), 0)
+		assert_eq(_sheet.row_toward(IsoProjection.to_world(Vector2.from_angle(middle + shake)), 1), 1)
+
+
+func test_it_never_runs_sideways() -> void:
+	# Con ocho dibujos, lo más que se puede desviar es la mitad de lo que hay entre dos
+	for degrees in range(0, 360, 5):
+		var way := Vector2.from_angle(deg_to_rad(degrees))
+		for current in 8:
+			var row := _sheet.row_toward(IsoProjection.to_world(way), current)
+			var drawn := IsoProjection.to_screen(Vector2.from_angle(PI / 4 - row * PI / 4))
+			assert_lt(absf(rad_to_deg(drawn.angle_to(way))), 37.0, "yendo a %d° desde la fila %d" % [degrees, current])
 
 
 func test_with_one_row_it_is_mirrored_to_go_left() -> void:

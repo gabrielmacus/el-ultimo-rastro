@@ -1,6 +1,6 @@
 """Mide los sonidos de sonidos.py y arma una sola página para escucharlos y elegir.
 
-    python escuchar.py <carpeta con una subcarpeta por modelo> <pagina.html>
+    python escuchar.py <carpeta de la página> <carpeta de un modelo> [<otra> ...]
 
 Las mediciones dicen si hay algo roto, no si suena bien. Los originales no se tocan: la página lleva copias en mp3."""
 import base64, html, io, json, sys
@@ -10,13 +10,14 @@ import numpy as np
 from PIL import Image
 from scipy.signal import butter, find_peaks, lfilter, resample_poly, sosfilt, stft
 
-MODELOS = {"open-1.0": "Stable Audio Open 1.0", "3-medium": "Stable Audio 3 Medium"}
-TITULOS = {"exploracion": "Música de exploración", "pelea": "Música de pelea", "pasos": "Pasos",
-           "machetazo": "Machetazo", "rugido": "Rugido", "carta": "Carta", "ambiente_dia": "Ambiente de día",
+MODELOS = {"open-1.0": "Stable Audio Open 1.0", "3-medium": "Stable Audio 3 Medium",
+           "nuevos": "Nuevos, con Stable Audio 3 Medium"}
+TITULOS = {"exploracion": "Música de exploración", "pelea": "Música de pelea", "pelea_tribal": "Música de pelea, más tribal", "pasos": "Pasos",
+           "machetazo": "Machetazo", "rugido": "Rugido", "rugido_puma": "Puma", "rugido_ocelote": "Ocelote", "carta": "Carta", "ambiente_dia": "Ambiente de día",
            "ambiente_noche": "Ambiente de noche", "amanecer": "Amanecer", "juntar": "Juntar algo",
            "comienzo_pelea": "Comienzo de la pelea", "golpe": "Golpe recibido", "ganar": "Ganar", "perder": "Perder"}
 GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1)}   # cuántos se esperan
-MUSICA = ("exploracion", "pelea", "ambiente_dia", "ambiente_noche")
+MUSICA = ("exploracion", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
 SILENCIO = -50.0   # dBFS
 
 
@@ -63,6 +64,25 @@ def contar_golpes(x, ritmo):
     return len(picos)
 
 
+def en_bucle(x, ritmo, segundos=2):
+    """Sin el silencio de las puntas, y con el final fundido sobre el principio: se repite sin que se note la unión."""
+    suena = np.flatnonzero(niveles(x, ritmo) > SILENCIO)
+    if not len(suena) or (suena[-1] - suena[0]) * 0.01 < segundos * 4:
+        return x
+    x = x[:, int(suena[0] * 0.01 * ritmo):int((suena[-1] + 1) * 0.01 * ritmo)]
+    largo = segundos * ritmo
+    sube = np.sin(np.linspace(0, np.pi / 2, largo))
+    return np.concatenate([x[:, -largo:] * sube[::-1] + x[:, :largo] * sube, x[:, largo:-largo]], axis=1)
+
+
+def revisar(nombre, archivo, esperado):
+    """Devuelve (sonido como se va a oír, ritmo, datos, lo que no pasó)."""
+    x, ritmo = leer(archivo)
+    if nombre in MUSICA:
+        x = en_bucle(x, ritmo)
+    return x, ritmo, *medir(nombre, x, ritmo, esperado)
+
+
 def medir(nombre, x, ritmo, esperado):
     """Devuelve (datos para mostrar, lo que no pasó)."""
     nivel, dura = niveles(x, ritmo), x.shape[1] / ritmo
@@ -77,15 +97,13 @@ def medir(nombre, x, ritmo, esperado):
     datos = {"Duración": f"{dura:.1f} s", "Silencio": f"{antes:.2f} s antes, {despues:.2f} s después",
              "Pico": f"{db(tope):.1f} dBFS", "Volumen": f"{volumen:.1f} LUFS"}
     fallas = []
-    if abs(dura - esperado) > 0.25:
+    if nombre in MUSICA and dura < esperado * 0.8 or nombre not in MUSICA and abs(dura - esperado) > 0.25:
         fallas.append(f"dura {dura:.1f} s en lugar de {esperado} s")
     if antes > (0.5 if nombre in MUSICA else 0.15):
         fallas.append(f"tarda {antes:.2f} s en empezar")
-    if nombre in MUSICA and despues > 0.5:
-        fallas.append(f"termina con {despues:.1f} s de silencio")
-    if saturadas > 5:
+    if saturadas > 50:   # menos no se oye
         fallas.append(f"satura ({saturadas} muestras al tope)")
-    if final > nivel.max() - 25:
+    if nombre not in MUSICA and final > nivel.max() - 25:
         fallas.append("se corta de golpe al final")
     if nombre in MUSICA and hueco > 30:
         fallas.append(f"tiene un hueco de {hueco * 0.01:.1f} s")
@@ -142,45 +160,42 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px;margin:8px 0;font-size
 
 
 def main():
-    carpeta, pagina = Path(sys.argv[1]), Path(sys.argv[2])
-    sonidos = json.loads(Path(__file__).with_name("sonidos.json").read_text("utf-8"))
-    partes, resumen = [], []
-    for nombre in sonidos:
-        partes.append(f"<section id={nombre.replace('_', '-')}><h2>{TITULOS.get(nombre, nombre)}</h2>")
-        for clave, modelo in MODELOS.items():
-            partes.append(f"<h3>{modelo}</h3>")
-            archivos = sorted((carpeta / clave).glob(nombre + "-*.flac"))
-            if not archivos:
-                partes.append("<p>Todavía no está generado.</p>")
+    pagina, carpetas = Path(sys.argv[1]), [Path(c) for c in sys.argv[2:]]
+    pagina.mkdir(parents=True, exist_ok=True)
+    partes = []
+    for carpeta in carpetas:
+        fichas = {a: json.loads(a.with_suffix(".json").read_text("utf-8")) for a in sorted(carpeta.glob("*.flac"))}
+        modelo = MODELOS.get(carpeta.name, carpeta.name)
+        partes.append(f"<h2>{modelo}</h2>")
+        for nombre, titulo in TITULOS.items():
+            versiones = [a for a in fichas if a.stem.rsplit("-", 1)[0] == nombre]
+            if not versiones:
                 continue
-            partes.append("<div class=v>")
-            for letra, archivo in zip("ABCDEFGH", archivos):
-                ficha = json.loads(archivo.with_suffix(".json").read_text("utf-8"))
-                x, ritmo = leer(archivo)
-                datos, fallas = medir(nombre, x, ritmo, ficha["segundos"])
-                resumen.append((clave, archivo.stem, letra, datos, fallas))
+            partes.append(f"<h3>{titulo}</h3><div class=v>")
+            for letra, archivo in zip("ABCDEFGHIJ", versiones):
+                x, ritmo, datos, fallas = revisar(nombre, archivo, fichas[archivo]["segundos"])
+                print(carpeta.name, letra, archivo.stem, datos, fallas)
+                mp3 = f"{carpeta.name}-{archivo.stem}.mp3"
+                (pagina / mp3).write_bytes(a_mp3(x, ritmo, 128 if nombre in MUSICA else 160))
                 filas = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in datos.items())
                 aviso = f"<p class=mal>Para revisar: {'; '.join(fallas)}.</p>" if fallas \
                     else "<p class=bien>Pasó todas las mediciones.</p>"
-                titulo = f"{TITULOS.get(nombre, nombre)}, versión {letra}, {modelo}"
+                quien = f"{titulo}, versión {letra}, {modelo}"
                 partes.append(
-                    f'<article><b>{letra}</b> <small>semilla {ficha["semilla"]}</small>'
-                    f'<img alt="Espectrograma de {titulo}" src="{dato("image/png", espectrograma(x, ritmo))}">'
-                    f'<audio controls preload=metadata aria-label="{titulo}" '
-                    f'src="{dato("audio/mpeg", a_mp3(x, ritmo, 128 if nombre in MUSICA else 160))}"></audio>'
+                    f'<article><b>{letra}</b>{" <small>en bucle</small>" if nombre in MUSICA else ""}'
+                    f'<img alt="Espectrograma de {quien}" src="{dato("image/png", espectrograma(x, ritmo))}">'
+                    f'<audio controls preload=none {"loop" if nombre in MUSICA else ""} aria-label="{quien}" src="{mp3}"></audio>'
                     f"<dl>{filas}</dl>{aviso}</article>")
-            partes.append(f"</div><details><summary>Texto usado</summary><p lang=en>{html.escape(ficha['prompt'])}</p></details>")
-        partes.append("</section>")
-    pagina.write_text(f"""<!DOCTYPE html><html lang=es><head><meta charset=utf-8><title>Sonidos de prueba</title>
-<meta name="claude:search" content="Página para escuchar y elegir música y efectos de prueba de un juego en la jungla. Cada sonido tiene varias versiones con reproductor, espectrograma y mediciones, agrupadas por sonido y por modelo.">
+            prompts = dict.fromkeys(fichas[a]["prompt"] for a in versiones)
+            partes.append("</div><details><summary>Texto usado</summary>"
+                          + "".join(f"<p lang=en>{html.escape(p)}</p>" for p in prompts) + "</details>")
+    (pagina / "index.html").write_text(f"""<!DOCTYPE html><html lang=es><head><meta charset=utf-8><title>Sonidos de prueba</title>
+<meta name="claude:search" content="Página para escuchar y elegir música y efectos de prueba de un juego en la jungla. Cada sonido tiene varias versiones con reproductor, espectrograma y mediciones, agrupadas por modelo y por sonido.">
 <meta name=viewport content="width=device-width"><style>{ESTILO}</style></head><body><main>
 <h1>Sonidos de prueba</h1>
-<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "pasos B, rugido ninguno".</p>
+<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "pasos B, rugido ninguno". La música y los ambientes se repiten solos, como en el juego.</p>
 <p>Las mediciones solo muestran si hay algo roto. No dicen si suena bien ni si se parece a lo pedido.</p>
 {''.join(partes)}</main></body></html>""", "utf-8")
-    for r in resumen:
-        print(*r)
-    print(f"{pagina.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

@@ -18,20 +18,20 @@ extends Resource
 @export var card: SoundType
 ## Lo que hace el explorador con la carta, según su animación.
 @export var card_acts: Dictionary[StringName, SoundType] = {}
-## El ataque de cualquier otro, según su gesto.
-@export var gestures: Dictionary[Gesture.Kind, SoundType] = {}
+## Cómo suena cada uno cuando ataca, según su ficha. Quien no está no suena: nadie usa la voz de otro.
+@export var voices: Dictionary[AnimalType, SoundType] = {}
 @export var hurt: SoundType
 @export var endings: Dictionary[EncounterResult.Kind, SoundType] = {}
 
 
-## Lo que suena cuando la pelea muestra un evento. null = nada.
-func in_battle(event: GameEvent) -> SoundType:
+## Lo que suena cuando la pelea muestra un evento, sabiendo quién es cada uno. null = nada.
+func in_battle(event: GameEvent, fighters: Dictionary[int, AnimalType] = {}) -> SoundType:
 	if event is CardPlayedEvent:
 		var played: CardPlayedEvent = event
 		return card_acts.get(played.card.type.act(played.is_counter))
 	if event is AnimalActedEvent:
 		var acted: AnimalActedEvent = event
-		return null if acted.lost_move else gestures.get(acted.move.gesture)
+		return null if acted.lost_move else voices.get(fighters.get(acted.animal_id))
 	if event is ActorHurtEvent:
 		var hit: ActorHurtEvent = event
 		return null if hit.is_poison else hurt

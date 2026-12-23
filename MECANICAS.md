@@ -378,7 +378,7 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 
 ## 18. Sonido
 
-*Módulo `audio`.* **Todavía no hay archivos: las fichas están vacías y el juego suena mudo.**
+*Módulo `audio`.* Los archivos están en `modules/audio/files`. Todavía no tienen: la música de pelea, el puma, el ocelote y las tribus.
 
 - `AudioView` escucha lo que pasa y busca en la ficha general (`SoundSet`, `sounds.tres`) qué suena. No cambia nada del juego.
 - Un sonido (`SoundType`) puede tener varios archivos: suena uno al azar, sin repetir el anterior y con el tono apenas cambiado.
@@ -387,11 +387,13 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - **Ambiente:** según la parte del día. Si amanece durante una pelea, se oye recién al volver al mapa.
 - Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.
 - **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve.
+- **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro.
 - **Al juntar** suena un golpe cada 30 minutos del juego: un árbol son tres (`GatheringView.struck`).
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
 - Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos.
 
-**Ampliar:** ver la tabla de AGENTS.md. Los sonidos se generan y se miden con `sonidos.py` y `escuchar.py`, en `comfy/herramientas/`.
+**Ampliar:** ver la tabla de AGENTS.md. Los sonidos se generan con `sonidos.py`, se miden con `escuchar.py` y los
+elegidos pasan al juego con `al_juego.py`, en `comfy/herramientas/`.
 
 ## 19. Lo que falta
 

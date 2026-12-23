@@ -15,7 +15,13 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/encounter.tres" id="s_encounter"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/card.tres" id="s_card"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/blade.tres" id="s_blade"]
-[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/roar.tres" id="s_roar"]
+[ext_resource type="Script" path="res://modules/animals/models/animal_type.gd" id="5_animal"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/jaguar.tres" id="a_jaguar"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/jaguar.tres" id="s_jaguar"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/puma.tres" id="a_puma"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/puma.tres" id="s_puma"]
+[ext_resource type="Resource" path="res://modules/animals/definitions/ocelot.tres" id="a_ocelot"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/ocelot.tres" id="s_ocelot"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hurt.tres" id="s_hurt"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/won.tres" id="s_won"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/lost.tres" id="s_lost"]
@@ -41,8 +47,10 @@ card = ExtResource("s_card")
 card_acts = Dictionary[StringName, ExtResource("2_type")]({
 &"strike": ExtResource("s_blade")
 })
-gestures = Dictionary[int, ExtResource("2_type")]({
-4: ExtResource("s_roar")
+voices = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_jaguar"): ExtResource("s_jaguar"),
+ExtResource("a_puma"): ExtResource("s_puma"),
+ExtResource("a_ocelot"): ExtResource("s_ocelot")
 })
 hurt = ExtResource("s_hurt")
 endings = Dictionary[int, ExtResource("2_type")]({

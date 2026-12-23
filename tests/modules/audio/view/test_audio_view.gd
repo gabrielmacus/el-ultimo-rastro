@@ -11,7 +11,9 @@ var _battle: BattleView
 
 func before_each() -> void:
 	EventBus.clear()
-	DayModule.register()
+	for module: Script in [ActorsModule, WorldModule, EnergyModule, DayModule, GatheringModule, CampModule, CardsModule,
+			HealthModule, AnimalsModule, EncountersModule]:
+		module.call("register")
 	# Sueltos: solo importan sus señales
 	_gathering = autofree(GatheringView.new())
 	_encounters = autofree(EncountersView.new())

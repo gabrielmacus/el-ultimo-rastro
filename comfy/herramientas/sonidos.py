@@ -1,15 +1,18 @@
-"""Genera los sonidos de sonidos.json con Stable Audio en ComfyUI, de a uno y al final de la cola.
+"""Genera los sonidos de sonidos.json con Stable Audio en ComfyUI, de a pocos y al final de la cola.
 
     python sonidos.py                              revisa el pedido contra ComfyUI, sin mandar nada
-    python sonidos.py --enviar --salida <carpeta>  los genera (los que ya están en la carpeta se saltean)
+    python sonidos.py --enviar --salida <carpeta>  los genera (los que ya están se saltean)
 
-Con --modelo open-1.0 usa ese en lugar de 3-medium. Con --solo pasos,carta hace nada más que esos. Nunca toca lo que otros tienen en la cola."""
+Con --modelo open-1.0 usa ese en lugar de 3-medium. Con --solo pasos,carta hace nada más que esos. Los que no pasan la medición de escuchar.py se
+hacen una vez más. Nunca toca lo que otros tienen en la cola."""
 import argparse, json, sys, time, uuid
 import urllib.parse, urllib.request
 from pathlib import Path
+import escuchar
 
 BASE = "http://127.0.0.1:8188"
-PAUSA = 7   # segundos entre un sonido y otro: sprites mira la cola cada 5, y así puede entrar
+GRUPO = 6   # cuántos se mandan juntos
+PAUSA = 12   # segundos entre un grupo y otro: sprites mira la cola cada 5, y así puede entrar
 # Los valores de la plantilla oficial de cada uno. "maximo" son los segundos que sabe hacer
 MODELOS = {
     "3-medium": {"modelo": "stable_audio_3_medium.safetensors", "texto": "t5gemma_b_b_ul2.safetensors",
@@ -77,18 +80,41 @@ def problemas(armado, nodos):
     return lista
 
 
-def generar(armado):
-    respuesta = json.loads(pedir("/prompt", {"prompt": armado, "client_id": uuid.uuid4().hex}))
-    pid = respuesta["prompt_id"]
-    while True:
-        hecho = json.loads(pedir(f"/history/{pid}")).get(pid)
-        if hecho:
-            break
-        time.sleep(2)
+def encolar(armado):
+    return json.loads(pedir("/prompt", {"prompt": armado, "client_id": uuid.uuid4().hex}))["prompt_id"]
+
+
+def recibir(pid):
+    while not (hecho := json.loads(pedir(f"/history/{pid}")).get(pid)):
+        time.sleep(5)
     if hecho["status"]["status_str"] != "success":
         raise RuntimeError(json.dumps(hecho["status"]["messages"][-1])[:900])
-    archivo = hecho["outputs"]["salida"]["audio"][0]
-    return pedir("/view?" + urllib.parse.urlencode(archivo))
+    return pedir("/view?" + urllib.parse.urlencode(hecho["outputs"]["salida"]["audio"][0]))
+
+
+def hacer(grupo, modelo, salida):
+    """Un grupo entero al final de la cola. Devuelve los que no pasaron la medición."""
+    mal, enviados = [], [(encolar(grafo(modelo, *pedido[1:])), pedido) for pedido in grupo]
+    for pid, (nombre, prompt, segundos, semilla) in enviados:
+        archivo = salida / f"{nombre}-{semilla}.flac"
+        archivo.write_bytes(recibir(pid))   # si algo falla, se corta acá
+        ficha = {"modelo": modelo["modelo"], "semilla": semilla, "segundos": segundos, "prompt": prompt}
+        archivo.with_suffix(".json").write_text(json.dumps(ficha, ensure_ascii=False, indent=2), "utf-8")
+        _, _, _, fallas = escuchar.revisar(nombre, archivo, segundos)
+        print(f"{time.strftime('%H:%M:%S')}  {archivo.name}  {'; '.join(fallas) or 'bien'}", flush=True)
+        if fallas:
+            mal.append((nombre, prompt, segundos, semilla))
+    return mal
+
+
+def en_grupos(pedidos, modelo, salida):
+    """De a GRUPO, y el primero solo, para saber si anda. Entre uno y otro deja entrar a los sprites."""
+    pedidos, mal, cuantos = [p for p in pedidos if not (salida / f"{p[0]}-{p[3]}.flac").exists()], [], 1
+    while pedidos:
+        mal += hacer(pedidos[:cuantos], modelo, salida)
+        pedidos, cuantos = pedidos[cuantos:], GRUPO
+        time.sleep(PAUSA)
+    return mal
 
 
 def main():
@@ -116,16 +142,10 @@ def main():
     if not elegido.enviar:
         return
     elegido.salida.mkdir(parents=True, exist_ok=True)
-    for nombre, prompt, segundos, semilla in tandas:
-        archivo = elegido.salida / f"{nombre}-{semilla}.flac"
-        if archivo.exists():
-            continue
-        inicio = time.time()
-        archivo.write_bytes(generar(grafo(modelo, prompt, segundos, semilla)))   # si algo falla, se corta acá
-        ficha = {"modelo": modelo["modelo"], "semilla": semilla, "segundos": segundos, "prompt": prompt}
-        archivo.with_suffix(".json").write_text(json.dumps(ficha, ensure_ascii=False, indent=2), "utf-8")
-        print(f"{archivo.name}  {time.time() - inicio:.0f} s", flush=True)
-        time.sleep(PAUSA)
+    mal = en_grupos(tandas, modelo, elegido.salida)
+    if mal:
+        print(f"Otra oportunidad para {len(mal)}, con otra semilla", flush=True)
+        en_grupos([(*pedido, semilla + 100) for *pedido, semilla in mal], modelo, elegido.salida)
 
 
 if __name__ == "__main__":

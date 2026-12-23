@@ -14,6 +14,7 @@ const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
 
 var _players: Dictionary[SoundType, AudioStreamPlayer] = {}
 var _is_fighting := false
+var _fighters: Dictionary[int, AnimalType] = {}   # quién es cada uno en esta pelea
 var _day := 0   # el último que se vio; 0 = recién empieza
 
 @onready var _music: BackgroundSound = $Music
@@ -75,6 +76,7 @@ func _on_gathered(_event: ResourceGatheredEvent) -> void:
 
 func _on_battle_opened(battle: BattleView) -> void:
 	_is_fighting = true
+	_fighters = _who_fights()
 	play(sounds.encounter)
 	_music.change_to(sounds.fighting)
 	battle.card_thrown.connect(func() -> void: play(sounds.card))
@@ -85,9 +87,22 @@ func _on_battle_opened(battle: BattleView) -> void:
 func _on_shown(event: GameEvent) -> void:
 	if event is EncounterEndedEvent:
 		_music.change_to(null)
-	play(sounds.in_battle(event))
+	play(sounds.in_battle(event, _fighters))
 
 
 func _on_battle_closed() -> void:
 	_is_fighting = false
 	_music.change_to(sounds.exploring)
+
+
+# Se anota al empezar: cuando algo se ve, las reglas ya pueden haber sacado de la mesa a quien lo hizo
+func _who_fights() -> Dictionary[int, AnimalType]:
+	var found: Dictionary[int, AnimalType] = {}
+	var encounter := EncountersModule.get_encounter.handle()
+	if encounter == null:
+		return found
+	for foe in encounter.foes:
+		found[foe.id] = foe.type
+	if encounter.ally != null:
+		found[encounter.ally.id] = encounter.ally.type
+	return found

@@ -1,7 +1,14 @@
 [gd_resource type="Resource" script_class="SoundType" format=3]
 
 [ext_resource type="Script" path="res://modules/audio/models/sound_type.gd" id="1_type"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/step_1.wav" id="f_1"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/step_2.wav" id="f_2"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/step_3.wav" id="f_3"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/step_4.wav" id="f_4"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/step_5.wav" id="f_5"]
 
 [resource]
 script = ExtResource("1_type")
+files = Array[AudioStream]([ExtResource("f_1"), ExtResource("f_2"), ExtResource("f_3"), ExtResource("f_4"), ExtResource("f_5")])
+volume = -8.0
 pitch_change = 1.5

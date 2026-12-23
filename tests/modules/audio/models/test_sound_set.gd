@@ -22,12 +22,13 @@ func test_at_its_moment_a_card_sounds_like_its_other_animation() -> void:
 	assert_null(_set.in_battle(_played(&"thrust", &"brace", false)))
 
 
-func test_an_attack_sounds_like_its_gesture_unless_it_was_lost() -> void:
-	var move := AnimalMove.new()
-	move.gesture = Gesture.Kind.ROAR
-	_set.gestures = {Gesture.Kind.ROAR: _sound}
-	assert_eq(_set.in_battle(AnimalActedEvent.new(1, move, 0, false)), _sound)
-	assert_null(_set.in_battle(AnimalActedEvent.new(1, move, 0, true)))
+func test_each_one_attacks_with_its_own_voice_or_none() -> void:
+	var loud := AnimalType.new()
+	var fighters: Dictionary[int, AnimalType] = {1: loud, 2: AnimalType.new()}
+	_set.voices = {loud: _sound}
+	assert_eq(_set.in_battle(AnimalActedEvent.new(1, AnimalMove.new(), 0, false), fighters), _sound)
+	assert_null(_set.in_battle(AnimalActedEvent.new(1, AnimalMove.new(), 0, true), fighters), "perdió la jugada")
+	assert_null(_set.in_battle(AnimalActedEvent.new(2, AnimalMove.new(), 0, false), fighters), "no tiene voz")
 
 
 func test_a_blow_sounds_and_the_poison_does_not() -> void:
@@ -47,6 +48,11 @@ func test_the_sounds_of_the_game_can_be_opened() -> void:
 	assert_not_null(real.exploring)
 	assert_eq(real.ambience.size(), DayPhase.Kind.size())
 	assert_not_null(real.in_battle(_played(&"strike", &"", false)))
+	assert_eq(real.step.ready_files().size(), 5)
+	var voices: Array[SoundType] = []
+	for voice: SoundType in real.voices.values():
+		assert_does_not_have(voices, voice, "cada animal tiene la suya")
+		voices.append(voice)
 
 
 func _played(animation: StringName, at_its_moment: StringName, is_counter: bool) -> CardPlayedEvent:

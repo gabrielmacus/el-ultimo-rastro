@@ -1,0 +1,172 @@
+"""Pasa el video de una acción al juego: lo limpia, mide los pies, recorta cada cuadro donde está parado y escribe su hoja y su ficha.
+
+    accion_al_juego.py <video.webp> <nombre> --a modules/encounters/view/sheets [--escala .795] [--golpe] [--desde 0] [--hasta -1] [--mirar revision.png]
+
+--golpe: esta acción le pega a alguien (si no, es volver, caer, recibir…).
+--escala: píxeles del juego por cada uno del video.
+Las fases salen de `accion.py`; si en <video>.json hay "fases" corregidas a mano con "a_mano": true, usa esas.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from scipy.spatial import cKDTree
+
+import accion
+import hoja
+from cuatro_patas import contornear
+
+FASES = {f: i for i, f in enumerate(accion.FASES)}
+COLUMNAS = 6
+ESPERA = 7      # cuadros casi iguales seguidos
+
+
+def limpiar(cuadros):
+    """Saca lo que inventa el video: manchas del fondo magenta y pedacitos sueltos. Devuelve los cuadros y qué tocó."""
+    arr = [np.asarray(c.convert("RGBA")).astype(np.float32).copy() for c in cuadros]
+    tocados = {}
+    for i, a in enumerate(arr):
+        m = accion.figura(Image.fromarray(a.astype(np.uint8)))
+        sueltos = int((a[..., 3] > 127).sum() - m.sum())
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        magenta = m & (r - g > 55) & (b - g > 40)
+        malo = ndimage.binary_dilation(magenta, iterations=2) & m
+        if malo.any() and (m & ~malo).any():
+            idx = ndimage.distance_transform_edt(~(m & ~malo), return_distances=False, return_indices=True)
+            a[malo] = a[idx[0][malo], idx[1][malo]]
+        a[..., 3] = np.where(m, 255, 0)
+        for que, cuanto, desde in (("fondo que se coló", magenta.sum(), 20), ("pedazo suelto", sueltos, 40)):
+            if cuanto >= desde:
+                tocados.setdefault(que, []).append(i)
+    # Un cuadro sucio: su silueta no se parece ni al de antes ni al de después, que entre sí se parecen
+    ms = [a[..., 3] > 0 for a in arr]
+    dif = lambda x, y: np.logical_xor(x, y).sum() / ms[0].sum()
+    for i in range(1, len(arr) - 1):
+        if dif(ms[i - 1], ms[i + 1]) < .5 * min(dif(ms[i], ms[i - 1]), dif(ms[i], ms[i + 1])) and dif(ms[i], ms[i - 1]) > .12:
+            arr[i] = arr[i - 1].copy()
+            tocados.setdefault("cuadro sucio, repite el anterior", []).append(i)
+    return [Image.fromarray(a.astype(np.uint8)) for a in arr], tocados
+
+
+def ajeno(cuadros):
+    """Cuánto de cada cuadro tiene un color que el personaje quieto no tiene, en partes de su cuerpo: un destello, una estela."""
+    base = np.asarray(cuadros[0])
+    colores = np.unique(base[base[..., 3] > 0][:, :3] // 16, axis=0) * 16 + 8.0
+    arbol = cKDTree(colores)
+    total, partes = (base[..., 3] > 0).sum(), []
+    for c in cuadros:
+        a = np.asarray(c)
+        raro = np.zeros(a.shape[:2], bool)
+        m = a[..., 3] > 0
+        raro[m] = arbol.query(a[m][:, :3].astype(float), workers=-1)[0] > 42
+        zonas, k = ndimage.label(ndimage.binary_opening(raro, iterations=2))
+        partes.append(np.bincount(zonas.ravel())[1:].max() / total if k else 0)
+    return np.array(partes)
+
+
+def elegir(cuadros, m, desde, hasta, golpe):
+    """Qué cuadros van: sin las estelas que se quedan (solo quien pega tiene una, de un par de cuadros) ni nada que no sea suyo, ni las esperas largas."""
+    raro, van, estela, espera = ajeno(cuadros), [], 0, 0
+    for i in range(desde, hasta + 1):
+        estela = estela + 1 if raro[i] > .012 else 0
+        igual = bool(van) and np.logical_xor(m["ms"][i], m["ms"][van[-1]]).sum() < .035 * m["ms"][0].sum()
+        espera = espera + 1 if igual else 0
+        if estela <= (2 if golpe else 0) and espera < ESPERA:
+            van.append(i)
+    return van, int((raro[desde:hasta + 1] > .012).sum())
+
+
+def achicar(cuadro, escala):
+    a = np.asarray(cuadro).astype(np.float32)
+    al = (a[..., 3] > 127).astype(np.float32)
+    t = (round(cuadro.width * escala), round(cuadro.height * escala))
+    chico = lambda c: np.asarray(Image.fromarray(c).resize(t, Image.BOX))
+    A = chico(al)
+    o = np.dstack([chico(a[..., c] * al) / np.maximum(A, 1e-3) for c in range(3)] + [(A > .5) * 255.]).clip(0, 255).round().astype(np.uint8)
+    o[o[..., 3] == 0] = 0
+    return Image.fromarray(contornear(o))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("video"), p.add_argument("nombre"), p.add_argument("--a", default="modules/encounters/view/sheets")
+    p.add_argument("--escala", type=float, default=.795), p.add_argument("--golpe", action="store_true"), p.add_argument("--mirar")
+    p.add_argument("--desde", type=int, default=0), p.add_argument("--hasta", type=int, default=-1)
+    a = p.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    cuadros, tocados = limpiar(hoja.leer_video(a.video))
+    m = accion.medir(cuadros)
+    fs = accion.fases(m)
+    anotado = Path(a.video).with_suffix(".json")
+    if anotado.exists() and (d := json.loads(anotado.read_text(encoding="utf-8"))).get("a_mano"):
+        fs = d["fases"]
+    n = len(cuadros)
+    se_mueve = "aire" in fs
+    # Dónde está parado: el medio del dibujo quieto, antes de saltar y después de caer
+    medio = lambda i: float(np.nonzero(m["ms"][i].any(0))[0][[0, -1]].mean())
+    sale, llega = medio(0), medio(n - 1) if se_mueve else medio(0)
+    aire = np.cumsum([f == "aire" for f in fs])
+    parado = sale + (llega - sale) * aire / max(1, aire[-1])
+    malos = accion.controlar(m, fs)
+    usa, estelas = elegir(cuadros, m, a.desde, a.hasta if a.hasta >= 0 else n - 1, a.golpe)
+    if estelas:
+        tocados["algo ajeno"] = [0] * estelas
+    # cada cuadro, recortado alrededor de donde está parado; el corte cae en un píxel entero, para que el pie no tiemble
+    chicos = [achicar(cuadros[i], a.escala) for i in usa]
+    pies = [round(parado[i] * a.escala) for i in usa]
+    piso = round((m["piso"] + 1) * a.escala)
+    izq = der = arriba = abajo = 0
+    for c, x in zip(chicos, pies):
+        ys, xs = np.nonzero(np.asarray(c)[..., 3])
+        izq, der = max(izq, x - xs.min()), max(der, xs.max() - x + 1)
+        arriba, abajo = max(arriba, piso - ys.min()), max(abajo, ys.max() - piso + 1)
+    izq, der, arriba, abajo = (int(v) + 6 for v in (izq, der, arriba, abajo))
+    filas = -(-len(chicos) // COLUMNAS)
+    lado = (izq + der, arriba + abajo)
+    todo = Image.new("RGBA", (lado[0] * COLUMNAS, lado[1] * filas))
+    for k, (c, x) in enumerate(zip(chicos, pies)):
+        todo.paste(c.crop((x - izq, piso - arriba, x + der, piso + abajo)), (k % COLUMNAS * lado[0], k // COLUMNAS * lado[1]))
+    fs = [fs[i] for i in usa]
+    golpe = fs.index("impacto") if a.golpe and "impacto" in fs else -1
+    llega_a = lambda k: int(np.nonzero(np.asarray(chicos[k])[..., 3].any(0))[0].max()) - pies[k]
+    if golpe >= 0:   # al caer, el cuadro en que la garra o el arma está más adelante
+        golpe = max((k for k in range(golpe, min(golpe + 3, len(fs))) if fs[k] == "impacto"), key=llega_a)
+    signo = 1 if llega >= sale else -1
+    alcance = 0
+    if golpe >= 0:   # lo más adelante que llega desde que cae hasta que se vuelve a parar
+        alcance = max(llega_a(k) for k in range(golpe, len(fs)) if fs[k] == "impacto")
+    destino = Path(a.a)
+    destino.mkdir(parents=True, exist_ok=True)
+    todo.save(destino / f"{a.nombre}.png")
+    (destino / f"{a.nombre}_action.tres").write_text(f"""[gd_resource type="Resource" script_class="ActionSheet" format=3]
+
+[ext_resource type="Script" path="res://modules/encounters/view/action_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://{(destino / a.nombre).as_posix()}.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_sheet")
+texture = ExtResource("2_texture")
+columns = {COLUMNAS}
+rows = {filas}
+foot = Vector2({izq}, {arriba})
+phases = Array[int]([{", ".join(str(FASES[f]) for f in fs)}])
+hit = {golpe}
+reach = {float(alcance)}
+distance = {round(abs(llega - sale) * a.escala, 1)}
+""", encoding="utf-8", newline="\n")
+    print(f"{a.nombre}: {len(fs)} cuadros de {lado[0]}x{lado[1]}, avanza {signo * abs(llega - sale) * a.escala:.0f}, golpe {golpe}, alcance {alcance};",
+          ", ".join(f"{f} {fs.count(f)}" for f in accion.FASES if f in fs))
+    print("  pies:", "; ".join(malos) or "ninguno patina", "| limpieza:", ", ".join(f"{k} en {len(v)} cuadros" for k, v in tocados.items()) or "nada")
+    if a.mirar:
+        k = min(1.0, 2400 / todo.width)
+        fondo = Image.new("RGBA", todo.size, (70, 95, 60, 255))
+        fondo.alpha_composite(todo)
+        fondo.resize([round(v * k) for v in todo.size], Image.BOX).convert("RGB").save(a.mirar)
+
+
+if __name__ == "__main__":
+    main()

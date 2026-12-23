@@ -34,7 +34,7 @@ def medir(cuadros):
     ms = [figura(c) for c in cuadros]
     abajo = np.array([np.nonzero(m.any(1))[0].max() for m in ms])
     xs = np.nonzero(ms[0].any(0))[0]
-    largo, piso = int(np.ptp(xs)) + 1, int(np.median(abajo[:5]))
+    largo, piso = max(int(np.ptp(xs)), int(np.ptp(np.nonzero(ms[0].any(1))[0]))) + 1, int(np.median(abajo[:5]))
     franja = max(3, round(largo * .02))
     pies = [apoyos(m, piso, franja) if b > piso - franja else [] for m, b in zip(ms, abajo)]
     centro = np.array([np.nonzero(m)[1].mean() for m in ms])

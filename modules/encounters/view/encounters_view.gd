@@ -8,6 +8,9 @@ signal battle_opened(battle: BattleView)
 @export var battle_scene: PackedScene
 ## Con qué escena pelea cada animal.
 @export var fighters: Dictionary[AnimalType, PackedScene] = {}
+## Los que ya tienen dibujo para pelear, y el explorador.
+@export var drawn_fighters: Dictionary[AnimalType, PackedScene] = {}
+@export var drawn_explorer: PackedScene
 ## De noche la pelea también se ve de noche.
 @export var daylight: DaylightView
 
@@ -27,7 +30,10 @@ func _on_started(_event: EncounterStartedEvent) -> void:
 	# Se crea ya, para que no se pierda ningún evento, pero se muestra recién con la pantalla tapada
 	var battle: BattleView = battle_scene.instantiate()
 	battle.animal_scenes = fighters
+	battle.drawn_scenes = drawn_fighters
+	battle.drawn_explorer = drawn_explorer
 	battle.light = daylight.color
+	battle.minutes_since_dawn = daylight.shown.minutes_since_dawn()
 	battle.hide()
 	add_child(battle)
 	move_child(battle, 0)

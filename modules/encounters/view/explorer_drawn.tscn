@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/encounters/view/explorer_fighter.tscn" id="base"]
+[ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
+[ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
+[ext_resource type="Resource" path="res://modules/actors/view/explorer_run_sheet.tres" id="run"]
+[ext_resource type="Shader" path="res://modules/encounters/view/infected.gdshader" id="infected"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_strike_action.tres" id="explorer_strike"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_return_action.tres" id="explorer_return"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_hurt_action.tres" id="explorer_hurt"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_guard_action.tres" id="explorer_guard"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_throw_action.tres" id="explorer_throw"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_fall_action.tres" id="explorer_fall"]
+
+[sub_resource type="Resource" id="back"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_return")
+first = 8
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="strike"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_strike")
+first = 3
+last = 31
+loops = false
+then = SubResource("back")
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_strike")
+first = 0
+last = 0
+loops = false
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_hurt")
+first = 1
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="guard"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_guard")
+first = 6
+last = -1
+loops = false
+stays = true
+
+[sub_resource type="Resource" id="guarding"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_guard")
+first = 9
+last = 9
+loops = false
+
+[sub_resource type="Resource" id="throw"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_throw")
+first = 4
+last = 31
+loops = false
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_fall")
+first = 4
+last = -1
+loops = false
+
+[sub_resource type="ShaderMaterial" id="skin"]
+shader = ExtResource("infected")
+shader_parameter/level = 0.0
+
+[node name="Fighter" instance=ExtResource("base")]
+script = ExtResource("view")
+clips = Dictionary[StringName, ExtResource("clip")]({
+&"idle": SubResource("idle"),
+&"strike": SubResource("strike"),
+&"thrust": SubResource("strike"),
+&"hurt": SubResource("hurt"),
+&"guard": SubResource("guard"),
+&"brace": SubResource("guard"),
+&"parry": SubResource("guard"),
+&"guarding": SubResource("guarding"),
+&"shoot": SubResource("throw"),
+&"entangle": SubResource("throw"),
+&"scare": SubResource("throw"),
+&"fall": SubResource("fall")
+})
+runs = ExtResource("run")
+run_size = 1.2
+chest = 35.0
+
+[node name="Drawing" type="Node2D" parent="." index="2"]
+scale = Vector2(1, 1)
+
+[node name="Cast" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Underfoot" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Picture" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+material = SubResource("skin")

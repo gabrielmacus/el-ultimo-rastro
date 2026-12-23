@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://modules/encounters/view/clearing.png" id="60_clearing"]
 [ext_resource type="Script" path="res://modules/encounters/view/battle_view.gd" id="1_battle"]
 [ext_resource type="Script" path="res://modules/encounters/view/battle_backdrop.gd" id="2_back"]
 [ext_resource type="Script" path="res://modules/encounters/view/hand_view.gd" id="3_hand"]
@@ -165,6 +166,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2_back")
+
+[node name="DrawnBackdrop" type="TextureRect" parent="Scenery"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture = ExtResource("60_clearing")
 
 [node name="Stage" type="Control" parent="Scenery"]
 layout_mode = 1

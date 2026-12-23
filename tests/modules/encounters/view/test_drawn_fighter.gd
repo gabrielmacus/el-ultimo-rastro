@@ -1,0 +1,124 @@
+extends GutTest
+## Los que pelean dibujados: el pie que apoya no se mueve, sea quien sea.
+
+const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn"]
+
+
+func test_it_only_moves_forward_in_the_air() -> void:
+	var sheet := ActionSheet.new()
+	sheet.phases = [ActionSheet.Phase.WINDUP, ActionSheet.Phase.PUSH, ActionSheet.Phase.AIR, ActionSheet.Phase.AIR, ActionSheet.Phase.IMPACT]
+	assert_eq(range(5).map(sheet.way_done), [0.0, 0.0, 0.5, 1.0, 1.0])
+
+
+func test_every_sheet_has_a_phase_for_each_picture() -> void:
+	var folder := "res://modules/encounters/view/sheets/"
+	for file in DirAccess.get_files_at(folder):
+		if not file.ends_with(".tres"):
+			continue
+		var sheet: ActionSheet = load(folder + file)
+		assert_between(sheet.phases.size(), (sheet.rows - 1) * sheet.columns + 1, sheet.rows * sheet.columns, file)
+		assert_lt(sheet.hit, sheet.phases.size(), file)
+		assert_eq(sheet.texture.get_width() % sheet.columns, 0, file)
+
+
+func test_an_attack_never_slides_and_reaches_the_other() -> void:
+	for attacker in SCENES:
+		for apart: float in [380.0, 540.0, 900.0]:
+			var fighter := _add(attacker, Vector2.ZERO)
+			var side := signf((fighter.get_node("Drawing") as Node2D).scale.x)
+			fighter.rival = _add(SCENES[0], Vector2(apart * side, 80 * side))
+			fighter.act(fighter.clips.keys().filter(func(id: StringName) -> bool: return fighter.clips[id].sheet.hit >= 0 and fighter.clips[id].end() > fighter.clips[id].sheet.hit)[0])
+			var before := fighter._place
+			var farthest := 0.0
+			for i in 900:
+				if not fighter._is_busy:
+					break
+				var frame := fighter._frame
+				var clip := fighter._clip
+				var ran := fighter._is_running
+				await get_tree().process_frame
+				var is_same_clip := not ran and not fighter._is_running and fighter._clip == clip
+				if is_same_clip and (fighter._frame == frame or ActionSheet.Phase.AIR not in clip.sheet.phases.slice(frame, fighter._frame + 1)):
+					assert_almost_eq(fighter._place, before, Vector2.ONE * 0.01, "%s, cuadro %d" % [attacker, frame])
+				before = fighter._place
+				farthest = maxf(farthest, fighter._place.x * side)
+			assert_false(fighter._is_busy, "termina")
+			assert_eq(fighter._place, Vector2.ZERO, "vuelve a su lugar")
+			assert_almost_eq(farthest + _reach_of(fighter), apart - fighter.rival.front(), 0.5, "le llega justo")
+
+
+func test_an_action_without_a_picture_still_ends() -> void:
+	for scene in SCENES:
+		var fighter := _add(scene, Vector2.ZERO)
+		var player: AnimationPlayer = fighter.get_node("Animations")
+		for animation in player.get_animation_list():
+			if animation != "RESET" and animation not in ["fall", "run_away"]:
+				fighter.act(StringName(animation))
+				await wait_until(func() -> bool: return not fighter._is_busy and player.current_animation != animation, 6)
+				assert_false(fighter._is_busy, "%s: %s" % [scene, animation])
+
+
+func test_the_last_blow_puts_it_down_and_it_stays_there() -> void:
+	for scene in SCENES:
+		var fighter := _add(scene, Vector2.ZERO)
+		await fighter.act_last()
+		var lying := fighter._frame
+		await fighter.leave(&"fall")
+		await fighter.take_pose(&"idle")
+		fighter.act(&"hurt")
+		await wait_process_frames(30)
+		assert_eq(fighter._clip, fighter.clips[&"fall"], scene)
+		assert_eq(fighter._frame, lying, scene)
+
+
+func test_who_covers_stays_covered() -> void:
+	var fighter := _add(SCENES[0], Vector2.ZERO)
+	fighter.act(&"guard")
+	await wait_until(func() -> bool: return not fighter._is_busy, 5)
+	await wait_process_frames(20)
+	assert_eq(fighter._clip, fighter.clips[&"guard"])
+	fighter.take_pose(&"idle")
+	await wait_process_frames(3)
+	assert_eq(fighter._clip, fighter.clips[&"idle"])
+
+
+func test_whoever_is_awaited_still_arrives() -> void:
+	var fighter := _add(SCENES[1], Vector2.ZERO)
+	assert_eq(fighter._clip_of(&"leap_countered"), fighter.clips[&"hurt"], "le ganaron de mano")
+	fighter.is_awaited = true
+	assert_eq(fighter._clip_of(&"leap_countered"), fighter.clips[&"leap"], "llega hasta el que lo espera")
+
+
+func test_it_measures_the_same_in_every_sheet() -> void:
+	for scene in SCENES:
+		var fighter := _add(scene, Vector2.ZERO)
+		var still := _height_of(fighter.clips[&"idle"].sheet)
+		for clip: FighterClip in fighter.clips.values():
+			assert_almost_eq(_height_of(clip.sheet) / still, 1.0, 0.05, "%s: %s" % [scene, clip.sheet.resource_path])
+
+
+# De pie: todas empiezan o terminan así
+func _height_of(sheet: ActionSheet) -> float:
+	var picture := sheet.texture.get_image()
+	if picture.is_compressed():
+		picture.decompress()
+	var size := Vector2i(picture.get_width() / sheet.columns, picture.get_height() / sheet.rows)
+	var tallest := 0
+	for frame: int in [0, sheet.phases.size() - 1]:
+		var corner := Vector2i(frame % sheet.columns, frame / sheet.columns) * size
+		tallest = maxi(tallest, picture.get_region(Rect2i(corner, size)).get_used_rect().size.y)
+	return tallest
+
+
+func _reach_of(fighter: DrawnFighter) -> float:
+	for clip: FighterClip in fighter.clips.values():
+		if clip.sheet.hit >= 0:
+			return clip.sheet.reach
+	return 0
+
+
+func _add(scene: String, place: Vector2) -> DrawnFighter:
+	var fighter: DrawnFighter = (load(scene) as PackedScene).instantiate()
+	fighter.position = place
+	add_child_autofree(fighter)
+	return fighter

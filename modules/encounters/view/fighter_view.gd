@@ -6,9 +6,14 @@ extends Node2D
 const HIT := &"hit"   # marca de la animación: el momento en que llega el golpe
 const READY := "_ready"
 const COUNTERED := "_countered"
+const STEP_TIME := 0.22   # segundos
 
 ## Cuánto baja o sube el piso por cada paso hacia el otro: la sombra va por ahí, aunque salte.
 var ground_slope := 0.0
+## Contra quién va lo que está por hacer.
+var rival: FighterView
+## Si el otro lo espera firme: aunque le ganen de mano, llega hasta él.
+var is_awaited := false
 
 var _pose: StringName = &"idle"
 var _acting: StringName
@@ -59,11 +64,43 @@ func leave(animation: StringName) -> void:
 	await settle()
 
 
+## El golpe que lo tumba. El dibujado cae ahí mismo; el provisorio recién con `leave`.
+func act_last(color := Color.WHITE) -> void:
+	await act(&"hurt", color)
+
+
 ## Espera a que termine lo que está haciendo.
 func settle() -> void:
 	while _acting != &"" and _player.current_animation == _acting:
 		await get_tree().process_frame
 	z_index = 0
+
+
+## Cuánto tarda en cambiar de lugar.
+func step_time(_distance: float) -> float:
+	return STEP_TIME
+
+
+## Si con esto espera firme en su lugar.
+func holds_with(_animation: StringName) -> bool:
+	return false
+
+
+## Del medio del cuerpo a su frente, en píxeles.
+func front() -> float:
+	return 40
+
+
+## Hasta dónde le llegaron las raíces.
+func show_infection(level: int) -> void:
+	var shape := get_node("Body/Shape") as ExplorerFighterShape
+	if shape != null:
+		shape.infection = level
+
+
+## La hora de la pelea, para la sombra. Las provisorias no la usan.
+func light_from(_minutes_since_dawn: float) -> void:
+	pass
 
 
 func body_position() -> Vector2:

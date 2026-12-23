@@ -24,9 +24,9 @@ const LEAD_SPOT := Vector2(-236, -212)
 const REAR_SPOT := Vector2(-440, -290)
 const REAR_SCALE := 0.85
 const PAIR_WIDTH := 205.0
-const STEP_TIME := 0.22
 const BEHIND := Color(0.55, 0.6, 0.55)
 const READING_TIME := 0.7   # segundos
+const SOUND_AHEAD := 0.45   # cuánto antes del golpe empieza a sonar la jugada
 
 ## Lo que da la planta.
 @export var gift: CardType
@@ -36,6 +36,10 @@ const READING_TIME := 0.7   # segundos
 
 var animal_scenes: Dictionary[AnimalType, PackedScene] = {}
 var light := Color.WHITE
+## Los que ya tienen dibujo, y el explorador. Se usan solo si lo tienen todos los de esta pelea: no se mezclan.
+var drawn_scenes: Dictionary[AnimalType, PackedScene] = {}
+var drawn_explorer: PackedScene
+var minutes_since_dawn := DayData.MINUTES_PER_DAY / 6
 
 var _animals: Dictionary[int, FighterView] = {}
 var _panels: Dictionary[int, FoePanel] = {}
@@ -80,12 +84,13 @@ var _lost_poses: Dictionary[int, StringName] = {}
 @onready var _veil: ColorRect = $Veil
 @onready var _voice: Label = $Veil/Voice
 @onready var _listen: Button = $Actions/Listen
-@onready var _explorer_shape: ExplorerFighterShape = $Scenery/Stage/Explorer/Body/Shape
+@onready var _drawn_backdrop: TextureRect = $Scenery/DrawnBackdrop
 
 
 func _ready() -> void:
 	var encounter := EncountersModule.get_encounter.handle()
 	_explorer_id = encounter.explorer_id
+	_draw_if_everyone_is_drawn(encounter)
 	for foe in encounter.foes:
 		_put_animal(foe, _animals.size(), encounter.foes.size())
 	if encounter.ally != null:
@@ -97,7 +102,7 @@ func _ready() -> void:
 	_flee.tooltip_text = "Les das la espalda: el que pega más fuerte te alcanza, y después escapás"
 	_listen.tooltip_text = CardText.in_full(gift)
 	_infection = InfectionModule.get_infection.handle(_explorer_id)
-	_explorer_shape.infection = _infection
+	_explorer.show_infection(_infection)
 	_say("¡Te enfrentás a %s!" % " y ".join(encounter.foes.map(
 		func(foe: FoeData) -> String: return "un " + foe.type.display_name.to_lower()))
 		+ ("" if _ally == null else " Un %s pelea a tu lado." % _ally_name))
@@ -142,6 +147,23 @@ func begin() -> void:
 	_show_steps()
 
 
+func _draw_if_everyone_is_drawn(encounter: EncounterData) -> void:
+	var everyone: Array[FoeData] = encounter.foes.duplicate()
+	if encounter.ally != null:
+		everyone.append(encounter.ally)
+	if drawn_explorer == null or not everyone.all(func(foe: FoeData) -> bool: return drawn_scenes.has(foe.type)):
+		return
+	animal_scenes = drawn_scenes
+	var place := _explorer.position
+	_explorer.free()
+	_explorer = drawn_explorer.instantiate()
+	_explorer.name = "Explorer"
+	_explorer.position = place
+	_stage.add_child(_explorer)
+	_explorer.light_from(minutes_since_dawn)
+	_drawn_backdrop.show()
+
+
 func _put_animal(foe: FoeData, index: int, count: int) -> void:
 	var animal: FighterView = animal_scenes[foe.type].instantiate()
 	var panel: FoePanel = panel_scene.instantiate()
@@ -164,6 +186,7 @@ func _put_animal(foe: FoeData, index: int, count: int) -> void:
 	animal.position = _homes[foe.id]
 	animal.scale = _sizes[foe.id] * _crowd_scale
 	_stage.add_child(animal)
+	animal.light_from(minutes_since_dawn)
 	_stage.move_child(animal, 0)
 	var way := _spot.position - _explorer.position
 	animal.ground_slope = way.y / way.x
@@ -179,6 +202,7 @@ func _put_ally(ally: FoeData) -> void:
 	_ally.position = REAR_SPOT
 	_ally.scale *= Vector2(-REAR_SCALE, REAR_SCALE)
 	_stage.add_child(_ally)
+	_ally.light_from(minutes_since_dawn)
 	_stage.move_child(_ally, 0)
 	var way := _spot.position - LEAD_SPOT
 	_explorer.ground_slope = way.y / way.x
@@ -204,10 +228,12 @@ func _lead(id: int) -> void:
 	await _explorer.settle()
 	await _ally.settle()
 	var is_ally := id == _ally_id
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_ally, "position", LEAD_SPOT if is_ally else REAR_SPOT, STEP_TIME)
-	tween.tween_property(_explorer, "position", REAR_SPOT if is_ally else LEAD_SPOT, STEP_TIME)
-	tween.tween_property(_explorer, "modulate", BEHIND if is_ally else Color.WHITE, STEP_TIME)
+	var apart := LEAD_SPOT.distance_to(REAR_SPOT)
+	var time := maxf(_ally.step_time(apart), _explorer.step_time(apart))
+	var tween := _moving(time)
+	tween.tween_property(_ally, "position", LEAD_SPOT if is_ally else REAR_SPOT, time)
+	tween.tween_property(_explorer, "position", REAR_SPOT if is_ally else LEAD_SPOT, time)
+	tween.tween_property(_explorer, "modulate", BEHIND if is_ally else Color.WHITE, time)
 	_stage.move_child(_ally if is_ally else _explorer, -1)
 	await tween.finished
 
@@ -222,24 +248,42 @@ func _step_up(id: int, against_id := 0) -> void:
 	# Antes de crear el movimiento: si espera a mitad de camino, ya no sirve y la pelea queda trabada
 	for animal: FighterView in _animals.values():
 		await animal.settle()
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var places: Dictionary[int, Vector2] = {}
+	var time := 0.0
+	for other in _animals:
+		places[other] = _spot.position if other == id else DUEL_SPOT if other == against_id and against_id != 0 else _homes[other]
+		time = maxf(time, _animals[other].step_time(_animals[other].position.distance_to(places[other])))
+	var tween := _moving(time)
 	for other in _animals:
 		var animal := _animals[other]
 		var is_front := other == id or (other == against_id and against_id != 0)
-		var place := _homes[other]
-		if other == id:
-			place = _spot.position
-		elif is_front:
-			place = DUEL_SPOT
 		# El atacado mira al que viene
 		animal.scale.x = absf(animal.scale.x) * (-1.0 if is_front and other != id else 1.0)
-		tween.tween_property(animal, "position", place, STEP_TIME)
-		tween.tween_property(animal, "scale", _sizes[other] * (1.0 if is_front else _crowd_scale) * Vector2(signf(animal.scale.x), 1), STEP_TIME)
-		tween.tween_property(animal, "modulate", Color.WHITE if is_front or id == 0 else BEHIND, STEP_TIME)
+		tween.tween_property(animal, "position", places[other], time)
+		tween.tween_property(animal, "scale", _sizes[other] * (1.0 if is_front else _crowd_scale) * Vector2(signf(animal.scale.x), 1), time)
+		tween.tween_property(animal, "modulate", Color.WHITE if is_front or id == 0 else BEHIND, time)
 		if is_front:
 			_stage.move_child(animal, -1)
-	tween.tween_property(_explorer, "modulate", BEHIND if against_id != 0 else Color.WHITE, STEP_TIME)
+	tween.tween_property(_explorer, "modulate", BEHIND if against_id != 0 else Color.WHITE, time)
 	await tween.finished
+
+
+# Las provisorias frenan de a poco; quien corre va parejo, con su tranco
+func _moving(time: float) -> Tween:
+	var tween := create_tween().set_parallel()
+	if time <= FighterView.STEP_TIME:
+		tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	return tween
+
+
+## Hace lo suyo, y se avisa que se ve un poco antes de que llegue el golpe. Vuelve cuando llega.
+func _act_out(fighter: FighterView, animation: StringName, color: Color, event: GameEvent) -> void:
+	var quiet := maxf(fighter.time_to_hit(animation) - SOUND_AHEAD, 0)
+	if quiet > 0:
+		get_tree().create_timer(quiet).timeout.connect(shown.emit.bind(event))
+	else:
+		shown.emit(event)
+	await fighter.act(animation, color)
 
 
 # --- Lo que elige el jugador ---
@@ -416,8 +460,8 @@ func _show_card(event: CardPlayedEvent) -> void:
 		await _show_counter(event)
 		return
 	await _explorer.settle()
-	shown.emit(event)
-	await _explorer.act(card.type.act(false), card.type.color)
+	_explorer.rival = _animals.get(event.target_id)
+	await _act_out(_explorer, card.type.act(false), card.type.color, event)
 	if not card.type.statuses.is_empty():
 		_lost_poses[event.target_id] = &"scared"
 		await _animals[event.target_id].act(&"flinch")
@@ -430,24 +474,24 @@ func _show_counter(event: CardPlayedEvent) -> void:
 	await _settle()
 	var act := card.act(true)
 	if target_id == 0:
-		shown.emit(event)
-		await _explorer.act(act, card.color)
+		await _act_out(_explorer, act, card.color, event)
 	else:
 		var animal := _animals[target_id]
+		_explorer.rival = animal
+		animal.rival = _explorer
+		animal.is_awaited = _explorer.holds_with(act)
 		_lost_poses[target_id] = &"stunned" if card.statuses.is_empty() else &"scared"
 		_was_countered = true
 		var reaction := StringName(_gestures[target_id] + FighterView.COUNTERED)
 		var ahead := _explorer.time_to_hit(act) - animal.time_to_hit(reaction)
 		if ahead > 0:
-			shown.emit(event)
-			_explorer.act(act, card.color)
+			_act_out(_explorer, act, card.color, event)
 			await _wait(ahead)
 			await animal.act(reaction)
 		else:
 			animal.act(reaction)
 			await _wait(-ahead)
-			shown.emit(event)
-			await _explorer.act(act, card.color)
+			await _act_out(_explorer, act, card.color, event)
 	_celebrate(CardText.gains(card)[0])
 	# Si además lastima, el paso siguiente ya da tiempo a leer
 	if card.damage + card.counter_damage == 0:
@@ -489,7 +533,9 @@ func _show_hurt(event: ActorHurtEvent, health: int) -> void:
 	_pop("-%d" % event.amount, fighter, poison.color if event.is_poison else HURT)
 	if not event.is_poison:
 		_shake(event.amount)
-	if is_animal and not is_ally and _was_countered:
+	if health <= 0:
+		await fighter.act_last(poison.color if event.is_poison else Color.WHITE)
+	elif is_animal and not is_ally and _was_countered:
 		await fighter.settle()
 	else:
 		await fighter.act(&"hurt", poison.color if event.is_poison else Color.WHITE)
@@ -513,7 +559,7 @@ func _show_infection(event: InfectionSpreadEvent, health: int, maximum: int) -> 
 	_flash_in(INFECTION)
 	_shake(10)
 	_infection = event.level
-	_explorer_shape.infection = _infection
+	_explorer.show_infection(_infection)
 	_explorer_box.show_maximum(maximum)
 	_explorer_box.show_health(health)
 	_pop("-%d para siempre" % event.health_cost, _explorer, INFECTION)
@@ -555,14 +601,15 @@ func _show_animal_act(event: AnimalActedEvent) -> void:
 		await _step_up(event.animal_id, 0 if is_at_ally else event.target_id)
 	_was_countered = false
 	await animal.settle()
-	shown.emit(event)
+	animal.rival = _explorer if event.target_id == 0 else _fighter(event.target_id)
 	if event.lost_move:
+		shown.emit(event)
 		_say("No llega a atacar.")
 		await animal.act(&"flinch")
 		await _wait(READING_TIME)
 		return
 	_say("¡%s!" % event.move.display_name)
-	await animal.act(event.move.animation)
+	await _act_out(animal, event.move.animation, Color.WHITE, event)
 	if event.move.damage > 0 and event.damage == 0 and event.target_id in [0, _ally_id]:
 		_say("¡Lo frenaste!")
 		_pop("Frenado", _explorer if event.target_id == 0 else _ally, Color.WHITE)

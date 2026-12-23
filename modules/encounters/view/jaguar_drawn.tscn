@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/encounters/view/jaguar_fighter.tscn" id="base"]
+[ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
+[ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
+[ext_resource type="Resource" path="res://modules/animals/view/jaguar_run_sheet.tres" id="run"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_pounce_action.tres" id="jaguar_pounce"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_return_action.tres" id="jaguar_return"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_hurt_action.tres" id="jaguar_hurt"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_roar_action.tres" id="jaguar_roar"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_fall_action.tres" id="jaguar_fall"]
+
+[sub_resource type="Resource" id="back"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_return")
+first = 0
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="pounce"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_pounce")
+first = 0
+last = -1
+loops = false
+then = SubResource("back")
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_pounce")
+first = 0
+last = 0
+loops = false
+
+[sub_resource type="Resource" id="crouched"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_pounce")
+first = 4
+last = 16
+loops = false
+
+[sub_resource type="Resource" id="half"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_pounce")
+first = 4
+last = 7
+loops = false
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_hurt")
+first = 0
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="low"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_hurt")
+first = 4
+last = 4
+loops = false
+
+[sub_resource type="Resource" id="roar"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_roar")
+first = 2
+last = 42
+loops = false
+
+[sub_resource type="Resource" id="growl"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_roar")
+first = 2
+last = 7
+loops = false
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_fall")
+first = 4
+last = -1
+loops = false
+
+[node name="Fighter" instance=ExtResource("base")]
+script = ExtResource("view")
+clips = Dictionary[StringName, ExtResource("clip")]({
+&"idle": SubResource("idle"),
+&"leap": SubResource("pounce"),
+&"claw": SubResource("pounce"),
+&"circle": SubResource("pounce"),
+&"roar": SubResource("roar"),
+&"leap_ready": SubResource("crouched"),
+&"claw_ready": SubResource("half"),
+&"roar_ready": SubResource("growl"),
+&"hurt": SubResource("hurt"),
+&"flinch": SubResource("hurt"),
+&"scared": SubResource("low"),
+&"stunned": SubResource("low"),
+&"fall": SubResource("fall")
+})
+runs = ExtResource("run")
+run_size = 1.55
+chest = 150.0
+
+[node name="Drawing" type="Node2D" parent="." index="2"]
+scale = Vector2(-1, 1)
+
+[node name="Cast" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Underfoot" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Picture" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false

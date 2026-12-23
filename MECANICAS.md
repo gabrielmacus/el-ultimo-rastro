@@ -161,6 +161,11 @@ Un golpe frenado entero no deja su estado.
 **La pantalla** (`battle_view.gd`): las reglas resuelven todo de una vez y publican eventos; la vista los pone en fila y los
 anima de a uno. Todo `await` tiene que terminar siempre, o la pelea se traba: no esperes nada entre crear un `Tween` y su `finished`.
 
+**Quien pelea dibujado** (`DrawnFighter`): el pie que apoya no se mueve. El cuerpo avanza solo en los cuadros de aire, o corriendo con
+su tranco si el otro está más lejos que un salto creíble; así le llega justo, esté donde esté. El golpe se siente en el cuadro que dice
+su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
+El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
+
 **Medido** con el mazo inicial y leyendo las cartas: jaguar 91 % de victorias, jaguar + aldeano 91 %, dos aldeanos 95 %,
 jaguar + puma 34 %, tres aldeanos 49 %. Jugando al azar, contra el jaguar, 29 %. Con un cuidador al lado: jaguar 100 %
 (al azar 90 %), jaguar + puma 85 %; pero si no se lo cuida, muere en el 43 % de las victorias contra el jaguar y en el 74 %

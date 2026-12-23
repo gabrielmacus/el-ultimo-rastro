@@ -11,7 +11,7 @@ static var _advance_story: AdvanceStoryHandler
 
 static func register() -> void:
 	var stories := StoryRepository.new()
-	show_people = ShowPeopleHandler.new(stories, JourneyModule.get_zone, PlacesModule.add_place)
+	show_people = ShowPeopleHandler.new(stories, JourneyModule.get_zone, PlacesModule.add_place, WorldModule.find_way)
 	get_stories = GetStoriesHandler.new(stories)
 	_advance_story = AdvanceStoryHandler.new(stories, JourneyModule.get_zone, show_people)
 	EventBus.subscribe(OptionChosenEvent, _advance_story.handle)

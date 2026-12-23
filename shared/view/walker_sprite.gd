@@ -12,6 +12,7 @@ const STILL := 0.2         # metros por segundo: más despacio que esto está qu
 const FASTEST := 3.0       # vueltas por segundo: más rápido, las piernas no se entienden
 const BREATH := 0.015      # cuánto se estira al respirar, quieto
 const LIFTED := 3.0        # con más separación que esto está en el aire
+const CLIMB := 70.0        # píxeles por segundo: subir un escalón es un paso corto
 const BREATHS := 2.2       # más alto, respira más rápido
 
 const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
@@ -31,6 +32,7 @@ var _row := 0
 var _is_mirrored := false
 var _turns := 0.0   # vueltas de la animación, en cualquier dirección
 var _last_place: Vector2
+var _lift := 0.0   # cuánto más arriba del piso está, por ejemplo sobre una plataforma
 var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 
 
@@ -64,8 +66,9 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	var meters := IsoProjection.to_world(global_position - _last_place).length()
 	_last_place = global_position
+	_lift = move_toward(_lift, RaisedFloor.height_at(get_tree(), global_position), CLIMB * delta)
 	if is_instance_valid(_shadow):
-		_shadow.move_to(global_position)
+		_shadow.move_to(global_position + Vector2.UP * _lift)
 	speed = meters / delta if meters / delta > STILL else 0.0
 	var gait := sheet.gait_at(speed, _gait)
 	if gait != _gait:
@@ -82,6 +85,7 @@ func _process(delta: float) -> void:
 	# Al pelear con otro se le va encima y vuelve
 	var ahead := IsoProjection.to_screen(_direction).normalized()
 	picture.position = ahead * maxf(0, sin(_time * 12)) * LUNGE if is_fighting else Vector2.ZERO
+	picture.position.y -= _lift
 	var breath := sin(_time * BREATHS) * BREATH if speed == 0 and not is_fighting else 0.0
 	picture.scale.y = _gait.size * (1 + breath)
 	_show_frame()
@@ -104,7 +108,7 @@ func walk(velocity: Vector2) -> void:
 func stop() -> void:
 	set_process(false)
 	set_physics_process(false)
-	picture.position = Vector2.ZERO
+	picture.position = Vector2.UP * _lift
 	picture.scale.y = _gait.size
 	if is_instance_valid(_shadow):
 		_shadow.hide()

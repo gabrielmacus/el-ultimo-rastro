@@ -122,6 +122,20 @@ func test_the_stories_of_the_game_are_well_written() -> void:
 			assert_true(step == story.steps[0] or step.note != "", "%s: falta la nota de %s" % [path, step.id])
 
 
+
+func test_nobody_waits_in_the_water() -> void:
+	var map := MapData.new(40)
+	for x in 40:
+		for y: int in [2, 3]:
+			map.set_terrain(Vector2i(x, y), Terrain.Kind.WATER)
+	EventBus.publish(MapGeneratedEvent.new(map))
+	_appeared.clear()
+	var types: Array[StoryType] = [_type]
+	StoriesModule.show_people.start(types, _way)
+	assert_eq(_appeared.size(), 1)
+	assert_true(map.is_walkable(Vector2i(_appeared[0].position.floor())), str(_appeared[0].position))
+
+
 func _arrive() -> void:
 	EventBus.publish(MapGeneratedEvent.new(MapData.new(40)))
 	var types: Array[StoryType] = [_type]

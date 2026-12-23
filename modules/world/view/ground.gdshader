@@ -84,7 +84,7 @@ void fragment() {
 	vec2 other = noise(meters * 0.35) + 0.1 * noise(meters * 6.0) > 0.55 ? vec2(0.37, 0.61) : vec2(0.0);
 	vec3 color = paint(kind, at / PERIOD + other);
 	float share_above;
-	int above = kind_at(meters - vec2(0.13), share_above);
+	int above = kind_at(meters - vec2(0.12), share_above);
 	if (kind == WATER) {
 		// Barro en la orilla, después agua baja y clara, y adentro más oscura
 		float depth = share + 0.25 * (noise(meters * 4.0) - 0.5);
@@ -95,7 +95,9 @@ void fragment() {
 			color = mix(color, vec3(0.42, 0.62, 0.68), 0.4);
 		}
 		if (above != WATER) {
-			color = MUD;
+			// El borde del barranco: oscuro abajo y tierra más clara arriba
+			float share_near;
+			color = kind_at(meters - vec2(0.06), share_near) == WATER ? MUD * 0.8 : MUD * 1.6;
 		} else if (share < 0.44 + 0.1 * noise(meters * 7.0)) {
 			color = mix(color, MUD * 1.7, 0.55);
 		}

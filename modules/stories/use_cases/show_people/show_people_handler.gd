@@ -4,17 +4,19 @@ extends RefCounted
 
 const FIRST := 0.35   # a qué altura del camino está el primero
 const APART := 0.2   # y cuánto más adelante cada uno de los otros
-const ASIDE := 1.5   # metros
+const ASIDE: Array[float] = [1.5, -1.5, 1.0, -1.0, 0.5, -0.5]   # metros: el primero donde se pueda estar parado
 
 var _stories: StoryRepository
 var _get_zone: GetZoneHandler
 var _add_place: AddPlaceHandler
+var _find_way: FindWayHandler
 
 
-func _init(stories: StoryRepository, get_zone: GetZoneHandler, add_place: AddPlaceHandler) -> void:
+func _init(stories: StoryRepository, get_zone: GetZoneHandler, add_place: AddPlaceHandler, find_way: FindWayHandler) -> void:
 	_stories = stories
 	_get_zone = get_zone
 	_add_place = add_place
+	_find_way = find_way
 
 
 ## Al llegar a un mapa. Las historias son las mismas en todos: solo cambia por dónde van.
@@ -47,4 +49,8 @@ func handle() -> void:
 func _beside(index: int) -> Vector2:
 	var here := _stories.way[index]
 	var ahead := _stories.way[mini(index + 1, _stories.way.size() - 1)]
-	return here + here.direction_to(ahead).orthogonal() * ASIDE
+	var side := here.direction_to(ahead).orthogonal()
+	for meters in ASIDE:
+		if _find_way.is_clear(here, here + side * meters):
+			return here + side * meters
+	return here

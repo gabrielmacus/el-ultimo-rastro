@@ -57,7 +57,7 @@ func _ready() -> void:
 		return
 	if material == null:
 		material = ground_material(is_on_soil)
-	if _picture().get_height() * SIZE - sink > TALL:
+	if z_index >= 0 and _picture().get_height() * SIZE - sink > TALL:
 		add_to_group(SeeThrough.COVERS)
 	if not has_shadow:
 		return

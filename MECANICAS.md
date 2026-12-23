@@ -44,6 +44,7 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - **Lo duro no se atraviesa** (árboles, tocones, rocas, troncos caídos, chozas, ruinas, columnas, carpa, fogata); lo blando sí
   (plantas, frutales, hojarasca, raíz guía). Vale igual para el explorador, los animales y la gente. La forma es la base del
   dibujo y está en `Bases` de su ficha.
+- A la plataforma de la flor de luna se sube caminando (`RaisedFloor`). Es solo dibujo: las distancias no cambian.
 - Al armar el mapa se saca lo que deje un lugar encerrado, así que siempre se llega a todo. Delante de los lugares queda un claro.
 - El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
 - El sotobosque (`UndergrowthView`) es adorno: no frena, no se junta y deja libre lo que sí. Es más denso al pie de los árboles.

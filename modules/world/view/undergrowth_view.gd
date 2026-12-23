@@ -39,7 +39,7 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = hash([event.map.start, event.map.things.size()])
 	var by_trees := _cells_near(event.map, func(thing: ThingPlacement) -> float: return BY_A_TREE if thing.kind == tree else 0.0)
-	var cleared := _cells_near(event.map, func(thing: ThingPlacement) -> float: return 0.0 if thing.kind == tree else maxf(CLEAR, thing.kind.clearing * 0.6))
+	var cleared := _cells_near(event.map, func(thing: ThingPlacement) -> float: return 0.0 if thing.kind == tree else maxf(CLEAR, thing.kind.clearing * 0.8))
 	for x in range(-BEYOND, event.map.size + BEYOND):
 		for y in range(-BEYOND, event.map.size + BEYOND):
 			var cell := Vector2i(x, y)

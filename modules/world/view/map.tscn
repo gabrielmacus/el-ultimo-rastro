@@ -94,11 +94,11 @@ ExtResource("log_kind"): ExtResource("log_scene")
 })
 
 [node name="Beyond" type="Polygon2D" parent="."]
-z_index = -3
+z_index = -4
 material = SubResource("Ground")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=794305001]
-z_index = -2
+z_index = -3
 material = SubResource("Ground")
 position = Vector2(-32, 0)
 tile_set = ExtResource("17_6r57c")

@@ -1,8 +1,8 @@
 # Instrucciones para agentes de IA
 
 El último rastro: RPG isométrico 2D en la jungla, con combate por turnos. Godot 4.7, GDScript. Respondé en
-**español**. En el mapa ya tienen sprite el explorador, la gente de las tribus, el jaguar y el puma (`WalkerSprite`), y las cosas
-y los lugares (`StillSprite`); el ocelote y la pelea se dibujan con formas de colores (greyboxing).
+**español**. En el mapa ya tienen sprite el explorador, la gente de las tribus, el jaguar, el puma y el ocelote (`WalkerSprite`), y las cosas
+y los lugares (`StillSprite`); la pelea se dibuja con formas de colores (greyboxing).
 
 La forma de organizar el código sale de otro proyecto, Catalyst; no hace falta tenerlo. Solo eso: sus físicas y su sistema de materiales no se copian.
 

@@ -133,7 +133,7 @@ func test_standing_still_there_are_no_footfalls() -> void:
 func test_every_sheet_has_its_picture_and_fits_its_cells() -> void:
 	for path: String in ["res://modules/actors/view/explorer_sheet.tres",
 			"res://modules/tribes/view/tribesman_sheet.tres", "res://modules/animals/view/jaguar_sheet.tres",
-			"res://modules/animals/view/puma_sheet.tres"]:
+			"res://modules/animals/view/puma_sheet.tres", "res://modules/animals/view/ocelot_sheet.tres"]:
 		_check_sheet(load(path) as WalkSheet, path)
 
 

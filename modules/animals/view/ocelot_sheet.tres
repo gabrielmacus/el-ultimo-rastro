@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WalkSheet" format=3]
+
+[ext_resource type="Script" path="res://shared/view/walk_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://modules/animals/view/ocelot.png" id="2_texture"]
+[ext_resource type="Resource" path="res://modules/animals/view/ocelot_run_sheet.tres" id="4_run"]
+
+[resource]
+script = ExtResource("1_sheet")
+texture = ExtResource("2_texture")
+rows = 8
+size = 0.22
+feet = Vector2(128, 212)
+strides = PackedFloat32Array(0.49, 0.71, 0.61, 0.52, 0.52, 0.52, 0.61, 0.71)
+footfalls = PackedInt32Array(1, 6)
+falls_on_back = true
+is_long = true
+faster = ExtResource("4_run")

@@ -197,6 +197,28 @@ func test_a_place_is_visited_and_something_happens() -> void:
 	assert_null(PlacesModule.find_place.handle(_where()))
 
 
+func test_a_clue_is_told_in_the_place_and_kept_in_the_backpack() -> void:
+	var ruin := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"sealed_ruin")
+	_player.global_position = IsoProjection.to_screen((ruin[0] as ThingPlacement).position + Vector2(0, 2))
+	await _frames(2)
+	await _tap(&"gather")
+	await _until(func() -> bool: return _main.get_node("Places").get_child(0) is PlaceSceneView)
+	var place: PlaceSceneView = _main.get_node("Places").get_child(0)
+	(place._options.get_child(1) as OptionView).pressed.emit()
+	assert_string_contains(place._gains.text, "Una pista nueva")
+	place._leave.pressed.emit()
+	await _until(func() -> bool: return not get_tree().paused)
+
+	await _tap(&"backpack")
+	var page: CluesPage = _main.get_node("Screen/Backpack/Window/Panel/Rows/Tabs/Rastro")
+	(page.get_parent() as TabContainer).current_tab = page.get_index()
+	await _frames(2)
+	assert_eq((page._rows.get_child(0) as Label).text, page.goals[0], "todavía no entendió nada")
+	assert_eq((page._rows.get_child(1) as Label).text, page.questions[0].title)
+	assert_true(page._drawing.visible)
+	await _tap(&"backpack")
+
+
 func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> void:
 	var wood: ResourceType = load("res://modules/gathering/definitions/resources/wood.tres")
 	GatheringModule._bring_resources.handle({wood: 3})

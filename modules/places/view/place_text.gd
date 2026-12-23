@@ -21,7 +21,12 @@ static func cost(option: PlaceOption) -> String:
 static func promise(option: PlaceOption) -> String:
 	if not option.tells_gains:
 		return ""
-	return "Puede salir bien o mal" if option.is_risky() else "\n".join(_given(option.outcomes[0]))
+	if option.is_risky():
+		return "Puede salir bien o mal"
+	var parts := _given(option.outcomes[0])
+	if CluesModule.next_clue.handle(option.outcomes[0].clues) != null:
+		parts.append("Una pista")
+	return "\n".join(parts)
 
 
 static func gains(outcome: PlaceOutcome) -> String:

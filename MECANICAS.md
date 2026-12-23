@@ -12,7 +12,7 @@ va a programar acá. Las reglas de código están en [AGENTS.md](AGENTS.md).
 
 ## 1. De qué se trata
 
-Un explorador infectado por una planta avanza por la selva siguiendo sus raíces. La planta y todo lo infectado son un mismo
+Un explorador infectado por una planta busca su cura y descubre que la plaga puede llegar a toda la humanidad. La planta y todo lo infectado son un mismo
 ser. En la selva viven tribus que eran un solo pueblo y se dividieron por ella: unas la cuidan, otras la queman y otras se
 esconden.
 
@@ -214,7 +214,7 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 - **`PlaceOption`**: lo que cuesta (`Resources`, `Energy`, `Minutes`), si pide que la tribu no te quiera lejos
   (`Needs Welcome`) y si anticipa lo que se gana (`Tells Gains`).
 - **`PlaceOutcome`**: lo que pasa. Con más de uno, sale uno al azar según `Weight` y la opción dice "Puede salir bien o mal".
-  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), una emboscada (`Ambush`), el paso a otra zona
+  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), una emboscada (`Ambush`), una pista (`Clues`), el paso a otra zona
   (`Opens Way`) o el paso siguiente de una historia (`Next Step`).
 - Se elige **una sola vez**. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
 - `places` no aplica nada: publica `OptionChosenEvent` y **cada módulo aplica lo suyo**.
@@ -342,11 +342,34 @@ La ropa sale de la tribu: no hay un dibujo propio por persona.
 ## 16. Mochila
 
 *Módulo `backpack`.* Se abre con I y frena el juego. Pestañas: Cosas (usar comida, remedios y la flor), Cartas, Cuaderno,
-Tribus e Historias.
+Tribus, Historias y Rastro.
 
 **Ampliar:** otra pestaña es una escena sumada a `Tabs` en `backpack.tscn`; el nombre del nodo es el título.
 
-## 17. Cómo se conectan
+## 17. Las pistas y el dibujo antiguo
+
+*Módulo `clues`. Modelos: Outer Wilds, Chants of Sennaar, Curious Expedition.*
+
+Es la primera parte del camino a la pirámide. La historia de fondo, que el jugador descubre de a poco y **nunca se cuenta de entrada**:
+hace siglos una civilización encerró a la planta debajo de una pirámide, porque no la pudo destruir. Las tribus descienden de
+ella. Los Cuidadores llevan raíces a propósito, para mantenerla dormida.
+
+- Hay tres preguntas (`ClueQuestion`): qué es, dónde está y cómo se entra. Cada una se responde con 2 pistas (`Needed`), de cualquier origen.
+- Un lugar dice en `Clues`, de cada `PlaceOutcome`, qué pistas puede dar. **Aparece una sola:** de las que faltan, la de la pregunta más
+  atrasada; si da igual, la primera de la lista. Nunca se repite.
+- Las dan la ruina cerrada, las mochilas del campamento abandonado, la gente de las tres tribus y la raíz madre.
+- **Nadie se traba:** la raíz madre da siempre una, y con las suyas alcanza para responder todo (lo controla `test_clues.gd`).
+- La planta cuenta su versión, en la que es la víctima. Las demás pistas la contradicen, y el jugador saca la conclusión.
+- Van con el explorador de zona en zona, y no se pierden al caer en una pelea.
+- Se ven en la pestaña "Rastro" de la mochila: el dibujo antiguo, que se aclara por partes (`Part`); lo que el explorador busca
+  (`Goals`, según cuántas preguntas respondió); y sus pistas. Una pregunta sin pistas no se muestra, para no adelantar nada.
+- Una pista puede estar escrita con palabras de las tribus entre llaves ("{water}"): se traduce sola a medida que se aprenden.
+
+**Ampliar:** una ficha `ClueType` sumada a `Clues` de algún lugar. Otra pregunta es una ficha `ClueQuestion`, sumada a `Questions` en
+`clues_page.tscn`, con un objetivo más en `Goals`.
+**Falta:** que responder todo abra el camino a la pirámide.
+
+## 18. Cómo se conectan
 
 Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica su parte.
 
@@ -357,14 +380,14 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 | `AllyFellEvent` | `animals` lo saca del mapa; `tribes` lo recuerda si el explorador gana |
 | `AnimalFellEvent` | `gathering` suma lo que deja; `animals` lo saca del mapa; `tribes` cambia la confianza |
 | `EncounterEndedEvent` | `encounters` ofrece cartas; `animals` los aleja; `gathering`, `day` y `camp` aplican la derrota o la huida |
-| `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `language`, `tribes` y `stories` aplican lo suyo |
+| `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `clues`, `language`, `tribes` y `stories` aplican lo suyo |
 | `PlaceLeftEvent` | `animals` larga la emboscada; `journey` pasa de zona |
 | `ItemUsedEvent` | `gathering`, `energy`, `health` e `infection` aplican lo que da |
 
 El orden de `register()` en `main.gd` importa: un módulo va después de los que consulta, y los eventos llegan en ese orden.
 
-## 18. Lo que falta
+## 19. Lo que falta
 
 - **Sin definir en el mapa:** la gente de las historias está quieta en su lugar; nadie la ataca ni la cuida.
-- **Sin definir:** guardar la partida, una última zona y un final, si se juega en grupo, y un comienzo que cuente quién es el explorador.
+- **Sin definir:** guardar la partida, la pirámide y los dos finales (ver DECISIONES.md), si se juega en grupo, y un comienzo que cuente quién es el explorador.
 - **Descartado:** pelear en tiempo real, resaltar la carta que conviene, y mostrar por adelantado la jugada del enemigo a cambio de vida.

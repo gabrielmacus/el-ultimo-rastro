@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ClueQuestion" format=3]
+
+[ext_resource type="Script" path="res://modules/clues/models/clue_question.gd" id="1_question"]
+
+[resource]
+script = ExtResource("1_question")
+id = &"what"
+title = "¿Qué es?"
+conclusion = "No es un templo. Es una cárcel, y lo que encerraron adentro sigue vivo."
+part = 0

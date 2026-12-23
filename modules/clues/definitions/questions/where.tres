@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ClueQuestion" format=3]
+
+[ext_resource type="Script" path="res://modules/clues/models/clue_question.gd" id="1_question"]
+
+[resource]
+script = ExtResource("1_question")
+id = &"where"
+title = "¿Dónde está?"
+conclusion = "Está donde el río se mete en la tierra. Es más alta que los árboles."
+part = 1

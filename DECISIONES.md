@@ -26,6 +26,16 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 - En los lugares, la sorpresa no se arruina.
 - Una tribu solo sabe lo que vio alguno de los suyos.
 
+**La historia de fondo** (Rocío, 23/12)
+- El objetivo final es una pirámide antigua, en lo profundo de la selva. Debajo está encerrada la planta, el origen de la plaga.
+- El explorador empieza buscando su cura, y termina queriendo frenar la plaga antes de que llegue a toda la humanidad.
+- Una civilización la encerró hace siglos, porque no la pudo destruir. Se descubre de a poco: nunca se cuenta de entrada.
+- Los Cuidadores protegen la pirámide para que ella no salga. No son malvados. Llevan raíces a propósito, para mantenerla dormida.
+- Se llega juntando pistas, no siguiendo un camino. Las raíces del piso pasan a ser señales de la planta, y no una línea.
+- El interior de la pirámide pone a prueba todo lo aprendido, y la pelea final es con las cartas.
+- Hay dos finales: el explorador muere, y termina la partida; o salva a todos y sale de la pirámide.
+- El orden: pistas (hecho), raíces como señal, guardar la partida, tierra de la pirámide, interior y pelea final.
+
 **Cómo se trabaja**
 - El código se comunica por eventos, y el contenido son fichas.
 - Antes de construir algo grande, se propone y se espera la respuesta.
@@ -40,7 +50,6 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 ## Abierto
 
 - El comienzo de la historia. Hay un borrador con una maestra llamada Inés, sin aprobar.
-- La última zona y el final.
 - Si se juega en grupo.
 - Amagues del jaguar: que muestre un gesto y haga otra cosa.
 - Una trampa con cebo.

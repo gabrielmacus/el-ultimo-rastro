@@ -17,6 +17,8 @@ extends Resource
 @export var teaches := 0
 ## Copia en el cuaderno lo que está escrito ahí.
 @export var shows_writing := false
+## Pistas que se pueden encontrar. Aparece una sola: la que haga más falta de las que no se tienen.
+@export var clues: Array[ClueType] = []
 ## Cuánto más confía en el explorador la tribu de ahí. Negativo = menos.
 @export var trust := 0
 ## Si es de una historia, a qué paso va. Vacío = se termina ahí.

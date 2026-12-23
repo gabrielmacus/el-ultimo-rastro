@@ -27,6 +27,7 @@ func _enter_tree() -> void:
 	InfectionModule.register()
 	BackpackModule.register()
 	TribesModule.register()
+	CluesModule.register()
 	PlacesModule.register()
 	LanguageModule.register()
 	JourneyModule.register()

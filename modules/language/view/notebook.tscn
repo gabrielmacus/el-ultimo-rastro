@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://modules/language/definitions/words/poison_herb.tres" id="17_word"]
 [ext_resource type="Resource" path="res://modules/language/definitions/words/hide.tres" id="18_word"]
 [ext_resource type="Resource" path="res://modules/language/definitions/words/moon_flower.tres" id="19_word"]
+[ext_resource type="Script" path="res://modules/language/view/writing_view.gd" id="4_writing"]
 
 [node name="Notebook" type="VBoxContainer"]
 theme_override_constants/separation = 14
@@ -37,3 +38,4 @@ autowrap_mode = 2
 layout_mode = 2
 theme_override_constants/h_separation = 7
 theme_override_constants/v_separation = 2
+script = ExtResource("4_writing")

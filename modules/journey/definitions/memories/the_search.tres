@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_memory")
-text = "Tuve hambre, y ya no quedaba nadie.
+text = "Me quedé sola, otra vez en la oscuridad.
 Entonces mandé mis raíces a buscarte."
 growth = 1.0
 people = 0

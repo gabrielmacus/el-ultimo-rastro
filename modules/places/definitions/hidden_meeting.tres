@@ -11,12 +11,16 @@
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="23_r"]
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/hide_for_shield.tres" id="24_r"]
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/herbs_for_net.tres" id="25_r"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/old_home.tres" id="41_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/above_the_trees.tres" id="42_clue"]
 
 [sub_resource type="Resource" id="out_0"]
 script = ExtResource("3_place_outcome")
 text = "Come sin sacarte los ojos de encima. Recién entonces habla, muy bajito."
 trust = 1
 teaches = 2
+clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue")])
 
 [sub_resource type="Resource" id="option_0"]
 script = ExtResource("2_place_option")

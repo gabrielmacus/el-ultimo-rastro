@@ -47,7 +47,7 @@ func _init(
 
 
 func handle(id: int, delta: float) -> Vector2:
-	return _decide(id, delta) * _get_pace.handle(id)
+	return _steering.unstick(_animals.get_animal(id), _get_position.handle(id), _decide(id, delta) * _get_pace.handle(id), delta)
 
 
 func _decide(id: int, delta: float) -> Vector2:
@@ -66,7 +66,7 @@ func _decide(id: int, delta: float) -> Vector2:
 	animal.busy_for += delta
 	animal.mood = mood
 	if animal.type.fears_fire and _is_by_the_fire(position):
-		return _steering.run_from(animal, position, _get_camp.handle().position) * animal.type.chase_speed
+		return _steering.run_from(animal, position, [_get_camp.handle().position]) * animal.type.chase_speed
 	if animal.would_fight_explorers() and mood != Mood.Kind.LEAVING and position.distance_to(explorer) <= CATCH \
 			and not _is_safe(animal, explorer) and _get_day.handle().minutes >= animal.leaves_until:
 		var pack := _pack(id, explorer)
@@ -83,7 +83,7 @@ func _decide(id: int, delta: float) -> Vector2:
 		Mood.Kind.CHASING:
 			return _chase(id, animal, position)
 		Mood.Kind.LEAVING:
-			return _steering.run_from(animal, position, _place_of(animal.target, explorer)) * animal.type.chase_speed
+			return _steering.run_from(animal, position, _scary_places(animal, explorer)) * animal.type.chase_speed
 		Mood.Kind.WARNING, Mood.Kind.EATING:
 			animal.direction = Vector2.ZERO
 			return Vector2.ZERO
@@ -106,6 +106,8 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 	if now < animal.leaves_until and position.distance_to(_place_of(animal.target, explorer)) <= sight * KEEPS_TRACK:
 		return Mood.Kind.LEAVING
 	animal.leaves_until = 0
+	var feared := animal.fears
+	animal.fears = []
 	if now < animal.eats_until:
 		return Mood.Kind.EATING
 	var is_attentive := animal.mood in [Mood.Kind.WARNING, Mood.Kind.CHASING, Mood.Kind.LEAVING]
@@ -118,12 +120,14 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 		if other == id:
 			continue
 		var distance := position.distance_to(_get_position.handle(other))
-		var reach := sight * KEEPS_TRACK if is_attentive and other == animal.target else sight
-		if distance > reach or distance >= nearest:
+		var reach := sight * KEEPS_TRACK if is_attentive and (other == animal.target or other in feared) else sight
+		if distance > reach:
 			continue
 		var wants := _towards_explorer(animal, explorer, distance) if other == explorer_id \
 			else _towards_other(id, animal, other, distance, position.distance_to(explorer))
-		if wants != Mood.Kind.ROAMING:
+		if wants == Mood.Kind.LEAVING:
+			animal.fears.append(other)
+		if wants != Mood.Kind.ROAMING and distance < nearest:
 			nearest = distance
 			found = other
 			mood = wants
@@ -203,9 +207,10 @@ func _fight(id: int, animal: AnimalData, position: Vector2) -> Vector2:
 # Les cayeron encima los amigos del otro
 func _give_up(id: int, animal: AnimalData, position: Vector2) -> Vector2:
 	animal.target = animal.rival
+	animal.fears = []
 	animal.leaves_until = _get_day.handle().minutes + LEAVES_MINUTES
 	_clash.stop(id)
-	return _steering.run_from(animal, position, _get_position.handle(animal.target)) * animal.type.chase_speed
+	return _steering.run_from(animal, position, [_get_position.handle(animal.target)]) * animal.type.chase_speed
 
 
 # Se arrima, espera un rato por si le hablan, y sigue
@@ -279,6 +284,15 @@ func _is_safe(animal: AnimalData, place: Vector2) -> bool:
 func _is_by_the_fire(position: Vector2) -> bool:
 	var camp := _get_camp.handle()
 	return camp.has_fire and camp.position.distance_to(position) <= FIRE_REACH
+
+
+# Dónde están todos los que lo asustan. El que ya no asusta por sí mismo, pero dejó una pelea, es su `target`
+func _scary_places(animal: AnimalData, explorer: Vector2) -> Array[Vector2]:
+	var places: Array[Vector2] = [_place_of(animal.target, explorer)]
+	for other in animal.fears:
+		if other != animal.target and (_animals.has_animal(other) or other in _animals.explorers):
+			places.append(_place_of(other, explorer))
+	return places
 
 
 # Si ya no está, no importa dónde: el explorador

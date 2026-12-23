@@ -186,6 +186,11 @@ lo que ese otro le provoca (`Feeling`):
 - **Pelea entre ellos** (`Clash`): al tocarse pelean 5 s. Gana al azar, con más chance el de más vida, y queda con la
   mitad. El otro cae: el cuerpo se ve un rato y deja algo para juntar. A la mañana aparece otro. Pasa solo a menos de 13 m del explorador, y después hay 4 h del juego sin otra.
 
+- **El que escapa mira a todos los que lo asustan**, no solo al más cercano, y no cambia de rumbo por poco: si no, entre dos iba y
+  venía sin parar. Si está acorralado, lo alcanzan.
+- **Nadie queda trabado** (`Steering.unstick`): si camina 1,5 s sin alejarse ni medio metro, prueba otro rumbo un momento y después
+  sigue con lo suyo. Vale para todos y para todo lo que hagan.
+
 **Acción y consecuencia.** Nadie actúa solo: `Company` decide a quién ayuda cada uno y si le conviene pelear.
 
 | Pasa esto | Consecuencia |

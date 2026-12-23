@@ -498,3 +498,37 @@ func _circle(center: Vector2, radius: float) -> PackedVector2Array:
 	for i in 12:
 		outline.append(center + Vector2.from_angle(TAU * i / 12) * radius)
 	return outline
+
+
+func test_between_two_that_scare_it_does_not_go_back_and_forth() -> void:
+	_grid.open(MapData.new(40))
+	_animals.get_animal(_animal).type.temper = Temper.Kind.FLEES
+	_put(2)
+	var other := _add_man(Vector2(4, 0.3), Temper.Kind.DEFENDS)
+	_animals.get_animal(other).type.sight = 0
+	var turns := 0
+	var before := Vector2.ZERO
+
+	for i in 40:
+		var way := _guide.handle(_animal, 0.05).normalized()
+		_actors.get_actor(_animal).position += way * 0.2
+		if way.dot(before) < -0.3:
+			turns += 1
+		before = way
+
+	assert_lt(turns, 2)
+	assert_gt(minf(_where().distance_to(HERE), _where().distance_to(_place(other))), 5.0)
+
+
+func test_one_that_gets_nowhere_tries_another_way() -> void:
+	_put(5)
+	var ways: Array[Vector2] = []
+
+	for i in 40:   # camina, pero algo que las reglas no ven no lo deja
+		ways.append(_guide.handle(_animal, 0.05).normalized())
+
+	assert_eq(ways[0], Vector2(-1, 0))
+	assert_true(ways.any(func(way: Vector2) -> bool: return way.distance_to(Vector2(-1, 0)) > 0.1))
+	for i in 20:
+		_walk(0.05)
+	assert_eq(_mood(), Mood.Kind.CHASING)

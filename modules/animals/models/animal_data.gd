@@ -9,6 +9,7 @@ var has_home := false
 var home := Vector2.ZERO   # si vive en algún lado, no se aleja
 var mood := Mood.Kind.ROAMING
 var target := 0   # a quién le presta atención
+var fears: Array[int] = []   # de quiénes escapa
 var rival := 0   # con quién se está peleando
 var busy_for := 0.0   # segundos que lleva peleando, persiguiendo a otro o saludando
 var calm_until := 0.0   # minuto del juego hasta el que no le presta atención a un explorador

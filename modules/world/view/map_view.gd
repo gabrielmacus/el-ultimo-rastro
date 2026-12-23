@@ -26,10 +26,13 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 	for old in _things.get_children():
 		_things.remove_child(old)
 		old.queue_free()
+	var terrain := Image.create_empty(event.map.size, event.map.size, false, Image.FORMAT_R8)
 	for x in event.map.size:
 		for y in event.map.size:
 			var cell := Vector2i(x, y)
 			_ground.set_cell(cell, 0, Vector2i(event.map.terrain_at(cell), 0))
+			terrain.set_pixel(x, y, Color8(event.map.terrain_at(cell), 0, 0))
+	(_ground.material as ShaderMaterial).set_shader_parameter("terrain", ImageTexture.create_from_image(terrain))
 	for thing in event.map.things:
 		var view: Node2D = things[thing.kind].instantiate()
 		view.position = IsoProjection.to_screen(thing.position)

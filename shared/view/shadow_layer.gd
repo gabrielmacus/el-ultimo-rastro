@@ -1,0 +1,56 @@
+class_name ShadowLayer
+extends CanvasGroup
+## Las sombras de todo lo que está parado en el mapa. Van juntas en una sola capa, encima del piso y debajo de las cosas: así
+## donde se tocan no se oscurecen de más. Todas caen para el mismo lado, y la hora dice cuánto se estiran.
+
+const COLOR := Color(0.03, 0.13, 0.15)
+const DAY := 12 * 60.0       # minutos con sol
+const DUSK := 2 * 60.0       # lo que tarda en irse la luz
+const BY_DAY := 0.42
+const BY_NIGHT := 0.14
+const LONG := Vector2(1.0, 0.45)    # cuánto se corre y cuánto sube la sombra por cada píxel de alto
+const SHORT := Vector2(0.35, 0.28)
+const NOTICEABLE := 0.01     # con menos cambio, no se tocan
+
+## La del mapa que se está viendo.
+static var current: ShadowLayer
+
+var _reach := SHORT
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+
+## Una sombra nueva. Quien la pide la mueve, y la saca al irse.
+func cast(contact_radius: float) -> CastShadow:
+	var shadow := CastShadow.new(contact_radius)
+	add_child(shadow)
+	shadow.stretch(_reach)
+	return shadow
+
+
+func shine(minutes_since_dawn: float) -> void:
+	self_modulate = Color(COLOR, strength_at(minutes_since_dawn))
+	var reach := reach_at(minutes_since_dawn)
+	if reach.distance_to(_reach) < NOTICEABLE:
+		return
+	_reach = reach
+	for shadow: CastShadow in get_children():
+		shadow.stretch(_reach)
+
+
+## Larga cuando el sol está bajo, corta al mediodía.
+static func reach_at(minutes_since_dawn: float) -> Vector2:
+	return LONG.lerp(SHORT, sin(clampf(minutes_since_dawn / DAY, 0, 1) * PI))
+
+
+static func strength_at(minutes_since_dawn: float) -> float:
+	var rising := smoothstep(0, DUSK / 2, minutes_since_dawn)
+	var setting := smoothstep(DAY + DUSK, DAY, minutes_since_dawn)
+	return lerpf(BY_NIGHT, BY_DAY, minf(rising, setting))

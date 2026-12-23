@@ -28,6 +28,8 @@ func _process(delta: float) -> void:
 	shown.minutes = move_toward(shown.minutes, now, maxf(60, (now - shown.minutes) * 4) * delta)
 	color = tints.sample(shown.minutes_since_dawn() / DayData.MINUTES_PER_DAY)
 	RenderingServer.set_default_clear_color(_background * color)
+	if ShadowLayer.current != null:
+		ShadowLayer.current.shine(shown.minutes_since_dawn())
 	_light.global_position = explorer.global_position
 	# Al atardecer todavía se ve bien: el círculo aparece recién cuando oscurece
 	_light.energy = smoothstep(0.6, 0.1, color.get_luminance())

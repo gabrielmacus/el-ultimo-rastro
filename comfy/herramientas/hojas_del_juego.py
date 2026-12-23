@@ -29,6 +29,14 @@ for r in range(8):
         a=cell(v,r,c)[...,3]>0; skin=a&(hsv[c][...,0]<28)&(hsv[c][...,2]>120); skin[:185]=0; xs=np.where(skin.any(0))[0]; return np.percentile(np.where(skin)[1],97)-np.percentile(np.where(skin)[1],3)
     s=[leg(c) for c in range(10)]; k=[4,3,3,3,8,8,8,8][r]; cols.append(k); print(r,k,np.round(s))
 out=np.concatenate([np.concatenate([cell(v,r,cols[r]) for r in range(8)],0),load('/aldeano-03/hoja.png' if os.path.exists(R+'/aldeano-03') else '/aldeano-02/hoja.png')],1)
+# de espalda, los del video quedaban a mitad de un paso: van dibujos con los dos pies apoyados
+import objetos
+def parado(v,ref):
+    a=ref[...,3]>0; ys=np.where(a.any(1))[0]; xs=np.where(a.any(0))[0]
+    im=objetos.achicar(Image.open(R+f'/aldeano-parado/{v}-4.png').convert('RGBA'),alto=(ys.max()-ys.min()+1)*objetos.ESCALA)
+    c=Image.new('RGBA',(256,256)); c.paste(im,((int(xs.min())+int(xs.max())+1-im.width)//2,int(ys.max())+1-im.height)); return c
+for r,v in ((3,'NE'),(4,'N')): out[r*256:r*256+256,:256]=np.array(parado(v,cell(out,r,0)))
+out[5*256:6*256,:256]=out[3*256:4*256,:256][:,::-1]
 save(out,r'\modules\tribes\view\tribesman.png')
 # máscara: rojo = tela, verde = plumas
 def banda(g,baja):   # la primera fila con un tramo verde largo
@@ -55,6 +63,8 @@ def mascara(out,baja=0):   # baja: cuánto más abajo puede estar la cabeza, al 
         def big(x,n):
             lab,k=nd.label(x,np.ones((3,3))); z=nd.sum(x,lab,range(k+1)); return x&(z[lab]>=n)
         g=big(g,60); f=big(f,25)
+        cx=np.where(g[band:band+12].any(0))[0]
+        if len(cx): f[:,:max(0,cx.min()-14)]=0; f[:,cx.max()+15:]=0
         g=nd.binary_closing(g)&A[sl]&~f
         m[sl][...,0][g]=255; m[sl][...,1][f]=255
     return m

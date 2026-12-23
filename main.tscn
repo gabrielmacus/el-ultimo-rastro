@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://modules/tribes/view/tribes.tscn" id="20_tribes"]
 [ext_resource type="PackedScene" path="res://modules/backpack/view/news_notice.tscn" id="21_notice"]
 [ext_resource type="PackedScene" path="res://modules/stories/view/stories.tscn" id="22_stories"]
+[ext_resource type="Script" path="res://shared/view/shadow_layer.gd" id="23_shadows"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_2ktl4"]
 font_size = 15
@@ -39,6 +40,10 @@ script = ExtResource("1_lquwl")
 [node name="Map" parent="." unique_id=1387227799 instance=ExtResource("2_7mycd")]
 
 [node name="RootTrail" parent="." instance=ExtResource("18_trail")]
+
+[node name="Shadows" type="CanvasGroup" parent="."]
+z_index = -1
+script = ExtResource("23_shadows")
 
 [node name="Player" parent="." unique_id=723990914 instance=ExtResource("3_272bh")]
 kit = ExtResource("12_kit")

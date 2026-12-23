@@ -12,6 +12,8 @@ const SIGNS: Dictionary[Mood.Kind, String] = {
 const FRIEND := Color("b6ff7a")
 const FOE := Color("ff5940")
 
+const LOOKS_FROM := 5.0   # metros: parado, mira al explorador si lo tiene cerca
+
 @export var body_radius := 0.3   # metros
 
 var tribesman_id: int
@@ -52,9 +54,17 @@ func _physics_process(delta: float) -> void:
 	ActorsModule.place_actor.handle(tribesman_id, position_now)
 	var mood := AnimalsModule.get_mood.handle(tribesman_id)
 	_shape.walk(velocity)
+	if velocity.is_zero_approx() and mood != Mood.Kind.CLASHING:
+		_look_at_explorer(position_now)
 	_shape.is_fighting = mood == Mood.Kind.CLASHING and _shape.speed == 0
 	_open_to_talk(mood, position_now)
 	_show_sign(mood)
+
+
+func _look_at_explorer(place: Vector2) -> void:
+	var explorer := ActorsModule.get_position.handle(explorer_id)
+	if place.distance_to(explorer) <= LOOKS_FROM and not place.is_equal_approx(explorer):
+		_shape.face(place.direction_to(explorer))
 
 
 func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:

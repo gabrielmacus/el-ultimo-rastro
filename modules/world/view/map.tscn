@@ -29,6 +29,20 @@
 [ext_resource type="Resource" path="res://modules/world/definitions/mother_root.tres" id="38_kind"]
 [ext_resource type="PackedScene" path="res://modules/places/view/mother_root.tscn" id="39_scene"]
 [ext_resource type="TileSet" path="res://modules/world/view/greybox_tiles.tres" id="17_6r57c"]
+[ext_resource type="Shader" path="res://modules/world/view/ground.gdshader" id="g_shader"]
+[ext_resource type="Texture2D" path="res://modules/world/view/ground/grass.png" id="g_grass"]
+[ext_resource type="Texture2D" path="res://modules/world/view/ground/tall_grass.png" id="g_tall_grass"]
+[ext_resource type="Texture2D" path="res://modules/world/view/ground/dirt.png" id="g_dirt"]
+[ext_resource type="Texture2D" path="res://modules/world/view/ground/water.png" id="g_water"]
+[ext_resource type="Texture2D" path="res://modules/world/view/ground/thicket.png" id="g_thicket"]
+
+[sub_resource type="ShaderMaterial" id="Ground"]
+shader = ExtResource("g_shader")
+shader_parameter/grass = ExtResource("g_grass")
+shader_parameter/tall_grass = ExtResource("g_tall_grass")
+shader_parameter/dirt = ExtResource("g_dirt")
+shader_parameter/water = ExtResource("g_water")
+shader_parameter/thicket = ExtResource("g_thicket")
 
 [node name="Map" type="Node2D" unique_id=1387227799]
 y_sort_enabled = true
@@ -50,7 +64,8 @@ ExtResource("15_c2paf"): ExtResource("16_d6qkc")
 })
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=794305001]
-z_index = -1
+z_index = -2
+material = SubResource("Ground")
 position = Vector2(-32, 0)
 tile_set = ExtResource("17_6r57c")
 

@@ -7,23 +7,25 @@ extends Node2D
 const LUNGE := 14.0   # píxeles
 const STILL := 0.2         # metros por segundo: más despacio que esto está quieto
 const FASTEST := 3.0       # vueltas por segundo: más rápido, las piernas no se entienden
-const SHADOW := Color(0, 0, 0, 0.3)
+const BREATH := 0.015      # cuánto se estira al respirar, quieto
+const BREATHS := 2.2       # más alto, respira más rápido
 
 @export var sheet: WalkSheet
-@export var shadow_radius := 0.33   # metros
+@export var shadow_radius := 0.25   # metros: la mancha donde pisa. Con 0 no hace sombra
 
 var speed := 0.0   # a cuánto se movió recién, en metros por segundo; 0 = quieto
 var is_fighting := false
-## Lo que se tumba al caer: la sombra queda en el piso.
+## Lo que se tumba al caer: la mancha de la sombra queda en el piso.
 var picture := Sprite2D.new()
 
+var _shadow: CastShadow
 var _gait: WalkSheet   # la hoja que se está viendo
 var _direction := Vector2(1, 1)
 var _row := 0
 var _is_mirrored := false
 var _turns := 0.0   # vueltas de la animación, en cualquier dirección
 var _last_place: Vector2
-var _time := 0.0
+var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 
 
 func _ready() -> void:
@@ -33,7 +35,14 @@ func _ready() -> void:
 	add_child(picture)
 	_last_place = global_position
 	_use(sheet)
+	if ShadowLayer.current != null and shadow_radius > 0:
+		_shadow = ShadowLayer.current.cast(shadow_radius)
 	_show_frame()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_shadow):
+		_shadow.queue_free()
 
 
 # Va con la física, que es cuando se mueve quien lo lleva
@@ -52,11 +61,9 @@ func _process(delta: float) -> void:
 	# Al pelear con otro se le va encima y vuelve
 	var ahead := IsoProjection.to_screen(_direction).normalized()
 	picture.position = ahead * maxf(0, sin(_time * 12)) * LUNGE if is_fighting else Vector2.ZERO
+	var breath := sin(_time * BREATHS) * BREATH if speed == 0 and not is_fighting else 0.0
+	picture.scale.y = _gait.size * (1 + breath)
 	_show_frame()
-
-
-func _draw() -> void:
-	draw_colored_polygon(IsoProjection.circle_to_screen(shadow_radius), SHADOW)
 
 
 ## Hacia dónde mira, en el plano del mundo.
@@ -77,6 +84,9 @@ func stop() -> void:
 	set_process(false)
 	set_physics_process(false)
 	picture.position = Vector2.ZERO
+	picture.scale.y = _gait.size
+	if is_instance_valid(_shadow):
+		_shadow.drop_silhouette()
 
 
 # Los pasos siguen por donde iban: todas las hojas arrancan con el mismo pie
@@ -91,3 +101,6 @@ func _use(gait: WalkSheet) -> void:
 func _show_frame() -> void:
 	picture.scale.x = -_gait.size if _is_mirrored else _gait.size
 	picture.frame_coords = Vector2i(sheet.column_at(_turns) if speed > 0 else 0, _row)
+	if is_instance_valid(_shadow):
+		_shadow.global_position = global_position
+		_shadow.follow(picture, _is_mirrored)

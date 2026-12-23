@@ -85,7 +85,7 @@ def girar(vista, vistas, semilla, arma, con_guia=False):
     return dibujar(texto, origenes, semilla)
 
 
-def dibujar(texto, origenes, semilla):
+def dibujar(texto, origenes, semilla, recorta=True):
     """Un dibujo nuevo a partir de otros, que en el texto son <image1>, <image2>…"""
     refs = {}
     for o, dibujo in origenes.items():
@@ -105,7 +105,7 @@ def dibujar(texto, origenes, semilla):
         g["s"] = nodo("SaveImageWebsocket", images=["d", 0])
         return g
     fotos, _ = correr(armar, **refs)
-    return recortar(fotos["s"][0])
+    return recortar(fotos["s"][0]) if recorta else fotos["s"][0]
 
 
 def filmar(vista, parado, accion, bucle, semilla, largo, pasos, lado, arma):

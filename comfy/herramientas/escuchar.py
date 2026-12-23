@@ -2,6 +2,8 @@
 
     python escuchar.py <carpeta de la página> <carpeta de un modelo> [<otra> ...]
 
+Al final van los que ya están en el juego (modules/audio/files).
+
 Las mediciones dicen si hay algo roto, no si suena bien. Los originales no se tocan: la página lleva copias en mp3."""
 import base64, html, io, json, sys
 from pathlib import Path
@@ -18,6 +20,11 @@ TITULOS = {"exploracion": "Música de exploración", "pelea": "Música de pelea"
            "comienzo_pelea": "Comienzo de la pelea", "golpe": "Golpe recibido", "ganar": "Ganar", "perder": "Perder"}
 GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1)}   # cuántos se esperan
 MUSICA = ("exploracion", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
+EN_JUEGO = {"exploring": "Música de exploración", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
+            "fighting": "Música de pelea", "step": "Pasos", "blade": "Machetazo en la pelea", "chop": "Talar",
+            "roar_jaguar": "Jaguar", "card": "Carta", "dawn": "Amanecer", "gathered": "Juntar algo",
+            "encounter": "Comienzo de la pelea", "hurt": "Golpe recibido, provisorio", "won": "Ganar", "lost": "Perder"}
+ARCHIVOS = Path(__file__).resolve().parents[2] / "modules/audio/files"
 SILENCIO = -50.0   # dBFS
 
 
@@ -75,12 +82,74 @@ def en_bucle(x, ritmo, segundos=2):
     return np.concatenate([x[:, -largo:] * sube[::-1] + x[:, :largo] * sube, x[:, largo:-largo]], axis=1)
 
 
+def reforzar(x, ritmo):
+    """Más cuerpo grave y más ataque para un golpe. Lo que se pasa se redondea, así no satura."""
+    x = x / np.abs(x).max()
+    grave = sosfilt(butter(2, 140, fs=ritmo, output="sos"), x)
+    agudo = sosfilt(butter(2, 2000, "high", fs=ritmo, output="sos"), x)
+    inicio = int(np.abs(x).max(axis=0).argmax())
+    ataque = np.exp(-np.abs(np.arange(x.shape[1]) - inicio) / (0.012 * ritmo))
+    x = np.tanh(1.6 * (x + 1.2 * grave + 0.8 * agudo * ataque))
+    return x * 0.8 / np.abs(x).max()
+
+
+def punto_de_bucle(x, ritmo):
+    """Dónde empieza y termina la parte que se repite, en segundos, y cuánto se parecen las dos puntas (de 0 a 1).
+
+    Busca dos momentos que suenen igual: uno cuando ya pasó la introducción y otro cerca del final."""
+    paso = ritmo // 100
+    f, t, z = stft(x.mean(axis=0), ritmo, nperseg=4096, noverlap=4096 - paso)
+    bandas = np.searchsorted(f, np.geomspace(50, 8000, 41))
+    v = np.log1p(100 * np.stack([np.abs(z[a:max(b, a + 1)]).mean(axis=0) for a, b in zip(bandas, bandas[1:])]))
+    v = np.concatenate([v - v.mean(axis=1, keepdims=True), 2 * np.maximum(np.diff(v, prepend=v[:, :1]), 0)])
+    nivel = np.convolve(niveles(x, ritmo, 0.1), np.ones(20) / 20, "same")
+    fuerte = np.flatnonzero(nivel > np.percentile(nivel, 60) - 2)
+    entra = max(4.0, fuerte[0] * 0.1)   # la parte intensa
+    n, mejor = v.shape[1], (-1.0, 0, 0)
+    ventana = 300   # 3 segundos
+    limite = min(int((entra + 20) * 100), n // 2)
+    for fin in range(max(n - 2000, limite + 3000), n - ventana, 5):
+        b = v[:, fin:fin + ventana]
+        for desde in range(int(entra * 100), limite, 5):
+            a = v[:, desde:desde + ventana]
+            parecido = (a * b).sum() / np.sqrt((a * a).sum() * (b * b).sum() + 1e-9)
+            if parecido > mejor[0]:
+                mejor = (float(parecido), desde, fin)
+    parecido, desde, fin = mejor
+    # Ajuste fino, sobre la onda, para que caigan juntas
+    a = x.mean(axis=0)[desde * paso:desde * paso + ritmo]
+    zona = x.mean(axis=0)[fin * paso - ritmo // 10:fin * paso + ritmo + ritmo // 10]
+    corrido = int(np.argmax(np.correlate(zona, a, "valid"))) if len(zona) > len(a) else ritmo // 10
+    return desde * paso / ritmo, (fin * paso - ritmo // 10 + corrido) / ritmo, parecido
+
+
+def con_introduccion(x, ritmo, desde, hasta, veces=2, fundido=0.08):
+    """La introducción una vez, y la parte que se repite tantas veces."""
+    i, j, largo = int(desde * ritmo), int(hasta * ritmo), int(fundido * ritmo)
+    sube = np.sin(np.linspace(0, np.pi / 2, largo))
+    vuelta = x[:, i:j].copy()
+    vuelta[:, -largo:] = vuelta[:, -largo:] * sube[::-1] + x[:, i - largo:i] * sube
+    return np.concatenate([x[:, :i]] + [vuelta] * veces, axis=1)
+
+
 def revisar(nombre, archivo, esperado):
     """Devuelve (sonido como se va a oír, ritmo, datos, lo que no pasó)."""
     x, ritmo = leer(archivo)
+    if nombre.startswith("pelea"):
+        desde, hasta, parecido = punto_de_bucle(x, ritmo)
+        datos, fallas = medir(nombre, x, ritmo, esperado)
+        oido = con_introduccion(x, ritmo, desde, hasta)
+        n = niveles(oido[:, int((hasta - 0.2) * ritmo):int((hasta + 0.2) * ritmo)], ritmo, 0.1)
+        datos |= {"Se repite": f"de {desde:.1f} a {hasta:.1f} s", "Unión": f"en {int(hasta) // 60}:{int(hasta) % 60:02d}, "
+                  f"parecido {parecido:.2f}, salto {abs(n[1] - n[2]):.1f} dB"}
+        return oido * min(1, 0.89 / np.abs(oido).max()), ritmo, datos, fallas
     if nombre in MUSICA:
         x = en_bucle(x, ritmo)
-    return x, ritmo, *medir(nombre, x, ritmo, esperado)
+    datos, fallas = medir(nombre, x, ritmo, esperado)
+    if nombre == "golpe":
+        x = reforzar(x, ritmo)
+        datos["Reforzado"] = f"{lufs(x, ritmo):.1f} LUFS, pico {db(np.abs(x).max()):.1f} dBFS"
+    return x, ritmo, datos, fallas
 
 
 def medir(nombre, x, ritmo, esperado):
@@ -182,18 +251,29 @@ def main():
                     else "<p class=bien>Pasó todas las mediciones.</p>"
                 quien = f"{titulo}, versión {letra}, {modelo}"
                 partes.append(
-                    f'<article><b>{letra}</b>{" <small>en bucle</small>" if nombre in MUSICA else ""}'
+                    f'<article><b>{letra}</b>{" <small>introducción y dos vueltas</small>" if nombre.startswith("pelea") else " <small>en bucle</small>" if nombre in MUSICA else ""}'
                     f'<img alt="Espectrograma de {quien}" src="{dato("image/png", espectrograma(x, ritmo))}">'
-                    f'<audio controls preload=none {"loop" if nombre in MUSICA else ""} aria-label="{quien}" src="{mp3}"></audio>'
+                    f'<audio controls preload=none {"loop" if nombre in MUSICA and not nombre.startswith("pelea") else ""} aria-label="{quien}" src="{mp3}"></audio>'
                     f"<dl>{filas}</dl>{aviso}</article>")
             prompts = dict.fromkeys(fichas[a]["prompt"] for a in versiones)
             partes.append("</div><details><summary>Texto usado</summary>"
                           + "".join(f"<p lang=en>{html.escape(p)}</p>" for p in prompts) + "</details>")
+    partes.append("<h2>Ya elegidos, como suenan en el juego</h2><div class=v>")
+    for clave, titulo in EN_JUEGO.items():
+        archivos = sorted(a for a in ARCHIVOS.glob("*.*") if a.suffix in (".wav", ".mp3") and a.stem.rsplit("_", 1)[0] == clave)
+        if archivos:
+            partes.append(f"<article><b>{titulo}</b>")
+        for i, archivo in enumerate(archivos, 1):
+            (pagina / f"juego-{archivo.stem}.mp3").write_bytes(a_mp3(*leer(archivo), 160))
+            partes.append(f'<audio controls preload=none aria-label="{titulo} {i}" src="juego-{archivo.stem}.mp3"></audio>')
+        if archivos:
+            partes.append("</article>")
+    partes.append("</div>")
     (pagina / "index.html").write_text(f"""<!DOCTYPE html><html lang=es><head><meta charset=utf-8><title>Sonidos de prueba</title>
 <meta name="claude:search" content="Página para escuchar y elegir música y efectos de prueba de un juego en la jungla. Cada sonido tiene varias versiones con reproductor, espectrograma y mediciones, agrupadas por modelo y por sonido.">
 <meta name=viewport content="width=device-width"><style>{ESTILO}</style></head><body><main>
 <h1>Sonidos de prueba</h1>
-<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "pasos B, rugido ninguno". La música y los ambientes se repiten solos, como en el juego.</p>
+<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "pasos B, rugido ninguno". La música de pelea trae la introducción una vez y después la parte intensa dos veces, para oír la unión.</p>
 <p>Las mediciones solo muestran si hay algo roto. No dicen si suena bien ni si se parece a lo pedido.</p>
 {''.join(partes)}</main></body></html>""", "utf-8")
 

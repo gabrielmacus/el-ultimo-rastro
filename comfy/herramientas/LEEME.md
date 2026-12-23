@@ -79,6 +79,8 @@ quietas midan lo que pide su lista. Con `--corregir <ficha>` lleva cada direcci�
 juego lo corren solos. Anota las hojas parejas en `tamanos.json`, y una prueba del juego falla con una hoja que no esté anotada. Con 10 % de
 diferencia salta casi siempre; con 5 %, menos de la mitad de las veces.
 
+**Cambiar una sola dirección:** `cambiar_vista.py` pone otro dibujo en una dirección de un animal que ya está en el juego, con el color de las demás.
+
 ## Cosas quietas y pisos
 
     objetos.py --lista herramientas\objetos.json --salida objetos-mapa [--solo tree_3,rock_1]

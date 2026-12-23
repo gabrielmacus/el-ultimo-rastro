@@ -17,6 +17,7 @@ const LIFTED := 3.0        # con más separación que esto está en el aire
 const BREATHS := 2.2       # más alto, respira más rápido
 
 const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
+const SOLE_COVER: Shader = preload("res://shared/view/sole_cover.gdshader")
 
 @export var sheet: WalkSheet
 
@@ -27,6 +28,7 @@ var picture := Sprite2D.new()
 
 var _shadow: CastShadow
 var _underfoot := Sprite2D.new()   # lo oscuro pegado al pie
+var _blades := Sprite2D.new()      # el pasto que le tapa la suela
 var _gait: WalkSheet   # la hoja que se está viendo
 var _direction := Vector2(1, 1)
 var _row := 0
@@ -43,12 +45,9 @@ func _ready() -> void:
 	picture.centered = false
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # cambia en cada cuadro, no con la física
-	_underfoot.hframes = picture.hframes
-	_underfoot.centered = false
 	_underfoot.show_behind_parent = true
-	_underfoot.material = ShaderMaterial.new()
-	(_underfoot.material as ShaderMaterial).shader = UNDERFOOT
-	picture.add_child(_underfoot)
+	_add_at_the_feet(_underfoot, UNDERFOOT)
+	_add_at_the_feet(_blades, SOLE_COVER)
 	add_child(picture)
 	_last_place = global_position
 	_use(sheet)
@@ -80,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	if speed > 0:
 		for i in _gait.footfalls_between(before, _turns):
 			stepped.emit()
+			SteppedFloor.step(get_tree(), _foot())
 
 
 func _process(delta: float) -> void:
@@ -131,6 +131,7 @@ func stop() -> void:
 	if is_instance_valid(_shadow):
 		_shadow.hide()
 	_underfoot.hide()
+	_blades.hide()
 
 
 # Los pasos siguen por donde iban: todas las hojas arrancan con el mismo pie
@@ -140,10 +141,13 @@ func _use(gait: WalkSheet) -> void:
 	picture.vframes = gait.rows
 	picture.offset = -gait.feet
 	picture.scale = Vector2.ONE * gait.size
-	_underfoot.texture = gait.texture
-	_underfoot.vframes = gait.rows
-	_underfoot.offset = -gait.feet
+	for extra: Sprite2D in [_underfoot, _blades]:
+		extra.texture = gait.texture
+		extra.vframes = gait.rows
+		extra.offset = -gait.feet
+	# El pasto, menos: si no, le pinta la panza
 	(_underfoot.material as ShaderMaterial).set_shader_parameter("slack", 40.0 if gait.is_long else 10.0)
+	(_blades.material as ShaderMaterial).set_shader_parameter("slack", 20.0 if gait.is_long else 10.0)
 
 
 func _show_frame() -> void:
@@ -155,6 +159,7 @@ func _show_frame() -> void:
 		_darken_underfoot()
 	else:
 		_underfoot.hide()
+		_blades.hide()
 
 
 # Solo bajo el pie que pisa: en el aire, nada
@@ -163,4 +168,23 @@ func _darken_underfoot() -> void:
 	_underfoot.frame = picture.frame
 	_underfoot.visible = footing.gap(picture.frame) < LIFTED
 	var row_top := _row * picture.texture.get_height() / float(picture.vframes)
-	(_underfoot.material as ShaderMaterial).set_shader_parameter("floor_at", row_top + footing.point(picture.frame, _gait.feet).y)
+	_blades.frame = picture.frame
+	_blades.visible = _underfoot.visible and SteppedFloor.kind_at(get_tree(), global_position) == FloorKind.Kind.GRASS
+	for extra: Sprite2D in [_underfoot, _blades]:
+		(extra.material as ShaderMaterial).set_shader_parameter("floor_at", row_top + footing.point(picture.frame, _gait.feet).y)
+
+
+func _add_at_the_feet(extra: Sprite2D, shader: Shader) -> void:
+	extra.hframes = picture.hframes
+	extra.centered = false
+	extra.material = ShaderMaterial.new()
+	(extra.material as ShaderMaterial).shader = shader
+	picture.add_child(extra)
+
+
+# El pie que está apoyado, en pantalla
+func _foot() -> Vector2:
+	if picture.texture == null:
+		return global_position
+	var point := Footing.of(picture.texture, picture.hframes, picture.vframes).point(picture.frame, _gait.feet) - _gait.feet
+	return global_position + point * _gait.size * Vector2(-1 if _is_mirrored else 1, 1)

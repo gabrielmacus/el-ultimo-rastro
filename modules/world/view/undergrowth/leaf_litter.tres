@@ -14,3 +14,4 @@ chances = Dictionary[int, float]({
 })
 by_a_tree = 3.5
 contact = 2
+is_litter = true

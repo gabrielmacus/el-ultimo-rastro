@@ -19,7 +19,7 @@ func before_each() -> void:
 
 
 func test_who_is_inside_stands_between_the_two_halves() -> void:
-	var soft := _plant.as_soft()
+	var soft := _plant.as_soft(5.0)
 	_walker.position = Vector2(2, -5)
 	assert_true(soft.touches(_walker.feet()))
 	assert_true(soft.sway([_walker], _layer, 0.02))
@@ -30,7 +30,7 @@ func test_who_is_inside_stands_between_the_two_halves() -> void:
 
 
 func test_it_closes_again_when_nobody_is_left() -> void:
-	var soft := _plant.as_soft()
+	var soft := _plant.as_soft(5.0)
 	for i in 20:
 		soft.sway([_walker], _layer, 0.02)
 	var still_moving := true
@@ -43,6 +43,26 @@ func test_it_closes_again_when_nobody_is_left() -> void:
 
 
 func test_from_far_away_it_does_not_care() -> void:
-	var soft := _plant.as_soft()
+	var soft := _plant.as_soft(5.0)
 	for place: Vector2 in [Vector2(60, 0), Vector2(0, 40), Vector2(0, -60)]:
 		assert_false(soft.touches(place), str(place))
+
+
+func test_it_never_jumps_even_if_who_is_inside_turns_around() -> void:
+	var soft := _plant.as_soft(5.0)
+	var last := 0.0
+	var most := 0.0
+	for i in 200:
+		_walker.speed = 0.0 if i > 90 and i < 120 else 4.0
+		_walker.walk(Vector2(100, 0) if i < 60 else Vector2(-100, 0))
+		var inside: Array[WalkerSprite] = []
+		if i < 160:
+			inside.append(_walker)
+		soft.sway(inside, _layer, 1.0 / 60)
+		if _layer.get_child_count() == 0:
+			break
+		var lean: float = ((_layer.get_child(0) as Sprite2D).material as ShaderMaterial).get_shader_parameter("lean")
+		assert_lt(absf(lean - last) * StillSprite.SIZE, 1.0, "menos de un píxel por cuadro")
+		last = lean
+		most = maxf(most, absf(lean) * StillSprite.SIZE)
+	assert_between(most, 2.0, 6.5)

@@ -42,7 +42,8 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - Cada mapa nuevo publica `MapGeneratedEvent`, y **cada módulo limpia lo suyo** al escucharlo.
 - Los lugares únicos son un `ThingKind` con `Amount`.
 - **Cada cosa dice en su ficha cómo responde a quien la pisa** (`Contact`): frena (`SOLID`), se sube por sus accesos (`RAISED`), se aparta y tapa los pies (`SOFT`), o
-  queda debajo de los pies (`FLAT`). Vale igual para el explorador, los animales y la gente. Lo blando es solo dibujo: no frena ni esconde.
+  queda debajo de los pies (`FLAT`). Vale igual para el explorador, los animales y la gente. Lo blando es solo dibujo: no frena ni esconde; se inclina entero, según el `Bend` de su ficha.
+- El pasto tapa apenas la suela, y en la tierra quedan huellas que se borran (`SteppedFloor`). Es igual para todos, y solo dibujo.
 - **Lo duro no se atraviesa** (árboles, tocones, rocas, troncos caídos, chozas, ruinas, columnas, frutales, carpa, fogata); lo blando sí
   (plantas, hojarasca, raíz guía). Vale igual para el explorador, los animales y la gente. La forma es la base del
   dibujo y está en `Bases` de su ficha.

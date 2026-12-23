@@ -18,6 +18,7 @@ const SINK := 3.0          # píxeles que se hunde en el piso
 var _shadows: Array[CastShadow] = []
 
 @onready var _flat: Node2D = $Flat
+@onready var _floor: SteppedFloor = $"../SteppedFloor"
 
 
 func _ready() -> void:
@@ -80,8 +81,11 @@ func _grow(plant: WildPlant, place: Vector2, is_mirrored: bool, ground: Terrain.
 	view.offset = Vector2(-plant.picture.get_width() / 2.0, SINK / StillSprite.SIZE - plant.picture.get_height())
 	view.position = IsoProjection.to_screen(place)
 	(_flat if plant.contact == Contact.Kind.FLAT else self as Node2D).add_child(view)
+	if plant.is_litter:
+		var wide := plant.picture.get_size() * StillSprite.SIZE
+		_floor.add_litter(Rect2(view.position + Vector2(-wide.x / 2, SINK - wide.y), wide))
 	if plant.contact == Contact.Kind.SOFT and ground != Terrain.Kind.THICKET:
-		SoftThings.add(self, SoftThing.new(view, plant.picture, -view.offset, is_mirrored, view.material, view.global_position))
+		SoftThings.add(self, SoftThing.new(view, plant.picture, -view.offset, is_mirrored, view.material, view.global_position, plant.bend))
 	# En el matorral están amontonadas: no se distinguiría
 	var layer := ShadowLayer.under(self)
 	if layer == null or plant.contact == Contact.Kind.FLAT or ground == Terrain.Kind.THICKET:

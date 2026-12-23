@@ -1,14 +1,14 @@
 class_name SoftThing
 extends RefCounted
 ## Algo blando del mapa. Mientras hay alguien adentro se lo dibuja en dos partes, una detrás y otra delante de quien entró,
-## y se aparta; después vuelve a ser un solo dibujo.
+## y se inclina entero hacia donde va el que pasa; después vuelve a ser un solo dibujo.
 
-const OPEN := 13.0       # píxeles de la imagen que se separan las hojas de arriba
-const LEAN := 9.0        # y lo que las lleva quien pasa
-const STIFF := 130.0     # el resorte que las trae de vuelta
-const LOOSE := 9.0       # cuánto tarda en quedarse quieto
+const EASES := 9.0       # qué tan rápido siente a quien pasa: si no, arrancaría de golpe
+const STIFF := 90.0      # el resorte que la trae de vuelta
+const LOOSE := 10.0      # con esto rebota una sola vez
 const ANKLE := 8.0       # píxeles del juego que tapa, por lo menos
 const KNEE := 16.0       # y a lo sumo
+const FULL := 8.0        # píxeles del juego detrás del tallo para que lo tape entera
 const NEAR := 8.0        # píxeles del juego: desde antes de tocarla
 
 var place: Vector2       # donde se apoya, en pantalla
@@ -20,19 +20,20 @@ var _is_mirrored: bool
 var _material: ShaderMaterial
 var _back: Sprite2D      # nulo si no hay nadie
 var _front: Sprite2D
-var _open := 0.0
+var _bend: float         # cuánto se corre la punta, en píxeles del juego
+var _pull := 0.0
 var _lean := 0.0
 var _swing := 0.0        # a cuánto se mueve la inclinación
-var _at := 0.0           # por dónde entró, en píxeles de la imagen
 
 
-func _init(source: CanvasItem, picture: Texture2D, foot: Vector2, is_mirrored: bool, material: ShaderMaterial, where: Vector2) -> void:
+func _init(source: CanvasItem, picture: Texture2D, foot: Vector2, is_mirrored: bool, material: ShaderMaterial, where: Vector2, bend: float) -> void:
 	_source = source
 	_picture = picture
 	_foot = foot
 	_is_mirrored = is_mirrored
 	_material = material
 	place = where
+	_bend = bend / StillSprite.SIZE
 
 
 func is_gone() -> bool:
@@ -58,25 +59,30 @@ func sway(inside: Array[WalkerSprite], layer: Node2D, delta: float) -> bool:
 			if walker.feet_near(place).y > last.y:
 				last = walker.feet_near(place)
 			first.y = minf(first.y, walker.feet().y)
-			pull += walker.push().x * (-LEAN if _is_mirrored else LEAN)
-		_at = (last.x - place.x) / StillSprite.SIZE * (-1 if _is_mirrored else 1) + _foot.x
+			pull += walker.push().x * _closeness(walker.feet_near(place))
 		_back.global_position.y = minf(place.y, first.y - 1)
 		_front.global_position.y = maxf(place.y, last.y + 1)
-		# Más atrás de la planta, cada vez lo tapa más
-		var line := last.y - _cover() - maxf(0, place.y - minf(_picture.get_height() * StillSprite.SIZE * 0.4, 16) - last.y) * 3
+		# Parado detrás del tallo lo tapa entera; delante, solo le llega a los tobillos. En el medio, va de una cosa a la otra
+		var behind := clampf((place.y - last.y) / FULL, 0, 1)
+		var line := last.y - _cover() - behind * _picture.get_height() * StillSprite.SIZE
 		_tell("line", (line - place.y) / StillSprite.SIZE + _foot.y)
-	_open = move_toward(_open, 0.0 if inside.is_empty() else 1.0, delta * 6)
-	_swing += ((pull - _lean) * STIFF - _swing * LOOSE) * delta
+	pull = clampf(pull, -1, 1) * (-_bend if _is_mirrored else _bend)
+	_pull = lerpf(_pull, pull, 1 - exp(-EASES * delta))
+	_swing += ((_pull - _lean) * STIFF - _swing * LOOSE) * delta
 	_lean += _swing * delta
 	for part: Sprite2D in [_back, _front]:
 		part.offset.y = -_foot.y + (place.y - part.global_position.y) / StillSprite.SIZE
-	_tell("open", _open * OPEN)
-	_tell("lean", clampf(_lean, -13, 13))
-	_tell("walker", _at)
-	if inside.is_empty() and _open == 0 and absf(_lean) < 0.7 and absf(_swing) < 6:
+	_tell("lean", _lean)
+	if inside.is_empty() and absf(_lean) < 0.3 and absf(_pull) < 0.3 and absf(_swing) < 2:
 		join()
 		return false
 	return true
+
+
+# 1 en el medio y 0 donde la deja de tocar: así no salta al entrar ni al salir
+func _closeness(feet: Vector2) -> float:
+	var reach := _picture.get_width() * StillSprite.SIZE / 2 + NEAR
+	return smoothstep(reach, 0, absf(feet.x - place.x))
 
 
 ## Vuelve a ser un solo dibujo.
@@ -105,6 +111,7 @@ func _part(layer: Node2D, is_front: bool) -> Sprite2D:
 	(part.material as ShaderMaterial).set_shader_parameter("is_front", is_front)
 	part.scale = Vector2(-1 if _is_mirrored else 1, 1) * StillSprite.SIZE
 	part.offset = -_foot
+	part.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # se acomoda en cada cuadro: interpolado, temblaba
 	layer.add_child(part)
 	part.global_position = place
 	return part

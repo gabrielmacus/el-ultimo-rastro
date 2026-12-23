@@ -10,6 +10,7 @@ extends Node2D
 @onready var _beyond: Polygon2D = $Beyond   # el piso que sigue fuera del mapa: solo se ve
 @onready var _water: Polygon2D = $OverShadows   # el agua otra vez, encima de las sombras: ahí se ven menos
 @onready var _things: Node2D = $Things
+@onready var _stepped: SteppedFloor = $SteppedFloor
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _exit_tree() -> void:
 
 
 func generate(map_seed: int) -> void:
+	_stepped.forget()
 	WorldModule.generate_map.handle(map_seed, size, things.keys())
 
 
@@ -41,6 +43,8 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 	var kinds := ImageTexture.create_from_image(terrain)
 	for ground: CanvasItem in [_ground, _water]:
 		(ground.material as ShaderMaterial).set_shader_parameter("terrain", kinds)
+	_stepped.kind_of = func(place: Vector2) -> FloorKind.Kind:
+		return FloorKind.Kind.DIRT if event.map.terrain_at(Vector2i(IsoProjection.to_world(place).floor())) == Terrain.Kind.DIRT else FloorKind.Kind.GRASS
 	for thing in event.map.things:
 		var view: Node2D = things[thing.kind].instantiate()
 		view.position = IsoProjection.to_screen(thing.position)
@@ -63,4 +67,4 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 			view.add_child(obstacle)
 		_things.add_child(view)
 		if thing.kind.contact == Contact.Kind.SOFT and picture != null:
-			SoftThings.add(self, picture.as_soft())
+			SoftThings.add(self, picture.as_soft(thing.kind.bend))

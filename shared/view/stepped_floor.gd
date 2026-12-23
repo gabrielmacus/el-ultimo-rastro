@@ -1,0 +1,83 @@
+class_name SteppedFloor
+extends Node2D
+## El piso que responde a las pisadas de cualquiera: en la tierra quedan huellas, que se borran.
+
+const ALL := &"stepped_floors"
+const CELL := 64.0       # píxeles
+const FADES := 5.0       # segundos que dura una huella
+const DARK := 0.3
+const PRINT := Color(0.16, 0.09, 0.05)
+
+## Qué piso hay en ese lugar de la pantalla. Lo pone quien arma el mapa.
+var kind_of := func(_place: Vector2) -> FloorKind.Kind: return FloorKind.Kind.HARD
+
+var _litter: Dictionary[Vector2i, Array] = {}   # por celda, los montones de hojas
+var _prints: Array[Vector3] = []                # dónde, y hace cuánto
+
+
+func _ready() -> void:
+	add_to_group(ALL)
+
+
+func forget() -> void:
+	_litter.clear()
+	_prints.clear()
+	queue_redraw()
+
+
+func add_litter(area: Rect2) -> void:
+	var cell := _cell_of(area.get_center())
+	if not _litter.has(cell):
+		_litter[cell] = []
+	_litter[cell].append(area)
+
+
+## Qué hay debajo de un pie en ese lugar. Arriba de algo elevado siempre es piso duro.
+static func kind_at(tree: SceneTree, place: Vector2) -> FloorKind.Kind:
+	var stepped: SteppedFloor = tree.get_first_node_in_group(ALL)
+	if stepped == null or RaisedFloor.height_at(tree, place) > 0:
+		return FloorKind.Kind.HARD
+	return FloorKind.Kind.LITTER if stepped._is_litter(place) else stepped.kind_of.call(place)
+
+
+static func step(tree: SceneTree, place: Vector2) -> void:
+	var stepped: SteppedFloor = tree.get_first_node_in_group(ALL)
+	if kind_at(tree, place) == FloorKind.Kind.DIRT:
+		stepped._prints.append(Vector3(place.x, place.y, 0))
+
+
+## Cuántas huellas se ven.
+func count_prints() -> int:
+	return _prints.size()
+
+
+func _process(delta: float) -> void:
+	if _prints.is_empty():
+		return
+	for i in _prints.size():
+		_prints[i].z += delta
+	while not _prints.is_empty() and _prints[0].z > FADES:
+		_prints.pop_front()
+	queue_redraw()
+
+
+func _draw() -> void:
+	for mark in _prints:
+		var color := Color(PRINT, DARK * (1 - mark.z / FADES))
+		var at := Vector2(mark.x, mark.y).round()
+		draw_rect(Rect2(at + Vector2(-3, -2), Vector2(4, 2)), color)
+		draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 1)), color)
+
+
+func _is_litter(place: Vector2) -> bool:
+	var cell := _cell_of(place)
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			for area: Rect2 in _litter.get(cell + Vector2i(x, y), []):
+				if ((place - area.get_center()) / (area.size / 2)).length() < 1:
+					return true
+	return false
+
+
+static func _cell_of(place: Vector2) -> Vector2i:
+	return Vector2i((place / CELL).floor())

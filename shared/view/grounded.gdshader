@@ -5,15 +5,11 @@ shader_type canvas_item;
 uniform vec3 cover : source_color = vec3(0.21, 0.31, 0.17);   // el color de lo que tapa
 uniform float tallest = 11.0;                                 // hasta dónde sube
 uniform float clump = 2.0;                                    // de qué ancho es cada hoja o terrón
-// Si hay alguien adentro (SoftThing): las hojas se separan de donde está y se inclinan, más cuanto más arriba
-uniform float open = 0.0;
-uniform float lean = 0.0;
-uniform float walker = 0.0;     // por dónde entró
+// Si hay alguien adentro (SoftThing): se inclina entero desde la base, que no se mueve
+uniform float lean = 0.0;       // cuánto se corre la punta
 uniform bool is_front = false;  // lo que va delante de quien entró: solo de `line` para abajo
 uniform float line = 0.0;
 
-const float CHUNK = 3.0;     // se corre de a cuadraditos
-const float WIDE = 45.0;     // hasta dónde se separan
 const float MARGIN = 14.0;   // lugar alrededor de la imagen para lo oscuro
 const vec2 REACH = vec2(10.0, 5.0);
 const float DARK = 0.75;
@@ -26,6 +22,7 @@ void vertex() {
 	vec2 side = UV * 2.0 - 1.0;
 	VERTEX += side * MARGIN;
 	UV += side * MARGIN * TEXTURE_PIXEL_SIZE;
+	VERTEX.x += lean * (1.0 - UV.y);
 }
 
 #define SOLID(at) (at.x < 0.0 || at.y < 0.0 || at.x > 1.0 || at.y > 1.0 ? 0.0 : step(0.5, textureLod(TEXTURE, at, 0.0).a))
@@ -42,18 +39,8 @@ void fragment() {
 	float deep = max(tall * 0.2, min(tall * 0.42, 45.0));
 	float low = smoothstep(tall - deep, tall - deep * 0.6, place.y);
 	// Se lee siempre: leerla solo adentro dejaba una rayita gris en el borde
-	vec2 at = UV;
-	bool is_gap = false;
-	if (open > 0.0 || lean != 0.0) {
-		float up = clamp(1.0 - UV.y, 0.0, 1.0);
-		float moved = UV.x / dot_size.x - round(lean * up / CHUNK) * CHUNK - walker;
-		float apart = round(open * up * exp(-pow(moved / WIDE, 2.0)) / CHUNK) * CHUNK;
-		float from = moved - sign(moved) * apart;
-		is_gap = from * moved < 0.0;
-		at.x = (from + walker) * dot_size.x;
-	}
-	vec4 drawn = textureGrad(TEXTURE, at, dFdx(UV), dFdy(UV));
-	drawn *= float(at.x >= 0.0 && at.y >= 0.0 && at.x <= 1.0 && at.y <= 1.0 && !is_gap);
+	vec4 drawn = texture(TEXTURE, UV);
+	drawn *= float(UV.x >= 0.0 && UV.y >= 0.0 && UV.x <= 1.0 && UV.y <= 1.0);
 	float shade = 0.0;
 	if (low > 0.0) {
 		float column = floor(place.x / clump);
@@ -69,11 +56,10 @@ void fragment() {
 				shade += SOLID(near) / 24.0;
 			}
 		}
-		shade = smoothstep(0.0, 0.6, shade) * DARK * low * (is_gap ? 0.4 : 1.0);
+		shade = smoothstep(0.0, 0.6, shade) * DARK * low;
 	}
 	if (is_front) {
-		// El corte no es una línea derecha: cada hoja llega hasta donde llega
-		drawn.a *= step(line - 9.0 * speck(floor(place.x / 4.0)), place.y);
+		drawn.a *= smoothstep(line - 4.0, line + 4.0, UV.y / dot_size.y);
 		shade = 0.0;
 	}
 	float whole = drawn.a + shade * (1.0 - drawn.a);

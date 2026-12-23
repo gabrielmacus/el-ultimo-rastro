@@ -139,9 +139,9 @@ func _is_solid(picture: Texture2D, place: Vector2) -> bool:
 
 
 ## Lo mismo que dibuja, para apartarlo cuando alguien lo atraviesa.
-func as_soft() -> SoftThing:
+func as_soft(bend: float) -> SoftThing:
 	var picture := _picture()
-	return SoftThing.new(self, picture, _foot(picture), _is_mirrored(), ground_material(is_on_soil), global_position)
+	return SoftThing.new(self, picture, _foot(picture), _is_mirrored(), ground_material(is_on_soil), global_position, bend)
 
 
 ## Cuál de tantas toca en un lugar.

@@ -27,7 +27,7 @@ func before_each() -> void:
 	_grid = WalkGrid.new()
 	_random = RandomNumberGenerator.new()
 	_guide = GuideAnimalHandler.new(
-		_animals, GetPositionHandler.new(_actors), GetDayHandler.new(_day), GetCampHandler.new(_camp),
+		_animals, GetPositionHandler.new(_actors), GetPaceHandler.new(_actors), GetDayHandler.new(_day), GetCampHandler.new(_camp),
 		Steering.new(FindWayHandler.new(_grid), RandomNumberGenerator.new()),
 		_random)
 	_animal = _actors.add(ActorData.new(HERE, 4))

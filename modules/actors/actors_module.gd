@@ -5,6 +5,7 @@ extends RefCounted
 static var add_actor: AddActorHandler
 static var get_position: GetPositionHandler
 static var add_explorer: AddExplorerHandler
+static var get_pace: GetPaceHandler
 static var move_actor: MoveActorHandler
 static var place_actor: PlaceActorHandler
 
@@ -14,5 +15,7 @@ static func register() -> void:
 	add_actor = AddActorHandler.new(actors)
 	get_position = GetPositionHandler.new(actors)
 	add_explorer = AddExplorerHandler.new(actors)
-	move_actor = MoveActorHandler.new(actors)
+	get_pace = GetPaceHandler.new(actors)
+	move_actor = MoveActorHandler.new(actors, get_pace)
 	place_actor = PlaceActorHandler.new(actors)
+	EventBus.subscribe(MapGeneratedEvent, func(event: MapGeneratedEvent) -> void: get_pace.open(event.map))

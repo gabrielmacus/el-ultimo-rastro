@@ -53,6 +53,10 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 		var gatherable := view.get_node_or_null("Gatherable") as GatherableView
 		if gatherable != null:
 			gatherable.width = thing.reach()
+		if thing.kind.raised != null:
+			var floor_view := RaisedFloor.new()
+			floor_view.ground = thing.kind.raised
+			view.add_child(floor_view)
 		if not thing.kind.bases.is_empty():
 			var obstacle := ObstacleView.new()
 			obstacle.outlines = thing.outlines()

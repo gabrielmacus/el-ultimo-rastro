@@ -22,6 +22,7 @@ const LEAVES_MINUTES := 20.0   # lo más que tarda en irse el que abandona una p
 
 var _animals: AnimalRepository
 var _get_position: GetPositionHandler
+var _get_pace: GetPaceHandler
 var _get_day: GetDayHandler
 var _get_camp: GetCampHandler
 var _steering: Steering
@@ -31,11 +32,12 @@ var _random: RandomNumberGenerator
 
 
 func _init(
-		animals: AnimalRepository, get_position: GetPositionHandler, get_day: GetDayHandler,
+		animals: AnimalRepository, get_position: GetPositionHandler, get_pace: GetPaceHandler, get_day: GetDayHandler,
 		get_camp: GetCampHandler, steering: Steering, random: RandomNumberGenerator,
 ) -> void:
 	_animals = animals
 	_get_position = get_position
+	_get_pace = get_pace
 	_get_day = get_day
 	_get_camp = get_camp
 	_steering = steering
@@ -45,6 +47,10 @@ func _init(
 
 
 func handle(id: int, delta: float) -> Vector2:
+	return _decide(id, delta) * _get_pace.handle(id)
+
+
+func _decide(id: int, delta: float) -> Vector2:
 	var animal := _animals.get_animal(id)
 	var position := _get_position.handle(id)
 	var explorer_id := _nearest_explorer(position)

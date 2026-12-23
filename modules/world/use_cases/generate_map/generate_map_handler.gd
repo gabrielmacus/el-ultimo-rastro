@@ -9,6 +9,7 @@ const PATH_HALF_WIDTH := 1.2
 const PATH_MARGIN := 7
 const START_CLEARANCE := 2.0
 const ATTEMPTS := 2000
+const WITHIN_REACH := 1.0   # metros
 const IN_FRONT := Vector2(0.45, 0.45)   # cuánto se corre el claro de un lugar hacia adelante, según su tamaño
 
 
@@ -99,11 +100,22 @@ func _open_pockets(map: MapData) -> void:
 		var reached := grid.reached_from(map.start)
 		var closing := ids.keys().filter(func(thing: ThingPlacement) -> bool: return thing.kind.amount == 0 and _closes(thing, grid, reached))
 		if closing.is_empty():
+			map.things = map.things.filter(func(thing: ThingPlacement) -> bool: return not thing.kind.bases.is_empty() or _is_near(thing.position, reached))
 			return
 		for thing: ThingPlacement in closing:
 			ids[thing].map(grid.remove)
 			ids.erase(thing)
 			map.things.erase(thing)
+
+
+# Lo que se junta y quedó en un rincón donde no se entra, no está
+func _is_near(place: Vector2, reached: Dictionary[Vector2i, bool]) -> bool:
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			var point := Vector2i((place / WalkGrid.STEP).round()) + Vector2i(x, y)
+			if reached.has(point) and (Vector2(point) * WalkGrid.STEP).distance_to(place) <= WITHIN_REACH:
+				return true
+	return false
 
 
 # Si de un lado se llega y del otro no
@@ -126,9 +138,22 @@ func _hide(map: MapData, kind: ThingKind, random: RandomNumberGenerator) -> void
 		var cell := Vector2i(random.randi_range(0, map.size - 1), random.randi_range(0, map.size - 1))
 		var position := Vector2(cell) + Vector2(0.5, 0.5)
 		if map.is_walkable(cell) and map.terrain_at(cell) != Terrain.Kind.DIRT \
-				and position.distance_to(map.start) >= kind.far_from_start and _has_room(map, position, kind.spacing):
+				and position.distance_to(map.start) >= kind.far_from_start and _has_room(map, position, kind.spacing) \
+				and (kind.raised == null or _has_ground(map, position, kind.raised)):
 			map.things.append(ThingPlacement.new(kind, position))
 			return
+
+
+# Lo que se pisa va entero en tierra firme, con lugar para llegar a sus accesos
+func _has_ground(map: MapData, position: Vector2, raised: RaisedGround) -> bool:
+	var points := Array(raised.outline)
+	for access in raised.accesses:
+		points.append(access.foot + access.top.direction_to(access.foot))
+	for point: Vector2 in points:
+		for i in 4:
+			if not map.is_walkable(Vector2i((position + point * (i + 1) / 4.0).floor())):
+				return false
+	return true
 
 
 func _is_shore(map: MapData, cell: Vector2i) -> bool:

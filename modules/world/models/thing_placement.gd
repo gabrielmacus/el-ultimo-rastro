@@ -25,6 +25,9 @@ func outlines() -> Array[PackedVector2Array]:
 		for point in base:
 			outline.append(position + (Vector2(point.y, point.x) if is_mirrored else point))   # espejado en pantalla
 		found.append(outline)
+	if kind.raised != null:
+		for wall in kind.raised.walls():
+			found.append(Transform2D(0, position) * wall)
 	return found
 
 

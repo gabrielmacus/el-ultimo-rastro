@@ -19,7 +19,7 @@ static func register() -> void:
 	var random := RandomNumberGenerator.new()
 	start_populating = StartPopulatingHandler.new(animals)
 	guide_animal = GuideAnimalHandler.new(
-		animals, ActorsModule.get_position, DayModule.get_day, CampModule.get_camp,
+		animals, ActorsModule.get_position, ActorsModule.get_pace, DayModule.get_day, CampModule.get_camp,
 		Steering.new(WorldModule.find_way, random), random)
 	get_mood = GetMoodHandler.new(animals)
 	_populate = PopulateHandler.new(animals, ActorsModule.add_actor, ActorsModule.get_position, random)

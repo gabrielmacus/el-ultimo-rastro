@@ -4,10 +4,12 @@ extends RefCounted
 ## solo los cambios: empezó a caminar, paró o giró. Los choques los resuelve la pantalla.
 
 var _actors: ActorRepository
+var _get_pace: GetPaceHandler
 
 
-func _init(actors: ActorRepository) -> void:
+func _init(actors: ActorRepository, get_pace: GetPaceHandler) -> void:
 	_actors = actors
+	_get_pace = get_pace
 
 
 ## Dirección en el plano del mundo. Devuelve la velocidad, en metros por segundo.
@@ -24,7 +26,7 @@ func handle(id: int, direction: Vector2) -> Vector2:
 	if not actor.is_walking:
 		actor.is_walking = true
 		EventBus.publish(ActorStartedWalkingEvent.new(id))
-	return heading * actor.speed
+	return heading * actor.speed * _get_pace.handle(id)
 
 
 func _face(id: int, actor: ActorData, heading: Vector2) -> void:

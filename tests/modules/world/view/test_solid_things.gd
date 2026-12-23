@@ -64,6 +64,8 @@ func test_everything_can_be_reached_in_any_map() -> void:
 		var reached := grid.reached_from(_map.start)
 		for thing in _map.things:
 			trees += int(thing.kind.id == &"tree")
+			if thing.kind.raised != null:
+				assert_true(reached.has(Vector2i((thing.position / WalkGrid.STEP).round())), "mapa %d: no se sube a %s" % [map_seed, thing.kind.id])
 			if _map.terrain_at(Vector2i(thing.position.floor())) == Terrain.Kind.THICKET:
 				continue
 			var reach := FindPlaceHandler.REACH if thing.kind.amount > 0 else maxf(FindSourceHandler.REACH, thing.reach() + FindSourceHandler.FROM_EDGE)

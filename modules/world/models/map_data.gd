@@ -29,3 +29,9 @@ func set_terrain(cell: Vector2i, kind: Terrain.Kind) -> void:
 
 func is_walkable(cell: Vector2i) -> bool:
 	return Terrain.is_walkable(terrain_at(cell))
+
+
+## Si ahí hay una escalera o una rampa.
+func is_slope(position: Vector2) -> bool:
+	return things.any(func(thing: ThingPlacement) -> bool:
+		return thing.kind.raised != null and thing.kind.raised.is_slope(position - thing.position))

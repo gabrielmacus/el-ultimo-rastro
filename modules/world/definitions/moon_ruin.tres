@@ -2,10 +2,30 @@
 
 [ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_kind"]
 [ext_resource type="Script" path="res://modules/world/models/solid_base.gd" id="base"]
+[ext_resource type="Script" path="res://shared/iso/raised_ground.gd" id="raised"]
+[ext_resource type="Script" path="res://shared/iso/ground_access.gd" id="access"]
 
 [sub_resource type="Resource" id="Base_0"]
 script = ExtResource("base")
-outlines = Array[PackedVector2Array]([PackedVector2Array(-1.662, -0.376, -1.580, -0.234, -1.580, -0.071, -1.662, 0.070, -1.803, 0.152, -1.966, 0.152, -2.108, 0.070, -2.189, -0.071, -2.189, -0.234, -2.108, -0.376, -1.966, -0.458, -1.803, -0.458), PackedVector2Array(-1.311, -1.832, -1.229, -1.690, -1.229, -1.527, -1.311, -1.385, -1.452, -1.304, -1.616, -1.304, -1.757, -1.385, -1.839, -1.527, -1.839, -1.690, -1.757, -1.832, -1.616, -1.913, -1.452, -1.913), PackedVector2Array(-0.647, -1.964, -0.573, -1.836, -0.573, -1.689, -0.647, -1.561, -0.775, -1.487, -0.923, -1.487, -1.051, -1.561, -1.125, -1.689, -1.125, -1.836, -1.051, -1.964, -0.923, -2.038, -0.775, -2.038), PackedVector2Array(0.915, -1.401, 1.003, -1.250, 1.003, -1.075, 0.915, -0.923, 0.763, -0.836, 0.588, -0.836, 0.437, -0.923, 0.349, -1.075, 0.349, -1.250, 0.437, -1.401, 0.588, -1.489, 0.763, -1.489)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(-1.058, 0.228, -0.976, 0.369, -0.976, 0.533, -1.058, 0.674, -1.199, 0.756, -1.363, 0.756, -1.504, 0.674, -1.586, 0.533, -1.586, 0.369, -1.504, 0.228, -1.363, 0.146, -1.199, 0.146), PackedVector2Array(-0.707, -1.228, -0.626, -1.086, -0.626, -0.923, -0.707, -0.782, -0.849, -0.700, -1.012, -0.700, -1.153, -0.782, -1.235, -0.923, -1.235, -1.086, -1.153, -1.228, -1.012, -1.309, -0.849, -1.309), PackedVector2Array(-0.043, -1.361, 0.031, -1.233, 0.031, -1.085, -0.043, -0.957, -0.171, -0.883, -0.319, -0.883, -0.447, -0.957, -0.521, -1.085, -0.521, -1.233, -0.447, -1.361, -0.319, -1.435, -0.171, -1.435), PackedVector2Array(1.094, -1.286, 1.181, -1.135, 1.181, -0.960, 1.094, -0.808, 0.942, -0.721, 0.767, -0.721, 0.616, -0.808, 0.528, -0.960, 0.528, -1.135, 0.616, -1.286, 0.767, -1.374, 0.942, -1.374)])
+
+[sub_resource type="Resource" id="Access_0"]
+script = ExtResource("access")
+foot = Vector2(0, 2.47)
+top = Vector2(0, 1.42)
+width = 1.4
+
+[sub_resource type="Resource" id="Access_1"]
+script = ExtResource("access")
+foot = Vector2(2.47, 0)
+top = Vector2(1.42, 0)
+width = 1.4
+
+[sub_resource type="Resource" id="Raised"]
+script = ExtResource("raised")
+outline = PackedVector2Array(1.157, -1.159, 1.443, -0.795, 1.629, -0.377, 1.705, 0.067, 1.664, 0.506, 1.510, 0.911, 1.253, 1.253, 0.911, 1.510, 0.506, 1.664, 0.067, 1.705, -0.377, 1.629, -0.795, 1.443, -1.159, 1.158, -1.444, 0.794, -1.630, 0.375, -1.706, -0.068, -1.665, -0.507, -1.511, -0.912, -1.254, -1.254, -0.912, -1.511, -0.507, -1.665, -0.068, -1.706, 0.375, -1.630, 0.794, -1.444)
+height = 0.35
+accesses = Array[ExtResource("access")]([SubResource("Access_0"), SubResource("Access_1")])
 
 [resource]
 script = ExtResource("1_kind")
@@ -15,3 +35,4 @@ amount = 2
 far_from_start = 14.0
 clearing = 3.6
 bases = Array[ExtResource("base")]([SubResource("Base_0")])
+raised = SubResource("Raised")

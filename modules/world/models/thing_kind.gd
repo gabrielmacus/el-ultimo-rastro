@@ -11,6 +11,8 @@ extends Resource
 @export var only_on_shore := false
 ## Por dónde no se atraviesa: una base por cada dibujo que puede tener. Vacío = se pasa por encima, como el pasto.
 @export var bases: Array[SolidBase] = []
+## Si se puede subir encima: el borde frena, y se entra por sus accesos. No se espeja.
+@export var raised: RaisedGround
 ## Si también se puede ver espejado.
 @export var can_mirror := false
 @export_group("Lugares únicos")

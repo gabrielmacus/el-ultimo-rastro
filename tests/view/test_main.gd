@@ -61,6 +61,8 @@ func test_every_resource_can_be_gathered() -> void:
 	var found: Dictionary[StringName, bool] = {}
 	for thing in _map.things:
 		var place := _beside(thing.position)
+		if not WorldModule.find_way.is_clear(place, place):
+			continue   # un árbol del borde, adentro del matorral
 		_player.global_position = IsoProjection.to_screen(place)
 		var source := GatheringModule.find_source.handle(_player.explorer_id, place)
 		if source == null or found.has(source.type.resource.id):
@@ -497,11 +499,13 @@ func _bring_jaguar() -> AnimalView:
 
 
 # El agua se junta desde la orilla
+# Lo más cerca que se puede estar parado
 func _beside(place: Vector2) -> Vector2:
-	if not _map.is_walkable(Vector2i(place.floor())):
-		for side in GenerateMapHandler.SIDES:
-			if _map.is_walkable(Vector2i(place.floor()) + side):
-				return place + Vector2(side)
+	for ring in 12:
+		for i in 16:
+			var spot := place + Vector2.from_angle(TAU * i / 16) * ring * 0.25
+			if WorldModule.find_way.is_clear(spot, spot + Vector2(0.01, 0)):
+				return spot
 	return place
 
 

@@ -12,7 +12,6 @@ const STILL := 0.2         # metros por segundo: más despacio que esto está qu
 const FASTEST := 3.0       # vueltas por segundo: más rápido, las piernas no se entienden
 const BREATH := 0.015      # cuánto se estira al respirar, quieto
 const LIFTED := 3.0        # con más separación que esto está en el aire
-const CLIMB := 70.0        # píxeles por segundo: subir un escalón es un paso corto
 const BREATHS := 2.2       # más alto, respira más rápido
 
 const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
@@ -66,7 +65,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	var meters := IsoProjection.to_world(global_position - _last_place).length()
 	_last_place = global_position
-	_lift = move_toward(_lift, RaisedFloor.height_at(get_tree(), global_position), CLIMB * delta)
+	_lift = RaisedFloor.height_at(get_tree(), global_position)
 	if is_instance_valid(_shadow):
 		_shadow.move_to(global_position + Vector2.UP * _lift)
 	speed = meters / delta if meters / delta > STILL else 0.0

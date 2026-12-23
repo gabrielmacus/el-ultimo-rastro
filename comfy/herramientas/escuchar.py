@@ -14,12 +14,12 @@ from scipy.signal import butter, find_peaks, lfilter, resample_poly, sosfilt, st
 
 MODELOS = {"open-1.0": "Stable Audio Open 1.0", "3-medium": "Stable Audio 3 Medium",
            "nuevos": "Nuevos, con Stable Audio 3 Medium"}
-TITULOS = {"exploracion": "Música de exploración", "pelea": "Música de pelea", "pelea_tribal": "Música de pelea, más tribal", "pasos": "Pasos",
+TITULOS = {"exploracion": "Música de exploración", "exploracion_noche": "Música de noche", "pelea": "Música de pelea", "pelea_tribal": "Música de pelea, más tribal", "pasos": "Pasos",
            "machetazo": "Machetazo", "rugido": "Rugido", "rugido_puma": "Puma", "rugido_ocelote": "Ocelote", "carta": "Carta", "ambiente_dia": "Ambiente de día",
            "ambiente_noche": "Ambiente de noche", "amanecer": "Amanecer", "juntar": "Juntar algo",
            "comienzo_pelea": "Comienzo de la pelea", "golpe": "Golpe recibido", "ganar": "Ganar", "perder": "Perder"}
 GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1)}   # cuántos se esperan
-MUSICA = ("exploracion", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
+MUSICA = ("exploracion", "exploracion_noche", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
 EN_JUEGO = {"exploring": "Música de exploración", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
             "fighting": "Música de pelea", "step": "Pasos", "blade": "Machetazo en la pelea", "chop": "Talar",
             "roar_jaguar": "Jaguar", "card": "Carta", "dawn": "Amanecer", "gathered": "Juntar algo",
@@ -105,17 +105,13 @@ def punto_de_bucle(x, ritmo):
     nivel = np.convolve(niveles(x, ritmo, 0.1), np.ones(20) / 20, "same")
     fuerte = np.flatnonzero(nivel > np.percentile(nivel, 60) - 2)
     entra = max(4.0, fuerte[0] * 0.1)   # la parte intensa
-    n, mejor = v.shape[1], (-1.0, 0, 0)
-    ventana = 300   # 3 segundos
+    n, ventana = v.shape[1], 300   # 3 segundos
     limite = min(int((entra + 20) * 100), n // 2)
-    for fin in range(max(n - 2000, limite + 3000), n - ventana, 5):
-        b = v[:, fin:fin + ventana]
-        for desde in range(int(entra * 100), limite, 5):
-            a = v[:, desde:desde + ventana]
-            parecido = (a * b).sum() / np.sqrt((a * a).sum() * (b * b).sum() + 1e-9)
-            if parecido > mejor[0]:
-                mejor = (float(parecido), desde, fin)
-    parecido, desde, fin = mejor
+    juntar = lambda momentos: np.stack([(w := v[:, m:m + ventana:3].ravel()) / np.linalg.norm(w) for m in momentos])
+    desdes, fines = np.arange(int(entra * 100), limite, 5), np.arange(max(n - 2000, limite + 3000), n - ventana, 5)
+    parecidos = juntar(desdes) @ juntar(fines).T
+    i, j = np.unravel_index(parecidos.argmax(), parecidos.shape)
+    parecido, desde, fin = float(parecidos[i, j]), int(desdes[i]), int(fines[j])
     # Ajuste fino, sobre la onda, para que caigan juntas
     a = x.mean(axis=0)[desde * paso:desde * paso + ritmo]
     zona = x.mean(axis=0)[fin * paso - ritmo // 10:fin * paso + ritmo + ritmo // 10]

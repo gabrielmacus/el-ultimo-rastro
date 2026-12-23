@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="3_source"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/sources/tree.tres" id="4_tree"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/exploring.tres" id="s_exploring"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/night.tres" id="s_night"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/fighting.tres" id="s_fighting"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/day_ambience.tres" id="s_day_ambience"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/night_ambience.tres" id="s_night_ambience"]
@@ -28,7 +29,12 @@
 
 [resource]
 script = ExtResource("1_set")
-exploring = ExtResource("s_exploring")
+exploring = Dictionary[int, ExtResource("2_type")]({
+0: ExtResource("s_exploring"),
+1: ExtResource("s_exploring"),
+2: ExtResource("s_exploring"),
+3: ExtResource("s_night")
+})
 fighting = ExtResource("s_fighting")
 ambience = Dictionary[int, ExtResource("2_type")]({
 0: ExtResource("s_day_ambience"),

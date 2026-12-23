@@ -6,3 +6,4 @@
 [resource]
 script = ExtResource("1_type")
 files = Array[AudioStream]([ExtResource("f_1")])
+volume = 10.0

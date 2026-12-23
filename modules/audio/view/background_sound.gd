@@ -24,16 +24,21 @@ func _process(_delta: float) -> void:
 		_start()
 
 
-## Pasa a este sonido. Si ya es el que suena, sigue como está.
-func change_to(sound: SoundType) -> void:
+func _exit_tree() -> void:
+	for player: AudioStreamPlayer in get_children():
+		player.stop()
+
+
+## Pasa a este sonido, en estos segundos (los de siempre, si no se dice). Si ya es el que suena, sigue como está.
+func change_to(sound: SoundType, seconds := fade_seconds) -> void:
 	if sound == playing:
 		return
 	playing = sound
-	_start()
+	_start(seconds)
 
 
-func _start() -> void:
-	_fade_out(_current)
+func _start(seconds := fade_seconds) -> void:
+	_fade_out(_current, seconds)
 	_current = null
 	var file: AudioStream = null if playing == null else playing.file_after(_last.get(playing))
 	if file == null:
@@ -46,13 +51,13 @@ func _start() -> void:
 	add_child(_current)
 	_current.play()
 	# Sube rápido y se acerca despacio: en decibeles, parejo sonaría como un hueco en el medio
-	create_tween().tween_property(_current, "volume_db", playing.volume, fade_seconds) \
+	create_tween().tween_property(_current, "volume_db", playing.volume, seconds) \
 		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 
 
-func _fade_out(player: AudioStreamPlayer) -> void:
+func _fade_out(player: AudioStreamPlayer, seconds: float) -> void:
 	if player == null:
 		return
 	var tween := create_tween()
-	tween.tween_property(player, "volume_db", SILENT, fade_seconds).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tween.tween_property(player, "volume_db", SILENT, seconds).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	tween.tween_callback(player.queue_free)

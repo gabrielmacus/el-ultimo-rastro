@@ -45,7 +45,10 @@ func test_each_ending_has_its_own_sound() -> void:
 
 func test_the_sounds_of_the_game_can_be_opened() -> void:
 	var real: SoundSet = load("res://modules/audio/definitions/sounds.tres")
-	assert_not_null(real.exploring)
+	for phase: DayPhase.Kind in DayPhase.Kind.values():
+		assert_false(real.exploring[phase].ready_files().is_empty(), "música a toda hora")
+		assert_false(real.ambience[phase].ready_files().is_empty(), "ambiente a toda hora")
+	assert_ne(real.exploring[DayPhase.Kind.NIGHT], real.exploring[DayPhase.Kind.MORNING])
 	assert_eq(real.ambience.size(), DayPhase.Kind.size())
 	assert_not_null(real.in_battle(_played(&"strike", &"", false)))
 	assert_eq(real.step.ready_files().size(), 5)

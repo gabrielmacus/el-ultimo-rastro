@@ -56,13 +56,13 @@ func test_a_blow_is_told_when_it_is_seen() -> void:
 		battle.card_thrown.connect(func() -> void: told.append("carta"))
 		battle.shown.connect(func(event: GameEvent) -> void:
 			told.append((event.get_script() as Script).get_global_name())))
+	# El reparto es al azar: con un mazo solo de armas, siempre hay con qué pegar
+	var deck := CardsModule.get_cards.handle(_explorer.explorer_id)
+	deck.assign(deck.filter(func(card: CardData) -> bool: return card.type.damage > 0))
 	EventBus.publish(AnimalAppearedEvent.new(999, load(JAGUAR) as AnimalType, Vector2.ZERO))
 	EventBus.publish(ExplorerCaughtEvent.new(_explorer.explorer_id, {999: load(JAGUAR) as AnimalType}))
 	await _wait_in_battle(3)
-	var hand := EncountersModule.get_encounter.handle().hand
-	var strikes := hand.filter(func(card: CardData) -> bool: return card.type.damage > 0)
-	assert_gt(strikes.size(), 0, "con esta semilla hay con qué pegar")
-	EncountersModule.play_card.handle(strikes[0], 999)
+	EncountersModule.play_card.handle(EncountersModule.get_encounter.handle().hand[0], 999)
 	assert_does_not_have(told, "ActorHurtEvent", "ya se resolvió, pero todavía no se ve")
 	await _wait_in_battle(3)
 	assert_eq(told, ["carta", "CardPlayedEvent", "ActorHurtEvent"] as Array[String])

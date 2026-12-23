@@ -3,7 +3,7 @@ extends Resource
 ## Ficha general: qué suena en cada momento. Lo que falta, o no está en una lista, no suena.
 
 @export_group("Música")
-@export var exploring: SoundType
+@export var exploring: Dictionary[DayPhase.Kind, SoundType] = {}
 @export var fighting: SoundType
 @export_group("Mapa")
 ## Lo que se oye de fondo según la parte del día.

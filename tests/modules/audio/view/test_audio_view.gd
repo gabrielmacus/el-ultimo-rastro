@@ -7,6 +7,7 @@ var _ambience: BackgroundSound
 var _gathering: GatheringView
 var _encounters: EncountersView
 var _battle: BattleView
+var _theme: SoundType   # la música de exploración, a toda hora
 
 
 func before_each() -> void:
@@ -20,7 +21,7 @@ func before_each() -> void:
 	_battle = autofree(BattleView.new())
 	_view = (load("res://modules/audio/view/audio.tscn") as PackedScene).instantiate()
 	_view.sounds = SoundSet.new()
-	_view.sounds.exploring = _sound()
+	_explore_with(_sound())
 	_view.sounds.fighting = _sound()
 	_view.gathering = _gathering
 	_view.encounters = _encounters
@@ -40,7 +41,7 @@ func test_every_bus_exists() -> void:
 
 
 func test_without_files_nothing_sounds_and_nothing_fails() -> void:
-	_view.sounds.exploring = SoundType.new()
+	_explore_with(SoundType.new())
 	_view.sounds.step = SoundType.new()
 	_view.sounds.step.files = [null]
 	add_child_autofree(_view)
@@ -63,7 +64,7 @@ func test_each_stroke_sounds_like_what_is_being_gathered() -> void:
 
 func test_the_battle_has_its_music_until_it_ends() -> void:
 	add_child_autofree(_view)
-	assert_eq(_music.playing, _view.sounds.exploring)
+	assert_eq(_music.playing, _theme)
 	_encounters.battle_opened.emit(_battle)
 	assert_eq(_music.playing, _view.sounds.fighting)
 	var none: Array[FoeData] = []
@@ -72,7 +73,7 @@ func test_the_battle_has_its_music_until_it_ends() -> void:
 		EncounterData.new(1, none, cards, RandomNumberGenerator.new()), EncounterResult.Kind.WON))
 	assert_null(_music.playing)
 	_battle.closed.emit()
-	assert_eq(_music.playing, _view.sounds.exploring)
+	assert_eq(_music.playing, _theme)
 
 
 func test_a_battle_sounds_when_it_is_shown_and_not_when_it_is_resolved() -> void:
@@ -108,8 +109,26 @@ func test_the_background_follows_the_day_but_waits_for_the_battle() -> void:
 	assert_eq(_heard(_view), 1, "amaneció")
 
 
+func test_the_night_has_its_own_music() -> void:
+	var by_night := _sound()
+	_view.sounds.exploring[DayPhase.Kind.NIGHT] = by_night
+	add_child_autofree(_view)
+	await wait_process_frames(2)
+	assert_eq(_music.playing, _theme)
+	DayModule.advance_day.handle(DayPhase.NIGHT_START)
+	await wait_process_frames(2)
+	assert_eq(_music.playing, by_night)
+	_encounters.battle_opened.emit(_battle)
+	_battle.closed.emit()
+	assert_eq(_music.playing, by_night, "después de pelear de noche sigue la de noche")
+	DayModule.advance_day.handle(DayData.MINUTES_PER_DAY - DayPhase.NIGHT_START)
+	await wait_process_frames(2)
+	assert_eq(_music.playing, _theme)
+
+
 func test_changing_music_overlaps_and_then_leaves_only_one() -> void:
 	add_child_autofree(_view)
+	_view.set_process(false)   # si no, vuelve a la de esta hora
 	_music.change_to(_view.sounds.fighting)
 	assert_eq(_heard(_music), 2)
 	await wait_seconds(0.3)
@@ -119,7 +138,7 @@ func test_changing_music_overlaps_and_then_leaves_only_one() -> void:
 
 
 func test_the_music_comes_back_before_it_runs_out() -> void:
-	_view.sounds.exploring = _sound(0.5)
+	_explore_with(_sound(0.5))
 	add_child_autofree(_view)
 	for i in 80:
 		await wait_process_frames(1)
@@ -127,7 +146,7 @@ func test_the_music_comes_back_before_it_runs_out() -> void:
 
 
 func test_after_a_battle_exploring_goes_on_with_another_theme() -> void:
-	_view.sounds.exploring.files.append(_sound().files[0])
+	_theme.files.append(_sound().files[0])
 	add_child_autofree(_view)
 	for i in 10:
 		var before := _themes()
@@ -163,3 +182,9 @@ func _sound(seconds := 5.0) -> SoundType:
 	var sound := SoundType.new()
 	sound.files = [file]
 	return sound
+
+
+func _explore_with(sound: SoundType) -> void:
+	_theme = sound
+	for phase: DayPhase.Kind in DayPhase.Kind.values():
+		_view.sounds.exploring[phase] = sound

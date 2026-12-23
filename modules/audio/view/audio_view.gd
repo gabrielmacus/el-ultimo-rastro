@@ -4,6 +4,7 @@ extends Node
 ## busca en la ficha general qué suena.
 
 const EFFECTS := &"Effects"
+const NIGHTFALL := 5.0   # segundos que tarda la música en pasar del día a la noche
 const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
 
 @export var sounds: SoundSet
@@ -22,7 +23,7 @@ var _day := 0   # el último que se vio; 0 = recién empieza
 
 
 func _ready() -> void:
-	_music.change_to(sounds.exploring)
+	_music.change_to(_theme_at(DayModule.get_day.handle().phase()))
 	if walker != null:
 		walker.stepped.connect(func() -> void: play(sounds.step))
 	if gathering != null:
@@ -41,10 +42,15 @@ func _process(_delta: float) -> void:
 	if _is_fighting:
 		return
 	var day := DayModule.get_day.handle()
+	_music.change_to(_theme_at(day.phase()), NIGHTFALL)
 	_ambience.change_to(sounds.ambience.get(day.phase()))
 	if _day != 0 and day.number() != _day:
 		play(sounds.dawn)
 	_day = day.number()
+
+
+func _theme_at(phase: DayPhase.Kind) -> SoundType:
+	return sounds.exploring.get(phase)
 
 
 ## Un efecto, encima de lo que ya suena. Sin ficha o sin archivos, nada.
@@ -92,7 +98,7 @@ func _on_shown(event: GameEvent) -> void:
 
 func _on_battle_closed() -> void:
 	_is_fighting = false
-	_music.change_to(sounds.exploring)
+	_music.change_to(_theme_at(DayModule.get_day.handle().phase()))
 
 
 # Se anota al empezar: cuando algo se ve, las reglas ya pueden haber sacado de la mesa a quien lo hizo

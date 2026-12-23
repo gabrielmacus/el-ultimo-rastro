@@ -145,6 +145,17 @@ func test_the_music_comes_back_before_it_runs_out() -> void:
 		assert_gt(_heard(_music), 0)
 
 
+func test_the_introduction_sounds_only_once() -> void:
+	_explore_with(_sound(1.5))
+	_theme.loop_from = 1.0
+	add_child_autofree(_view)
+	var until := Time.get_ticks_msec() + 4000
+	while _music.get_child_count() == 1 and Time.get_ticks_msec() < until:
+		await wait_process_frames(1)
+	assert_eq(_music.get_child_count(), 2, "entra encima del final")
+	assert_between((_music.get_child(1) as AudioStreamPlayer).get_playback_position(), 0.95, 1.2, "vuelve pasada la introducción")
+
+
 func test_after_a_battle_exploring_goes_on_with_another_theme() -> void:
 	_theme.files.append(_sound().files[0])
 	add_child_autofree(_view)

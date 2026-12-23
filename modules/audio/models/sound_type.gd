@@ -8,6 +8,8 @@ extends Resource
 @export_range(-40, 12, 0.5) var volume := 0.0
 ## Cuánto puede subir o bajar el tono cada vez, en semitonos. Para música y ambiente, 0.
 @export_range(0, 6, 0.1) var pitch_change := 0.0
+## Si es música con introducción: desde qué segundo se repite. 0 = entera.
+@export_range(0, 60, 0.001) var loop_from := 0.0
 
 
 ## Los archivos que hay de verdad.

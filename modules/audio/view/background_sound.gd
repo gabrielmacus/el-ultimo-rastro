@@ -4,6 +4,7 @@ extends Node
 ## encima, así no queda un hueco aunque no esté hecho para repetirse.
 
 const SILENT := -60.0   # decibeles
+const LOOP_FADE := 0.3   # segundos que se encima lo que tiene introducción: ahí las dos puntas coinciden
 
 @export var bus: StringName = &"Master"
 @export var fade_seconds := 2.0
@@ -19,9 +20,12 @@ func _process(_delta: float) -> void:
 		return
 	var length := _current.stream.get_length()
 	# Uno más corto que dos fundidos se repite recién al terminar
-	var ahead := fade_seconds if length > fade_seconds * 2 else 0.0
-	if not _current.playing or length - _current.get_playback_position() < ahead:
-		_start()
+	var fade := LOOP_FADE if playing.loop_from > 0 else fade_seconds
+	var ahead := fade if length > fade * 2 else 0.0
+	var late := ahead - (length - _current.get_playback_position()) if _current.playing else ahead
+	if late > 0 or not _current.playing:
+		# Lo que se pasó del punto justo se adelanta, así no pierde el ritmo
+		_start(fade, playing.loop_from + late if playing.loop_from > 0 else 0.0)
 
 
 func _exit_tree() -> void:
@@ -37,7 +41,7 @@ func change_to(sound: SoundType, seconds := fade_seconds) -> void:
 	_start(seconds)
 
 
-func _start(seconds := fade_seconds) -> void:
+func _start(seconds: float, from := 0.0) -> void:
 	_fade_out(_current, seconds)
 	_current = null
 	var file: AudioStream = null if playing == null else playing.file_after(_last.get(playing))
@@ -49,7 +53,7 @@ func _start(seconds := fade_seconds) -> void:
 	_current.bus = bus
 	_current.volume_db = SILENT
 	add_child(_current)
-	_current.play()
+	_current.play(from)
 	# Sube rápido y se acerca despacio: en decibeles, parejo sonaría como un hueco en el medio
 	create_tween().tween_property(_current, "volume_db", playing.volume, seconds) \
 		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)

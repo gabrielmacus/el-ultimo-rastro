@@ -20,10 +20,10 @@ TITULOS = {"exploracion": "Música de exploración", "exploracion_noche": "Músi
            "comienzo_pelea": "Comienzo de la pelea", "golpe": "Golpe recibido", "ganar": "Ganar", "perder": "Perder"}
 GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1)}   # cuántos se esperan
 MUSICA = ("exploracion", "exploracion_noche", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
-EN_JUEGO = {"exploring": "Música de exploración", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
+EN_JUEGO = {"exploring": "Música de exploración", "night": "Música de noche", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
             "fighting": "Música de pelea", "step": "Pasos", "blade": "Machetazo en la pelea", "chop": "Talar",
-            "roar_jaguar": "Jaguar", "card": "Carta", "dawn": "Amanecer", "gathered": "Juntar algo",
-            "encounter": "Comienzo de la pelea", "hurt": "Golpe recibido, provisorio", "won": "Ganar", "lost": "Perder"}
+            "roar_jaguar": "Jaguar", "ocelot": "Ocelote", "card": "Carta", "dawn": "Amanecer", "gathered": "Juntar algo",
+            "encounter": "Comienzo de la pelea", "hurt": "Golpe recibido", "won": "Ganar", "lost": "Perder"}
 ARCHIVOS = Path(__file__).resolve().parents[2] / "modules/audio/files"
 SILENCIO = -50.0   # dBFS
 
@@ -110,6 +110,12 @@ def punto_de_bucle(x, ritmo):
     juntar = lambda momentos: np.stack([(w := v[:, m:m + ventana:3].ravel()) / np.linalg.norm(w) for m in momentos])
     desdes, fines = np.arange(int(entra * 100), limite, 5), np.arange(max(n - 2000, limite + 3000), n - ventana, 5)
     parecidos = juntar(desdes) @ juntar(fines).T
+    # Ni donde se apaga ni donde respira: las dos puntas a pleno, y a un volumen parecido
+    segundo = np.convolve(niveles(x, ritmo), np.ones(100) / 100, "same")
+    lleno = np.percentile(segundo, 50) - 4
+    puntas = lambda m: np.minimum(segundo[m], segundo[np.minimum(m + 100, n - 1)])
+    a, b = puntas(desdes)[:, None], puntas(fines)[None, :]
+    parecidos = parecidos - ((a < lleno) | (b < lleno)) - np.abs(a - b) * 0.03
     i, j = np.unravel_index(parecidos.argmax(), parecidos.shape)
     parecido, desde, fin = float(parecidos[i, j]), int(desdes[i]), int(fines[j])
     # Ajuste fino, sobre la onda, para que caigan juntas
@@ -269,7 +275,7 @@ def main():
 <meta name="claude:search" content="Página para escuchar y elegir música y efectos de prueba de un juego en la jungla. Cada sonido tiene varias versiones con reproductor, espectrograma y mediciones, agrupadas por modelo y por sonido.">
 <meta name=viewport content="width=device-width"><style>{ESTILO}</style></head><body><main>
 <h1>Sonidos de prueba</h1>
-<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "pasos B, rugido ninguno". La música de pelea trae la introducción una vez y después la parte intensa dos veces, para oír la unión.</p>
+<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "puma sí" o "puma no, más agresivo". Los nuevos están arriba; abajo, los que ya elegiste, como suenan en el juego.</p>
 <p>Las mediciones solo muestran si hay algo roto. No dicen si suena bien ni si se parece a lo pedido.</p>
 {''.join(partes)}</main></body></html>""", "utf-8")
 

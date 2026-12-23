@@ -383,11 +383,12 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 
 ## 18. Sonido
 
-*Módulo `audio`.* Los archivos están en `modules/audio/files`. Todavía no tienen: la música de pelea, el puma, el ocelote y las tribus.
+*Módulo `audio`.* Los archivos están en `modules/audio/files`. Todavía no tienen: las tribus.
 
 - `AudioView` escucha lo que pasa y busca en la ficha general (`SoundSet`, `sounds.tres`) qué suena. No cambia nada del juego.
 - Un sonido (`SoundType`) puede tener varios archivos: suena uno al azar, sin repetir el anterior y con el tono apenas cambiado.
 - **Música:** una para explorar según la parte del día (`Exploring`; la de noche entra a las 20:00, de a poco) y otra para pelear. Al terminar la pelea se apaga, y al volver al mapa vuelve la de esa hora.
+- La música con introducción se repite desde `Loop From`, en su ficha: la introducción suena una sola vez. El segundo lo da `al_juego.py`.
   Si hay varios temas se alternan, sin repetir dos veces seguidas el mismo.
 - **Ambiente:** según la parte del día. Si amanece durante una pelea, se oye recién al volver al mapa.
 - Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.

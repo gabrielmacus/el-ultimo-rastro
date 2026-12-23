@@ -81,6 +81,10 @@ diferencia salta casi siempre; con 5 %, menos de la mitad de las veces.
 
 **Cambiar una sola dirección:** `cambiar_vista.py` pone otro dibujo en una dirección de un animal que ya está en el juego, con el color de las demás.
 
+**Acciones con desplazamiento (en prueba):** `filmar_accion.py` filma la acción avanzando de verdad de un lado al otro del cuadro, y
+`accion.py` mide qué pies apoyan, propone las fases (aviso, impulso, aire, impacto, recuperación) y avisa si un pie apoyado se corre.
+Vale para cualquiera: el cuerpo solo avanza en el aire o dando pasos.
+
 ## Cosas quietas y pisos
 
     objetos.py --lista herramientas\objetos.json --salida objetos-mapa [--solo tree_3,rock_1]

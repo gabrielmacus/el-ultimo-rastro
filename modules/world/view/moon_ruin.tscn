@@ -6,7 +6,7 @@
 
 [node name="MoonRuin" type="Node2D"]
 
-[node name="Ruin" type="Node2D" parent="."]
+[node name="Shape" type="Node2D" parent="."]
 script = ExtResource("1_ruin")
 pictures = Array[Texture2D]([ExtResource("p0")])
 sink = 34.0

@@ -22,8 +22,14 @@ func look() -> void:
 	var bodies: Array[Vector2] = []
 	for body: Node2D in get_tree().get_nodes_in_group(SEEN):
 		bodies.append(body.global_position)
-	for cover: StillSprite in get_tree().get_nodes_in_group(COVERS):
-		cover.let_see(bodies.any(cover.hides))
+	var covers := get_tree().get_nodes_in_group(COVERS)
+	var most: Dictionary[StillSprite, int] = {}
+	for body in bodies:
+		var over := covers.filter(func(cover: StillSprite) -> bool: return cover.hides(body))
+		for cover: StillSprite in over:
+			most[cover] = maxi(most.get(cover, 0), over.size())
+	for cover: StillSprite in covers:
+		cover.let_see(most.get(cover, 0))
 
 
 ## Entra o sale de los que se tienen que ver siempre.

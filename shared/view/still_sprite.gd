@@ -6,14 +6,18 @@ extends Node2D
 
 const SIZE := 0.34   # píxeles del juego por cada uno del dibujo: el tamaño de los cuadraditos, el mismo que las personas
 const TALL := 45.0   # píxeles del juego: lo más bajo no llega a tapar a nadie
-const CLEAR := 0.4   # cuánto se ve lo que deja ver a quien está detrás
+const CLEAR := 0.4   # cuánto se ve lo que deja ver a quien está detrás; si son varios, menos cada uno
 const FADE := 0.25   # segundos
-const BODY: Array[Vector2] = [Vector2(0, -14), Vector2(0, -34), Vector2(0, -54)]   # piernas, pecho y cabeza de quien pasa
+# Piernas, pecho y cabeza de quien pasa, y los costados: entre dos lianas el centro puede quedar libre
+const BODY: Array[Vector2] = [Vector2(0, -14), Vector2(0, -34), Vector2(0, -54), Vector2(-9, -26), Vector2(9, -26), Vector2(-8, -44), Vector2(8, -44)]
 const EDGE := 10.0   # píxeles: sale de atrás recién cuando se aleja esto, para que no parpadee
 
 const GROUNDED: Shader = preload("res://shared/view/grounded.gdshader")
 
-static var _on_ground: ShaderMaterial   # el mismo para todos
+const SOIL := Color(0.4, 0.29, 0.19)
+
+static var _on_grass: ShaderMaterial   # los mismos para todos
+static var _on_soil: ShaderMaterial
 static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada imagen tapa
 
 @export var pictures: Array[Texture2D] = []:
@@ -32,9 +36,15 @@ static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada im
 ## Algo chato, como un piso de piedra, no hace sombra.
 @export var has_shadow := true
 
+## Si está sobre tierra: lo que le tapa la base es tierra suelta y no pasto.
+var is_on_soil := false
+## Qué dibujo le toca y si va espejado. Si no se lo dicen (-1), sale del lugar donde está.
+var look := -1
+var is_mirrored := false
 var is_clear := false   # si está dejando ver a alguien
 
 var _shadow: CastShadow
+var _covers := 0
 var _fading: Tween
 
 
@@ -45,11 +55,8 @@ func _ready() -> void:
 	var layer := ShadowLayer.under(self)
 	if layer == null:
 		return
-	if _on_ground == null:
-		_on_ground = ShaderMaterial.new()
-		_on_ground.shader = GROUNDED
 	if material == null:
-		material = _on_ground
+		material = ground_material(is_on_soil)
 	if _picture().get_height() * SIZE - sink > TALL:
 		add_to_group(SeeThrough.COVERS)
 	if not has_shadow:
@@ -79,6 +86,18 @@ func _draw() -> void:
 	draw_texture(picture, -_foot(picture))
 
 
+## Con qué se dibuja algo apoyado en el piso.
+static func ground_material(on_soil: bool) -> ShaderMaterial:
+	if _on_grass == null:
+		_on_grass = ShaderMaterial.new()
+		_on_grass.shader = GROUNDED
+		_on_soil = _on_grass.duplicate() as ShaderMaterial
+		_on_soil.set_shader_parameter("cover", SOIL)
+		_on_soil.set_shader_parameter("tallest", 7.0)
+		_on_soil.set_shader_parameter("clump", 5.0)
+	return _on_soil if on_soil else _on_grass
+
+
 ## Si tapa a quien está parado ahí. Mira el dibujo de verdad: al lado de un tronco fino no tapa nada.
 func hides(body: Vector2) -> bool:
 	if body.y >= global_position.y or not is_visible_in_tree():
@@ -92,14 +111,16 @@ func hides(body: Vector2) -> bool:
 
 
 ## Se vuelve medio transparente, o vuelve a como era.
-func let_see(is_hiding: bool) -> void:
-	if is_hiding == is_clear:
+## `covers` es cuántos tapan a la vez a la misma persona, contándolo; 0 si no tapa a nadie.
+func let_see(covers: int) -> void:
+	if covers == _covers:
 		return
-	is_clear = is_hiding
+	_covers = covers
+	is_clear = covers > 0
 	if _fading != null:
 		_fading.kill()
 	_fading = create_tween()
-	_fading.tween_property(self, "modulate:a", CLEAR if is_clear else 1.0, FADE)
+	_fading.tween_property(self, "modulate:a", 1.0 - pow(1.0 - CLEAR, 1.0 / covers) if is_clear else 1.0, FADE)
 
 
 # Si en ese lugar, contado desde donde se apoya, la imagen tiene algo pintado
@@ -128,11 +149,11 @@ func _place_shadow() -> void:
 
 
 func _picture() -> Texture2D:
-	return pictures[pick(Vector2i(global_position), pictures.size())]
+	return pictures[look if look >= 0 else pick(Vector2i(global_position), pictures.size())]
 
 
 func _is_mirrored() -> bool:
-	return can_mirror and pick(Vector2i(global_position) + Vector2i.ONE, 2) == 1
+	return is_mirrored if look >= 0 else can_mirror and pick(Vector2i(global_position) + Vector2i.ONE, 2) == 1
 
 
 # Dónde se apoya, en píxeles de la imagen

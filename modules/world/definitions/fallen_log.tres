@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ThingKind" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_kind"]
+[ext_resource type="Script" path="res://modules/world/models/solid_base.gd" id="base"]
+
+[sub_resource type="Resource" id="Base_0"]
+script = ExtResource("base")
+outlines = Array[PackedVector2Array]([PackedVector2Array(-0.495, 0.339, -0.208, 0.477, -0.038, 0.371, 0.110, -0.734, -0.091, -0.915, -0.346, -0.830)])
+
+[resource]
+script = ExtResource("1_kind")
+id = &"fallen_log"
+chances = Dictionary[int, float]({
+0: 0.006,
+1: 0.02,
+4: 0.02
+})
+spacing = 2.6
+can_mirror = true
+bases = Array[ExtResource("base")]([SubResource("Base_0")])

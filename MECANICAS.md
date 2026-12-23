@@ -41,10 +41,14 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - Se camina con WASD. Lo que choca se rodea: `WorldModule.find_way` da el próximo punto y `trace_way` el camino entero.
 - Cada mapa nuevo publica `MapGeneratedEvent`, y **cada módulo limpia lo suyo** al escucharlo.
 - Los lugares únicos son un `ThingKind` con `Amount`.
+- **Lo duro no se atraviesa** (árboles, tocones, rocas, troncos caídos, chozas, ruinas, columnas, carpa, fogata); lo blando sí
+  (plantas, frutales, hojarasca, raíz guía). Vale igual para el explorador, los animales y la gente. La forma es la base del
+  dibujo y está en `Bases` de su ficha.
+- Al armar el mapa se saca lo que deje un lugar encerrado, así que siempre se llega a todo. Delante de los lugares queda un claro.
 - El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
 - El sotobosque (`UndergrowthView`) es adorno: no frena, no se junta y deja libre lo que sí. Es más denso al pie de los árboles.
   Sigue más allá del borde del mapa, donde no se camina.
-- Lo alto se vuelve medio transparente si tapa al explorador o a quien avisa, persigue o pelea (`SeeThrough`). Solo dibujo: choca y se junta igual.
+- Lo alto se vuelve medio transparente si tapa al explorador o a quien avisa, persigue o pelea (`SeeThrough`); si son varios, cada uno un poco más. Solo dibujo: choca y se junta igual.
 - Las sombras cambian con la hora: largas a la mañana y a la tarde, cortas al mediodía y casi nada de noche. Son solo dibujo.
 
 **Ampliar:** otra cosa del mapa es una ficha `ThingKind` y su escena, sumadas a `Things` en `map.tscn`.
@@ -53,7 +57,7 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 
 *Módulo `gathering`.*
 
-- Se mantiene E cerca de algo. Cuesta energía y empuja el reloj, según su `ResourceSourceType`. Soltar cancela y no cuesta nada.
+- Se mantiene E cerca de algo: a 1,4 m, o a 0,8 m del borde si es ancho. Cuesta energía y empuja el reloj, según su `ResourceSourceType`. Soltar cancela y no cuesta nada.
 - Ejemplos: un árbol da 2 de madera por 15 de energía y 1 h 30; una hierba, 1 por 2 de energía y 10 min.
 - De noche, juntar cuesta el doble de energía.
 - Hay un solo inventario. Cada recurso puede tener un tope (`Max Carried`).

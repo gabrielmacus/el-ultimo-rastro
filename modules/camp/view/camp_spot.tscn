@@ -32,7 +32,7 @@ script = ExtResource("1_view")
 [node name="Tent" type="StaticBody2D" parent="."]
 
 [node name="Collision" type="CollisionPolygon2D" parent="Tent"]
-polygon = PackedVector2Array(-92, -4, -60, -20, -14, -8, -46, 6)
+polygon = PackedVector2Array(-88, -7, -53, 10, -18, -10, -53, -24)
 disabled = true
 
 [node name="Shape" type="Node2D" parent="Tent"]
@@ -58,6 +58,12 @@ position = Vector2(46, 14)
 script = ExtResource("2_still")
 pictures = Array[Texture2D]([ExtResource("4_fire")])
 has_shadow = false
+
+[node name="Body" type="StaticBody2D" parent="Fire"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Fire/Body"]
+polygon = PackedVector2Array(-14, -2, 0, -9, 14, -2, 0, 5)
+disabled = true
 
 [node name="Light" type="PointLight2D" parent="Fire"]
 scale = Vector2(2.4, 1.2)

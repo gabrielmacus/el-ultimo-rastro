@@ -4,11 +4,14 @@ extends Node2D
 
 @export var type: ResourceSourceType
 
+## Metros desde el centro hasta el borde, si no se atraviesa: se junta desde ahí.
+var width := 0.0
+
 var _source_id: int
 
 
 func _ready() -> void:
-	_source_id = GatheringModule.add_source.handle(type, IsoProjection.to_world(global_position))
+	_source_id = GatheringModule.add_source.handle(type, IsoProjection.to_world(global_position), width)
 	EventBus.subscribe(SourceDepletedEvent, _on_depleted)
 
 

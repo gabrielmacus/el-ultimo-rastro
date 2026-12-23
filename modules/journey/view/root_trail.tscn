@@ -10,10 +10,18 @@ _data = [Vector2(0, 0.53), 0.0, 0.47, 0, 0, Vector2(1, 1), 0.47, 0.0, 0, 0]
 point_count = 2
 
 [node name="RootTrail" type="Node2D"]
-z_index = -1
+z_index = -2
 script = ExtResource("1_view")
 target = ExtResource("2_target")
 branch = ExtResource("4_branch")
+
+[node name="Shade" type="Line2D" parent="."]
+show_behind_parent = true
+position = Vector2(2, 3)
+width = 19.0
+width_curve = SubResource("Widths")
+default_color = Color(0.02, 0.08, 0.09, 0.45)
+joint_mode = 2
 
 [node name="Branches" type="Node2D" parent="."]
 show_behind_parent = true

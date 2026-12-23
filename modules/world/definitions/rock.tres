@@ -1,6 +1,19 @@
 [gd_resource type="Resource" script_class="ThingKind" format=3]
 
 [ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_nq08r"]
+[ext_resource type="Script" path="res://modules/world/models/solid_base.gd" id="base"]
+
+[sub_resource type="Resource" id="Base_0"]
+script = ExtResource("base")
+outlines = Array[PackedVector2Array]([PackedVector2Array(0.280, -0.634, 0.447, -0.344, 0.447, -0.010, 0.280, 0.280, -0.010, 0.447, -0.344, 0.447, -0.634, 0.280, -0.801, -0.010, -0.801, -0.344, -0.634, -0.634, -0.344, -0.801, -0.010, -0.801)])
+
+[sub_resource type="Resource" id="Base_1"]
+script = ExtResource("base")
+outlines = Array[PackedVector2Array]([PackedVector2Array(-0.575, 0.434, -0.602, -0.177, -0.533, -0.586, 0.004, -0.740, 0.397, -0.623, 0.477, -0.320, 0.259, 0.365, 0.020, 0.604, -0.304, 0.631)])
+
+[sub_resource type="Resource" id="Base_2"]
+script = ExtResource("base")
+outlines = Array[PackedVector2Array]([PackedVector2Array(-0.512, 0.434, -0.528, -0.613, 0.243, -0.745, 0.211, 0.392)])
 
 [resource]
 script = ExtResource("1_nq08r")
@@ -10,3 +23,5 @@ chances = Dictionary[int, float]({
 1: 0.02
 })
 spacing = 2.6
+can_mirror = true
+bases = Array[ExtResource("base")]([SubResource("Base_0"), SubResource("Base_1"), SubResource("Base_2")])

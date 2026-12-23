@@ -44,7 +44,7 @@ script = ExtResource("1_lquwl")
 
 [node name="Shadows" type="CanvasGroup" parent="."]
 physics_interpolation_mode = 1
-z_index = -1
+z_index = -2
 script = ExtResource("23_shadows")
 
 [node name="Player" parent="." unique_id=723990914 instance=ExtResource("3_272bh")]

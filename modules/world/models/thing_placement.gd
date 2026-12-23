@@ -4,8 +4,34 @@ extends RefCounted
 
 var kind: ThingKind
 var position: Vector2   # metros
+var look: int           # cuál de sus dibujos le toca: siempre el mismo para el mismo lugar
+var is_mirrored := false
 
 
 func _init(thing_kind: ThingKind, thing_position: Vector2) -> void:
 	kind = thing_kind
 	position = thing_position
+	look = hash(position) % maxi(1, kind.bases.size())
+	is_mirrored = kind.can_mirror and hash(position + Vector2.ONE) % 2 == 1
+
+
+## Por dónde no se puede pasar, en metros del mapa. Vacío si se atraviesa.
+func outlines() -> Array[PackedVector2Array]:
+	var found: Array[PackedVector2Array] = []
+	if kind.bases.is_empty():
+		return found
+	for base in kind.bases[look].outlines:
+		var outline := PackedVector2Array()
+		for point in base:
+			outline.append(position + (Vector2(point.y, point.x) if is_mirrored else point))   # espejado en pantalla
+		found.append(outline)
+	return found
+
+
+## Metros desde donde se apoya hasta su borde más lejano.
+func reach() -> float:
+	var farthest := 0.0
+	for outline in outlines():
+		for point in outline:
+			farthest = maxf(farthest, point.distance_to(position))
+	return farthest

@@ -3,11 +3,11 @@ extends CanvasGroup
 ## Las sombras de todo lo que está parado en el mapa. Van juntas en una sola capa, encima del piso y debajo de las cosas: así
 ## donde se tocan no se oscurecen de más. Todas caen para el mismo lado, y la hora dice cuánto se estiran.
 
-const COLOR := Color(0.03, 0.13, 0.15)
+const COLOR := Color(0.02, 0.08, 0.09)
 const DAY := 12 * 60.0       # minutos con sol
 const DUSK := 2 * 60.0       # lo que tarda en irse la luz
 const DAWN := 45.0           # y lo que tarda en venir: empieza antes de que amanezca
-const BY_DAY := 0.5
+const BY_DAY := 0.52
 const BY_NIGHT := 0.14
 const LONG := Vector2(1.0, 0.45)    # cuánto se corre y cuánto sube la sombra por cada píxel de alto
 const SHORT := Vector2(0.35, 0.28)

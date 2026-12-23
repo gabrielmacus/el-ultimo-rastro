@@ -20,6 +20,7 @@ var _points := PackedVector2Array()
 var _time := 0.0
 
 @onready var _root: Line2D = $Root
+@onready var _shade: Line2D = $Shade
 @onready var _branches: Node2D = $Branches
 
 
@@ -46,6 +47,7 @@ func _on_map_generated(event: MapGeneratedEvent) -> void:
 				var wave := Vector2(sin(i * 0.9), cos(i * 0.6)) * WAVE
 				_points.append(IsoProjection.to_screen(way[i]) + wave)
 	_root.points = _points
+	_shade.points = _points
 	_grow_branches()
 
 

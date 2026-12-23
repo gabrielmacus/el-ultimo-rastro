@@ -45,7 +45,8 @@
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/taro.tres" id="u_taro"]
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/bush.tres" id="u_bush"]
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/mushrooms.tres" id="u_mushrooms"]
-[ext_resource type="Resource" path="res://modules/world/view/undergrowth/fallen_log.tres" id="u_fallen_log"]
+[ext_resource type="Resource" path="res://modules/world/definitions/fallen_log.tres" id="log_kind"]
+[ext_resource type="PackedScene" path="res://modules/world/view/fallen_log.tscn" id="log_scene"]
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/leaf_litter.tres" id="u_leaf_litter"]
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/low_roots.tres" id="u_low_roots"]
 [ext_resource type="Script" path="res://modules/world/view/wild_plant.gd" id="u_plant"]
@@ -63,6 +64,15 @@ shader_parameter/dirt = ExtResource("g_dirt")
 shader_parameter/water = ExtResource("g_water")
 shader_parameter/thicket = ExtResource("g_thicket")
 
+[sub_resource type="ShaderMaterial" id="Water"]
+shader = ExtResource("g_shader")
+shader_parameter/grass = ExtResource("g_grass")
+shader_parameter/tall_grass = ExtResource("g_tall_grass")
+shader_parameter/dirt = ExtResource("g_dirt")
+shader_parameter/water = ExtResource("g_water")
+shader_parameter/thicket = ExtResource("g_thicket")
+shader_parameter/only_water = true
+
 [node name="Map" type="Node2D" unique_id=1387227799]
 y_sort_enabled = true
 script = ExtResource("1_1wk7o")
@@ -79,7 +89,8 @@ ExtResource("7_mw6it"): ExtResource("8_54guf"),
 ExtResource("9_kpwx7"): ExtResource("10_u4rxk"),
 ExtResource("11_40ibb"): ExtResource("12_p2tdc"),
 ExtResource("13_rgo62"): ExtResource("14_31jjj"),
-ExtResource("15_c2paf"): ExtResource("16_d6qkc")
+ExtResource("15_c2paf"): ExtResource("16_d6qkc"),
+ExtResource("log_kind"): ExtResource("log_scene")
 })
 
 [node name="Beyond" type="Polygon2D" parent="."]
@@ -98,12 +109,16 @@ y_sort_enabled = true
 [node name="Undergrowth" type="Node2D" parent="."]
 y_sort_enabled = true
 script = ExtResource("u_view")
-plants = Array[ExtResource("u_plant")]([ExtResource("u_fern_1"), ExtResource("u_fern_2"), ExtResource("u_monstera"), ExtResource("u_broad_leaves"), ExtResource("u_tall_blades"), ExtResource("u_reeds"), ExtResource("u_taro"), ExtResource("u_bush"), ExtResource("u_mushrooms"), ExtResource("u_fallen_log"), ExtResource("u_leaf_litter"), ExtResource("u_low_roots")])
+plants = Array[ExtResource("u_plant")]([ExtResource("u_fern_1"), ExtResource("u_fern_2"), ExtResource("u_monstera"), ExtResource("u_broad_leaves"), ExtResource("u_tall_blades"), ExtResource("u_reeds"), ExtResource("u_taro"), ExtResource("u_bush"), ExtResource("u_mushrooms"), ExtResource("u_leaf_litter"), ExtResource("u_low_roots")])
 tree = ExtResource("3_lse5w")
 far_trees = Array[Texture2D]([ExtResource("far_1"), ExtResource("far_3"), ExtResource("far_5"), ExtResource("far_6")])
 
 [node name="Flat" type="Node2D" parent="Undergrowth"]
-z_index = -1
+z_index = -2
 
 [node name="SeeThrough" type="Node" parent="."]
 script = ExtResource("see_through")
+
+[node name="OverShadows" type="Polygon2D" parent="."]
+z_index = -1
+material = SubResource("Water")

@@ -9,6 +9,7 @@ const PATH_HALF_WIDTH := 1.2
 const PATH_MARGIN := 7
 const START_CLEARANCE := 2.0
 const ATTEMPTS := 2000
+const IN_FRONT := Vector2(0.45, 0.45)   # cuánto se corre el claro de un lugar hacia adelante, según su tamaño
 
 
 func handle(map_seed: int, size: int, kinds: Array[ThingKind]) -> void:
@@ -22,6 +23,7 @@ func handle(map_seed: int, size: int, kinds: Array[ThingKind]) -> void:
 	_paint(map, noise, random)
 	_close_unreachable(map)
 	_scatter(map, kinds, random)
+	_open_pockets(map)
 	EventBus.publish(MapGeneratedEvent.new(map))
 
 
@@ -85,6 +87,40 @@ func _scatter(map: MapData, kinds: Array[ThingKind], random: RandomNumberGenerat
 					map.things.append(ThingPlacement.new(kind, position))
 
 
+# Lo que quedó encerrado entre árboles y rocas se abre: se saca lo que le cierra el paso
+func _open_pockets(map: MapData) -> void:
+	var grid := WalkGrid.new()
+	grid.open(map)
+	var ids: Dictionary[ThingPlacement, Array] = {}
+	for thing in map.things:
+		if not thing.kind.bases.is_empty():
+			ids[thing] = thing.outlines().map(grid.add)
+	while true:
+		var reached := grid.reached_from(map.start)
+		var closing := ids.keys().filter(func(thing: ThingPlacement) -> bool: return thing.kind.amount == 0 and _closes(thing, grid, reached))
+		if closing.is_empty():
+			return
+		for thing: ThingPlacement in closing:
+			ids[thing].map(grid.remove)
+			ids.erase(thing)
+			map.things.erase(thing)
+
+
+# Si de un lado se llega y del otro no
+func _closes(thing: ThingPlacement, grid: WalkGrid, reached: Dictionary[Vector2i, bool]) -> bool:
+	var around := thing.reach() + WalkGrid.BODY + WalkGrid.STEP
+	var is_reached := false
+	var closed := 0
+	var from := Vector2i(((thing.position - Vector2.ONE * around) / WalkGrid.STEP).ceil())
+	var to := Vector2i(((thing.position + Vector2.ONE * around) / WalkGrid.STEP).floor())
+	for x in range(from.x, to.x + 1):
+		for y in range(from.y, to.y + 1):
+			var point := Vector2i(x, y)
+			is_reached = is_reached or reached.has(point)
+			closed += int(grid.is_free(point) and not reached.has(point))
+	return is_reached and closed > 0
+
+
 func _hide(map: MapData, kind: ThingKind, random: RandomNumberGenerator) -> void:
 	for attempt in ATTEMPTS:
 		var cell := Vector2i(random.randi_range(0, map.size - 1), random.randi_range(0, map.size - 1))
@@ -104,5 +140,8 @@ func _has_room(map: MapData, position: Vector2, spacing: float) -> bool:
 		return false
 	for thing in map.things:
 		if thing.position.distance_to(position) < maxf(spacing, thing.kind.clearing):
+			return false
+		# Que un árbol alto no tape la entrada
+		if (thing.position + IN_FRONT * thing.kind.clearing).distance_to(position) < thing.kind.clearing:
 			return false
 	return true

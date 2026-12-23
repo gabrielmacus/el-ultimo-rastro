@@ -9,5 +9,6 @@ func _init(grid: WalkGrid) -> void:
 	_grid = grid
 
 
-func handle(position: Vector2, radius: float) -> int:
-	return _grid.add(position, radius)
+## El contorno de su base, en metros.
+func handle(outline: PackedVector2Array) -> int:
+	return _grid.add(outline)

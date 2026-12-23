@@ -8,6 +8,7 @@ extends Node2D
 
 @onready var _ground: TileMapLayer = $Ground
 @onready var _beyond: Polygon2D = $Beyond   # el piso que sigue fuera del mapa: solo se ve
+@onready var _water: Polygon2D = $OverShadows   # el agua otra vez, encima de las sombras: ahí se ven menos
 @onready var _things: Node2D = $Things
 
 
@@ -36,8 +37,24 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 	var from := float(-UndergrowthView.BEYOND - 6)
 	var to := event.map.size - from
 	_beyond.polygon = PackedVector2Array([Vector2(from, from), Vector2(to, from), Vector2(to, to), Vector2(from, to)].map(IsoProjection.to_screen))
-	(_ground.material as ShaderMaterial).set_shader_parameter("terrain", ImageTexture.create_from_image(terrain))
+	_water.polygon = _beyond.polygon
+	var kinds := ImageTexture.create_from_image(terrain)
+	for ground: CanvasItem in [_ground, _water]:
+		(ground.material as ShaderMaterial).set_shader_parameter("terrain", kinds)
 	for thing in event.map.things:
 		var view: Node2D = things[thing.kind].instantiate()
 		view.position = IsoProjection.to_screen(thing.position)
+		var picture := view.get_node_or_null("Shape") as StillSprite
+		if picture != null:
+			picture.look = thing.look
+			picture.can_mirror = thing.kind.can_mirror
+			picture.is_mirrored = thing.is_mirrored
+			picture.is_on_soil = event.map.terrain_at(Vector2i(thing.position.floor())) == Terrain.Kind.DIRT
+		var gatherable := view.get_node_or_null("Gatherable") as GatherableView
+		if gatherable != null:
+			gatherable.width = thing.reach()
+		if not thing.kind.bases.is_empty():
+			var obstacle := ObstacleView.new()
+			obstacle.outlines = thing.outlines()
+			view.add_child(obstacle)
 		_things.add_child(view)

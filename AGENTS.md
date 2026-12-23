@@ -123,12 +123,12 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | un recuerdo de la planta | una ficha `MemoryType`, y sumarla a `Memories` en `journey.tscn` | `modules/journey/definitions/memories/` |
 | un lugar que lleve a otra zona | `Opens Way` en lo que puede pasar (`PlaceOutcome`) | la ficha del lugar |
 | lo que dice la planta | las listas de `PlantVoice` | `modules/infection/view/` |
-| un obstáculo | una escena con `ObstacleView` y un dibujo | `modules/world/view/` |
+| que algo del mapa no se atraviese | su base en `comfy/herramientas/bases.json`, dibujada sobre la imagen, y correr `bases.py <lamina.png>`: escribe `Bases` en la ficha y deja una lámina para mirarla. Sin `Bases`, se pasa por encima | `modules/world/definitions/` |
 | que alguien corra | otra hoja y su ficha `WalkSheet`, puesta en `Faster` de la de caminar: cambia sola desde `Faster From` metros por segundo | `view/` de su módulo |
 | el sprite de alguien que camina | una hoja (quieto y 10 pasos por fila; 8 direcciones, o una que se espeja), su ficha `WalkSheet` con el largo de paso medido (`comfy/herramientas/zancada.py <ficha>`: así no patina) y un nodo `WalkerSprite` llamado `Shape` en su escena, como `jaguar.tscn`. Otra tribu no necesita dibujo: se tiñe con `Cloth` y `Feathers` de su ficha | `view/` de su módulo |
 | el dibujo de algo quieto (una planta, un lugar) | un nodo `StillSprite` llamado `Shape` en su escena, con una o varias imágenes en `Pictures`. La sombra sale sola de su silueta (`ShadowLayer`), según la hora: no la pintes en el dibujo. También se oscurece solo el piso donde se apoya (`grounded.gdshader`). Se dibuja con `comfy/herramientas/objetos.py` | `view/` de su módulo |
 | que un árbol no esconda a alguien | `SeeThrough.keep_seen(nodo, true)`, y `false` cuando deja de importar | `view/` de su módulo |
-| una planta de adorno, que no se junta ni frena | una ficha `WildPlant`, sumada a `Plants` del nodo `Undergrowth` de `map.tscn` | `modules/world/view/undergrowth/` |
+| una planta de adorno, blanda: no se junta ni frena | una ficha `WildPlant`, sumada a `Plants` del nodo `Undergrowth` de `map.tscn` | `modules/world/view/undergrowth/` |
 | algo que pase con cada pisada (un sonido, polvo) | escuchar la señal `stepped` de `WalkerSprite`; en qué pasos pisa está en `Footfalls` de su ficha (`comfy/herramientas/pisadas.py <ficha>`) | `view/` |
 | el sprite de otra cosa | un nodo que reemplaza a su `...Shape` y escucha los mismos eventos | `view/` de su módulo |
 | otra parte del juego | un módulo, registrado en `main.gd` | `modules/` |

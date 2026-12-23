@@ -28,12 +28,12 @@ func clear() -> void:
 	_sources.clear()
 
 
-## La más cercana a esa distancia, o 0 si no hay ninguna.
-func nearest(position: Vector2, reach: float) -> int:
+## La más cercana a esa distancia de su centro o, si es ancha, a `from_edge` de su borde, o 0 si no hay ninguna.
+func nearest(position: Vector2, reach: float, from_edge: float) -> int:
 	var nearest_id := 0
-	var shortest := reach * reach
+	var shortest := 0.0
 	for id in _sources:
-		var distance := _sources[id].position.distance_squared_to(position)
+		var distance := _sources[id].position.distance_to(position) - maxf(reach, _sources[id].width + from_edge)
 		if distance <= shortest:
 			shortest = distance
 			nearest_id = id

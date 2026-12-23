@@ -11,7 +11,7 @@
 script = ExtResource("1_4vf7w")
 pictures = Array[Texture2D]([ExtResource("p0")])
 can_mirror = true
-sink = 4.0
+sink = 8.0
 
 [node name="Gatherable" type="Node2D" parent="." unique_id=1364415144]
 script = ExtResource("2_6t5yl")

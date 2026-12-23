@@ -1,29 +1,25 @@
-@tool
 class_name ObstacleView
 extends StaticBody2D
-## Algo que no se atraviesa (un árbol, una roca). Choca por su base, en metros: el dibujo puede ser más alto sin
-## cambiar por dónde se camina. También avisa a las reglas, para que los animales lo rodeen.
+## Algo que no se atraviesa. Choca por su base, que puede ser de varias partes, y avisa a las reglas para que los que
+## caminan solos lo rodeen. Deja de frenar cuando se saca.
 
-@export var base_radius := 0.4:
-	set(value):
-		base_radius = value
-		_update_base()
+var outlines: Array[PackedVector2Array] = []   # metros del mapa
 
-
-var _id: int
+var _ids: Array[int] = []
 
 
 func _ready() -> void:
-	_update_base()
-	if not Engine.is_editor_hint():
-		_id = WorldModule.add_obstacle.handle(IsoProjection.to_world(global_position), base_radius)
+	for outline in outlines:
+		var collision := CollisionPolygon2D.new()
+		var points := PackedVector2Array()
+		for point in outline:
+			points.append(IsoProjection.to_screen(point) - global_position)
+		collision.polygon = points
+		add_child(collision)
+		_ids.append(WorldModule.add_obstacle.handle(outline))
 
 
 func _exit_tree() -> void:
-	if not Engine.is_editor_hint():
-		WorldModule.remove_obstacle.handle(_id)
-
-
-func _update_base() -> void:
-	if is_node_ready():
-		($Collision as CollisionPolygon2D).polygon = IsoProjection.circle_to_screen(base_radius)
+	for id in _ids:
+		WorldModule.remove_obstacle.handle(id)
+	_ids.clear()

@@ -3,6 +3,7 @@ extends RefCounted
 ## Consulta: qué se puede juntar desde donde está el jugador. No modifica ni avisa nada.
 
 const REACH := 1.4   # metros
+const FROM_EDGE := 0.8   # y desde el borde de algo que no se atraviesa
 
 var _sources: SourceRepository
 var _inventory: Inventory
@@ -17,7 +18,7 @@ func _init(sources: SourceRepository, inventory: Inventory, effort: Effort) -> v
 
 ## Lo más cercano que esté al alcance, o null.
 func handle(explorer_id: int, position: Vector2) -> SourceResult:
-	var id := _sources.nearest(position, REACH)
+	var id := _sources.nearest(position, REACH, FROM_EDGE)
 	if id == 0:
 		return null
 	var source := _sources.get_source(id)

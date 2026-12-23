@@ -9,10 +9,14 @@ extends Resource
 @export var spacing := 1.0
 ## Solo en las orillas: pegada a un lugar por donde se camina.
 @export var only_on_shore := false
+## Por dónde no se atraviesa: una base por cada dibujo que puede tener. Vacío = se pasa por encima, como el pasto.
+@export var bases: Array[SolidBase] = []
+## Si también se puede ver espejado.
+@export var can_mirror := false
 @export_group("Lugares únicos")
 ## Si es mayor que 0, hay exactamente esta cantidad, escondidas en cualquier lado donde se camine.
 @export var amount := 0
 ## Metros mínimos hasta el comienzo.
 @export var far_from_start := 0.0
-## Metros a su alrededor donde no crece nada.
+## Metros a su alrededor donde no crece nada. Adelante, por donde se entra, un poco más.
 @export var clearing := 0.0

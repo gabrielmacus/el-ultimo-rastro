@@ -47,7 +47,7 @@ func test_chases_who_it_sees() -> void:
 
 func test_goes_around_what_is_in_the_way() -> void:
 	_grid.open(MapData.new(40))
-	_grid.add(HERE + Vector2(2.5, 0), 1.2)
+	_grid.add(_circle(HERE + Vector2(2.5, 0), 1.2))
 	_put(5)
 
 	for i in 200:
@@ -63,7 +63,7 @@ func test_running_away_does_not_end_against_a_wall() -> void:
 	_animals.get_animal(_animal).type.temper = Temper.Kind.FLEES
 	_grid.open(MapData.new(40))
 	for i in 7:
-		_grid.add(HERE + Vector2(5, i - 3), 0.5)
+		_grid.add(_circle(HERE + Vector2(5, i - 3), 0.5))
 	_put(3)
 
 	for i in 60:
@@ -74,7 +74,7 @@ func test_running_away_does_not_end_against_a_wall() -> void:
 
 func test_a_felled_tree_no_longer_is_in_the_way() -> void:
 	_grid.open(MapData.new(40))
-	var tree := _grid.add(HERE + Vector2(2.5, 0), 0.5)
+	var tree := _grid.add(_circle(HERE + Vector2(2.5, 0), 0.5))
 	_put(5)
 	assert_ne(_guide.handle(_animal, 0.3), Vector2(-4, 0))
 
@@ -473,3 +473,28 @@ func _walk_all(who: Array[int], seconds: float) -> void:
 		for id: int in who:
 			if _animals.has_animal(id):
 				_actors.get_actor(id).position += _guide.handle(id, 0.05) * 0.05
+
+
+
+func test_the_way_never_squeezes_through_a_corner() -> void:
+	# Un óvalo grande en el medio: caminando con cuerpo, se llega a todos lados sin tocarlo
+	_grid.open(MapData.new(40))
+	var tree := _circle(Vector2(20, 20), 1.1)
+	_grid.add(tree)
+	var find := FindWayHandler.new(_grid)
+	for i in 24:
+		var place := Vector2(20, 20) + Vector2.from_angle(TAU * i / 24) * 3
+		var goal := Vector2(20, 20) - Vector2.from_angle(TAU * i / 24 + 0.2) * 3
+		for step in 200:
+			place = place.move_toward(find.handle(place, goal), 0.07)
+			if place.distance_to(Vector2(20, 20)) < 1.1 + 0.3:
+				fail_test("roza el árbol en %s" % place)
+				return
+		assert_almost_eq(place, goal, Vector2(0.05, 0.05))
+
+
+func _circle(center: Vector2, radius: float) -> PackedVector2Array:
+	var outline := PackedVector2Array()
+	for i in 12:
+		outline.append(center + Vector2.from_angle(TAU * i / 12) * radius)
+	return outline

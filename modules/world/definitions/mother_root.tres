@@ -1,6 +1,11 @@
 [gd_resource type="Resource" script_class="ThingKind" format=3]
 
 [ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_kind"]
+[ext_resource type="Script" path="res://modules/world/models/solid_base.gd" id="base"]
+
+[sub_resource type="Resource" id="Base_0"]
+script = ExtResource("base")
+outlines = Array[PackedVector2Array]([PackedVector2Array(-1.778, 1.134, -1.857, -0.168, -0.104, -1.921, 1.171, -1.815, 1.171, -0.540, -0.210, 1.054, -0.981, 1.293)])
 
 [resource]
 script = ExtResource("1_kind")
@@ -9,3 +14,4 @@ spacing = 9.0
 amount = 1
 far_from_start = 34.0
 clearing = 4.5
+bases = Array[ExtResource("base")]([SubResource("Base_0")])

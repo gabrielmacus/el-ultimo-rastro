@@ -1,0 +1,18 @@
+{
+  "_": "Qué parte de cada dibujo apoya en el piso y frena, en píxeles de la imagen. Un óvalo es [centro x, centro y, medio ancho]; lo demás, un contorno de puntos.",
+  "tree": {"sinks": [7, 4, 7, 3, 15, 16], "pictures": {
+    "tree_1": [[147, 392, 72]], "tree_2": [[137, 392, 32]], "tree_3": [[160, 366, 82]], "tree_4": [[60, 367, 18]],
+    "tree_5": [[207, 458, 118]], "tree_6": [[204, 430, 150]]}},
+  "rock": {"sinks": [11, 11, 11], "pictures": {
+    "rock_1": [[94, 116, 86]],
+    "rock_2": [[[5, 112], [60, 82], [105, 66], [170, 84], [196, 108], [175, 126], [90, 148], [45, 148], [12, 134]]],
+    "rock_3": [[[8, 88], [105, 38], [190, 68], [80, 120]]]}},
+  "vines": {"sinks": [8], "pictures": {"vines": [[56, 98, 36]]}},
+  "fallen_log": {"sinks": [6], "pictures": {"fallen_log": [[[4, 84], [18, 104], [44, 107], [162, 62], [160, 44], [128, 36]]]}},
+  "village": {"sinks": [30], "pictures": {"village": [[136, 238, 117], [451, 238, 117], [287, 322, 52]]}},
+  "sealed_ruin": {"sinks": [24], "pictures": {"sealed_ruin": [[[8, 232], [205, 135], [432, 232], [235, 335], [150, 315]]]}},
+  "shrine": {"sinks": [22], "pictures": {"shrine": [[177, 268, 150]]}},
+  "abandoned_camp": {"sinks": [24], "pictures": {"abandoned_camp": [[[15, 300], [60, 225], [330, 195], [420, 235], [185, 345], [60, 325]], [388, 346, 72]]}},
+  "mother_root": {"sinks": [22], "pictures": {"mother_root": [[[35, 465], [150, 400], [480, 400], [590, 465], [470, 525], [190, 535], [95, 510]]]}},
+  "moon_ruin": {"sinks": [34], "pictures": {"moon_ruin": [[57, 195, 42], [227, 143, 42], [306, 168, 38], [393, 268, 45]]}}
+}

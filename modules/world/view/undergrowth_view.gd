@@ -15,13 +15,12 @@ const SINK := 3.0          # píxeles que se hunde en el piso
 ## Los árboles de más allá del borde: solo se ven.
 @export var far_trees: Array[Texture2D] = []
 
-var _on_ground := ShaderMaterial.new()
+var _shadows: Array[CastShadow] = []
 
 @onready var _flat: Node2D = $Flat
 
 
 func _ready() -> void:
-	_on_ground.shader = StillSprite.GROUNDED
 	EventBus.subscribe(MapGeneratedEvent, _on_generated)
 
 
@@ -30,6 +29,10 @@ func _exit_tree() -> void:
 
 
 func _on_generated(event: MapGeneratedEvent) -> void:
+	for shadow in _shadows:
+		if is_instance_valid(shadow):
+			shadow.queue_free()
+	_shadows.clear()
 	for old in get_children() + _flat.get_children():
 		if old != _flat:
 			old.queue_free()
@@ -50,7 +53,7 @@ func _on_generated(event: MapGeneratedEvent) -> void:
 			for plant in plants:
 				var chance: float = plant.chances.get(event.map.terrain_at(cell), 0.0)
 				if random.randf() < chance * (plant.by_a_tree if by_trees.has(cell) else 1.0):
-					_grow(plant, Vector2(cell) + Vector2(random.randf(), random.randf()), random.randf() < 0.5)
+					_grow(plant, Vector2(cell) + Vector2(random.randf(), random.randf()), random.randf() < 0.5, event.map.terrain_at(cell))
 
 
 # Las celdas que quedan a menos de esa distancia de cada cosa
@@ -67,16 +70,24 @@ func _cells_near(map: MapData, reach_of: Callable) -> Dictionary[Vector2i, bool]
 	return cells
 
 
-func _grow(plant: WildPlant, place: Vector2, is_mirrored: bool) -> void:
+func _grow(plant: WildPlant, place: Vector2, is_mirrored: bool, ground: Terrain.Kind) -> void:
 	var view := Sprite2D.new()
 	view.texture = plant.picture
 	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	view.centered = false
-	view.material = _on_ground
+	view.material = StillSprite.ground_material(ground == Terrain.Kind.DIRT)
 	view.scale = Vector2(-1 if is_mirrored else 1, 1) * StillSprite.SIZE
 	view.offset = Vector2(-plant.picture.get_width() / 2.0, SINK / StillSprite.SIZE - plant.picture.get_height())
 	view.position = IsoProjection.to_screen(place)
 	(_flat if plant.is_flat else self as Node2D).add_child(view)
+	# En el matorral están amontonadas: no se distinguiría
+	var layer := ShadowLayer.under(self)
+	if layer == null or plant.is_flat or ground == Terrain.Kind.THICKET:
+		return
+	var shadow := layer.cast()
+	shadow.move_to(view.position)
+	shadow.show_picture(plant.picture, -view.offset, StillSprite.SIZE, is_mirrored)
+	_shadows.append(shadow)
 
 
 func _plant_tree(cell: Vector2i) -> void:

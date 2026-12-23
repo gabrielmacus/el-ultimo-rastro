@@ -52,7 +52,7 @@ addons/gut/               GUT 9.7.1 (de terceros, no se toca)
 | `clues` | Las pistas sobre el origen de la plaga: cuál se encuentra en cada lugar, qué preguntas responden y lo que el explorador va entendiendo |
 | `language` | El idioma de las tribus: palabras que se aprenden, el cuaderno y los intercambios |
 | `tribes` | Las tribus: dos por zona, una con aldea y otra de paso. Cada una recibe al explorador según lo que piensa de él (`OpinionData`): la primera impresión sale de su vínculo con la planta (`Bond`) y de si él lleva raíces, y después suma o resta lo que él hace (`Deed`). Cómo camina y pelea su gente está en `animals` |
-| `journey` | El viaje de zona en zona: las raíces que llevan a la raíz madre y los recuerdos de la planta. Un mapa nuevo limpia lo del anterior: cada módulo escucha `MapGeneratedEvent` |
+| `journey` | El viaje de zona en zona: las raíces del piso, que son señales de la planta, la raíz madre y los recuerdos de la planta. Un mapa nuevo limpia lo del anterior: cada módulo escucha `MapGeneratedEvent` |
 | `stories` | Las historias (misiones secundarias): personas con nombre que siguen de una zona a otra. Cada encuentro es un lugar de `places`, y lo que se elige decide el paso siguiente |
 | `backpack` | La mochila: qué se lleva, para qué sirve y usarlo |
 
@@ -114,6 +114,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | que esa escena se pueda juntar | un nodo `GatherableView` adentro, con su ficha | la escena |
 | un lugar único del mapa | una ficha `ThingKind` con `Amount` | `modules/world/` |
 | un lugar donde se elige | una ficha `PlaceType` con sus opciones y lo que puede pasar; su dibujo; su escena como `village.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |
+| cómo crecen las raíces del piso en la tierra de una tribu | una ficha `RootSoil` con su `Bond`, y sumarla a `Soils` en `root_signs.tscn` | `modules/journey/definitions/soils/` |
 | una pista | una ficha `ClueType` con su pregunta, y sumarla a `Clues` en lo que pasa (`PlaceOutcome`) en algún lugar. Ver MECANICAS.md | `modules/clues/definitions/clues/` |
 | una palabra de las tribus | una ficha `WordType` (símbolo, gesto y qué nombra), y sumarla a `Words` en `notebook.tscn` | `modules/language/definitions/words/` |
 | un intercambio | una ficha `TradeType`, y sumarla a `Trades` del lugar | `modules/language/definitions/trades/` |

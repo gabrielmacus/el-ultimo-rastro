@@ -254,7 +254,18 @@ func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> voi
 	assert_eq(found, 5, "un lugar de cada uno, y ninguno del mapa anterior")
 
 
-func test_the_roots_always_lead_to_the_mother_root() -> void:
+func test_a_new_map_has_its_own_roots_on_the_floor() -> void:
+	await get_tree().process_frame
+	var signs := _main.get_node("RootSigns")
+	assert_gt(signs.get_child_count(), 20)
+	var old := signs.get_child(0)
+	_main._open_map(8)
+	await get_tree().process_frame
+	assert_gt(signs.get_child_count(), 20)
+	assert_false(is_instance_valid(old) and old.is_inside_tree(), "las del mapa anterior se van")
+
+
+func test_the_mother_root_can_always_be_reached() -> void:
 	for map_seed in range(1, 26):
 		_main._open_map(map_seed)
 		var root := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"mother_root")

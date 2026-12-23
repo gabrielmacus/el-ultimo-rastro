@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" path="res://modules/animals/view/animals.tscn" id="14_animals"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/encounters.tscn" id="15_encounter"]
 [ext_resource type="PackedScene" path="res://modules/places/view/places.tscn" id="17_places"]
-[ext_resource type="PackedScene" path="res://modules/journey/view/root_trail.tscn" id="18_trail"]
+[ext_resource type="PackedScene" path="res://modules/journey/view/root_signs.tscn" id="18_roots"]
 [ext_resource type="PackedScene" path="res://modules/journey/view/journey.tscn" id="19_journey"]
 [ext_resource type="PackedScene" path="res://modules/tribes/view/tribes.tscn" id="20_tribes"]
 [ext_resource type="PackedScene" path="res://modules/backpack/view/news_notice.tscn" id="21_notice"]
@@ -38,7 +38,7 @@ script = ExtResource("1_lquwl")
 
 [node name="Map" parent="." unique_id=1387227799 instance=ExtResource("2_7mycd")]
 
-[node name="RootTrail" parent="." instance=ExtResource("18_trail")]
+[node name="RootSigns" parent="." instance=ExtResource("18_roots")]
 
 [node name="Player" parent="." unique_id=723990914 instance=ExtResource("3_272bh")]
 kit = ExtResource("12_kit")

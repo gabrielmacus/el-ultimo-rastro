@@ -31,10 +31,11 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 - El explorador empieza buscando su cura, y termina queriendo frenar la plaga antes de que llegue a toda la humanidad.
 - Una civilización la encerró hace siglos, porque no la pudo destruir. Se descubre de a poco: nunca se cuenta de entrada.
 - Los Cuidadores protegen la pirámide para que ella no salga. No son malvados. Llevan raíces a propósito, para mantenerla dormida.
-- Se llega juntando pistas, no siguiendo un camino. Las raíces del piso pasan a ser señales de la planta, y no una línea.
+- Se llega juntando pistas, no siguiendo un camino. Las raíces del piso son señales de la planta, y no una línea: más cerca de su origen y de las ruinas, y distintas
+  según la tribu.
 - El interior de la pirámide pone a prueba todo lo aprendido, y la pelea final es con las cartas.
 - Hay dos finales: el explorador muere, y termina la partida; o salva a todos y sale de la pirámide.
-- El orden: pistas (hecho), raíces como señal, guardar la partida, tierra de la pirámide, interior y pelea final.
+- El orden: pistas (hecho), raíces como señal (hecho), guardar la partida, tierra de la pirámide, interior y pelea final.
 
 **Cómo se trabaja**
 - El código se comunica por eventos, y el contenido son fichas.

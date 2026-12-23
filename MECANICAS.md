@@ -17,7 +17,7 @@ ser. En la selva viven tribus que eran un solo pueblo y se dividieron por ella: 
 esconden.
 
 **La vuelta del juego:** llegar a una zona → elegir en el mapa qué juntar, a quién acercarse y qué evitar → resolver los
-encuentros con cartas u opciones → preparar cartas en el campamento → seguir las raíces hasta la raíz madre → zona nueva.
+encuentros con cartas u opciones → preparar cartas en el campamento → leer las señales de la planta hasta dar con la raíz madre → zona nueva.
 
 ### Decisiones de diseño que no se cambian sin preguntar
 
@@ -288,7 +288,7 @@ es la decisión y su consecuencia.
 **Cómo funciona:**
 
 - Una historia (`StoryType`) es una lista de pasos (`StoryStep`). Empieza por el primero.
-- Cada paso es un encuentro: una persona espera al costado del camino a la raíz madre, con su nombre y un "!".
+- Cada paso es un encuentro: una persona espera cerca de la raíz madre, en el último cuarto del camino, con su nombre y un "!".
 - La escena del paso es un `PlaceType` común con `Person`. Todo lo de la sección 10 sirve: pedir recursos, dar cartas,
   cambiar la confianza de su tribu, emboscar.
 - Cada `PlaceOutcome` dice en `Next Step` a qué paso va. Así se arman las ramas.
@@ -334,10 +334,18 @@ La ropa sale de la tribu: no hay un dibujo propio por persona.
 
 *Módulo `journey`.*
 
-- Unas raíces por el piso llevan siempre a la raíz madre. Entrar cuesta 1 h, muestra un recuerdo de la planta y abre otra zona.
+- **No hay un camino marcado.** Las raíces asoman por matas sueltas (`SpreadRootsHandler`): son señales de la planta. Cerca de la raíz
+  madre hay más, y son más grandes. Alrededor de las ruinas también hay más.
+- La punta gruesa de cada mata y la savia que corre apuntan más o menos hacia la raíz madre. Siempre hay alguna cerca, así
+  nadie se pierde. El juego no lo explica: se entiende mirando.
+- Cambian según de quién es la tierra (`RootSoil`): cercadas con piedras y dormidas en la de los Cuidadores, quemadas y con brotes
+  nuevos en la de los Quemadores, chicas y pocas en la de los Escondidos.
+- Entrar a la raíz madre cuesta 1 h, muestra un recuerdo de la planta y abre otra zona.
 - **No se vuelve atrás.** El explorador conserva lo que lleva, su mazo, sus raíces, la confianza, las palabras y las historias.
   El campamento queda atrás.
 - Los recuerdos (`MemoryType`) salen en orden; después se repite el último. Todavía no hay una última zona.
+
+**Ampliar:** otra tierra es una ficha `RootSoil`, sumada a `Soils` en `root_signs.tscn`.
 
 ## 16. Mochila
 

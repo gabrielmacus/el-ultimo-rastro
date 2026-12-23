@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/journey/view/root_signs_view.gd" id="1_view"]
+[ext_resource type="Resource" path="res://modules/world/definitions/mother_root.tres" id="2_heart"]
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="3_kind"]
+[ext_resource type="Resource" path="res://modules/world/definitions/sealed_ruin.tres" id="4_sealed"]
+[ext_resource type="Resource" path="res://modules/world/definitions/moon_ruin.tres" id="5_moon"]
+[ext_resource type="Script" path="res://modules/journey/models/root_soil.gd" id="6_soil"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/soils/hidden_soil.tres" id="7_hidden"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/soils/tended_soil.tres" id="8_tended"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/soils/burned_soil.tres" id="9_burned"]
+
+[node name="RootSigns" type="Node2D"]
+z_index = -1
+script = ExtResource("1_view")
+heart = ExtResource("2_heart")
+echoes = Array[ExtResource("3_kind")]([ExtResource("4_sealed"), ExtResource("5_moon")])
+soils = Array[ExtResource("6_soil")]([ExtResource("7_hidden"), ExtResource("8_tended"), ExtResource("9_burned")])

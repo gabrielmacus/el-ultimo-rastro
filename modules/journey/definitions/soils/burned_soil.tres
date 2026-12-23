@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RootSoil" format=3]
+
+[ext_resource type="Script" path="res://modules/journey/models/root_soil.gd" id="1_soil"]
+
+[resource]
+script = ExtResource("1_soil")
+bond = 1
+near_gap = 2.5
+far_gap = 6.5
+tint = Color(0.42, 0.33, 0.3, 1)
+has_sprouts = true

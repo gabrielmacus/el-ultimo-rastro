@@ -11,6 +11,7 @@ from PIL import Image
 
 import caras
 import cuatro_patas
+import tamano
 import tramo
 from comfy import correr, nodo
 
@@ -404,6 +405,17 @@ def main():
 
     if not any(h["celdas"] for h in hechas.values()):
         sys.exit("ninguna dirección salió: " + str({v: h["problemas"] for v, h in hechas.items()}))
+    con_celdas = {v: h["celdas"] for v, h in hechas.items() if h["celdas"]}
+    if bucle and len(con_celdas) == len(VISTAS):   # todas las direcciones, del mismo tamaño
+        parejas, cambia = tamano.emparejar(con_celdas, ANIMAL, (128, cuatro_patas.PISO_CENTRO if ANIMAL else tramo.PISO), tramo.CORRE)
+        for v, k in cambia.items():
+            print(f"{v}: medía {1 / k:.2f} de lo común, corregido", flush=True)
+            hechas[v]["medidas"]["tamaño_corregido"] = round(k, 2)
+        for v in parejas:
+            hechas[v]["celdas"] = parejas[v]
+        for v, x in tamano.indices(tamano.medidas(parejas, ANIMAL)[0], ANIMAL, tramo.CORRE).items():
+            if abs(x - 1) > (tamano.MARGEN_CORRER if tramo.CORRE else tamano.MARGEN):   # no era solo el tamaño
+                hechas[v]["problemas"].append(f"mide {x:.2f} de lo común aun corregido: son las proporciones, hay que dibujarla de nuevo")
     armar_hoja(hechas, bucle, a.cuadros, a.salida, a.fps)
     informe["direcciones"] = {v: {k: h[k] for k in ("intento", "medidas", "problemas")} | {"estado": "bien" if not h["problemas"] else "duda" if v in dudas else "mal"} for v, h in hechas.items()}
     (a.salida / "informe.json").write_text(json.dumps(informe, ensure_ascii=False, indent=1), encoding="utf-8")

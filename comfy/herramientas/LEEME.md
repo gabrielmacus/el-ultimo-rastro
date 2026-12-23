@@ -74,6 +74,11 @@ el control y corré `medir_controles.py` (con `--sin-placa` mide solo color y ar
 
 **Pisadas:** `pisadas.py <ficha _sheet.tres>` busca en qué pasos se apoya un pie y lo escribe en `footfalls`. Ahí `WalkerSprite` avisa con `stepped`.
 
+**Tamaño parejo:** `tamano.py` controla que cada uno mida lo mismo en todas las direcciones, quieto, caminando y corriendo, y que las cosas
+quietas midan lo que pide su lista. Con `--corregir <ficha>` lleva cada dirección al tamaño común, con su tranco. `hoja.py` y los que pasan al
+juego lo corren solos. Anota las hojas parejas en `tamanos.json`, y una prueba del juego falla con una hoja que no esté anotada. Con 10 % de
+diferencia salta casi siempre; con 5 %, menos de la mitad de las veces.
+
 ## Cosas quietas y pisos
 
     objetos.py --lista herramientas\objetos.json --salida objetos-mapa [--solo tree_3,rock_1]

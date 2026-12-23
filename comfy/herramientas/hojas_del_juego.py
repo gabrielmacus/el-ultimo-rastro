@@ -96,3 +96,8 @@ for f,(carpeta,q,tenir,achicado) in CORREN.items():
     h=np.concatenate([q,h],1); save(h,'/modules/'+f+'_run.png')
     if tenir: save(tenir(h,45),'/modules/'+f+'_run_mask.png')
     zancada.anotar(P+'/modules/'+f+'_run_sheet.tres',R+'/'+carpeta)
+
+# cada dirección del mismo tamaño, con su tranco
+import tamano
+for f in CORREN: tamano.corregir(P+'/modules/'+f+'_sheet.tres')
+tamano.controlar()

@@ -70,6 +70,11 @@ def main():
     hoja.save(destino + ".png", optimize=True)
     lista_run.save(destino + "_run.png", optimize=True)
     print(hoja.size, lista_run.size)
+    ficha = Path(destino + "_sheet.tres")
+    if ficha.exists():
+        import tamano
+        tamano.corregir(ficha, trancos=False)
+        print("Medí de nuevo el tranco con zancada.py, y pasá tamano.py")
 
 
 main()

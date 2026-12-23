@@ -11,7 +11,7 @@
  "poison_herb": {"pide": "one small poisonous plant: spiky very dark purple leaves with bright violet bell-shaped flowers", "alto": 31},
  "vines": {"pide": "one short mossy stump completely wrapped in thick coiled yellow-green lianas, with loose rope-like vine ends hanging out", "alto": 40},
  "moon_flower": {"pide": "one magical moon flower: a single large pale blue luminous flower with silver-blue leaves", "alto": 36},
- "moon_ruin": {"pide": "a small ancient ruin: a round cracked stone floor slab with three broken carved stone columns of different heights around its back edge, the center of the floor empty, moss in the cracks", "ancho": 150},
+ "moon_ruin": {"pide": "a small ancient ruin: a round cracked stone floor slab with three broken carved stone columns of different heights around its back edge, the center of the floor empty, moss in the cracks", "ancho": 244},
  "tent": {"pide": "one small explorer camping tent of beige canvas, A-frame, its open dark entrance facing the lower left, with two ropes and pegs", "ancho": 96},
  "campfire": {"pide": "one small unlit campfire: a ring of gray stones with crossed brown logs inside, no fire, no flames", "ancho": 40},
  "campfire_lit": {"pide": "one small burning campfire: a ring of gray stones with crossed logs and a lively orange and yellow flame", "ancho": 40},

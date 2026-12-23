@@ -71,3 +71,14 @@ mal: se tocan las que hay que rehacer y el pedido queda escrito abajo. Un agente
 
 `casos\` (las imágenes quedan en la PC de dibujos, fuera del repositorio) guarda los errores y las falsas alarmas que ya tuvimos, con su respuesta correcta. Sumá la imagen y su línea a `casos.json`, corregí
 el control y corré `medir_controles.py` (con `--sin-placa` mide solo color y arma). Los casos de `prueba` no se usan para ajustar. Ojo: los de cara y giro ya se miraron al ajustar; para medirlos de nuevo en serio, sumar casos de otro personaje.
+
+**Pisadas:** `pisadas.py <ficha _sheet.tres>` busca en qué pasos se apoya un pie y lo escribe en `footfalls`. Ahí `WalkerSprite` avisa con `stepped`.
+
+## Cosas quietas y pisos
+
+    objetos.py --lista herramientas\objetos.json --salida objetos-mapa [--solo tree_3,rock_1]
+    objetos.py --lista herramientas\sotobosque.json --salida sotobosque
+    pisos.py
+
+Cada cosa se describe en la lista: qué es (`pide`), su `alto` o `ancho` en el juego y, si es adorno, cuánto `apagar` el color. Lo ya dibujado no se
+repite. Mirar solo `revision.png`. `pisos.py` escribe directo en `modules/world/view/ground/`.

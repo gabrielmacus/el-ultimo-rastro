@@ -4,6 +4,9 @@ extends Node2D
 ## metros que se movió de verdad, para que no patine: si choca, se queda quieto. Si su ficha
 ## (WalkSheet) tiene otra para ir más rápido, cambia sola.
 
+## Se apoyó un pie: una vez por pisada, caminando o corriendo.
+signal stepped
+
 const LUNGE := 14.0   # píxeles
 const STILL := 0.2         # metros por segundo: más despacio que esto está quieto
 const FASTEST := 3.0       # vueltas por segundo: más rápido, las piernas no se entienden
@@ -57,7 +60,11 @@ func _physics_process(delta: float) -> void:
 	var gait := sheet.gait_at(speed, _gait)
 	if gait != _gait:
 		_use(gait)
+	var before := _turns
 	_turns = _turns + minf(meters / _gait.stride_of(_row), FASTEST * delta) if speed > 0 else 0.0
+	if speed > 0:
+		for i in _gait.footfalls_between(before, _turns):
+			stepped.emit()
 
 
 func _process(delta: float) -> void:

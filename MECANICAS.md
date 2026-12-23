@@ -42,6 +42,8 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - Cada mapa nuevo publica `MapGeneratedEvent`, y **cada módulo limpia lo suyo** al escucharlo.
 - Los lugares únicos son un `ThingKind` con `Amount`.
 - El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
+- El sotobosque (`UndergrowthView`) es adorno: no frena, no se junta y deja libre lo que sí. Es más denso al pie de los árboles.
+- Las sombras cambian con la hora: largas a la mañana y a la tarde, cortas al mediodía y casi nada de noche. Son solo dibujo.
 
 **Ampliar:** otra cosa del mapa es una ficha `ThingKind` y su escena, sumadas a `Things` en `map.tscn`.
 

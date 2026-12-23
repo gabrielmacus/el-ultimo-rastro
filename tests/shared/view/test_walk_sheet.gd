@@ -104,6 +104,22 @@ func test_changing_sheet_the_steps_go_on_from_where_they_were() -> void:
 	assert_eq(walker.picture.frame_coords.x, 6)
 
 
+func test_each_footfall_is_told_once_even_skipping_frames() -> void:
+	# Tres vueltas, con pasos de a poco o salteándose cuadros
+	for frames: int in [300, 61]:
+		var walker := _walker()
+		watch_signals(walker)
+		_move(walker, 6.01 / frames, frames)
+		assert_signal_emit_count(walker, "stepped", 6, "en %d cuadros" % frames)
+
+
+func test_standing_still_there_are_no_footfalls() -> void:
+	var walker := _walker()
+	watch_signals(walker)
+	_move(walker, 0, 60)
+	assert_signal_not_emitted(walker, "stepped")
+
+
 func test_every_sheet_has_its_picture_and_fits_its_cells() -> void:
 	for path: String in ["res://modules/actors/view/explorer_sheet.tres",
 			"res://modules/tribes/view/tribesman_sheet.tres", "res://modules/animals/view/jaguar_sheet.tres"]:
@@ -114,6 +130,8 @@ func _check_sheet(sheet: WalkSheet, path: String) -> void:
 	assert_eq(sheet.texture.get_width() % (WalkSheet.STEPS + 1), 0, path)
 	assert_eq(sheet.texture.get_width() / (WalkSheet.STEPS + 1), sheet.texture.get_height() / sheet.rows, path)
 	assert_true(sheet.strides.size() in [1, sheet.rows], path)
+	for step in sheet.footfalls:
+		assert_between(step, 1, WalkSheet.STEPS, path)
 	if sheet.faster != null:
 		assert_eq(sheet.faster.rows, sheet.rows, path)
 		assert_eq(sheet.faster.mask == null, sheet.mask == null, path)

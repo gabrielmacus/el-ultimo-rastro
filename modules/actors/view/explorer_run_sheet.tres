@@ -7,3 +7,4 @@
 script = ExtResource("1_sheet")
 texture = ExtResource("2_texture")
 strides = PackedFloat32Array(3.28)
+footfalls = PackedInt32Array(2, 7)

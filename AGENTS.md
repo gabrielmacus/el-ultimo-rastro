@@ -1,8 +1,8 @@
 # Instrucciones para agentes de IA
 
 El último rastro: RPG isométrico 2D en la jungla, con combate por turnos. Godot 4.7, GDScript. Respondé en
-**español**. En el mapa ya tienen sprite el explorador, la gente de las tribus y el jaguar (`WalkerSprite`); lo demás se
-dibuja con formas de colores (greyboxing).
+**español**. En el mapa ya tienen sprite el explorador, la gente de las tribus y el jaguar (`WalkerSprite`), y las cosas
+y los lugares (`StillSprite`); el puma, el ocelote y la pelea se dibujan con formas de colores (greyboxing).
 
 La forma de organizar el código sale de otro proyecto, Catalyst; no hace falta tenerlo. Solo eso: sus físicas y su sistema de materiales no se copian.
 
@@ -126,5 +126,8 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | un obstáculo | una escena con `ObstacleView` y un dibujo | `modules/world/view/` |
 | que alguien corra | otra hoja y su ficha `WalkSheet`, puesta en `Faster` de la de caminar: cambia sola desde `Faster From` metros por segundo | `view/` de su módulo |
 | el sprite de alguien que camina | una hoja (quieto y 10 pasos por fila; 8 direcciones, o una que se espeja), su ficha `WalkSheet` con el largo de paso medido (`comfy/herramientas/zancada.py <ficha>`: así no patina) y un nodo `WalkerSprite` llamado `Shape` en su escena, como `jaguar.tscn`. Otra tribu no necesita dibujo: se tiñe con `Cloth` y `Feathers` de su ficha | `view/` de su módulo |
+| el dibujo de algo quieto (una planta, un lugar) | un nodo `StillSprite` llamado `Shape` en su escena, con una o varias imágenes en `Pictures`. La sombra sale sola de su silueta (`ShadowLayer`), según la hora: no la pintes en el dibujo. Se dibuja con `comfy/herramientas/objetos.py` | `view/` de su módulo |
+| una planta de adorno, que no se junta ni frena | una ficha `WildPlant`, sumada a `Plants` del nodo `Undergrowth` de `map.tscn` | `modules/world/view/undergrowth/` |
+| algo que pase con cada pisada (un sonido, polvo) | escuchar la señal `stepped` de `WalkerSprite`; en qué pasos pisa está en `Footfalls` de su ficha (`comfy/herramientas/pisadas.py <ficha>`) | `view/` |
 | el sprite de otra cosa | un nodo que reemplaza a su `...Shape` y escucha los mismos eventos | `view/` de su módulo |
 | otra parte del juego | un módulo, registrado en `main.gd` | `modules/` |

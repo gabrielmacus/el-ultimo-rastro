@@ -20,6 +20,8 @@ const SLACK := deg_to_rad(8)   # para no saltar entre dos direcciones cuando cam
 ## Cuántos metros avanza en una vuelta entera de la animación, en cada fila. Sale de medir los pies en la hoja
 ## (`comfy/herramientas/zancada.py`). Con uno solo, vale para todas.
 @export var strides := PackedFloat32Array([1.8])
+## En qué pasos (de 1 a 10) se apoya un pie. Sale de medir la hoja (`comfy/herramientas/pisadas.py`).
+@export var footfalls := PackedInt32Array([1, 6])
 ## Al caer queda panza arriba, como un animal de cuatro patas. Si no, queda acostado.
 @export var falls_on_back := false
 ## Es más largo que ancho, como un animal: en diagonal, pisa a distinta altura adelante y atrás.
@@ -67,6 +69,15 @@ func slope_of(row: int) -> float:
 
 func stride_of(row: int) -> float:
 	return strides[mini(row, strides.size() - 1)]
+
+
+## Cuántas veces se apoyó un pie entre dos momentos, en vueltas: aunque se saltee cuadros, no pierde ni repite ninguna.
+func footfalls_between(before: float, after: float) -> int:
+	var count := 0
+	for step in footfalls:
+		var at := float(step - 1) / STEPS
+		count += floori(after - at) - floori(before - at)
+	return count
 
 
 ## La columna, según cuántas vueltas lleva dadas.

@@ -2,6 +2,10 @@ class_name PlacesView
 extends CanvasLayer
 ## Lleva del mapa a la escena de un lugar y de vuelta.
 
+const REACH := &"reach"   # lo que se hace al llegar, mientras se tapa la pantalla
+const TALK := &"talk"
+
+@export var explorer: PlayerView
 @export var targets: TargetView
 @export var daylight: DaylightView
 @export var scene: PackedScene
@@ -31,7 +35,10 @@ func _describe(place_id: int) -> TargetText:
 
 func _on_entered(event: PlaceEnteredEvent) -> void:
 	get_tree().paused = true
+	var has_people := event.place.type.person != null or not event.place.type.trades.is_empty()
+	explorer.work_ahead(TALK if has_people else REACH, 0.5)
 	await _transition.cover()
+	explorer.stop_working()
 	var view: PlaceSceneView = scene.instantiate()
 	view.explorer_id = event.explorer_id
 	view.place = event.place

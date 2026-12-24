@@ -11,7 +11,8 @@ const COUNTER_TIMES := 2   # cuánto rinde contra el gesto indicado
 @export var uses := 1
 ## Cuántas cartas da el objeto. Comparten el desgaste, así que si son varias tiene que poder arreglarse.
 @export var copies := 1
-## Color provisorio.
+## Su dibujo. Sin él, se ve un cuadrado de este color.
+@export var picture: Texture2D
 @export var color := Color.WHITE
 ## Qué hace el explorador al jugarla: el nombre de una animación de `explorer_fighter.tscn`.
 @export var animation: StringName = &"strike"

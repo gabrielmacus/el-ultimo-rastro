@@ -20,7 +20,6 @@ func test_list_what_still_needs_a_drawing() -> void:
 		if not encounters.drawn_fighters.has(type):
 			missing.append("pelea: %s" % _name_of(type))
 	missing.append_array(_borrowed_acts(encounters.drawn_explorer))
-	missing.append_array(_undrawn_works())
 	missing.append_array(_mute(encounters.fighters.keys()))
 	gut.p("Falta dibujo o sonido (%d), ver DIBUJOS.md:" % missing.size())
 	for line in missing:
@@ -40,9 +39,17 @@ func test_every_act_says_its_gesture_and_what_is_held() -> void:
 		var source: ResourceSourceType = load(SOURCES + file)
 		assert_ne(source.gesture, &"", file)
 		assert_ne(source.held, &"", file)
+		assert_true(works.has(source.gesture), "%s: falta el dibujo de su movimiento" % file)
 		if works.has(source.gesture):
 			for sheet: ActionSheet in [works[source.gesture].down, works[source.gesture].up]:
 				assert_eq(sheet.holds, source.held, file)
+
+
+## Lo que se hace en el mapa sin juntar nada también se ve en el cuerpo.
+func test_every_act_on_the_map_has_its_gesture() -> void:
+	var works := _works()
+	for gesture: StringName in [CampView.GESTURE, PlacesView.REACH, PlacesView.TALK]:
+		assert_true(works.has(gesture), gesture)
 
 
 func _without_picture(where: String, scenes: Dictionary) -> Array[String]:
@@ -86,16 +93,6 @@ func _works() -> Dictionary[StringName, WorkDrawing]:
 			if scene.get_node_property_name(node, i) == &"works":
 				return scene.get_node_property_value(node, i)
 	return {}
-
-
-func _undrawn_works() -> Array[String]:
-	var missing: Array[String] = []
-	var works := _works()
-	for file in DirAccess.get_files_at(SOURCES):
-		var source: ResourceSourceType = load(SOURCES + file)
-		if not works.has(source.gesture):
-			missing.append("trabajo sin movimiento: %s (%s con %s)" % [source.verb, source.gesture, source.held])
-	return missing
 
 
 func _mute(fighters: Array) -> Array[String]:

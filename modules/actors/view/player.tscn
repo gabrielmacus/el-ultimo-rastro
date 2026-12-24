@@ -7,11 +7,39 @@
 [ext_resource type="Script" path="res://modules/actors/view/work_drawing.gd" id="4_work"]
 [ext_resource type="Resource" path="res://modules/actors/view/work/explorer_chop_down_action.tres" id="5_down"]
 [ext_resource type="Resource" path="res://modules/actors/view/work/explorer_chop_up_action.tres" id="6_up"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_pick_up_down_action.tres" id="pick_up_down"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_pick_up_up_action.tres" id="pick_up_up"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_reach_down_action.tres" id="reach_down"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_reach_up_action.tres" id="reach_up"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_fill_down_action.tres" id="fill_down"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_fill_up_action.tres" id="fill_up"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_talk_down_action.tres" id="talk_down"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_talk_up_action.tres" id="talk_up"]
 
 [sub_resource type="Resource" id="Chop"]
 script = ExtResource("4_work")
 down = ExtResource("5_down")
 up = ExtResource("6_up")
+
+[sub_resource type="Resource" id="pick_up"]
+script = ExtResource("4_work")
+down = ExtResource("pick_up_down")
+up = ExtResource("pick_up_up")
+
+[sub_resource type="Resource" id="reach"]
+script = ExtResource("4_work")
+down = ExtResource("reach_down")
+up = ExtResource("reach_up")
+
+[sub_resource type="Resource" id="fill"]
+script = ExtResource("4_work")
+down = ExtResource("fill_down")
+up = ExtResource("fill_up")
+
+[sub_resource type="Resource" id="talk"]
+script = ExtResource("4_work")
+down = ExtResource("talk_down")
+up = ExtResource("talk_up")
 
 [node name="Player" type="CharacterBody2D" unique_id=723990914]
 motion_mode = 1
@@ -25,7 +53,11 @@ polygon = PackedVector2Array(9.6, 4.8, 5.1954823, 6.2715025, 0, 6.788225, -5.195
 script = ExtResource("2_byddx")
 sheet = ExtResource("3_sheet")
 works = Dictionary[StringName, ExtResource("4_work")]({
-&"chop": SubResource("Chop")
+&"chop": SubResource("Chop"),
+&"pick_up": SubResource("pick_up"),
+&"reach": SubResource("reach"),
+&"fill": SubResource("fill"),
+&"talk": SubResource("talk")
 })
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1306010755]

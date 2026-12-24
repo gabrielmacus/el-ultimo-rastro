@@ -4,7 +4,8 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
-## Color provisorio.
+## Su dibujo. Sin él, se ve un cuadrado de este color.
+@export var picture: Texture2D
 @export var color := Color.WHITE
 ## Para pedir "cualquier comida" o "cualquier hierba" sin importar cuál.
 @export var family: StringName

@@ -24,13 +24,11 @@ func _exit_tree() -> void:
 
 func _add_row(resource: ResourceType) -> void:
 	var row := HBoxContainer.new()
-	var swatch := ColorRect.new()
-	swatch.color = resource.color
-	swatch.custom_minimum_size = Vector2(14, 14)
+	var swatch := ThingPicture.of(resource.picture, resource.color, 26 if resource.picture != null else 14)
 	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var title := Label.new()
 	title.text = resource.display_name
-	title.custom_minimum_size.x = 150
+	title.custom_minimum_size.x = 140
 	var counter := Label.new()
 	row.add_child(swatch)
 	row.add_child(title)

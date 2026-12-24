@@ -74,7 +74,9 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 - Hay un solo inventario. Cada recurso puede tener un tope (`Max Carried`).
 
 - **Cada trabajo dice en su ficha con qué movimiento se hace y qué se tiene en la mano** (`Gesture` y `Held`), igual que cada carta (`Animation` y `Held`). Los movimientos se
-  comparten por familia. Dibujado hoy: talar. Con cada golpe, lo que se trabaja se sacude. El que no tiene dibujo se hace parado, y sale en la lista de pendientes.
+  comparten por familia: talar, picar, cortar, agacharse (`pick_up`), estirar la mano (`reach`) y cargar agua (`fill`). Con cada golpe, lo que se trabaja se sacude. Falla una prueba si un trabajo no tiene su movimiento.
+- Ningún gesto dura menos de 0,7 segundos reales, aunque el trabajo sea de pocos minutos: el reloj avanza lo mismo. Lo juntado se ve un instante en la mano y va a la mochila.
+- Armar el campamento y prender el fuego se hacen agachado; al hablar se levanta la mano, y al entrar a un lugar se la estira mientras se tapa la pantalla. No demoran nada.
 
 **Ampliar:** `ResourceType` (qué es) y `ResourceSourceType` (de dónde sale y cuánto cuesta).
 

@@ -5,6 +5,8 @@ extends Control
 
 const NOTICE_SECONDS := 2.0
 const PITCH_SECONDS := 2.0
+const GESTURE := &"pick_up"   # armarlo y prender el fuego: agachado, con las manos en el piso
+const GESTURE_SECONDS := 1.0
 const STILL := 0.3   # metros: alejarse más que esto cancela el armado
 
 @export var explorer: PlayerView
@@ -36,6 +38,7 @@ func _ready() -> void:
 	_bar.max_value = PITCH_SECONDS
 	_fire.pressed.connect(func() -> void:
 		CampModule.light_fire.handle()
+		_crouch_once()
 		_refresh())
 	_rest.pressed.connect(func() -> void:
 		CampModule.rest.handle()
@@ -78,11 +81,24 @@ func _process(delta: float) -> void:
 		_is_pitching = not get_tree().paused and Input.is_action_pressed("camp") \
 			and _where().distance_to(_pitching_at) <= STILL
 		_pitched += delta
+		explorer.work_ahead(GESTURE, fmod(_pitched / GESTURE_SECONDS, 1))
+		if not _is_pitching or _pitched >= PITCH_SECONDS:
+			explorer.stop_working()
 	if _is_pitching and _pitched >= PITCH_SECONDS:
 		_is_pitching = false
 		CampModule.pitch_camp.handle(explorer.explorer_id, _pitching_at, type)
 	_pitching.visible = _is_pitching
 	_bar.value = _pitched
+
+
+func _crouch_once() -> void:
+	var tween := create_tween()
+	tween.tween_method(_crouch, 0.0, 1.0, GESTURE_SECONDS)
+	tween.tween_callback(explorer.stop_working)
+
+
+func _crouch(progress: float) -> void:
+	explorer.work_ahead(GESTURE, progress)
 
 
 func _where() -> Vector2:

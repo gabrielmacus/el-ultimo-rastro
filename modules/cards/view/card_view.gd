@@ -6,6 +6,7 @@ const WRITING_TIME := 0.7
 
 @onready var _title: Label = $Rows/Title
 @onready var _picture: ColorRect = $Rows/Picture
+@onready var _drawing: TextureRect = $Rows/Picture/Drawing
 @onready var _effect: Label = $Rows/Effect
 @onready var _rule: Label = $Rows/Rule
 @onready var _uses: Label = $Rows/Uses
@@ -15,7 +16,8 @@ var _was_known := true
 
 func show_card(card: CardData, is_known: bool) -> void:
 	_title.text = card.type.display_name
-	_picture.color = card.type.color
+	_drawing.texture = card.type.picture
+	_picture.color = card.type.color if card.type.picture == null else ThingPicture.PAPER
 	_effect.text = CardText.effect(card.type, card.damage())
 	_rule.text = CardText.under(card.type, is_known)
 	_rule.visible = _rule.text != ""

@@ -180,7 +180,7 @@ def main():
     fs = [fs[i] for i in usa]
     golpe = fs.index("impacto") if a.golpe and "impacto" in fs else -1
     if a.golpe_en >= 0 and "aire" not in fs:
-        k = usa.index(a.golpe_en)
+        golpe = k = usa.index(a.golpe_en)
         fs = ["aviso"] * max(k - 2, 0) + ["impulso"] * min(k, 2) + ["impacto" if usa[i] - usa[k] < 6 else "recuperación" for i in range(k, len(usa))]
     llega_a = lambda k: int(np.nonzero(np.asarray(chicos[k])[..., 3].any(0))[0].max()) - pies[k]
     if golpe >= 0:   # cerca de la caída, el cuadro en que la garra o el arma llega más adelante sin ir ya contra el piso

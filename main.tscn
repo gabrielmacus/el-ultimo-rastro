@@ -133,7 +133,8 @@ explorer = NodePath("../../Player")
 [node name="Encounters" parent="." node_paths=PackedStringArray("daylight") instance=ExtResource("15_encounter")]
 daylight = NodePath("../Daylight")
 
-[node name="Places" parent="." node_paths=PackedStringArray("targets", "daylight") instance=ExtResource("17_places")]
+[node name="Places" parent="." node_paths=PackedStringArray("explorer", "targets", "daylight") instance=ExtResource("17_places")]
+explorer = NodePath("../Player")
 targets = NodePath("../Targets")
 daylight = NodePath("../Daylight")
 

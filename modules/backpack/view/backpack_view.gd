@@ -86,11 +86,8 @@ func _slot_of(item: ResourceType) -> Button:
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_theme_constant_override("separation", 1)
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
-	var picture := ColorRect.new()
-	picture.color = item.color
-	picture.custom_minimum_size = Vector2(34, 34)
+	var picture := ThingPicture.of(item.picture, item.color, 40)
 	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title := Ink.write(item.display_name, &"Hint")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true

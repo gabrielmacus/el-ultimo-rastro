@@ -8,8 +8,12 @@ signal struck(type: ResourceSourceType)
 ## Cuántos minutos del juego se trabajan por segundo real: un árbol son dos segundos de barrita.
 const MINUTES_PER_SECOND := 45.0
 const MINUTES_PER_STROKE := 45.0   # a lo sumo: un árbol son dos golpes, con su peso
+const SHORTEST := 0.7   # segundos: lo que se junta enseguida igual necesita su gesto
 const FLOAT_HEIGHT := 40.0
 const FLOAT_SECONDS := 0.9
+const PICTURE_SIDE := 22.0
+const HANDS := Vector2(0, -26)
+const BACKPACK := Vector2(0, -38)
 
 ## Quién junta.
 @export var gatherer: PlayerView
@@ -52,7 +56,7 @@ func _work(delta: float) -> void:
 	var stroke := _minutes / ceilf(_minutes / MINUTES_PER_STROKE)
 	var hit_at := gatherer.hit_at(source.type.gesture)
 	var strokes := ceili(_worked / stroke - hit_at)
-	_worked += MINUTES_PER_SECOND * delta
+	_worked += minf(MINUTES_PER_SECOND, _minutes / SHORTEST) * delta
 	var toward := _place - IsoProjection.to_world(gatherer.global_position)
 	gatherer.work(source.type.gesture, toward, fmod(_worked / stroke, 1.0))
 	if ceili(_worked / stroke - hit_at) > maxi(strokes, 0) and _worked < _minutes:
@@ -105,6 +109,7 @@ func _on_released(_event: TargetReleasedEvent) -> void:
 
 
 func _on_gathered(event: ResourceGatheredEvent) -> void:
+	_put_away(event.resource)
 	var label := Ink.write("+%d %s" % [event.amount, event.resource.display_name], &"Sign")
 	label.material = _bar.material
 	add_child(label)
@@ -113,6 +118,24 @@ func _on_gathered(event: ResourceGatheredEvent) -> void:
 	tween.tween_property(label, "position:y", label.position.y - FLOAT_HEIGHT, FLOAT_SECONDS)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, FLOAT_SECONDS).set_ease(Tween.EASE_IN)
 	tween.tween_callback(label.queue_free)
+
+
+# Se lo ve un instante en la mano y va a la mochila
+func _put_away(resource: ResourceType) -> void:
+	if resource.picture == null:
+		return
+	var item := Sprite2D.new()
+	item.texture = resource.picture
+	item.scale = Vector2.ONE * PICTURE_SIDE / resource.picture.get_height()
+	item.z_index = 1
+	gatherer.add_child(item)
+	item.position = HANDS
+	var tween := item.create_tween()
+	tween.tween_property(item, "position", HANDS + Vector2(0, -8), 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tween.tween_interval(0.25)
+	tween.tween_property(item, "position", BACKPACK, 0.2).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(item, "scale", Vector2.ZERO, 0.2).set_ease(Tween.EASE_IN)
+	tween.tween_callback(item.queue_free)
 
 
 func _center(label: Label, at: Vector2) -> void:

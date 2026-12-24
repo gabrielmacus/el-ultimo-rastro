@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ActionSheet" format=3]
+
+[ext_resource type="Script" path="res://modules/encounters/view/action_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://modules/actors/view/work/explorer_talk_down.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_sheet")
+texture = ExtResource("2_texture")
+columns = 6
+rows = 1
+foot = Vector2(43, 183)
+phases = Array[int]([2, 2, 4, 4, 4, 4])
+hit = 2
+reach = 15.0
+distance = 0.0
+holds = &"hands"
+levels = 16
+fronts = PackedInt32Array(-4, 21, 21, 23, 23, 30, 32, 32, 32, 32, 30, 25, 21, 21, 18, -999, -4, 21, 21, 23, 23, 30, 32, 32, 32, 32, 30, 25, 21, 21, 18, -999, -4, 21, 21, 23, 23, 30, 32, 32, 32, 32, 30, 25, 21, 21, 18, -999, -4, 21, 21, 23, 23, 30, 32, 32, 32, 32, 30, 25, 21, 21, 18, -999, -4, 21, 21, 23, 23, 30, 32, 32, 32, 32, 30, 25, 21, 21, 18, -999, -4, 21, 21, 23, 23, 30, 32, 32, 32, 32, 30, 25, 21, 21, 18, -999)
+strikes_from = 16.0
+strikes_to = 176.0

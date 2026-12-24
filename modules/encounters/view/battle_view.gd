@@ -75,7 +75,7 @@ var _lost_poses: Dictionary[int, StringName] = {}
 @onready var _explorer_box: StatusBox = $ExplorerBox
 @onready var _message: Control = $Message
 @onready var _message_label: Label = $Message/Label
-@onready var _continue: Button = $Message/Continue
+@onready var _continue: Button = $Continue
 @onready var _flash: ColorRect = $Flash
 @onready var _achievement: Label = $Achievement
 @onready var _reward: RewardView = $Reward
@@ -202,7 +202,7 @@ func _put_animal(foe: FoeData, index: int, count: int) -> void:
 		_homes[foe.id] = Vector2(x, CROWD_FEET)
 		_crowd_scale = 1.55 / count
 		panel.stand_over(_stage.position.x + x, width - 12)
-	elif EncountersModule.get_encounter.handle().ally != null:
+	else:
 		panel.stand_over(_stage.position.x + _spot.position.x, 300)
 	animal.position = _homes[foe.id]
 	animal.scale = _sizes[foe.id] * _crowd_scale
@@ -734,7 +734,7 @@ func _let_choose(encounter: EncounterData) -> void:
 	for foe in encounter.foes:
 		var panel := _panels[foe.id]
 		panel.warn(ThreatText.at_a_glance(encounter, foe, _health(_explorer_id)))
-		panel.box.show_note(ThreatText.against(encounter, foe), HURT if foe.target_id == 0 else Color.WHITE)
+		panel.box.show_note(ThreatText.against(encounter, foe), Ink.RED if foe.target_id == 0 else Ink.FAINT)
 		panel.box.show_statuses(_describe(foe.statuses, StatusText.on_animal))
 		_gestures[foe.id] = foe.next_move.animation
 		_animals[foe.id].take_pose(
@@ -758,7 +758,7 @@ func _let_see_ally(encounter: EncounterData) -> void:
 	var ally := encounter.ally
 	var panel := _panels[ally.id]
 	panel.warn("Perdió su oportunidad" if ally.lost_move else "")
-	panel.box.show_note(ThreatText.against(encounter, ally), Color.WHITE)
+	panel.box.show_note(ThreatText.against(encounter, ally), Ink.FAINT)
 	panel.box.show_statuses(_describe(ally.statuses, StatusText.on_animal))
 	_ally.take_pose(&"scared" if ally.lost_move else StringName(ally.next_move.animation + FighterView.READY))
 
@@ -802,13 +802,8 @@ func _wait(seconds: float) -> void:
 
 ## Un número que salta de quien lo recibió.
 func _pop(text: String, fighter: FighterView, color: Color) -> void:
-	var label := Label.new()
-	label.text = text
+	var label := Ink.write(text, &"Number", color)
 	label.z_index = 10
-	label.add_theme_font_size_override("font_size", 44)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", InkBrush.INK)
-	label.add_theme_constant_override("outline_size", 12)
 	add_child(label)
 	label.position = fighter.body_position() - global_position + Vector2(-label.get_minimum_size().x / 2, -230)
 	label.position.y = maxf(label.position.y, 60)   # que no se salga por arriba

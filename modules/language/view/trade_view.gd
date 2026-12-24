@@ -129,13 +129,11 @@ func _side(title: String, resource: ResourceType, amount: int) -> Control:
 
 
 func _label(text: String) -> Label:
-	var label := Label.new()
-	label.text = text
+	var label := Ink.write(text)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = 84
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", 16)
 	return label
 
 
@@ -143,7 +141,6 @@ func _item(item: ResourceType, amount: int) -> Button:
 	var button := Button.new()
 	button.text = "%s × %d" % [item.display_name, amount]
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_color_override("font_color", item.color.lightened(0.45))
 	button.custom_minimum_size.y = 42
 	button.pressed.connect(_show_them.bind(item))
 	return button

@@ -7,49 +7,6 @@
 [ext_resource type="PackedScene" path="res://modules/language/view/trade.tscn" id="5_trade"]
 [ext_resource type="Script" path="res://modules/language/view/villager_shape.gd" id="6_villager"]
 
-[sub_resource type="StyleBoxFlat" id="Story"]
-bg_color = Color(0.05, 0.12, 0.09, 0.93)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.45, 0.36, 0.22, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 10.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="Button"]
-bg_color = Color(0.95, 0.73, 0.27, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.35, 0.22, 0.08, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 10.0
-content_margin_bottom = 10.0
-
-[sub_resource type="LabelSettings" id="Title"]
-font_size = 26
-font_color = Color(1, 0.86, 0.45, 1)
-
-[sub_resource type="LabelSettings" id="Text"]
-font_size = 19
-
-[sub_resource type="LabelSettings" id="Gains"]
-font_size = 20
-font_color = Color(1, 0.88, 0.54, 1)
-
 [node name="PlaceScene" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -94,6 +51,7 @@ position = Vector2(40, -218)
 script = ExtResource("6_villager")
 
 [node name="Story" type="PanelContainer" parent="."]
+theme_type_variation = &"Board"
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -101,23 +59,21 @@ offset_left = 28.0
 offset_top = 20.0
 offset_right = -28.0
 offset_bottom = 120.0
-theme_override_styles/panel = SubResource("Story")
 
 [node name="Rows" type="VBoxContainer" parent="Story"]
 layout_mode = 2
 
 [node name="Title" type="Label" parent="Story/Rows"]
+theme_type_variation = &"Title"
 layout_mode = 2
-label_settings = SubResource("Title")
 
 [node name="Text" type="Label" parent="Story/Rows"]
 layout_mode = 2
 autowrap_mode = 2
-label_settings = SubResource("Text")
 
 [node name="Gains" type="Label" parent="Story/Rows"]
+theme_type_variation = &"Notice"
 layout_mode = 2
-label_settings = SubResource("Gains")
 
 [node name="Options" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -141,13 +97,6 @@ offset_top = -70.0
 offset_right = -28.0
 offset_bottom = -20.0
 focus_mode = 0
-theme_override_colors/font_color = Color(0.2, 0.13, 0.06, 1)
-theme_override_colors/font_hover_color = Color(0.2, 0.13, 0.06, 1)
-theme_override_colors/font_pressed_color = Color(0.2, 0.13, 0.06, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("Button")
-theme_override_styles/hover = SubResource("Button")
-theme_override_styles/pressed = SubResource("Button")
 text = "Seguir de largo"
 
 [node name="Talk" type="Button" parent="."]
@@ -162,13 +111,6 @@ offset_top = -130.0
 offset_right = -28.0
 offset_bottom = -80.0
 focus_mode = 0
-theme_override_colors/font_color = Color(0.2, 0.13, 0.06, 1)
-theme_override_colors/font_hover_color = Color(0.2, 0.13, 0.06, 1)
-theme_override_colors/font_pressed_color = Color(0.2, 0.13, 0.06, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("Button")
-theme_override_styles/hover = SubResource("Button")
-theme_override_styles/pressed = SubResource("Button")
 text = "Intercambiar"
 
 [node name="Trade" parent="." instance=ExtResource("5_trade")]

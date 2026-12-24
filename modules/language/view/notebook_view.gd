@@ -35,11 +35,11 @@ func _write() -> void:
 		if piece.begins_with("{"):
 			var word := _find(piece.trim_prefix("{").trim_suffix("}"))
 			if LanguageModule.knows_word.handle(word):
-				_add_text(word.meaning.display_name.to_lower(), GlyphView.INK)
+				_add_text(word.meaning.display_name.to_lower(), Ink.RED)
 			else:
 				_writing.add_child(_small(word))
 		else:
-			_add_text(piece, Color.WHITE)
+			_add_text(piece, Ink.PLAIN)
 
 
 func _find(id: String) -> WordType:
@@ -56,8 +56,4 @@ func _small(word: WordType) -> GlyphView:
 
 
 func _add_text(text: String, color: Color) -> void:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 19)
-	label.add_theme_color_override("font_color", color)
-	_writing.add_child(label)
+	_writing.add_child(Ink.write(text, &"Label", color))

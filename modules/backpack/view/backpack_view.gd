@@ -2,7 +2,7 @@ class_name BackpackView
 extends Control
 ## La mochila: todo lo que se lleva, para qué sirve cada cosa y el botón de usarla. Abrirla frena el juego.
 
-const SLOT := Vector2(114, 96)
+const SLOT := Vector2(126, 100)
 
 @export var explorer: PlayerView
 ## Lo que puede haber, en este orden.
@@ -74,6 +74,7 @@ func _refresh() -> void:
 func _slot_of(item: ResourceType) -> Button:
 	var slot := Button.new()
 	slot.custom_minimum_size = SLOT
+	slot.theme_type_variation = &"SlotButton"
 	slot.toggle_mode = true
 	slot.button_pressed = item == _chosen
 	slot.focus_mode = Control.FOCUS_NONE
@@ -90,10 +91,9 @@ func _slot_of(item: ResourceType) -> Button:
 	picture.custom_minimum_size = Vector2(34, 34)
 	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var title := Label.new()
-	title.text = item.display_name
+	var title := Ink.write(item.display_name, &"Hint")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 12)
+	title.clip_text = true
 	var amount := Label.new()
 	amount.text = "× %d" % GatheringModule.count_resource.handle(item)
 	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

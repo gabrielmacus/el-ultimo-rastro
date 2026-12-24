@@ -9,15 +9,6 @@
 [ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_search.tres" id="13_memory"]
 [ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_call.tres" id="14_memory"]
 
-[sub_resource type="LabelSettings" id="Text"]
-line_spacing = 10.0
-font_size = 26
-font_color = Color(0.72, 1, 0.55, 1)
-
-[sub_resource type="LabelSettings" id="Title"]
-font_size = 54
-font_color = Color(1, 0.86, 0.45, 1)
-
 [node name="Journey" type="CanvasLayer"]
 process_mode = 3
 layer = 10
@@ -48,6 +39,7 @@ mouse_filter = 2
 script = ExtResource("2_shape")
 
 [node name="Text" type="Label" parent="Veil/Memory"]
+theme_type_variation = &"Voice"
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -55,11 +47,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -230.0
 offset_bottom = -120.0
-label_settings = SubResource("Text")
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Continue" type="Button" parent="Veil/Memory"]
+theme_type_variation = &"MainButton"
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -71,15 +63,14 @@ offset_top = -90.0
 offset_right = 110.0
 offset_bottom = -40.0
 focus_mode = 0
-theme_override_font_sizes/font_size = 20
 text = "Seguir la raíz"
 
 [node name="Title" type="Label" parent="Veil"]
+theme_type_variation = &"Banner"
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-label_settings = SubResource("Title")
 horizontal_alignment = 1
 vertical_alignment = 1

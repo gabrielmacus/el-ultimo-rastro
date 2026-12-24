@@ -1,0 +1,322 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://shared/view/theme/panel.png" id="1"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/sheet.png" id="2"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/slip.png" id="3"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/slip_light.png" id="4"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/slip_dark.png" id="5"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/chosen.png" id="6"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/button.png" id="7"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/button_light.png" id="8"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/button_down.png" id="9"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/bar_empty.png" id="10"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/bar_life.png" id="11"]
+[ext_resource type="Texture2D" path="res://shared/view/theme/bar_energy.png" id="12"]
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 17.0
+texture = ExtResource("1")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="sheet"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 11.0
+texture = ExtResource("2")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="slip"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("3")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="slip_light"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("4")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="slip_dark"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("5")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="chosen"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("6")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="button"]
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("7")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="button_light"]
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("8")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="button_down"]
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("9")
+texture_margin_left = 21.0
+texture_margin_top = 21.0
+texture_margin_right = 21.0
+texture_margin_bottom = 21.0
+
+[sub_resource type="StyleBoxTexture" id="bar_empty"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("10")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="bar_life"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("11")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="bar_energy"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("12")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="frame"]
+texture = ExtResource("6")
+draw_center = false
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="frame_light"]
+texture = ExtResource("8")
+draw_center = false
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[sub_resource type="StyleBoxEmpty" id="inside"]
+content_margin_top = 14.0
+
+[resource]
+Banner/base_type = &"Label"
+Banner/colors/font_color = Color(0.953, 0.769, 0.396, 1)
+Banner/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
+Banner/constants/outline_size = 16
+Banner/font_sizes/font_size = 56
+Bar/base_type = &"Label"
+Bar/colors/font_color = Color(0.953, 0.894, 0.741, 1)
+Bar/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
+Bar/constants/outline_size = 5
+Bar/font_sizes/font_size = 15
+Bare/base_type = &"PanelContainer"
+Bare/styles/panel = SubResource("none")
+BigSign/base_type = &"Label"
+BigSign/colors/font_color = Color(0.953, 0.894, 0.741, 1)
+BigSign/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
+BigSign/constants/outline_size = 8
+BigSign/font_sizes/font_size = 26
+Board/base_type = &"PanelContainer"
+Board/styles/panel = SubResource("panel")
+Button/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+Button/colors/font_disabled_color = Color(0.227, 0.141, 0.075, 0.5)
+Button/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
+Button/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
+Button/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
+Button/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
+Button/font_sizes/font_size = 20
+Button/styles/disabled = SubResource("slip_dark")
+Button/styles/focus = SubResource("none")
+Button/styles/hover = SubResource("slip_light")
+Button/styles/hover_pressed = SubResource("slip_dark")
+Button/styles/normal = SubResource("slip")
+Button/styles/pressed = SubResource("slip_dark")
+CardButton/base_type = &"Button"
+CardButton/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+CardButton/colors/font_disabled_color = Color(0.227, 0.141, 0.075, 0.5)
+CardButton/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
+CardButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
+CardButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
+CardButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
+CardButton/font_sizes/font_size = 18
+CardButton/styles/disabled = SubResource("slip_dark")
+CardButton/styles/focus = SubResource("none")
+CardButton/styles/hover = SubResource("slip_light")
+CardButton/styles/hover_pressed = SubResource("slip_light")
+CardButton/styles/normal = SubResource("slip")
+CardButton/styles/pressed = SubResource("slip_light")
+CardTitle/base_type = &"Label"
+CardTitle/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+CardTitle/font_sizes/font_size = 20
+ChosenButton/base_type = &"Button"
+ChosenButton/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+ChosenButton/colors/font_disabled_color = Color(0.227, 0.141, 0.075, 0.5)
+ChosenButton/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
+ChosenButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
+ChosenButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
+ChosenButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
+ChosenButton/font_sizes/font_size = 20
+ChosenButton/styles/disabled = SubResource("slip_dark")
+ChosenButton/styles/focus = SubResource("none")
+ChosenButton/styles/hover = SubResource("chosen")
+ChosenButton/styles/hover_pressed = SubResource("chosen")
+ChosenButton/styles/normal = SubResource("chosen")
+ChosenButton/styles/pressed = SubResource("chosen")
+Effect/base_type = &"Label"
+Effect/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+Effect/constants/line_spacing = -3
+Effect/font_sizes/font_size = 18
+Hint/base_type = &"Label"
+Hint/colors/font_color = Color(0.427, 0.298, 0.173, 1)
+Hint/constants/line_spacing = -3
+Hint/font_sizes/font_size = 15
+Label/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+Label/font_sizes/font_size = 18
+Learned/base_type = &"Label"
+Learned/colors/font_color = Color(0.612, 0.184, 0.106, 1)
+Learned/constants/line_spacing = -3
+Learned/font_sizes/font_size = 15
+LifeBar/base_type = &"ProgressBar"
+LifeBar/styles/fill = SubResource("bar_life")
+MainButton/base_type = &"Button"
+MainButton/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+MainButton/colors/font_disabled_color = Color(0.227, 0.141, 0.075, 0.5)
+MainButton/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
+MainButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
+MainButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
+MainButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
+MainButton/font_sizes/font_size = 23
+MainButton/styles/disabled = SubResource("slip_dark")
+MainButton/styles/focus = SubResource("none")
+MainButton/styles/hover = SubResource("button_light")
+MainButton/styles/hover_pressed = SubResource("button_down")
+MainButton/styles/normal = SubResource("button")
+MainButton/styles/pressed = SubResource("button_down")
+Notice/base_type = &"Label"
+Notice/colors/font_color = Color(0.612, 0.184, 0.106, 1)
+Notice/font_sizes/font_size = 18
+Number/base_type = &"Label"
+Number/colors/font_color = Color(1.000, 0.420, 0.341, 1)
+Number/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
+Number/constants/outline_size = 12
+Number/font_sizes/font_size = 44
+Panel/styles/panel = SubResource("sheet")
+PanelContainer/styles/panel = SubResource("sheet")
+ProgressBar/styles/background = SubResource("bar_empty")
+ProgressBar/styles/fill = SubResource("bar_energy")
+Sign/base_type = &"Label"
+Sign/colors/font_color = Color(0.953, 0.894, 0.741, 1)
+Sign/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
+Sign/constants/outline_size = 6
+Sign/font_sizes/font_size = 17
+Slip/base_type = &"PanelContainer"
+Slip/styles/panel = SubResource("slip")
+SlotButton/base_type = &"Button"
+SlotButton/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+SlotButton/colors/font_disabled_color = Color(0.227, 0.141, 0.075, 0.5)
+SlotButton/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
+SlotButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
+SlotButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
+SlotButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
+SlotButton/font_sizes/font_size = 18
+SlotButton/styles/disabled = SubResource("slip_dark")
+SlotButton/styles/focus = SubResource("none")
+SlotButton/styles/hover = SubResource("slip_light")
+SlotButton/styles/hover_pressed = SubResource("chosen")
+SlotButton/styles/normal = SubResource("slip")
+SlotButton/styles/pressed = SubResource("chosen")
+TabContainer/colors/font_hovered_color = Color(0.227, 0.141, 0.075, 1)
+TabContainer/colors/font_selected_color = Color(0.227, 0.141, 0.075, 1)
+TabContainer/colors/font_unselected_color = Color(0.227, 0.141, 0.075, 1)
+TabContainer/font_sizes/font_size = 20
+TabContainer/styles/panel = SubResource("inside")
+TabContainer/styles/tab_focus = SubResource("none")
+TabContainer/styles/tab_hovered = SubResource("slip")
+TabContainer/styles/tab_selected = SubResource("slip_light")
+TabContainer/styles/tab_unselected = SubResource("slip_dark")
+TargetButton/base_type = &"Button"
+TargetButton/styles/focus = SubResource("none")
+TargetButton/styles/hover = SubResource("frame_light")
+TargetButton/styles/normal = SubResource("frame")
+TargetButton/styles/pressed = SubResource("frame_light")
+Threat/base_type = &"PanelContainer"
+Threat/styles/panel = SubResource("chosen")
+Title/base_type = &"Label"
+Title/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+Title/font_sizes/font_size = 26
+TooltipLabel/colors/font_color = Color(0.227, 0.141, 0.075, 1)
+TooltipPanel/styles/panel = SubResource("slip")
+Voice/base_type = &"Label"
+Voice/colors/font_color = Color(0.714, 0.878, 0.478, 1)
+Voice/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
+Voice/constants/outline_size = 12
+Voice/font_sizes/font_size = 36
+default_font_size = 18

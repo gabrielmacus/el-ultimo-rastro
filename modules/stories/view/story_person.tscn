@@ -1,22 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://shared/view/map_sign.gd" id="sign"]
 [ext_resource type="Script" path="res://modules/stories/view/story_person_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://modules/tribes/view/tribesman_sprite.gd" id="2_shape"]
 [ext_resource type="Resource" path="res://modules/tribes/view/tribesman_sheet.tres" id="3_sheet"]
 
 [sub_resource type="CanvasItemMaterial" id="Unshaded"]
 light_mode = 1
-
-[sub_resource type="LabelSettings" id="Sign"]
-font_size = 34
-font_color = Color(1, 0.8, 0.25, 1)
-outline_size = 10
-outline_color = Color(0.05, 0.1, 0.07, 1)
-
-[sub_resource type="LabelSettings" id="Name"]
-font_size = 18
-outline_size = 8
-outline_color = Color(0.05, 0.1, 0.07, 1)
 
 [node name="StoryPerson" type="Node2D"]
 script = ExtResource("1_view")
@@ -26,6 +16,7 @@ script = ExtResource("2_shape")
 sheet = ExtResource("3_sheet")
 
 [node name="Name" type="Label" parent="."]
+theme_type_variation = &"Sign"
 z_index = 10
 material = SubResource("Unshaded")
 offset_left = -80.0
@@ -33,15 +24,8 @@ offset_top = -98.0
 offset_right = 80.0
 offset_bottom = -72.0
 horizontal_alignment = 1
-label_settings = SubResource("Name")
 
-[node name="Sign" type="Label" parent="."]
-z_index = 10
-material = SubResource("Unshaded")
-offset_left = -60.0
-offset_top = -142.0
-offset_right = 60.0
-offset_bottom = -96.0
-text = "!"
-horizontal_alignment = 1
-label_settings = SubResource("Sign")
+[node name="Sign" type="Sprite2D" parent="."]
+position = Vector2(0, -120)
+script = ExtResource("sign")
+kind = 1

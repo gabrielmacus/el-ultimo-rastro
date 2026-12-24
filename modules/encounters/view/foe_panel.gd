@@ -5,10 +5,10 @@ extends Control
 
 signal chosen
 
-## Dónde va todo cuando hay más de uno: arriba de cada animal.
-const BOX_TOP := 74.0
+## Dónde va todo: arriba de cada uno.
+const BOX_TOP := 54.0
 const NARROW := 200.0   # con menos, lo que está por hacer ocupa un renglón más
-const NARROW_BOX_TOP := 104.0
+const NARROW_BOX_TOP := 90.0
 const BUBBLE_TOP := 8.0
 const BUBBLE_WIDTH := 220.0
 
@@ -24,7 +24,7 @@ func _ready() -> void:
 	set_choosable(false)
 
 
-## Solo, queda como está en la escena.
+## Arriba del que se está parado ahí.
 func stand_over(center: float, width: float) -> void:
 	box.scale = Vector2.ONE * minf(1, width / box.size.x)
 	box.position = Vector2(center - box.size.x * box.scale.x / 2, BOX_TOP if width > NARROW else NARROW_BOX_TOP)

@@ -3,15 +3,6 @@ extends CharacterBody2D
 ## Alguien de una tribu en pantalla: pregunta a las reglas hacia dónde va, choca y avisa dónde quedó. Mientras no sea
 ## hostil, se le puede hablar una vez.
 
-## Lo que se le ve arriba, para saber en qué anda.
-const SIGNS: Dictionary[Mood.Kind, String] = {
-	Mood.Kind.WARNING: "¡Fuera!",
-	Mood.Kind.CHASING: "!",
-	Mood.Kind.CLASHING: "!!",
-}
-const FRIEND := Color("b6ff7a")
-const FOE := Color("ff5940")
-
 const LOOKS_FROM := 5.0   # metros: parado, mira al explorador si lo tiene cerca
 
 @export var body_radius := 0.3   # metros
@@ -25,7 +16,7 @@ var _has_met := false
 var _has_fallen := false
 
 @onready var _shape: TribesmanSprite = $Shape
-@onready var _alert: Label = $Alert
+@onready var _alert: MapSign = $Alert
 
 
 func _ready() -> void:
@@ -85,10 +76,7 @@ func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:
 
 func _show_sign(mood: Mood.Kind) -> void:
 	var is_greeting := mood == Mood.Kind.GREETING and not _has_met
-	_alert.visible = is_greeting or (SIGNS.has(mood) and (mood != Mood.Kind.CLASHING or ClashStage.is_alerting(tribesman_id)))
-	if _alert.visible:
-		_alert.text = "?" if is_greeting else SIGNS[mood]
-		_alert.modulate = FRIEND if is_greeting else FOE
+	_alert.tell(MapSign.Kind.TALK if is_greeting else AnimalView.sign_of(mood, tribesman_id))
 
 
 func _on_option_chosen(event: OptionChosenEvent) -> void:

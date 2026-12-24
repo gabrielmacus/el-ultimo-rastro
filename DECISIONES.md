@@ -23,6 +23,7 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 - La planta y todo lo infectado son un mismo ser.
 - El día corre, y cada trabajo empuja el reloj.
 - El campamento se arma donde uno quiere.
+- La interfaz es un cuaderno de explorador: papel, tinta y dibujos en pixel art, igual en todas las pantallas.
 - En los lugares, la sorpresa no se arruina.
 - Una tribu solo sabe lo que vio alguno de los suyos.
 

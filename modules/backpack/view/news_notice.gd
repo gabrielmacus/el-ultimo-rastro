@@ -4,7 +4,6 @@ extends PanelContainer
 ## vuelva al mapa, para no tapar lo que está pasando.
 
 const LASTS := 3.5   # segundos
-const STORY := Color("ffe08a")
 
 var _opinions: Dictionary[TribeType, OpinionChangedEvent] = {}   # varios cambios de la misma tribu son un solo aviso
 var _stories: Array[StoryData] = []
@@ -31,7 +30,7 @@ func _process(_delta: float) -> void:
 		return
 	if not _stories.is_empty():
 		var story: StoryData = _stories.pop_front()
-		_show(story.type.title, "Terminó esta historia" if story.is_over else "Lo anotaste en la mochila, en Historias", STORY)
+		_show(story.type.title, "Terminó esta historia" if story.is_over else "Lo anotaste en la mochila, en Historias", Ink.PLAIN)
 	elif not _opinions.is_empty():
 		var tribe: TribeType = _opinions.keys()[0]
 		var event := _opinions[tribe]
@@ -53,7 +52,7 @@ func _on_story_advanced(event: StoryAdvancedEvent) -> void:
 func _show(title: String, reason: String, color: Color) -> void:
 	_is_showing = true
 	_title.text = title
-	_title.modulate = color
+	_title.add_theme_color_override("font_color", color)
 	_reason.text = reason
 	reset_size()
 	position.x = (get_viewport_rect().size.x - size.x) / 2

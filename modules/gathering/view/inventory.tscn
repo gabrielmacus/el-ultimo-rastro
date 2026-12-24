@@ -13,20 +13,8 @@
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/hide.tres" id="11_hide"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/moon_flower.tres" id="12_flower"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m41ds"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.05, 0.12, 0.09, 0.85)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [node name="Inventory" type="PanelContainer" unique_id=746900450]
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_m41ds")
 script = ExtResource("1_f2gxa")
 resources = Array[ExtResource("2_6mc1s")]([ExtResource("3_n8avq"), ExtResource("4_5hebc"), ExtResource("5_bbcdn"), ExtResource("6_o0va7"), ExtResource("7_tq2ae"), ExtResource("8_u3dbm"), ExtResource("9_1xwm2"), ExtResource("10_meat"), ExtResource("11_hide"), ExtResource("12_flower")])
 

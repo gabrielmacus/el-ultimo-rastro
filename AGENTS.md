@@ -33,7 +33,7 @@ modules/<módulo>/
   definitions/            fichas (.tres): los datos de cada recurso, planta o cosa del mapa
   use_cases/<caso>/       el handler y sus eventos, juntos
   view/                   nodos, escenas y dibujo
-shared/                   EventBus, IsoProjection, GameTime, y en view/ el sprite de quien camina
+shared/                   EventBus, IsoProjection, GameTime, y en view/ el sprite de quien camina y el tema de la interfaz
 tests/                    mismas carpetas que modules/ y shared/
 addons/gut/               GUT 9.7.1 (de terceros, no se toca)
 ```
@@ -133,6 +133,8 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | que algo del mapa no se atraviese | su base en `comfy/herramientas/bases.json`, dibujada sobre la imagen, y correr `bases.py <lamina.png>`: escribe `Bases` en la ficha y deja una lámina para mirarla. Sin `Bases`, se pasa por encima | `modules/world/definitions/` |
 | que alguien corra | otra hoja y su ficha `WalkSheet`, puesta en `Faster` de la de caminar: cambia sola desde `Faster From` metros por segundo | `view/` de su módulo |
 | el sprite de alguien que camina | una hoja (quieto y 10 pasos por fila; 8 direcciones, o una que se espeja), su ficha `WalkSheet` con el largo de paso medido (`comfy/herramientas/zancada.py <ficha>`: así no patina), el control de que mida lo mismo en todas las direcciones (`comfy/herramientas/tamano.py`; sin él falla una prueba) y un nodo `WalkerSprite` llamado `Shape` en su escena, como `jaguar.tscn`. Otra tribu no necesita dibujo: se tiñe con `Cloth` y `Feathers` de su ficha | `view/` de su módulo |
+| un cartel, botón o texto en pantalla | nada propio: el estilo sale del tema, nombrándolo en `Theme Type Variation` (`MainButton`, `Title`, `Hint`, `Learned`, `Sign`...). Desde código, `Ink.write(texto, estilo)`. Los colores, tamaños y papeles se cambian en `comfy/herramientas/papel.py`, que escribe todo el tema. Falla una prueba si una pantalla trae letra o cajas propias | `shared/view/theme/` |
+| un símbolo arriba de alguien en el mapa | un nodo `MapSign` y `tell(cuál)`. Uno nuevo es otro dibujo en `SIMBOLOS` de `papel.py` y su nombre en `MapSign.Kind`, en el mismo orden | `shared/view/` |
 | el dibujo de algo quieto (una planta, un lugar) | un nodo `StillSprite` llamado `Shape` en su escena, con una o varias imágenes en `Pictures`. La sombra sale sola de su silueta (`ShadowLayer`), según la hora: no la pintes en el dibujo. También se oscurece solo el piso donde se apoya (`grounded.gdshader`). Se dibuja con `comfy/herramientas/objetos.py` | `view/` de su módulo |
 | que un árbol no esconda a alguien | `SeeThrough.keep_seen(nodo, true)`, y `false` cuando deja de importar | `view/` de su módulo |
 | algo a lo que se sube caminando (una plataforma) | en `comfy/herramientas/bases.json`, su `raised`: borde, alto y accesos (escalera o rampa: pie, arriba y ancho de 1,3 m o más), y correr `bases.py`, que lo escribe en `Raised` de su `ThingKind`. El borde frena solo, menos en los accesos. En su escena, el piso va en un `StillSprite` con `Z Index` -3 y lo que está parado encima, aparte, como `moon_ruin.tscn` | `modules/world/definitions/` y `view/` |

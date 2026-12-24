@@ -3,9 +3,9 @@ extends RefCounted
 ## Escribe lo que una tribu piensa del explorador. Nunca con números.
 
 const COLORS: Dictionary[Attitude.Kind, Color] = {
-	Attitude.Kind.FRIENDLY: Color("b6ff7a"),
-	Attitude.Kind.NEUTRAL: Color("ffe08a"),
-	Attitude.Kind.HOSTILE: Color("ff7a5e"),
+	Attitude.Kind.FRIENDLY: Ink.GREEN,
+	Attitude.Kind.NEUTRAL: Ink.OCHRE,
+	Attitude.Kind.HOSTILE: Ink.RED,
 }
 const TITLES: Dictionary[Attitude.Kind, String] = {
 	Attitude.Kind.FRIENDLY: "Confían en vos",

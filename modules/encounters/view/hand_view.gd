@@ -4,8 +4,8 @@ extends Control
 
 signal chosen(card: CardData)
 
-const GAP := 142.0
-const WIDTH := 520.0   # si son muchas, se juntan para no tapar los botones
+const GAP := 164.0
+const WIDTH := 540.0   # si son muchas, se juntan para no tapar los botones
 const TILT := 0.045
 const TIME := 0.22
 

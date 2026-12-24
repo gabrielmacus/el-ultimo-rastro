@@ -26,7 +26,7 @@ static func rest(view: Node2D) -> void:
 
 static func _let_go(view: Node2D) -> void:
 	view.set_physics_process(false)
-	(view.get_node("Alert") as Label).hide()
+	(view.get_node("Alert") as MapSign).tell(MapSign.NONE)
 	(view.get_node("Collision") as CollisionPolygon2D).set_deferred("disabled", true)
 
 

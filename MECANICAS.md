@@ -332,7 +332,7 @@ es la decisión y su consecuencia.
 **Cómo funciona:**
 
 - Una historia (`StoryType`) es una lista de pasos (`StoryStep`). Empieza por el primero.
-- Cada paso es un encuentro: una persona espera al costado del camino a la raíz madre, con su nombre y un "!".
+- Cada paso es un encuentro: una persona espera al costado del camino a la raíz madre, con su nombre y una pluma.
 - La escena del paso es un `PlaceType` común con `Person`. Todo lo de la sección 10 sirve: pedir recursos, dar cartas,
   cambiar la confianza de su tribu, emboscar.
 - Cada `PlaceOutcome` dice en `Next Step` a qué paso va. Así se arman las ramas.
@@ -429,7 +429,21 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 **Ampliar:** ver la tabla de AGENTS.md. Los sonidos se generan con `sonidos.py`, se miden con `escuchar.py` y los
 elegidos pasan al juego con `al_juego.py`, en `comfy/herramientas/`.
 
-## 19. Lo que falta
+## 19. La pantalla
+
+- **Todo se ve como un cuaderno de explorador:** hojas de papel en pixel art, tinta marrón, y en rojo lo que se aprendió o avisa algo. Sale de un solo tema (`shared/view/theme`).
+- **En la pelea** cada uno tiene su vida encima, lo que pasa se escribe arriba a la izquierda y las cartas van abajo: nada las tapa. En el mapa, lo que se puede hacer con E va abajo al medio.
+- **Símbolos del mapa** (`MapSign`), uno por significado, para todos igual:
+
+| Símbolo | Qué dice |
+|---|---|
+| Papelito con `?` | Un lugar donde se elige algo |
+| Papelito con una pluma | Alguien de una historia |
+| Papelito con un globo | Te viene a saludar |
+| Un ojo, sin papel | Avisa: si te acercás más, ataca |
+| Tres arañazos, sin papel | Persigue o pelea |
+
+## 20. Lo que falta
 
 - **Sin definir en el mapa:** la gente de las historias está quieta en su lugar; nadie la ataca ni la cuida.
 - **Sin definir:** guardar la partida, una última zona y un final, si se juega en grupo, y un comienzo que cuente quién es el explorador.

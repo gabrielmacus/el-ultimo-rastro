@@ -190,7 +190,7 @@ func test_a_place_is_visited_and_something_happens() -> void:
 	var village := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"village")
 	_player.global_position = IsoProjection.to_screen((village[0] as ThingPlacement).position + Vector2(0, 2))
 	await _frames(2)
-	assert_true((_main.get_node("Targets/Prompt") as Control).is_visible_in_tree())
+	assert_true((_main.get_node("Targets/Screen/Slip/Prompt") as Control).is_visible_in_tree())
 	await _tap(&"gather")
 	await _until(func() -> bool: return _main.get_node("Places").get_child(0) is PlaceSceneView)
 	var place: PlaceSceneView = _main.get_node("Places").get_child(0)
@@ -329,7 +329,7 @@ func test_a_jaguar_that_catches_you_takes_you_to_the_battle_scene() -> void:
 	assert_false(CampModule.is_camping.handle(), "en la pelea no se acampa")
 
 	(battle.get_node("Actions/Flee") as Button).pressed.emit()
-	var next: Button = battle.get_node("Message/Continue")
+	var next: Button = battle.get_node("Continue")
 	await _until(next.is_visible_in_tree)
 	assert_true(get_tree().paused, "espera a que se lea cómo terminó")
 	next.pressed.emit()
@@ -433,7 +433,7 @@ func test_winning_a_fight_offers_cards_to_choose() -> void:
 	assert_eq(reward.get_node("Cards").get_child_count(), 3)
 
 	(reward.get_node("Cards").get_child(0) as Button).pressed.emit()
-	await _until((battle.get_node("Message/Continue") as Button).is_visible_in_tree)
+	await _until((battle.get_node("Continue") as Button).is_visible_in_tree)
 
 	assert_gt(CardsModule.get_cards.handle(_player.explorer_id).size(), before)
 

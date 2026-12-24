@@ -14,7 +14,6 @@ const FLOAT_SECONDS := 0.9
 ## Quién junta.
 @export var gatherer: PlayerView
 @export var targets: TargetView
-@export var words: LabelSettings
 
 var _worked := 0.0   # minutos hechos de lo que se está juntando
 var _working_on := 0   # 0 = nada
@@ -106,9 +105,7 @@ func _on_released(_event: TargetReleasedEvent) -> void:
 
 
 func _on_gathered(event: ResourceGatheredEvent) -> void:
-	var label := Label.new()
-	label.text = "+%d %s" % [event.amount, event.resource.display_name]
-	label.label_settings = words
+	var label := Ink.write("+%d %s" % [event.amount, event.resource.display_name], &"Sign")
 	label.material = _bar.material
 	add_child(label)
 	_center(label, gatherer.global_position + Vector2(0, -75))

@@ -1,6 +1,6 @@
 class_name PlaceView
 extends Node2D
-## Hace que la escena donde está se pueda visitar. El signo de pregunta avisa de lejos que ahí se puede hacer algo.
+## Hace que la escena donde está se pueda visitar. El papelito avisa de lejos que ahí se puede hacer algo.
 
 @export var type: PlaceType
 

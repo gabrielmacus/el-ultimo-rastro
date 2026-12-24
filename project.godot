@@ -32,6 +32,10 @@ project/assembly_name="El ultimo rastro"
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[gui]
+
+theme/custom="res://shared/view/theme/notebook_theme.tres"
+
 [input]
 
 move_up={

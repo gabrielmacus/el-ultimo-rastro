@@ -25,16 +25,6 @@
 [ext_resource type="PackedScene" path="res://modules/audio/view/audio.tscn" id="24_audio"]
 [ext_resource type="PackedScene" path="res://modules/targets/view/targets.tscn" id="26_targets"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_2ktl4"]
-font_size = 15
-outline_size = 6
-outline_color = Color(0.05, 0.1, 0.07, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_day"]
-font_size = 20
-outline_size = 6
-outline_color = Color(0.05, 0.1, 0.07, 1)
-
 [node name="Main" type="Node2D" unique_id=9408244]
 physics_interpolation_mode = 2
 y_sort_enabled = true
@@ -78,25 +68,30 @@ targets = NodePath("../Targets")
 
 [node name="Screen" type="CanvasLayer" parent="." unique_id=340319846]
 
-[node name="Energy" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("6_energy")]
+[node name="Vitals" type="PanelContainer" parent="Screen"]
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 250.0
-offset_bottom = 58.0
-explorer = NodePath("../../Player")
+offset_bottom = 90.0
+mouse_filter = 2
 
-[node name="Health" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("13_health")]
-offset_left = 16.0
-offset_top = 66.0
-offset_right = 250.0
-offset_bottom = 108.0
-explorer = NodePath("../../Player")
+[node name="Rows" type="VBoxContainer" parent="Screen/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Health" parent="Screen/Vitals/Rows" node_paths=PackedStringArray("explorer") instance=ExtResource("13_health")]
+layout_mode = 2
+explorer = NodePath("../../../../Player")
+
+[node name="Energy" parent="Screen/Vitals/Rows" node_paths=PackedStringArray("explorer") instance=ExtResource("6_energy")]
+layout_mode = 2
+explorer = NodePath("../../../../Player")
 
 [node name="Inventory" parent="Screen" unique_id=746900450 instance=ExtResource("5_kek77")]
 offset_left = 16.0
-offset_top = 116.0
+offset_top = 104.0
 offset_right = 16.0
-offset_bottom = 116.0
+offset_bottom = 104.0
 
 [node name="Day" type="Label" parent="Screen" node_paths=PackedStringArray("daylight")]
 anchors_preset = 5
@@ -105,7 +100,7 @@ anchor_right = 0.5
 offset_top = 16.0
 offset_bottom = 42.0
 grow_horizontal = 2
-label_settings = SubResource("LabelSettings_day")
+theme_type_variation = &"BigSign"
 script = ExtResource("8_day")
 process_mode = 3
 daylight = NodePath("../../Daylight")
@@ -119,7 +114,7 @@ offset_top = -38.0
 offset_right = 17.0
 offset_bottom = -16.0
 grow_vertical = 0
-label_settings = SubResource("LabelSettings_2ktl4")
+theme_type_variation = &"Sign"
 
 [node name="NewsNotice" parent="Screen" instance=ExtResource("21_notice")]
 anchors_preset = 5

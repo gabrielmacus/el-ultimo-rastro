@@ -3,10 +3,10 @@ extends CharacterBody2D
 ## Un animal en pantalla: pregunta a las reglas hacia dónde va, choca y avisa dónde quedó.
 
 ## Lo que se le ve arriba, para saber en qué anda.
-const SIGNS: Dictionary[Mood.Kind, String] = {
-	Mood.Kind.WARNING: "Grrr",
-	Mood.Kind.CHASING: "!",
-	Mood.Kind.CLASHING: "!!",
+const SIGNS: Dictionary[Mood.Kind, MapSign.Kind] = {
+	Mood.Kind.WARNING: MapSign.Kind.WATCHING,
+	Mood.Kind.CHASING: MapSign.Kind.HUNTING,
+	Mood.Kind.CLASHING: MapSign.Kind.HUNTING,
 }
 
 @export var body_radius := 0.35   # metros
@@ -18,7 +18,7 @@ var _has_fallen := false
 
 @onready var _shape: Node2D = $Shape
 @onready var _walker := _shape as WalkerSprite   # nulo si todavía se lo dibuja con formas
-@onready var _alert: Label = $Alert
+@onready var _alert: MapSign = $Alert
 
 
 func _ready() -> void:
@@ -69,9 +69,14 @@ func _move_shape(mood: Mood.Kind) -> void:
 
 func _show_mood(mood: Mood.Kind) -> void:
 	SeeThrough.keep_seen(self, SIGNS.has(mood))   # que un árbol no esconda a quien ataca
-	_alert.visible = SIGNS.has(mood) and (mood != Mood.Kind.CLASHING or ClashStage.is_alerting(animal_id))
-	if _alert.visible:
-		_alert.text = SIGNS[mood]
+	_alert.tell(sign_of(mood, animal_id))
+
+
+## Vale para animales y gente. En una pelea entre ellos se ve solo al empezar.
+static func sign_of(mood: Mood.Kind, id: int) -> int:
+	if not SIGNS.has(mood) or (mood == Mood.Kind.CLASHING and not ClashStage.is_alerting(id)):
+		return MapSign.NONE
+	return SIGNS[mood]
 
 
 func _on_left(event: AnimalLeftEvent) -> void:

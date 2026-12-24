@@ -3,8 +3,6 @@ extends Node2D
 ## La tecla de acción. Resalta lo elegido, dice qué se le puede hacer y avisa cuando se usa. Es el único lugar que lee esa tecla:
 ## qué se elige lo deciden las reglas, y qué pasa, el módulo que lo ofreció.
 
-const BELOW := 18.0   # píxeles
-
 static var _shapes: Dictionary[String, Node2D] = {}
 
 @export var explorer: PlayerView
@@ -14,7 +12,8 @@ var target: TargetData   # lo elegido, o null
 var _texts: Dictionary[StringName, Callable] = {}
 
 @onready var _outline: Outline = $Outline
-@onready var _prompt: Label = $Prompt
+@onready var _prompt: Label = $Screen/Slip/Prompt
+@onready var _slip: Control = $Screen/Slip
 
 
 func _enter_tree() -> void:
@@ -48,20 +47,20 @@ func _physics_process(_delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	visible = not get_tree().paused
+	_slip.visible = visible and _prompt.text != ""
 
 
 func _show_target() -> void:
 	var text: TargetText = null
 	if target != null:
 		text = _texts[target.kind].call(target.id)
-	_prompt.visible = text != null
+	_prompt.text = ""
 	_outline.follow(shape_of(target) if text != null else null)
 	if text == null:
 		return
 	_outline.is_available = text.is_available
 	_prompt.text = "[E] " + text.words if text.is_available else text.words
-	_prompt.reset_size()
-	_prompt.global_position = IsoProjection.to_screen(target.position) + Vector2(-_prompt.size.x / 2, BELOW)
+	_slip.reset_size()
 
 
 static func _key(kind: StringName, id: int) -> String:

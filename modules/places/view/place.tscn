@@ -1,26 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://shared/view/map_sign.gd" id="sign"]
 [ext_resource type="Script" path="res://modules/places/view/place_view.gd" id="1_view"]
-
-[sub_resource type="CanvasItemMaterial" id="Unshaded"]
-light_mode = 1
-
-[sub_resource type="LabelSettings" id="Mark"]
-font_size = 40
-font_color = Color(1, 0.86, 0.35, 1)
-outline_size = 12
-outline_color = Color(0.1, 0.08, 0.04, 1)
 
 [node name="Place" type="Node2D"]
 script = ExtResource("1_view")
 
-[node name="Mark" type="Label" parent="."]
-z_index = 10
-material = SubResource("Unshaded")
-offset_left = -30.0
-offset_top = -162.0
-offset_right = 30.0
-offset_bottom = -106.0
-text = "?"
-horizontal_alignment = 1
-label_settings = SubResource("Mark")
+[node name="Mark" type="Sprite2D" parent="."]
+position = Vector2(0, -134)
+script = ExtResource("sign")
+kind = 0

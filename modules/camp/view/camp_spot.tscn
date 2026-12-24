@@ -8,11 +8,6 @@
 [sub_resource type="CanvasItemMaterial" id="Unshaded"]
 light_mode = 1
 
-[sub_resource type="LabelSettings" id="PromptText"]
-font_size = 15
-outline_size = 6
-outline_color = Color(0.05, 0.1, 0.07, 1)
-
 [sub_resource type="Gradient" id="Glow"]
 offsets = PackedFloat32Array(0, 0.4, 1)
 colors = PackedColorArray(1, 0.7, 0.35, 1, 0.5, 0.32, 0.15, 1, 0, 0, 0, 1)
@@ -50,7 +45,6 @@ offset_right = 9.0
 offset_bottom = -62.0
 text = "[C] Campamento"
 horizontal_alignment = 1
-label_settings = SubResource("PromptText")
 
 [node name="Fire" type="Node2D" parent="."]
 material = SubResource("Unshaded")

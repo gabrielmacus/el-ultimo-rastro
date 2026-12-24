@@ -2,8 +2,6 @@ class_name StatusBox
 extends Control
 ## El nombre y la vida de quien pelea, y lo que tiene encima (defensa, estados).
 
-const WARNING := Color("ffd966")
-
 ## Para los de abajo de la pantalla: los estados se escriben hacia arriba.
 @export var grows_up := false
 
@@ -41,9 +39,9 @@ func show_maximum(maximum: int) -> void:
 	_write(int(_bar.value))
 
 
-func show_note(note: String, color := WARNING) -> void:
+func show_note(note: String, color := Ink.RED) -> void:
 	_note.text = note
-	_note.modulate = color
+	_note.add_theme_color_override("font_color", color)
 
 
 ## Un renglón por estado: lo que tiene escrito es lo que significa.
@@ -51,13 +49,8 @@ func show_statuses(lines: Dictionary[StatusType, String]) -> void:
 	for child in _statuses.get_children():
 		child.queue_free()
 	for type in lines:
-		var label := Label.new()
-		label.text = lines[type]
+		var label := Ink.write(lines[type], &"Sign", type.color)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_font_size_override("font_size", 17)
-		label.add_theme_color_override("font_color", type.color)
-		label.add_theme_color_override("font_outline_color", InkBrush.INK)
-		label.add_theme_constant_override("outline_size", 8)
 		_statuses.add_child(label)
 
 

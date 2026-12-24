@@ -43,17 +43,14 @@ func _row_of(tribe: TribeType) -> Control:
 	lines.add_theme_constant_override("separation", 2)
 	row.add_child(lines)
 	var place := "  ·  esta es su tierra" if TribesModule.get_host.handle(null) == tribe else ""
-	lines.add_child(_line(tribe.display_name + place, 17, Color("c9d6c9")))
-	lines.add_child(_line(OpinionText.TITLES[attitude], 24, OpinionText.COLORS[attitude]))
-	lines.add_child(_line(OpinionText.MEANINGS[attitude], 17, Color.WHITE))
-	lines.add_child(_line(OpinionText.memory(TribesModule.get_opinion.handle(tribe)), 16, Color("c9d6c9")))
+	lines.add_child(_line(tribe.display_name + place, &"Label", Ink.FAINT))
+	lines.add_child(_line(OpinionText.TITLES[attitude], &"Title", OpinionText.COLORS[attitude]))
+	lines.add_child(_line(OpinionText.MEANINGS[attitude], &"Label", Ink.PLAIN))
+	lines.add_child(_line(OpinionText.memory(TribesModule.get_opinion.handle(tribe)), &"Hint", Ink.FAINT))
 	return row
 
 
-func _line(text: String, size_in_points: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
+func _line(text: String, style: StringName, color: Color) -> Label:
+	var label := Ink.write(text, style, color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", size_in_points)
-	label.add_theme_color_override("font_color", color)
 	return label

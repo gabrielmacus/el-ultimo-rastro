@@ -89,6 +89,14 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/ruin_sounds.tres" id="ruin"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tremor.tres" id="s_tremor"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/pit_leaves.tres" id="s_pit_leaves"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/taken.tres" id="a_taken"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/taken_voice.tres" id="s_taken_voice"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/taken_blow.tres" id="s_taken_blow"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/taken_groan.tres" id="s_taken_groan"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/guardian.tres" id="a_guardian"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/guardian_voice.tres" id="s_guardian_voice"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/guardian_blow.tres" id="s_guardian_blow"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/guardian_groan.tres" id="s_guardian_groan"]
 
 [resource]
 script = ExtResource("1_set")
@@ -180,7 +188,9 @@ ExtResource("a_puma"): ExtResource("s_puma"),
 ExtResource("a_ocelot"): ExtResource("s_ocelot"),
 ExtResource("a_tender"): ExtResource("s_tender_cry"),
 ExtResource("a_burner"): ExtResource("s_burner_cry"),
-ExtResource("a_hidden"): ExtResource("s_hidden_cry")
+ExtResource("a_hidden"): ExtResource("s_hidden_cry"),
+ExtResource("a_taken"): ExtResource("s_taken_voice"),
+ExtResource("a_guardian"): ExtResource("s_guardian_voice")
 })
 weapons = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
 ExtResource("a_jaguar"): ExtResource("s_claws"),
@@ -188,7 +198,9 @@ ExtResource("a_puma"): ExtResource("s_claws"),
 ExtResource("a_ocelot"): ExtResource("s_claws"),
 ExtResource("a_tender"): ExtResource("s_spear"),
 ExtResource("a_burner"): ExtResource("s_spear"),
-ExtResource("a_hidden"): ExtResource("s_spear")
+ExtResource("a_hidden"): ExtResource("s_spear"),
+ExtResource("a_taken"): ExtResource("s_taken_blow"),
+ExtResource("a_guardian"): ExtResource("s_guardian_blow")
 })
 hurt = ExtResource("s_hurt")
 blocked = ExtResource("s_blocked")
@@ -198,7 +210,9 @@ ExtResource("a_puma"): ExtResource("s_puma_groan"),
 ExtResource("a_ocelot"): ExtResource("s_ocelot_groan"),
 ExtResource("a_tender"): ExtResource("s_tender_groan"),
 ExtResource("a_burner"): ExtResource("s_burner_groan"),
-ExtResource("a_hidden"): ExtResource("s_hidden_groan")
+ExtResource("a_hidden"): ExtResource("s_hidden_groan"),
+ExtResource("a_taken"): ExtResource("s_taken_groan"),
+ExtResource("a_guardian"): ExtResource("s_guardian_groan")
 })
 endings = Dictionary[int, ExtResource("2_type")]({
 0: ExtResource("s_won"),

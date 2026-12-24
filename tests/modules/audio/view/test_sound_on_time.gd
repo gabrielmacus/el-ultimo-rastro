@@ -42,8 +42,8 @@ func test_every_card_sounds_when_its_blow_is_seen() -> void:
 
 func test_every_attack_sounds_when_it_is_seen() -> void:
 	var encounters: EncountersView = autofree((load("res://modules/encounters/view/encounters.tscn") as PackedScene).instantiate())
-	for type in encounters.drawn_fighters:
-		var fighter := _fighter(encounters.drawn_fighters[type])
+	for type in encounters.fighters:   # con su dibujo o, si no tiene, con sus formas
+		var fighter := _fighter(encounters.drawn_fighters.get(type, encounters.fighters[type].resource_path))
 		var fighters: Dictionary[int, AnimalType] = {1: type}
 		for move in type.moves:
 			for sound in _sounds.blow_in(AnimalActedEvent.new(1, move, 0, false), fighters):
@@ -82,7 +82,7 @@ func _peak(stream: AudioStream) -> float:
 	return _peaks[stream.resource_path]
 
 
-func _fighter(path: String) -> DrawnFighter:
-	var fighter: DrawnFighter = (load(path) as PackedScene).instantiate()
+func _fighter(path: String) -> FighterView:
+	var fighter: FighterView = (load(path) as PackedScene).instantiate()
 	add_child_autofree(fighter)
 	return fighter

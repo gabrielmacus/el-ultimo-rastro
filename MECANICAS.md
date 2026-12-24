@@ -679,6 +679,10 @@ Un botón que ahí no sirve se guarda (`TouchControls.offer`): adentro de una ru
 
 Todo esto es solo dibujo: se ve igual y ninguna regla cambia.
 
+- **Lo que se pregunta en cada paso no recorre todo el mapa.** Lo hace cada uno que anda por ahí, y a veces por cada uno de los otros: 15 por 15 veces. Se guarda aparte lo poco que importa
+  (`GetPaceHandler` guarda solo lo que se sube), o se pregunta algo más simple (`is_stuck`). Si un paso tarda más de 16 ms, Godot repite varios por cuadro y el juego cae a 4 por segundo.
+  Lo cuida `test_step_time.gd`, en la primera zona y en la de cada tribu.
+
 - **Lo que no cambia se pinta una sola vez.** El piso, de a pedazos, cuando se acerca la cámara (`PaintedGround`); el agua se mueve y va
   aparte, en bloques y solo donde hay (`WaterView`). Las plantas y las cosas quietas, ya apoyadas, en una sola imagen (`PaintedThings`).
   Las raíces del piso, cada tramo en la suya, cuando se acerca la cámara (`RootStretchView`); las gotas de savia de todas van juntas.

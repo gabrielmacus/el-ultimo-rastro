@@ -54,7 +54,7 @@ func _init(
 
 
 func handle(id: int, delta: float) -> Vector2:
-	if _get_pace.handle(id) == 0:   # atrapado: ni camina, ni agarra a nadie, ni sigue con lo que hacía
+	if _get_pace.is_stuck(id):   # atrapado: ni camina, ni agarra a nadie, ni sigue con lo que hacía
 		var trapped := _animals.get_animal(id)
 		if trapped.rival != 0:
 			_clash.stop(id)
@@ -133,7 +133,7 @@ func _decide(id: int, delta: float) -> Vector2:
 	animal.mood = mood
 	if animal.type.fears_fire and _is_by_the_fire(position):
 		return _steering.run_from(animal, position, [_get_camp.handle().position]) * animal.type.chase_speed
-	if animal.would_fight_explorers() and mood != Mood.Kind.LEAVING and position.distance_to(explorer) <= CATCH and _get_pace.handle(explorer_id) > 0 \
+	if animal.would_fight_explorers() and mood != Mood.Kind.LEAVING and position.distance_to(explorer) <= CATCH and not _get_pace.is_stuck(explorer_id) \
 			and not _is_safe(animal, explorer) and _get_day.handle().minutes >= animal.leaves_until:
 		var pack := _pack(id, explorer)
 		var ally := _company.ally_against(pack.keys(), explorer_id)
@@ -201,7 +201,7 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 	var others := _animals.ids()
 	others.append(explorer_id)
 	for other in others:
-		if other == id or (other != explorer_id and _get_pace.handle(other) == 0):
+		if other == id or (other != explorer_id and _get_pace.is_stuck(other)):
 			continue   # el que está en un pozo no es de temer, ni se lo alcanza
 		var distance := position.distance_to(_get_position.handle(other))
 		var reach := sight * KEEPS_TRACK if is_attentive and (other == animal.target or other in feared) else sight

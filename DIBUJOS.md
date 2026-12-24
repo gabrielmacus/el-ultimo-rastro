@@ -27,6 +27,8 @@ Se construye con un provisorio y el definitivo entra después, sin tocar las reg
 
 **Lo que avisa solo.** Fallan las pruebas si un trabajo del mapa no tiene su movimiento, si una carta o un recurso no tiene dibujo, si una cosa del mapa no tiene `Contact`, si una hoja de caminar no mide lo mismo en todas las
 direcciones o no tiene sombra con cuerpo, y si una acción no tiene una fase por cuadro.
+También falla si una vista pinta con formas de Godot algo que no está ni en **Pendientes** ni entre lo que se pinta a propósito
+(`tests/architecture/test_drawn_with_shapes.gd`): mira el código, así no se escapa lo que una vista pinta por su cuenta.
 La lista de todo lo que sigue con provisorio sale al correr las pruebas, sin hacerlas fallar. Para verla sola:
 `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/architecture/test_pending_drawings.gd -gexit`
 
@@ -73,3 +75,6 @@ Un renglón por pedido, con los ocho datos de arriba. Se borra al entregarlo.
 Provisorios, hechos con formas de colores en la prueba de la ruina (faltan los ocho datos):
 
 - El Guardián, en el mapa y en la pelea (`stone_figure.gd`, `guardian_fighter.tscn`), y los tomados, que usan el dibujo de los Cuidadores teñido (`taken_sprite.gd`, `taken_drawn.tscn`).
+- La forma del Guardián en la pelea (`statue_fighter_shape.gd`).
+- El fondo de los lugares donde se elige: una selva pintada con formas (`battle_backdrop.gd`, que en la pelea ya tiene su dibujo).
+- Los recuerdos de la planta (`memory_shape.gd`).

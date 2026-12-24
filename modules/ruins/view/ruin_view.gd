@@ -14,13 +14,17 @@ const TOP := Color("3a352d")
 const RIM := Color("6a604f")
 const CRACK := Color("17130f")
 const COURSES := 3        # hiladas de piedra en cada pared
+const CHUNK := 8          # celdas de cada pedazo que se dibuja junto: así cada luz pesa solo donde llega
+const ALTAR := 27.0       # píxeles de alto
 
 var ruin: RuinData
 var pictures: Dictionary[TreasureType, Texture2D] = {}
 var rubble: Array[Texture2D] = []
 var column: Texture2D
+var explorer: Node2D
 
 var _walls := StaticBody2D.new()
+var _chunks: Array[Node2D] = []
 var _stones: Array[Node] = []
 var _treasures: Dictionary[int, Node2D] = {}
 
@@ -28,11 +32,10 @@ var _treasures: Dictionary[int, Node2D] = {}
 func _ready() -> void:
 	y_sort_enabled = true
 	add_child(_walls)
-	var floor_view := Node2D.new()
-	floor_view.name = "Floor"
-	floor_view.z_index = -3
-	floor_view.draw.connect(_draw_ruin.bind(floor_view))
-	add_child(floor_view)
+	_lay_floor()
+	var dressing := RoomDressing.new()
+	dressing.ruin = ruin
+	add_child(dressing)
 	add_child(glow(IsoProjection.to_screen(ruin.way_out), 1.5, Color(0.85, 0.95, 0.8), 1.1))
 	for treasure in ruin.treasures:
 		_show_treasure(treasure)
@@ -47,15 +50,7 @@ func _ready() -> void:
 
 # En la sala de antes están los mismos signos, cada uno con lo que nombra: a quien mira le alcanza
 func _show_murals() -> void:
-	var room := ruin.rooms[RuinPlan.Room.HALFWAY]
-	var corner := Vector2i((room.position - ruin.origin).round())
-	var spots: Array[Vector2] = []
-	for y in range(roundi(room.size.y) - 1, -1, -1):
-		if _is_wall(corner + Vector2i(-1, y)):
-			spots.append(room.position + Vector2(0.45, y + 0.5))
-	for x in roundi(room.size.x):
-		if _is_wall(corner + Vector2i(x, -1)):
-			spots.append(room.position + Vector2(x + 0.5, 0.45))
+	var spots := RoomDressing.wall_spots(ruin, RuinPlan.Room.HALFWAY, true)
 	var words: Array[WordType] = []
 	for mechanism in ruin.chamber.mechanisms:
 		if not mechanism.is_column():
@@ -71,7 +66,8 @@ func _show_murals() -> void:
 
 ## Se derrumbó o se abrió algo.
 func change(place: Vector2, is_open: bool) -> void:
-	(get_node("Floor") as Node2D).queue_redraw()
+	for chunk in _chunks:
+		chunk.queue_redraw()
 	_build_walls()
 	if is_open:
 		return
@@ -84,8 +80,18 @@ func change(place: Vector2, is_open: bool) -> void:
 				_drop_stone(spot)
 
 
+## Empieza a caerse.
+func collapse() -> void:
+	var view := CollapseView.new()
+	view.ruin = ruin
+	view.rubble = rubble
+	view.explorer = explorer
+	add_child(view)
+
+
 func show_taken(treasure: TreasureData) -> void:
-	_treasures[treasure.id].visible = not treasure.is_taken
+	(_treasures[treasure.id].get_node("Shape") as Node2D).visible = not treasure.is_taken
+	(_treasures[treasure.id].get_node("Light") as Node2D).visible = not treasure.is_taken
 
 
 func _show_treasure(treasure: TreasureData) -> void:
@@ -96,7 +102,17 @@ func _show_treasure(treasure: TreasureData) -> void:
 	shape.pictures = [pictures[treasure.type]]
 	shape.has_shadow = false
 	spot.add_child(shape)
-	spot.add_child(glow(Vector2.ZERO, 0.55, Color(0.75, 0.85, 1.0), 0.7))
+	var light := glow(Vector2.ZERO, 0.55, Color(0.75, 0.85, 1.0), 0.7)
+	light.name = "Light"
+	spot.add_child(light)
+	if treasure.type.brings_down:
+		shape.position.y = -ALTAR   # lo que sostiene la ruina está en un altar
+		spot.draw.connect(_draw_altar.bind(spot))
+		var body := StaticBody2D.new()
+		var base := CollisionPolygon2D.new()
+		base.polygon = IsoProjection.circle_to_screen(0.55)
+		body.add_child(base)
+		spot.add_child(body)
 	add_child(spot)
 	_treasures[treasure.id] = spot
 	TargetView.show_as(OfferTreasuresHandler.KIND, treasure.id, shape)
@@ -171,12 +187,36 @@ func _touches_floor(cell: Vector2i) -> bool:
 	return false
 
 
+func _lay_floor() -> void:
+	var across := ceili(float(ruin.map.size) / CHUNK)
+	for sum in across * 2 - 1:
+		for x in range(maxi(0, sum - across + 1), mini(sum, across - 1) + 1):
+			var chunk := Node2D.new()
+			chunk.z_index = -3
+			chunk.draw.connect(_draw_chunk.bind(chunk, Vector2i(x, sum - x) * CHUNK))
+			add_child(chunk)
+			_chunks.append(chunk)
+
+
+func _draw_altar(on: Node2D) -> void:
+	var stones := Mosaic.new()
+	for step: Vector3 in [Vector3(0.75, 0, 8), Vector3(0.5, 8, ALTAR)] as Array[Vector3]:
+		var ground := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(
+			func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner * step.x))
+		var low := Vector2.UP * step.y
+		var high := Vector2.UP * step.z
+		stones.polygon(PackedVector2Array([ground[3] + low, ground[2] + low, ground[2] + high, ground[3] + high]), FACE_LEFT.lightened(0.15))
+		stones.polygon(PackedVector2Array([ground[2] + low, ground[1] + low, ground[1] + high, ground[2] + high]), FACE_RIGHT.lightened(0.1))
+		stones.polygon(PackedVector2Array(ground.map(func(corner: Vector2) -> Vector2: return corner + high)), RIM.lightened(0.2))
+	stones.draw(on)
+
+
 # De atrás para adelante: el piso, y las paredes que quedan detrás de alguien
-func _draw_ruin(canvas: Node2D) -> void:
+func _draw_chunk(canvas: Node2D, from: Vector2i) -> void:
 	var on := Mosaic.new()
-	for sum in ruin.map.size * 2 - 1:
-		for x in range(maxi(0, sum - ruin.map.size + 1), mini(sum, ruin.map.size - 1) + 1):
-			var cell := Vector2i(x, sum - x)
+	for sum in CHUNK * 2 - 1:
+		for x in range(maxi(0, sum - CHUNK + 1), mini(sum, CHUNK - 1) + 1):
+			var cell := from + Vector2i(x, sum - x)
 			if not _is_wall(cell):
 				_draw_flag(on, cell)
 			elif _touches_floor(cell):
@@ -198,18 +238,27 @@ func _quad(cell: Vector2i, inset: float, up := 0.0) -> PackedVector2Array:
 # Una losa, con el borde comido y algo de musgo
 func _draw_flag(on: Mosaic, cell: Vector2i) -> void:
 	var luck := hash(cell)
+	var tint := _tint_at(cell)
 	on.polygon(_quad(cell, -0.02), SEAM)
-	on.polygon(_quad(cell, 0.045), FLAGS[luck % FLAGS.size()])
+	on.polygon(_quad(cell, 0.045), FLAGS[luck % FLAGS.size()] * tint)
 	var middle := _corner(Vector2(cell) + Vector2(0.5, 0.5)).round()
 	for i in 7:
 		var dot := hash([cell, i])
 		var spot := middle + Vector2((dot % 41) - 20, ((dot / 41) % 17) - 8).round()
 		if absf(spot.x - middle.x) / 28 + absf(spot.y - middle.y) / 13 > 0.9:
 			continue
-		on.rect(Rect2(spot, Vector2(3 + dot % 3, 2)), FLAGS[(luck + i) % FLAGS.size()].darkened(0.13))
+		on.rect(Rect2(spot, Vector2(3 + dot % 3, 2)), FLAGS[(luck + i) % FLAGS.size()].darkened(0.13) * tint)
 	if luck % 5 == 0:
 		on.rect(Rect2(middle + Vector2(-9, 7), Vector2(7, 2)), MOSS)
 		on.rect(Rect2(middle + Vector2(-5, 9), Vector2(6, 2)), MOSS.darkened(0.2))
+
+
+# Cada sala tiene su piedra
+func _tint_at(cell: Vector2i) -> Color:
+	for room in RoomDressing.TINTS:
+		if ruin.rooms[room].has_point(ruin.origin + Vector2(cell) + Vector2(0.5, 0.5)):
+			return RoomDressing.TINTS[room]
+	return Color.WHITE
 
 
 func _draw_wall(on: Mosaic, cell: Vector2i) -> void:

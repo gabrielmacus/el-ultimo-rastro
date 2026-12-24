@@ -11,6 +11,7 @@ const CALL_REST := 30.0   # segundos hasta que un grupo pueda repetir el mismo g
 const HEARD_WHOLE := 2.0   # metros: más lejos, el grito se oye más bajo
 const FADES := 1.5   # decibeles menos por cada metro de más
 const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
+const COLLAPSE_EVERY := 2.4   # segundos entre un temblor y otro mientras una ruina se cae
 
 @export var sounds: SoundSet
 ## De quién se oyen los pasos.
@@ -46,6 +47,7 @@ func _ready() -> void:
 	EventBus.subscribe(TreasureTakenEvent, _on_treasure_taken)
 	EventBus.subscribe(RuinChangedEvent, _on_ruin_changed)
 	EventBus.subscribe(ChamberClosedEvent, _on_chamber_closed)
+	EventBus.subscribe(RuinCollapsingEvent, _on_ruin_collapsing)
 	EventBus.subscribe(MechanismUsedEvent, _on_mechanism_used)
 	EventBus.subscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.subscribe(AnimalPouncedEvent, _on_pounced)
@@ -61,6 +63,7 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(TreasureTakenEvent, _on_treasure_taken)
 	EventBus.unsubscribe(RuinChangedEvent, _on_ruin_changed)
 	EventBus.unsubscribe(ChamberClosedEvent, _on_chamber_closed)
+	EventBus.unsubscribe(RuinCollapsingEvent, _on_ruin_collapsing)
 	EventBus.unsubscribe(MechanismUsedEvent, _on_mechanism_used)
 	EventBus.unsubscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.unsubscribe(AnimalPouncedEvent, _on_pounced)
@@ -145,6 +148,13 @@ func _on_treasure_taken(event: TreasureTakenEvent) -> void:
 
 func _on_ruin_changed(_event: RuinChangedEvent) -> void:
 	play(sounds.rock_stops)
+
+
+## Retumba una y otra vez hasta que el explorador sale.
+func _on_ruin_collapsing(event: RuinCollapsingEvent) -> void:
+	while is_inside_tree() and event.ruin.collapse != null:
+		play(sounds.hazard_starts.get(event.ruin.type.ceiling))
+		await get_tree().create_timer(COLLAPSE_EVERY, false).timeout
 
 
 func _on_chamber_closed(event: ChamberClosedEvent) -> void:

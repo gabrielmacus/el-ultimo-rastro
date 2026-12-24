@@ -37,7 +37,7 @@ func _look_for_a_door(id: int, place: Vector2) -> void:
 
 func _stir(ruin: RuinData, place: Vector2, delta: float) -> void:
 	_break_the_crack(ruin)
-	if ruin.awake < ruin.type.rolls_at or (ruin.chamber != null and ruin.chamber.state == ChamberData.State.CLOSING):
+	if ruin.awake < ruin.type.rolls_at or ruin.collapse != null or (ruin.chamber != null and ruin.chamber.state == ChamberData.State.CLOSING):
 		return
 	ruin.rolls_in -= delta
 	if ruin.rolls_in > 0:

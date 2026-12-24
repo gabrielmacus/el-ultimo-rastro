@@ -52,6 +52,7 @@ Gabriel aprobó hacer una sola ruina chica. Al jugarla la encontró prometedora 
 
 - Ruinas que se recorren por dentro. Va a haber enemigos propios, pocos; lo principal siguen siendo los peligros del lugar.
 - La sala de las paredes que se cierran: se frena con la palanca del signo tallado en el piso, o trabándola con una columna.
+- Sacar la máscara derrumba la ruina y hay que escapar corriendo. Se tiene que poder ganar la primera vez.
 - Al salir con algo, la entrada se derrumba.
 - Lo que se saca se pierde si se sale a la rastra.
 - La máscara de piedra, una carta que no se consigue en otro lado.

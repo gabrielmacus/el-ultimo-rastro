@@ -26,12 +26,12 @@ func handle(event: TargetUsedEvent) -> void:
 		treasure.has_woken = true
 		ruin.awake += treasure.type.wakes
 	ruin.rolls_in = minf(ruin.rolls_in, AT_ONCE)
-	EventBus.publish(TreasureTakenEvent.new(event.explorer_id, ruin, treasure))
 	if is_first and treasure.type.brings_down:
 		_close_the_way_back(ruin, treasure.position)
 		_open_what_was_sealed(ruin)
 		for place in ruin.spare_floors:
 			EventBus.publish(TrapSetEvent.new(ruin.type.loose_floor, PackedVector2Array([place]), ruin.landing))
+	EventBus.publish(TreasureTakenEvent.new(event.explorer_id, ruin, treasure))   # con los pasos ya cambiados
 
 
 func _close_the_way_back(ruin: RuinData, place: Vector2) -> void:

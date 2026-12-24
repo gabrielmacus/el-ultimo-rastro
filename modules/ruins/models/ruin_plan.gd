@@ -7,9 +7,10 @@ extends RefCounted
 ##     ║          ·rajada·        ║
 ##     ║         [ abajo ]   se cierra
 ##     ║            ║             ║
-##   flojo ════ piedra ═(tapado)═ fondo
+##   flojo ═══════╝             fondo
+##     ╚══ galería larga, tapada ══╝
 
-const SIZE := 38      # celdas de lado
+const SIZE := 44      # celdas de lado
 const EDGE := 4
 const WIDE := 2       # metros de ancho de un pasillo
 const GAP := 3        # metros de pared entre la sala de abajo y las demás, por lo menos
@@ -17,6 +18,7 @@ const CLOSING := Vector2i(10, 6)   # celdas: de pared a pared, y de puerta a pue
 const DOORWAY := 3    # metros de pasillo de cada lado de esa sala
 const LEVERS: Array[Vector2] = [Vector2(-1.75, 2.45), Vector2(1.75, 2.45), Vector2(1.75, -2.45)]   # metros desde el medio
 const COLUMN := Vector2(-2.1, 0)
+const GALLERY := 3    # metros de ancho de la galería por la que se escapa
 const NICHES: Array[float] = [0.3, 0.68]   # en qué parte del largo hay un hueco donde meterse
 
 enum Room { DOOR, HALFWAY, DEEPEST, LOOSE, BELOW, CLOSING }
@@ -47,23 +49,18 @@ func lay(ruin: RuinData) -> void:
 	var closing := Rect2i(Vector2i(side + WIDE / 2 - CLOSING.x / 2, halfway.end.y + DOORWAY), CLOSING)
 	var loose := Rect2i(EDGE, closing.end.y + DOORWAY, left, 6)
 	var down := loose.position.y - door.end.y
-	var deepest := Rect2i(halfway.position.x, loose.position.y, _random.randi_range(5, 6), _random.randi_range(5, 6))
+	var deepest := Rect2i(halfway.position.x, loose.position.y, 7, 7)
 	below.position.y = loose.position.y - GAP - below.size.y
 	for room: Rect2i in [door, halfway, deepest, loose, below, closing]:
 		_dig(room)
 		ruin.rooms.append(_place_rect(Rect2(room)))
 
 	var top := door.position.y + 1
-	var low := loose.position.y + 1
 	var rolling := _hall(Room.DOOR, Room.HALFWAY, Rect2i(door.end.x, top, across, WIDE), true)
 	rolling.rolls = true
 	_niches(door.end.x, across, top - 1)
 	_hall(Room.DOOR, Room.LOOSE, Rect2i(EDGE, door.end.y, WIDE, down), false)
-	var far := _hall(Room.LOOSE, Room.DEEPEST, Rect2i(loose.end.x, low, deepest.position.x - loose.end.x, WIDE), true)
-	far.rolls = true
-	_close(far, Rect2i(deepest.position.x - 2, low, 2, WIDE))
-	_seal(far)
-	_niches(loose.end.x, deepest.position.x - loose.end.x, low + WIDE)
+	_lay_gallery(deepest, loose)
 	_hall(Room.LOOSE, Room.BELOW, Rect2i(below.position.x, below.end.y, WIDE, GAP), false)
 	_hall(Room.HALFWAY, Room.CLOSING, Rect2i(side, halfway.end.y, WIDE, DOORWAY), false)
 	var deep := _hall(Room.CLOSING, Room.DEEPEST, Rect2i(side, closing.end.y, WIDE, DOORWAY), false)
@@ -82,23 +79,23 @@ func lay(ruin: RuinData) -> void:
 	ruin.arrival = _place(Vector2(EDGE + 1.6, door.end.y - 2))
 	ruin.landing = _place(Vector2(below.position) + Vector2(1.5, below.size.y - 1.5))
 	_put(ruin.type.halfway, Vector2(halfway.get_center()) + Vector2(0.5, 0.5))
-	_put(ruin.type.deepest, Vector2(deepest.end) - Vector2(1.5, 1.5))
+	_put(ruin.type.deepest, Vector2(deepest.get_center()) + Vector2(1.5, 0.5))
 	_put(ruin.type.below, Vector2(below.position) + Vector2(4.5, 1.2))
 	ruin.spare_floors = PackedVector2Array([
-		_place(Vector2(side + 1, deepest.position.y + 1.3)), _place(Vector2(deepest.position.x + 1.2, low + 1)),
-		_place(Vector2(loose.position) + Vector2(1.2, 1.2))])
+		_place(Vector2(deepest.position.x + 1.9, deepest.end.y + 5)), _place(Vector2(loose.end.x + 1, deepest.end.y + 1.9))])
 
 
-## Las losas flojas de siempre: en la sala que lleva su nombre y a mitad del pasillo del fondo.
+## Las losas flojas de siempre: en la sala que lleva su nombre.
 func loose_floors() -> PackedVector2Array:
 	var room := _ruin.rooms[Room.LOOSE]
 	var far: HallData = _ruin.halls[Hall.FAR]
-	var found := PackedVector2Array([far.ends[0].lerp(far.ends[1], 0.5)])
+	var found := PackedVector2Array()
 	var middle := room.get_center()
-	var along := (far.ends[0] - middle).normalized()
+	var along := (far.ends[-1] - middle).normalized()
 	for step: Vector2 in [along * 1.6, along.orthogonal() * 1.7 - along, -along.orthogonal() * 1.7 - along] as Array[Vector2]:
 		var place := (middle + step).clamp(room.position + Vector2.ONE, room.end - Vector2.ONE)
-		if _random.randf() < 0.75 and place.distance_to(_ruin.halls[Hall.BACK].ends[1]) > 1.8 and place.distance_to(_ruin.halls[Hall.DOWN].ends[0]) > 1.8:
+		if _random.randf() < 0.75 and place.distance_to(_ruin.halls[Hall.BACK].ends[1]) > 1.8 and place.distance_to(_ruin.halls[Hall.DOWN].ends[0]) > 1.8 \
+				and place.distance_to(far.ends[-1]) > 1.8:
 			found.append(place)
 	return found
 
@@ -117,6 +114,25 @@ func _close(hall: HallData, area: Rect2i) -> void:
 	for x in area.size.x:
 		for y in area.size.y:
 			hall.plug.append(_cell(area.position + Vector2i(x, y)))
+
+
+# Baja, dobla para el lado de la puerta, sube, vuelve a doblar y sale a la sala floja: unos cuarenta metros para correr
+func _lay_gallery(deepest: Rect2i, loose: Rect2i) -> void:
+	var top := deepest.end.y
+	var from := deepest.position.x + 1
+	var turn := loose.end.x + 4
+	var to := loose.position.x + 1
+	_dig(Rect2i(from, top, GALLERY, 10))
+	_dig(Rect2i(turn, top + 7, from + GALLERY - turn, GALLERY))
+	_dig(Rect2i(turn, top + 1, GALLERY, 9))
+	_dig(Rect2i(to, top + 1, turn + GALLERY - to, GALLERY))
+	_dig(Rect2i(to, loose.end.y, GALLERY, top + 1 - loose.end.y))
+	var gallery := HallData.new(Room.DEEPEST, Room.LOOSE)
+	for corner: Vector2 in [Vector2(from, top - 1.5), Vector2(from, top + 7), Vector2(turn, top + 7), Vector2(turn, top + 1), Vector2(to, top + 1), Vector2(to, loose.end.y - 1.5)] as Array[Vector2]:
+		gallery.ends.append(_place(corner + Vector2.ONE * GALLERY / 2))
+	_ruin.halls.append(gallery)
+	_close(gallery, Rect2i(from, top, GALLERY, 2))
+	_seal(gallery)
 
 
 # Tapado de entrada

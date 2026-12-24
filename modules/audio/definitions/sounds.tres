@@ -54,6 +54,7 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/thud.tres" id="s_thud"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/leaves.tres" id="s_leaves"]
 [ext_resource type="Resource" path="res://modules/ruins/definitions/closing_walls.tres" id="h_walls"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/falling_ceiling.tres" id="h_ceiling"]
 
 [resource]
 script = ExtResource("1_set")
@@ -78,7 +79,8 @@ ExtResource("4_tree"): ExtResource("s_chop")
 gathered = ExtResource("s_gathered")
 hazard_starts = Dictionary[ExtResource("6_hazard"), ExtResource("2_type")]({
 ExtResource("h_rock"): ExtResource("s_rumble"),
-ExtResource("h_walls"): ExtResource("s_rumble")
+ExtResource("h_walls"): ExtResource("s_rumble"),
+ExtResource("h_ceiling"): ExtResource("s_rumble")
 })
 hazard_strikes = Dictionary[ExtResource("6_hazard"), ExtResource("2_type")]({
 ExtResource("h_rock"): ExtResource("s_thud"),

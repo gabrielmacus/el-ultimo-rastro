@@ -19,6 +19,8 @@ extends Resource
 @export var rolls_at := 1
 @export var rolls_every := 11.0
 @export var never_sooner := 6.0
+## Lo que cae cuando se saca lo que la sostenía: con qué velocidad avanza hacia la salida y cuánto avisa antes.
+@export var ceiling: HazardType
 @export_group("La sala que se cierra")
 ## Con qué velocidad avanzan las paredes y cuánto avisan antes. Sin ficha, es una sala común.
 @export var walls: HazardType

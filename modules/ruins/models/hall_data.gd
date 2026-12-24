@@ -4,7 +4,7 @@ extends RefCounted
 
 var from: int   # salas, por su lugar en la lista
 var to: int
-var ends := PackedVector2Array()   # metros: el medio de cada boca
+var ends := PackedVector2Array()   # metros: el medio de cada boca y, si dobla, sus esquinas en el medio
 var plug: Array[Vector2i] = []   # las celdas que se llenan si se derrumba, o que lo tapan de entrada. Vacío = ninguna
 var rolls := false   # si puede pasar una piedra
 var is_sealed := false   # tapado de entrada: se abre cuando se derrumba lo demás
@@ -17,7 +17,10 @@ func _init(from_room: int, to_room: int) -> void:
 
 
 func length() -> float:
-	return ends[0].distance_to(ends[1])
+	var total := 0.0
+	for i in range(1, ends.size()):
+		total += ends[i - 1].distance_to(ends[i])
+	return total
 
 
 func middle() -> Vector2:

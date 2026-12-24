@@ -516,6 +516,7 @@ Le pasa lo mismo al explorador, a los animales y a la gente.
 | Pasadizo a las catacumbas | Hojas que se mueven con el aire que sale de abajo | Saca 2 y el explorador cae en una sala de la ruina. Queda abierto: se puede bajar a propósito |
 | Piedra que rueda | El piso tiembla y se la oye 1,6 s antes | Saca 7 y deja rengo. No persigue: alcanza con correrse. Solo adentro de las ruinas |
 | Paredes que se cierran | Se traban las puertas y tiembla 1,5 s antes | Dejan al explorador con 1 de vida, afuera; al resto lo aplastan. Solo adentro |
+| Techo que se cae | Tiembla todo 2,5 s antes y caen piedras detrás | Persigue hacia la salida al que sacó la máscara. Saca 5 cada vez que lo alcanza, y le vuelve a dar ventaja. Solo adentro |
 | Piso flojo | Una losa rajada, que tiembla y se raja más con alguien encima | Aguanta 0,6 s sumando las pasadas. Saca 2 y se cae a la sala de abajo. Solo adentro |
 
 - **Al explorador un peligro nunca lo tumba:** queda con 1 de vida. Un animal sí puede caer, y deja lo mismo que si lo vencían.
@@ -546,6 +547,10 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
     signos y su dibujo: quien no sabe el idioma lo puede deducir. Otra palanca las apura una vez y media. Acertar enseña la palabra. Da tiempo a probar las tres, aun rengo (lo mira una prueba).
   - **La columna rota.** Empujarla la deja atravesada, y traba las paredes cuando llegan.
   - Si no se frenan, el explorador sale a la rastra con 1 de vida y sin lo que había sacado. La sala vuelve a su lugar y se puede intentar de nuevo. Aplastan igual a cualquier otro.
+- **La huida** (`CollapseData`). Al sacar la máscara la ruina se cae desde el fondo hacia la salida, a 2,2 m/s, y nunca queda a más de 7 m del que corre. Se escapa por una galería larga, que se abre
+  recién ahí, marcada con luz que entra por el techo. Corriendo son unos 16 s y se sale sin un golpe; rengo y después de quedarse 3 s mirando, también se sale (60 semillas).
+- **Cada sala se reconoce** (`RoomDressing`): la entrada, con estatuas, huesos y las huellas de otro que entró; la de las piedras escritas; la del altar, con fuegos; la de las raíces que laten; y la
+  de abajo, inundada. Es solo dibujo, pero estatuas, braseros y altar no se atraviesan.
 - Una piedra que rueda puede abrir la pared rajada, y queda un paso.
 - **Lo que se saca es del explorador recién al salir.** Si un peligro lo deja con 1 de vida, sale a la rastra y sin nada de eso.
 - Al salir con algo, la entrada se viene abajo, y también los pasadizos. Si se sale sin nada, se puede volver a entrar.
@@ -553,7 +558,7 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 **La máscara de piedra** (carta, 8 usos): asusta a todos los rivales a la vez. No se consigue en otro lado. Simulado, 400 peleas por caso, con el mazo inicial y con la máscara de más:
 jaguar + puma, de 46 a 91 % de victorias; tres cuidadores, de 80 a 100 %. Con otra carta de más, jaguar + puma queda entre 70 y 76 %.
 
-**Ampliar:** otra ruina es una ficha `RuinType` (qué se saca en cada sala, qué rueda, con cuánto despierta, las paredes en `Walls` y las palabras de las palancas en `Signs`), sumada a `Types` en `ruins.tscn`. Algo para sacar es un `TreasureType`,
+**Ampliar:** otra ruina es una ficha `RuinType` (qué se saca en cada sala, qué rueda, con cuánto despierta, lo que se cae en `Ceiling`, las paredes en `Walls` y las palabras de las palancas en `Signs`), sumada a `Types` en `ruins.tscn`. Algo para sacar es un `TreasureType`,
 con su dibujo en `Pictures`, y dice con qué movimiento se saca (`Gesture`) y qué se tiene en la mano (`Held`), como lo que se junta.
 
 ## 22. Pantalla táctil

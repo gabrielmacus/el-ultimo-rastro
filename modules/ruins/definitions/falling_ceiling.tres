@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HazardType" format=3]
+
+[ext_resource type="Script" path="res://modules/hazards/models/hazard_type.gd" id="t"]
+
+[resource]
+script = ExtResource("t")
+display_name = "Techo que se cae"
+told = "¡Te alcanzó el derrumbe!"
+damage = 5
+damage_others = 60
+leaves_lame = false
+speed = 2.2
+warns_for = 2.5

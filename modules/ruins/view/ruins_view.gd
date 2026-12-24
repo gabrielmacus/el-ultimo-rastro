@@ -10,6 +10,7 @@ const NEAR_EXIT := 3.2      # metros
 const TAKES := 0.7           # segundos que se lo ve sacando algo
 const PUSHES := &"reach"      # el movimiento de bajar una palanca o empujar la columna
 const GRINDS := 2.2          # píxeles que tiembla mientras se cierran las paredes
+const COLLAPSES := 4.5       # píxeles que tiembla mientras se cae
 const DUST_EVERY := 1.6      # segundos
 const DUST := Color(0.62, 0.55, 0.44, 0.75)
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 		var treasure := RuinsModule.find_ruin.treasure(id)
 		return null if treasure == null or treasure.is_taken else TargetText.new(treasure.type.verb))
 	targets.describe(OfferMechanismsHandler.KIND, _describe_mechanism)
+	EventBus.subscribe(RuinCollapsingEvent, _on_collapsing)
 	EventBus.subscribe(ChamberClosedEvent, _on_chamber_closed)
 	EventBus.subscribe(ChamberFreedEvent, _on_chamber_freed)
 	EventBus.subscribe(MechanismUsedEvent, _on_mechanism_used)
@@ -57,6 +59,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	EventBus.unsubscribe(RuinCollapsingEvent, _on_collapsing)
 	EventBus.unsubscribe(ChamberClosedEvent, _on_chamber_closed)
 	EventBus.unsubscribe(ChamberFreedEvent, _on_chamber_freed)
 	EventBus.unsubscribe(MechanismUsedEvent, _on_mechanism_used)
@@ -71,12 +74,15 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	RuinsModule.run_ruins.handle(delta)
 	RuinsModule.run_chamber.handle(delta)
+	RuinsModule.run_collapse.handle(delta)
 	_show_taking(delta)
 	var ruin := RuinsModule.find_ruin.handle(explorer.explorer_id)
 	var is_near := ruin != null and ActorsModule.get_position.handle(explorer.explorer_id).distance_to(ruin.way_out) < NEAR_EXIT
 	_exit_sign.visible = is_near
 	if ruin != null and ruin.chamber != null and ruin.chamber.state == ChamberData.State.CLOSING:
 		_grind(ruin.chamber, delta)
+	if ruin != null and ruin.collapse != null:
+		_rain_dust(delta)
 	if touch != null:
 		touch.offer(&"camp", ruin == null)
 	if is_near:
@@ -107,6 +113,7 @@ func _on_dug(event: RuinDugEvent) -> void:
 	view.pictures = pictures
 	view.rubble = rubble
 	view.column = column
+	view.explorer = explorer
 	_views[event.ruin] = view
 	add_child(view)
 
@@ -127,7 +134,8 @@ func _on_taken(event: TreasureTakenEvent) -> void:
 	_use_hands(event.treasure.type.gesture, event.treasure.position)
 	hazards.shake(SHAKES + 2 * event.ruin.awake)
 	_shed_dust(event.treasure.position, 40)
-	notice.tell("Tenés " + event.treasure.type.display_name, "Es tuya cuando salgas de acá. Algo se movió en la ruina", Ink.GREEN)
+	if event.ruin.collapse == null:
+		notice.tell("Tenés " + event.treasure.type.display_name, "Es tuya cuando salgas de acá. Algo se movió en la ruina", Ink.GREEN)
 
 
 func _use_hands(gesture: StringName, place: Vector2) -> void:
@@ -155,6 +163,20 @@ func _grind(chamber: ChamberData, delta: float) -> void:
 	_dust_in = DUST_EVERY / chamber.hurry
 	for side: int in [-1, 1]:
 		_shed_dust(chamber.center + chamber.across * side * chamber.half, 14)
+
+
+func _rain_dust(delta: float) -> void:
+	hazards.shake(COLLAPSES)
+	_dust_in -= delta
+	if _dust_in <= 0:
+		_dust_in = DUST_EVERY / 4
+		_shed_dust(IsoProjection.to_world(explorer.global_position) + Vector2(randf_range(-4, 4), randf_range(-4, 4)), 10)
+
+
+func _on_collapsing(event: RuinCollapsingEvent) -> void:
+	_dust_in = 0
+	_views[event.ruin].collapse()
+	notice.warn("¡Se viene todo abajo!", "Se abrió otro paso. Corré hacia la luz", Ink.RED)
 
 
 func _on_chamber_closed(_event: ChamberClosedEvent) -> void:

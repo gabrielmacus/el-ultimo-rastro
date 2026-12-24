@@ -7,11 +7,13 @@ static var dig_ruins: DigRuinsHandler
 static var run_ruins: RunRuinsHandler
 static var find_ruin: FindRuinHandler
 static var run_chamber: RunChamberHandler
+static var run_collapse: RunCollapseHandler
 
 static var _offer_treasures: OfferTreasuresHandler
 static var _take_treasure: TakeTreasureHandler
 static var _offer_mechanisms: OfferMechanismsHandler
 static var _use_mechanism: UseMechanismHandler
+static var _start_collapse: StartCollapseHandler
 static var _enter_ruin: EnterRuinHandler
 static var _crawl_out: CrawlOutHandler
 static var _follow_rock: FollowRockHandler
@@ -23,6 +25,8 @@ static func register() -> void:
 	run_ruins = RunRuinsHandler.new(ruins, ActorsModule.get_position)
 	find_ruin = FindRuinHandler.new(ruins)
 	run_chamber = RunChamberHandler.new(ruins, ActorsModule.get_position, HealthModule.get_health)
+	run_collapse = RunCollapseHandler.new(ruins, ActorsModule.get_position, HealthModule.get_health)
+	_start_collapse = StartCollapseHandler.new()
 	_offer_mechanisms = OfferMechanismsHandler.new(ruins)
 	_use_mechanism = UseMechanismHandler.new(ruins)
 	_offer_treasures = OfferTreasuresHandler.new(ruins)
@@ -40,6 +44,7 @@ static func register() -> void:
 	EventBus.subscribe(AnimalLeftEvent, func(event: AnimalLeftEvent) -> void: ruins.others.erase(event.animal_id))
 	EventBus.subscribe(TargetUsedEvent, _take_treasure.handle)
 	EventBus.subscribe(TargetUsedEvent, _use_mechanism.handle)
+	EventBus.subscribe(TreasureTakenEvent, _start_collapse.handle)   # antes que las pantallas: ellas preguntan si se cae
 	EventBus.subscribe(ActorSentEvent, _enter_ruin.handle)
 	EventBus.subscribe(ActorStruckEvent, _crawl_out.handle)
 	EventBus.subscribe(RockSetOffEvent, _follow_rock.handle)

@@ -15,6 +15,7 @@ var treasures: Array[TreasureData] = []
 var chamber: ChamberData    # la sala de las paredes que se cierran, o null
 var spare_floors := PackedVector2Array()   # las losas que recién se aflojan cuando despierta
 var crack: Array[Vector2i] = []   # las celdas de la pared rajada. Vacío = ya se rompió
+var collapse: CollapseData   # si se está viniendo abajo
 var awake := 0
 var rolls_in := 0.0         # segundos hasta la próxima piedra
 var rock: HazardData        # la última que soltó
@@ -28,7 +29,11 @@ func bounds() -> Rect2:
 
 
 func is_floor(place: Vector2) -> bool:
-	return map.is_walkable(Vector2i((place - origin).floor()))
+	return map.is_walkable(cell_at(place))
+
+
+func cell_at(place: Vector2) -> Vector2i:
+	return Vector2i((place - origin).floor())
 
 
 ## Dónde hay piso hueco en el mapa de afuera, y adónde se cae: encima de cualquier sala que no sea la de la puerta. Primero lo que

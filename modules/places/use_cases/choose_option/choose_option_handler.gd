@@ -17,7 +17,8 @@ func handle(option: PlaceOption) -> void:
 	if not _can_choose.handle(option):
 		return
 	_places.outcome = _pick(option.outcomes)
-	_places.remove(_places.current)
+	if _places.outcome.opens_way or not _places.current.type.is_guarded:
+		_places.remove(_places.current)
 	EventBus.publish(OptionChosenEvent.new(_places.visitor_id, _places.current, option, _places.outcome))
 
 

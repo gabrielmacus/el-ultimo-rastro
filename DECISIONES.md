@@ -63,6 +63,7 @@ Gabriel aprobó hacer una sola ruina chica. Al jugarla la encontró prometedora 
 - Las tribus son los Nairuma, los Varkai y los Odrakai, en lugar de las de antes. Provisorio hasta que opine Rocío: los Odrakai mantienen dormida a la planta, los Nairuma la combaten y los Varkai se apartan; Yara es odrakai y Tupa se fue con los Nairuma.
 - La infección aprieta: se empieza con una marca, sube en cada zona, y ningún remedio la saca del todo. Qué pasa en el máximo no está decidido.
 - La infección se siente en el cuerpo, sin explicarla con texto. El problema y quien lo alivia están los dos en la primera zona.
+- El paso a otra zona lo cuidan los Odrakai, y no se abre a machetazos. Hay varias maneras de pasar y siempre queda una: la ruina no depende de ninguna tribu, así que tener una enemiga nunca cierra el final. La flor de luna es una manera más, nunca la llave de todas las zonas ni la más fácil.
 - Dormir da energía, no vida. Hay mucho menos suelto en el mapa, para que haga falta tratar con la gente.
 
 ## Rechazado

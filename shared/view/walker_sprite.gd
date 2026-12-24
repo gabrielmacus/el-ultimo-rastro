@@ -110,7 +110,9 @@ func _physics_process(delta: float) -> void:
 			face(Vector2.ONE)   # de costado no entraría
 	_tell_hole(global_position.y)
 	var gait := sheet.gait_at(speed, _gait)
-	if gait != _gait:
+	if gait != _gait and _is_acting:
+		_gait = gait   # la hoja que se ve es la del gesto: esta, cuando termine
+	elif gait != _gait:
 		_use(gait)
 	var before := _turns
 	_turns = _turns + minf(meters / _gait.stride_of(_row), FASTEST * delta) if speed > 0 else 0.0

@@ -9,6 +9,7 @@ const LOOKS_FROM := 5.0   # metros: parado, mira al explorador si lo tiene cerca
 
 var tribesman_id: int
 var tribe: TribeType
+var is_posted := false   # cuida un lugar: con ellos se habla ahí
 var explorer_id: int   # con quién hablaría
 
 var _place_id := 0   # 0 = no se le puede hablar
@@ -71,7 +72,7 @@ func _look_at_explorer(place: Vector2) -> void:
 
 
 func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:
-	var is_open := not _has_met and not ActorsModule.get_condition.is_held(tribesman_id) and mood in [Mood.Kind.ROAMING, Mood.Kind.GREETING] \
+	var is_open := not _has_met and not is_posted and not ActorsModule.get_condition.is_held(tribesman_id) and mood in [Mood.Kind.ROAMING, Mood.Kind.GREETING] \
 		and TribesModule.get_attitude.of_person(tribesman_id, explorer_id) != Attitude.Kind.HOSTILE
 	if is_open and _place_id == 0:
 		_place_id = PlacesModule.add_place.handle(tribe.meeting, place)

@@ -15,6 +15,7 @@ func handle(event: TribesmanAppearedEvent) -> void:
 	man.welcome = _feeling(event.attitude)
 	man.has_home = event.is_resident
 	man.home = event.home
+	man.is_posted = event.is_posted
 	_animals.add(event.id, man)
 
 

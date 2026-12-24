@@ -14,6 +14,8 @@ extends Resource
 @export var below: TreasureType
 ## En la entrada: lo que dejó otro que no salió.
 @export var belongings: TreasureType
+## Al fondo: por dónde se sale a otra zona sin pasar por el mapa. Sin ficha, no hay.
+@export var passage: PlaceType
 @export_group("Lo que pasa adentro")
 @export var rock: HazardType
 @export var loose_floor: HazardType

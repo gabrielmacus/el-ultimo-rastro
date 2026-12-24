@@ -32,14 +32,15 @@ func _ready() -> void:
 	_scenery.modulate = light.lerp(Color.WHITE, 0.35)
 	($Scenery/Stage/Spot as Node2D).add_child(picture.instantiate())
 	_title.text = type.display_name
-	_text.text = StoryText.read(type.text)
+	var is_watched := PlacesModule.can_choose.is_watched()
+	_text.text = StoryText.read(type.text_alone if type.is_guarded and not is_watched else type.text)
 	_gains.hide()
 	_show_options()
 	_villager.hide()
 	_talk.hide()
 	if type.person != null:
 		_show_person(type.person)
-	elif not type.trades.is_empty():
+	elif not type.trades.is_empty() or is_watched:
 		_show_host(TribesModule.get_host.handle(type))
 	_talk.pressed.connect(_on_talk_pressed)
 	_trade.closed.connect(_on_trade_closed)
@@ -57,7 +58,7 @@ func _exit_tree() -> void:
 func _show_host(tribe: TribeType) -> void:
 	_villager.show()
 	_trade.villager = _villager
-	_talk.show()
+	_talk.visible = not type.trades.is_empty()
 	if tribe == null:
 		return
 	_villager.cloth = tribe.cloth
@@ -65,8 +66,8 @@ func _show_host(tribe: TribeType) -> void:
 	if type != tribe.meeting:
 		_title.text += "  ·  %s" % tribe.display_name
 	var attitude := TribesModule.get_attitude.of_host(tribe, explorer_id)
-	_talk.visible = attitude > Attitude.Kind.WARY
-	if attitude == Attitude.Kind.HOSTILE:
+	_talk.visible = attitude > Attitude.Kind.WARY and not type.trades.is_empty()
+	if attitude == Attitude.Kind.HOSTILE and not type.is_guarded:
 		_villager.arm = 0.4
 		_text.text = "Te cierran el paso y te muestran las lanzas. Con vos no quieren hablar."
 

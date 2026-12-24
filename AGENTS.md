@@ -134,6 +134,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | cómo crecen las raíces del piso en la tierra de una tribu | una ficha `RootSoil` con su `Bond`, y sumarla a `Soils` en `root_signs.tscn` | `modules/journey/definitions/soils/` |
 | una pista | una ficha `ClueType` con su pregunta, y sumarla a `Clues` en lo que pasa (`PlaceOutcome`) en algún lugar. Ver MECANICAS.md | `modules/clues/definitions/clues/` |
 | una palabra de las tribus | una ficha `WordType` (símbolo, gesto y qué nombra), y sumarla a `Words` en `notebook.tscn` | `modules/language/definitions/words/` |
+| un lugar vigilado | `Is Guarded` en su `PlaceType`, con `Text Alone` para cuando no queda nadie. En sus opciones, `Watch`, `Hour` y `Earned`; lo que enoja a los que vigilan, `Angers` en lo que pasa | `modules/places/definitions/` |
 | un intercambio | una ficha `TradeType`, y sumarla a `Trades` del lugar | `modules/language/definitions/trades/` |
 | algo que una tribu recuerda | un `Deed` con lo que vale, avisarlo en `RememberDeedHandler` y escribirlo en `OpinionText`. Si es una opción de un lugar, alcanza con `Trust` en lo que pasa (`PlaceOutcome`). Solo cuenta lo que alguno de ellos vio | `modules/tribes/` |
 | otra tribu | una ficha `TribeType` con su vínculo con la planta (`Bond`), quién pelea (`AnimalType`, con su escena sumada a `Fighters`) y su encuentro (`PlaceType`, sumado a `Pictures`), y sumarla a `Tribes` en `tribes.tscn` y en `tribes_page.tscn` | `modules/tribes/definitions/` |

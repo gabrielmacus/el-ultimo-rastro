@@ -8,7 +8,7 @@ static var settle_tribes: SettleTribesHandler
 static var get_opinion: GetOpinionHandler
 static var get_attitude: GetAttitudeHandler
 static var get_host: GetHostHandler
-
+static var get_guards: GetGuardsHandler
 static var notice_mark: NoticeMarkHandler
 
 static var _populate: PopulateTribesHandler
@@ -22,6 +22,7 @@ static func register() -> void:
 	get_opinion = GetOpinionHandler.new(tribes)
 	get_attitude = GetAttitudeHandler.new(tribes, get_opinion, InfectionModule.get_infection)
 	get_host = GetHostHandler.new(tribes)
+	get_guards = GetGuardsHandler.new(tribes)
 	notice_mark = NoticeMarkHandler.new(tribes, ActorsModule.get_position, InfectionModule.get_infection)
 	_populate = PopulateTribesHandler.new(
 		tribes, ActorsModule.add_actor, ActorsModule.get_position, get_attitude, random)

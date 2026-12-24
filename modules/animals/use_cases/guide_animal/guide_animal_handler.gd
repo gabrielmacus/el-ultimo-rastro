@@ -22,6 +22,7 @@ const RESTS_MINUTES := 60.0   # hasta buscar a otro, si no lo alcanzó
 const LEAVES_MINUTES := 20.0   # lo más que tarda en irse el que abandona una pelea
 const KEEPS_OFF := 0.5   # metros que deja hasta el borde de un pozo
 const HEADLONG := 3.0   # metros: con el otro así de cerca, no mira por dónde pisa
+const AT_POST := 0.6   # metros: el que cuida un lugar no se aparta más que esto
 const TOUCHES := 1.1   # metros: tan cerca, despierta aunque no haya ruido
 
 var _animals: AnimalRepository
@@ -162,7 +163,7 @@ func _decide(id: int, delta: float) -> Vector2:
 # Cuenta que se fijó en el explorador, una vez por motivo. A quien confía en él, o quiere que lo dejen en paz, no le llama la atención
 func _notice(id: int, animal: AnimalData, mood: Mood.Kind, distance: float, explorer_id: int) -> void:
 	var had_seen := animal.sees_explorer
-	animal.sees_explorer = distance <= _sight(animal) * (KEEPS_TRACK if had_seen else 1.0)
+	animal.sees_explorer = not _is_slipped_by(animal, explorer_id, distance) and distance <= _sight(animal) * (KEEPS_TRACK if had_seen else 1.0)
 	if mood == Mood.Kind.CLASHING or _is_calm(animal) or animal.feeling_for_explorers() == Feeling.Kind.GREETS:
 		return
 	var why := ExplorerNoticedEvent.Why.SPOTTED
@@ -206,6 +207,8 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 		var reach := sight * KEEPS_TRACK if is_attentive and (other == animal.target or other in feared) else sight
 		if distance > reach:
 			continue
+		if other == explorer_id and _is_slipped_by(animal, explorer_id, distance):
+			continue
 		var wants := _towards_explorer(animal, explorer, distance) if other == explorer_id \
 			else _towards_other(id, animal, other, distance, position.distance_to(explorer))
 		if wants == Mood.Kind.LEAVING:
@@ -220,7 +223,15 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 		if mood == Mood.Kind.CHASING and not is_after and _can_stalk(animal, position, nearest):
 			return Mood.Kind.LURKING
 		return mood
+	if animal.is_posted:
+		return Mood.Kind.ROAMING   # no deja su lugar para saludar
 	return _welcome(animal, position.distance_to(explorer))
+
+
+# De noche, el que cuida un lugar no ve a quien pasa despacio y sin ruido, salvo que ya lo siga o casi lo toque
+func _is_slipped_by(animal: AnimalData, explorer_id: int, distance: float) -> bool:
+	return animal.is_posted and animal.mood != Mood.Kind.CHASING and distance > TOUCHES \
+		and _get_day.handle().phase() == DayPhase.Kind.NIGHT and not _get_pace.is_heard(explorer_id)
 
 
 func _towards_explorer(animal: AnimalData, explorer: Vector2, distance: float) -> Mood.Kind:
@@ -353,6 +364,8 @@ func _greet(animal: AnimalData, position: Vector2, explorer: Vector2) -> Vector2
 
 # Sin nadie que le importe: con los suyos, cerca de su casa, o para el lado de los exploradores
 func _wander(id: int, animal: AnimalData, position: Vector2, explorer: Vector2, delta: float) -> Vector2:
+	if animal.is_posted:
+		return _steering.go_to(animal, position, animal.home) if position.distance_to(animal.home) > AT_POST else Vector2.ZERO
 	if animal.type.walks_together:
 		for other in _animals.ids():
 			var friend := _animals.get_animal(other)

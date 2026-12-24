@@ -18,5 +18,5 @@ func _exit_tree() -> void:
 
 
 func _on_option_chosen(event: OptionChosenEvent) -> void:
-	if event.place.id == _id:
+	if event.place.id == _id and PlacesModule.find_place.handle(_id) == null:
 		hide()

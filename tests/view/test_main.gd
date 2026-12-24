@@ -260,7 +260,7 @@ func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> voi
 	assert_almost_eq(_where(), _map.start, Vector2(0.01, 0.01))
 	assert_eq(_main.get_node("Map/Things").get_child_count(), _map.things.size(), "del mapa anterior no queda nada")
 	assert_eq(GatheringModule.count_resource.handle(wood), 3)
-	assert_eq(GatheringModule.count_resource.handle(flower), 0, "la flor quedó en la raíz")
+	assert_eq(GatheringModule.count_resource.handle(flower), 1, "sin nadie cuidando, no hizo falta")
 	assert_eq(CardsModule.get_cards.handle(_player.explorer_id).size(), cards)
 	assert_false(CampModule.get_camp.handle().has_fire, "el campamento quedó atrás")
 	var found := 0
@@ -301,7 +301,8 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 	_main._open_map(9)
 	var people: Array[TribesmanView] = []
 	for child in _main.get_node("Tribes").get_children():
-		people.append(child as TribesmanView)
+		if not (child as TribesmanView).is_posted:
+			people.append(child as TribesmanView)
 	assert_eq(people.size(), 5)
 	AnimalsModule.guide_animal._animals.quiet_until = INF   # que no se busquen entre ellos
 

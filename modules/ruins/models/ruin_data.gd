@@ -28,6 +28,7 @@ var awake := 0
 var rolls_in := 0.0         # segundos hasta la próxima piedra
 var rock: HazardData        # la última que soltó
 var inside: Array[int] = []   # los exploradores que están adentro
+var leaving: Array[int] = []   # los que se están yendo a otra zona por el túnel
 var carried: Array[TreasureData] = []   # lo que sacaron en esta entrada: es de ellos recién afuera
 var is_known := false       # si un explorador ya sabe dónde está
 var is_shut := false        # la entrada se vino abajo
@@ -35,6 +36,30 @@ var is_shut := false        # la entrada se vino abajo
 
 func bounds() -> Rect2:
 	return Rect2(origin, Vector2.ONE * map.size)
+
+
+## Dónde está el túnel del fondo: en el rincón de esa sala más apartado de lo que hay y de los pasos.
+func passage() -> Vector2:
+	var room := rooms[RuinPlan.Room.DEEPEST]
+	var taken := PackedVector2Array(treasures.map(func(treasure: TreasureData) -> Vector2: return treasure.position))
+	taken.append_array(spread(wall_spots(RuinPlan.Room.DEEPEST, true), FIRES))
+	for hall in halls:
+		taken.append(hall.ends[0])
+		taken.append(hall.ends[-1])
+	for dweller in dwellers:
+		taken.append_array(dweller.places)
+	var best := room.get_center()
+	var free := 0.0
+	for x in range(2, roundi(room.size.x) - 1):
+		for y in range(2, roundi(room.size.y) - 1):
+			var place := room.position + Vector2(x, y)
+			var nearest := INF
+			for other in taken:
+				nearest = minf(nearest, place.distance_to(other))
+			if nearest > free:
+				free = nearest
+				best = place
+	return best
 
 
 ## Lo que hay contra la pared de la entrada: fuego, estatua, estatua, fuego.

@@ -14,6 +14,7 @@ static var get_clash_time: GetClashTimeHandler
 static var _populate: PopulateHandler
 static var _finish_encounter: FinishEncounterHandler
 static var _ambush: AmbushHandler
+static var _provoke: ProvokeHandler
 static var _be_crushed: BeCrushedHandler
 static var _limp_away: LimpAwayHandler
 static var _adopt: AdoptTribesmanHandler
@@ -45,6 +46,8 @@ static func register() -> void:
 			animals.get_animal(event.tribesman_id).still_for = MarkNoticedEvent.STARES)
 	EventBus.subscribe(WelcomeChangedEvent, _adopt.change_welcome)
 	EventBus.subscribe(PlaceLeftEvent, _ambush.handle)
+	_provoke = ProvokeHandler.new(animals, ActorsModule.get_position, Company.new(animals, ActorsModule.get_position))
+	EventBus.subscribe(PlaceLeftEvent, _provoke.handle)
 	EventBus.subscribe(ExplorerJoinedEvent,
 		func(event: ExplorerJoinedEvent) -> void: animals.explorers.append(event.explorer_id))
 	EventBus.subscribe(HazardLaidEvent, func(event: HazardLaidEvent) -> void: animals.holes.append(event.hazard))

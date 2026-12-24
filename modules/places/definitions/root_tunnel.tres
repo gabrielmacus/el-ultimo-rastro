@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_fear.tres" id="41_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_river.tres" id="42_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_door.tres" id="43_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_stone.tres" id="44_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_silence.tres" id="45_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_crack.tres" id="46_clue"]
+
+[sub_resource type="Resource" id="go_1"]
+script = ExtResource("3_place_outcome")
+text = "@tunnel_done"
+opens_way = true
+clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue"), ExtResource("43_clue"), ExtResource("44_clue"), ExtResource("45_clue"), ExtResource("46_clue")])
+
+[sub_resource type="Resource" id="go"]
+script = ExtResource("2_place_option")
+text = "@tunnel_go"
+minutes = 90
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("go_1")])
+
+[resource]
+script = ExtResource("1_place_type")
+id = &"root_tunnel"
+display_name = "Un túnel entre las raíces"
+verb = "Mirar el túnel"
+text = "@tunnel"
+options = Array[ExtResource("2_place_option")]([SubResource("go")])

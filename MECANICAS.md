@@ -289,8 +289,9 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 - **`PlaceType`**: texto, opciones, intercambios y, si es alguien con nombre, `Person`.
 - **`PlaceOption`**: lo que cuesta (`Resources`, `Energy`, `Minutes`), cómo tiene que tratarte la tribu (`Least`, y `Most`: a un amigo no se le roba), si hay que saber dónde está la
   ruina (`Needs Ruin`) y si anticipa lo que se gana (`Tells Gains`).
+  También cuánta confianza ganada pide (`Earned`), si es de día o de noche (`Hour`) y si tiene que haber alguien vigilando o nadie (`Watch`).
 - **`PlaceOutcome`**: lo que pasa. Con más de uno, sale uno al azar según `Weight` y la opción dice "Puede salir bien o mal".
-  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), enojo de otras tribus (`Upsets`), el rastro a la ruina (`Shows Ruin`), una emboscada (`Ambush`), una pista (`Clues`), el paso a otra zona
+  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), enojo de otras tribus (`Upsets`), el rastro a la ruina (`Shows Ruin`), una emboscada (`Ambush`), enojar a los que vigilan (`Angers`), una pista (`Clues`), el paso a otra zona
   (`Opens Way`) o el paso siguiente de una historia (`Next Step`).
 - Se elige **una sola vez**. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
 - `places` no aplica nada: publica `OptionChosenEvent` y **cada módulo aplica lo suyo**.
@@ -434,9 +435,20 @@ La ropa sale de la tribu: no hay un dibujo propio por persona.
 - Cerca de la raíz madre son más gruesas, asoman más seguido y se las ve salir de ella. La savia corre hacia allá. El juego no lo explica: se entiende mirando.
 - Cambian según de quién es la tierra (`RootSoil`): con piedras arrimadas donde salen en la de los Odrakai, quemadas y con brotes nuevos en la de los
   Nairuma, finas y pocas en la de los Varkai.
-- **La raíz madre está cerrada.** Se abre con una flor de luna (1 h), que hay que ir a buscar, o por la fuerza: 60 de energía, 4 h y 8 de vida, sin que pueda tumbarlo. Las dos dan
-  las mismas pistas, y como la segunda no pide nada que haya que encontrar, nadie queda trabado. El texto dice qué falta: un hueco con forma de flor. La misma flor
-  también saca una raíz del cuerpo (sección 9): hay que elegir en qué se usa.
+- **El paso lo cuidan los que cuidan a la planta** (`GetGuardsHandler`): dos odrakai al lado de la raíz madre, sea de quien sea la tierra. No se mueven de ahí, y si uno cae, a la mañana hay otro.
+  Se pasa de cualquiera de estas maneras; las que no van con la hora no se ven:
+
+| Cómo | Qué pide | Qué cuesta |
+|---|---|---|
+| Pedir permiso | 2 de confianza ganada por lo que hizo (`Earned`): que se le note la infección no alcanza | Esos 2 de confianza |
+| Apoyar una flor de luna | La flor. La misma también saca una raíz del cuerpo (sección 9): hay que elegir | La flor y 1 h |
+| A la fuerza, de día | Ganarles a los dos. Después se pasa sin que nadie se oponga | 2 de confianza, y lo que piensen por los caídos |
+| En la oscuridad, de noche | Nada, pero 2 de cada 5 veces lo descubren y pelean | 1 de confianza si sale mal |
+| El túnel del fondo de la ruina | Llegar hasta la sala de la máscara. Lo tapa el derrumbe | 1 h 30 |
+
+- **Nadie queda trabado:** de día se puede pelear, de noche probar suerte, y la ruina no depende de ninguna tribu. Lo mira `test_the_guarded_way.gd`.
+- **De noche los guardias se guían por el oído:** a quien va despacio no lo ven, salvo que casi los toque. Con ellos se habla en la raíz, no de a uno.
+- Un lugar vigilado (`Is Guarded` en su ficha) no se gasta hasta que se pasa.
 - Al abrirla se ve un recuerdo de la planta, y se pasa a otra zona.
 - **No se vuelve atrás.** El explorador conserva lo que lleva, su mazo, sus raíces, la confianza, las palabras y las historias.
   El campamento queda atrás.
@@ -595,7 +607,7 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 - **Se la reconoce desde afuera:** a los lados de la boca hay dos fuegos, prendidos de día y de noche, que se apagan cuando se viene abajo. El templo derrumbado es otro lugar, sin entrada: por eso no se llama ruina.
 - Es una ronda de salas y una más abajo, en el medio (`RuinPlan`). La semilla decide tamaños y para dónde mira. Al fondo se llega por la sala que se cierra; el otro lado de la ronda
   está tapado. Al sacar la máscara se derrumba el paso por donde se llegó y se abre el tapado: **siempre hay salida** (una prueba lo mira en 300 semillas).
-- **Tentar la suerte.** La flor de luna está a mitad de camino y alcanza para abrir la raíz madre. Al fondo está la carta difícil, y abajo una ofrenda. Cada cosa que se saca
+- **Tentar la suerte.** La flor de luna está a mitad de camino y alcanza para abrir la raíz madre. Al fondo está la carta difícil y un túnel que sale a otra zona (`Passage`), y abajo una ofrenda. Quien se va por el túnel se lleva lo que sacó. Cada cosa que se saca
   despierta a la ruina y ruedan piedras. Lo que lleva `Brings Down` en su ficha (la máscara) la derrumba, y además se aflojan losas. Se ve y se oye, sin barra ni cartel.
 - **La sala que se cierra** (`ChamberData`, `RunChamberHandler`). Con un explorador en el medio se traban las puertas, tiembla 1,5 s y dos paredes avanzan de verdad: a 0,16 m/s, unos 28 s
   hasta alcanzarlo. Lo que tapan ya no se pisa. Mientras tanto no ruedan piedras. Se frenan de dos maneras:

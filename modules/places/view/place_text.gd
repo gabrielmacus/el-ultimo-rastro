@@ -10,6 +10,8 @@ static func cost(option: PlaceOption) -> String:
 		parts.append("-%d energía" % option.energy)
 	if option.least > Attitude.Kind.WARY and option.least < Attitude.Kind.KIN:
 		parts.append("Si no desconfían de vos" if option.least == Attitude.Kind.NEUTRAL else "Si confían en vos")
+	if option.earned > 0:
+		parts.append("Si hiciste algo por ellos")
 	if option.needs_ruin:
 		parts.append("Si sabés dónde está")
 	if option.minutes > 0:
@@ -54,6 +56,8 @@ static func _given(outcome: PlaceOutcome, tells_harm := true) -> Array[String]:
 		parts.append("+1 palabra" if outcome.teaches == 1 else "+%d palabras" % outcome.teaches)
 	if outcome.trust != 0:
 		parts.append("Confían más en vos" if outcome.trust > 0 else "Confían menos en vos")
+	if outcome.angers and not tells_harm:
+		parts.append("Te van a atacar")
 	if outcome.opens_way:
 		parts.append("Pasás a otra zona.\nNo se vuelve")
 	return parts

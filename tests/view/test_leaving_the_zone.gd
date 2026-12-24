@@ -57,21 +57,18 @@ func _walk(from: Vector2, to: Vector2) -> float:
 	return meters
 
 
-func test_the_mother_root_asks_for_a_flower_or_a_lot_of_effort() -> void:
+## De día y de noche hay algo que no pide nada que haya que encontrar: nadie queda trabado.
+func test_there_is_always_a_way_that_asks_for_nothing_to_find() -> void:
 	var root: PlaceType = load("res://modules/places/definitions/mother_root.tres")
 	var flower: ResourceType = load("res://modules/gathering/definitions/resources/moon_flower.tres")
-	var with_flower := root.options[0]
-	var by_force := root.options[1]
-	assert_eq(with_flower.resources, {flower: 1} as Dictionary[ResourceType, int])
-	assert_true(by_force.resources.is_empty(), "sin flor también se puede: nadie queda trabado")
-	assert_gt(by_force.energy, with_flower.energy)
-	assert_gt(by_force.minutes, with_flower.minutes)
-	assert_lt(by_force.outcomes[0].health, 0)
-	assert_string_contains(PlaceText.cost(by_force), "de vida", "se sabe antes de elegir")
-	assert_string_contains(root.text, "flor", "dice qué falta")
-	assert_eq(with_flower.outcomes[0].clues, by_force.outcomes[0].clues, "las dos cuentan lo mismo")
+	for hour: PlaceOption.Hour in [PlaceOption.Hour.DAY, PlaceOption.Hour.NIGHT] as Array[PlaceOption.Hour]:
+		var free := root.options.filter(func(option: PlaceOption) -> bool:
+			return option.watch != PlaceOption.Watch.ALONE and option.hour == hour and option.resources.is_empty() and option.earned == 0)
+		assert_eq(free.size(), 1)
+	assert_true(root.options.any(func(option: PlaceOption) -> bool: return option.resources == ({flower: 1} as Dictionary[ResourceType, int])))
+	assert_false(StoryText.read(root.text).contains("flor"), "la flor es una manera más, no la llave")
 	for option in root.options:
-		assert_true(option.outcomes.all(func(outcome: PlaceOutcome) -> bool: return outcome.opens_way))
+		assert_true(option.outcomes.all(func(outcome: PlaceOutcome) -> bool: return outcome.opens_way or outcome.angers))
 
 
 func _open(map_seed: int) -> void:

@@ -11,6 +11,9 @@ var explorers: Array[int] = []
 var map: MapData
 var owner: TribeType   # la de la aldea
 var visitors: Array[TribeType] = []   # las que andan de paso
+var guardian: TribeType   # la que cuida el paso a la otra zona
+var guards: Array[int] = []   # los que lo están cuidando
+var post := Vector2.ZERO   # dónde queda ese paso
 var news: Array[NewsData] = []   # lo que alguno sabe y todavía no les contó a los suyos
 var home := Vector2.ZERO   # dónde está la aldea
 
@@ -28,10 +31,16 @@ func remove(id: int) -> void:
 	_people.erase(id)
 	news = news.filter(func(one: NewsData) -> bool: return one.teller != id)
 	_residents.erase(id)
+	guards.erase(id)
 
 
 func of(tribe: TribeType) -> Array[int]:
 	return _people.keys().filter(func(id: int) -> bool: return _people[id] == tribe)
+
+
+## Los que andan de paso: ni viven en la aldea ni cuidan el paso.
+func passing(tribe: TribeType) -> int:
+	return of(tribe).filter(func(id: int) -> bool: return id not in guards and id not in _residents).size()
 
 
 func tribe_of(id: int) -> TribeType:
@@ -47,4 +56,4 @@ func grudge(id: int) -> int:
 
 
 func count(are_residents: bool) -> int:
-	return _residents.size() if are_residents else _people.size() - _residents.size()
+	return _residents.size() if are_residents else _people.size() - _residents.size() - guards.size()

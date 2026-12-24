@@ -40,7 +40,11 @@ static func register() -> void:
 	_reveal_ruin = RevealRuinHandler.new(ruins)
 	TargetsModule.add_offer.handle(_offer_treasures.handle)
 	TargetsModule.add_offer.handle(_offer_mechanisms.handle)
-	EventBus.subscribe(MapGeneratedEvent, func(_event: MapGeneratedEvent) -> void: ruins.ruins.clear())
+	EventBus.subscribe(MapGeneratedEvent, func(_event: MapGeneratedEvent) -> void:
+		for ruin in ruins.ruins:
+			for id: int in ruin.leaving:
+				RuinExit.leave(id, ruin, false, true)
+		ruins.ruins.clear())
 	EventBus.subscribe(ExplorerJoinedEvent,
 		func(event: ExplorerJoinedEvent) -> void: ruins.explorers.append(event.explorer_id))
 	EventBus.subscribe(AnimalAppearedEvent, func(event: AnimalAppearedEvent) -> void: ruins.others.append(event.animal_id))
@@ -61,6 +65,11 @@ static func register() -> void:
 		for ruin in ruins.ruins:
 			for id: int in ruin.inside.duplicate():
 				RuinExit.leave(id, ruin, true, true))
+	# Se va a otra zona por el fondo, con lo que lleva: sale recién cuando llega
+	EventBus.subscribe(PlaceLeftEvent, func(event: PlaceLeftEvent) -> void:
+		var ruin := ruins.around(event.explorer_id)
+		if ruin != null and event.outcome != null and event.outcome.opens_way:
+			ruin.leaving.append(event.explorer_id))
 	EventBus.subscribe(ActorSentEvent, _enter_ruin.handle)
 	EventBus.subscribe(ActorStruckEvent, _crawl_out.handle)
 	EventBus.subscribe(RockSetOffEvent, _follow_rock.handle)

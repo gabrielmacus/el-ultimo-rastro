@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://modules/places/definitions/burner_meeting.tres" id="31_type"]
 [ext_resource type="Resource" path="res://modules/places/definitions/hidden_meeting.tres" id="32_type"]
 [ext_resource type="PackedScene" path="res://modules/places/view/campfire_shape.tscn" id="33_shape"]
+[ext_resource type="Resource" path="res://modules/places/definitions/root_tunnel.tres" id="20_tunnel"]
+[ext_resource type="PackedScene" path="res://modules/ruins/view/root_hole.tscn" id="21_hole"]
 
 [node name="Places" type="CanvasLayer"]
 process_mode = 3
@@ -26,6 +28,7 @@ script = ExtResource("1_view")
 scene = ExtResource("2_scene")
 usual_picture = ExtResource("33_shape")
 pictures = Dictionary[ExtResource("4_type"), PackedScene]({
+ExtResource("20_tunnel"): ExtResource("21_hole"),
 ExtResource("10_type"): ExtResource("11_shape"),
 ExtResource("12_type"): ExtResource("13_shape"),
 ExtResource("14_type"): ExtResource("15_shape"),

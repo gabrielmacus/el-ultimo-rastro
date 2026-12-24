@@ -7,6 +7,7 @@ var is_person := false
 var welcome := Feeling.Kind.IGNORES   # si es una persona, lo que le provoca un explorador: lo dice su tribu
 var has_home := false
 var home := Vector2.ZERO   # si vive en algún lado, no se aleja
+var is_posted := false   # cuida un lugar: no se mueve de `home`. De noche se guía por el oído
 var mood := Mood.Kind.ROAMING
 var target := 0   # a quién le presta atención
 var sees_explorer := false

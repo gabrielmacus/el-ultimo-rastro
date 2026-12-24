@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://modules/language/definitions/words/meat.tres" id="w_meat"]
 [ext_resource type="Resource" path="res://modules/language/definitions/words/hide.tres" id="w_hide"]
 [ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/lost_backpack.tres" id="backpack"]
+[ext_resource type="Resource" path="res://modules/places/definitions/root_tunnel.tres" id="tunnel"]
 
 [resource]
 script = ExtResource("t")
@@ -28,6 +29,7 @@ halfway = ExtResource("flower")
 deepest = ExtResource("mask")
 below = ExtResource("offering")
 belongings = ExtResource("backpack")
+passage = ExtResource("tunnel")
 rock = ExtResource("rock")
 loose_floor = ExtResource("floor")
 ceiling = ExtResource("ceiling")

@@ -29,5 +29,7 @@ extends Resource
 @export var next_step: StringName
 ## Al irse, pasa a la zona siguiente.
 @export var opens_way := false
+## Al irse, lo atacan los que vigilan el lugar.
+@export var angers := false
 ## Al irse, lo ataca.
 @export var ambush: AnimalType

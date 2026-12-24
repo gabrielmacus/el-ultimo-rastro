@@ -124,6 +124,10 @@ func _on_dug(event: RuinDugEvent) -> void:
 	view.explorer = explorer
 	_views[event.ruin] = view
 	add_child(view)
+	if event.ruin.type.passage != null:
+		var tunnel := RootTunnel.new()
+		tunnel.ruin = event.ruin
+		view.add_child(tunnel)
 
 
 func _on_sent(event: ActorSentEvent) -> void:

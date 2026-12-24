@@ -21,7 +21,7 @@ func _init(
 	_random = random
 
 
-func handle(map: MapData, types: Array[TribeType], home: ThingKind) -> void:
+func handle(map: MapData, types: Array[TribeType], home: ThingKind, way_out: ThingKind = null) -> void:
 	if types.size() < 2:
 		return
 	for tribe in types:
@@ -35,9 +35,16 @@ func handle(map: MapData, types: Array[TribeType], home: ThingKind) -> void:
 	_tribes.visitors = types.filter(func(tribe: TribeType) -> bool: return tribe != _tribes.owner)
 	_tribes.map = map
 	_tribes.home = map.start
+	_tribes.guards.clear()
+	_tribes.guardian = null
 	for thing in map.things:
 		if thing.kind == home:
 			_tribes.home = thing.position
+		if thing.kind == way_out:   # lo cuidan los que cuidan a la planta, sea de quien sea la tierra
+			_tribes.post = thing.position
+			for tribe in types:
+				if tribe.bond == Bond.Kind.TENDS:
+					_tribes.guardian = tribe
 	_populate.handle()
 
 

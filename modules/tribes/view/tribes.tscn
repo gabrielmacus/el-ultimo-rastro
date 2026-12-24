@@ -8,9 +8,12 @@
 [ext_resource type="Resource" path="res://modules/tribes/definitions/burner.tres" id="11_tribe"]
 [ext_resource type="Resource" path="res://modules/tribes/definitions/hidden.tres" id="12_tribe"]
 
+[ext_resource type="Resource" path="res://modules/world/definitions/mother_root.tres" id="13_root"]
+
 [node name="Tribes" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_view")
 tribes = Array[ExtResource("2_type")]([ExtResource("10_tribe"), ExtResource("11_tribe"), ExtResource("12_tribe")])
 tribesman_scene = ExtResource("3_man")
 home = ExtResource("5_village")
+way_out = ExtResource("13_root")

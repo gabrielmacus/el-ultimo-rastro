@@ -9,6 +9,8 @@ const REMEDY_AT := Vector2(2.2, 1.6)   # metros desde la aldea: adelante de las 
 @export var tribesman_scene: PackedScene
 ## Dónde vive la tribu dueña de la zona.
 @export var home: ThingKind
+## Por dónde se pasa a la otra zona: ahí hay siempre alguien cuidando.
+@export var way_out: ThingKind
 
 var _stand: RemedyStand
 
@@ -24,7 +26,7 @@ func _exit_tree() -> void:
 
 
 func _on_map_generated(event: MapGeneratedEvent) -> void:
-	TribesModule.settle_tribes.handle(event.map, tribes, home)
+	TribesModule.settle_tribes.handle(event.map, tribes, home, way_out)
 	if is_instance_valid(_stand):
 		_stand.queue_free()
 	var owner_now := TribesModule.get_host.handle(null)
@@ -40,6 +42,7 @@ func _on_appeared(event: TribesmanAppearedEvent) -> void:
 	var view: TribesmanView = tribesman_scene.instantiate()
 	view.tribesman_id = event.id
 	view.tribe = event.tribe
+	view.is_posted = event.is_posted
 	view.explorer_id = explorer.explorer_id
 	view.position = IsoProjection.to_screen(event.position)
 	add_child(view)

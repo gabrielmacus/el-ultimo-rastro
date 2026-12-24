@@ -24,7 +24,8 @@ static func register() -> void:
 	enter_place = EnterPlaceHandler.new(places)
 	can_choose = CanChooseHandler.new(
 		places, GatheringModule.has_resources, EnergyModule.get_energy, InfectionModule.get_infection,
-		TribesModule.get_host, TribesModule.get_attitude, RuinsModule.find_ruin)
+		TribesModule.get_host, TribesModule.get_attitude, RuinsModule.find_ruin,
+		TribesModule.get_guards, TribesModule.get_opinion, DayModule.get_day)
 	choose_option = ChooseOptionHandler.new(places, can_choose, RandomNumberGenerator.new())
 	leave_place = LeavePlaceHandler.new(places)
 	_offer_places = OfferPlacesHandler.new(places)

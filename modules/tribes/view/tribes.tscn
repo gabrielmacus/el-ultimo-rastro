@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://modules/tribes/definitions/hidden.tres" id="12_tribe"]
 
 [ext_resource type="Resource" path="res://modules/world/definitions/mother_root.tres" id="13_root"]
+[ext_resource type="PackedScene" path="res://modules/tribes/view/villages/odrakai.tscn" id="v_odrakai"]
+[ext_resource type="PackedScene" path="res://modules/tribes/view/villages/nairuma.tscn" id="v_nairuma"]
+[ext_resource type="PackedScene" path="res://modules/tribes/view/villages/varkai.tscn" id="v_varkai"]
 
 [node name="Tribes" type="Node2D"]
 y_sort_enabled = true
@@ -17,3 +20,8 @@ tribes = Array[ExtResource("2_type")]([ExtResource("10_tribe"), ExtResource("11_
 tribesman_scene = ExtResource("3_man")
 home = ExtResource("5_village")
 way_out = ExtResource("13_root")
+villages = Dictionary[ExtResource("2_type"), PackedScene]({
+ExtResource("10_tribe"): ExtResource("v_odrakai"),
+ExtResource("11_tribe"): ExtResource("v_nairuma"),
+ExtResource("12_tribe"): ExtResource("v_varkai")
+})

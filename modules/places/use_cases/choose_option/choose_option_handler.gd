@@ -1,6 +1,6 @@
 class_name ChooseOptionHandler
 extends RefCounted
-## Elegir qué hacer en un lugar. Pasa una de las cosas posibles, y el lugar no se puede volver a visitar.
+## Elegir qué hacer en un lugar. Pasa una de las cosas posibles, y el lugar no se puede volver a visitar, salvo que viva gente.
 
 var _places: PlaceRepository
 var _can_choose: CanChooseHandler
@@ -17,7 +17,10 @@ func handle(option: PlaceOption) -> void:
 	if not _can_choose.handle(option):
 		return
 	_places.outcome = _pick(option.outcomes)
-	if _places.outcome.opens_way or not _places.current.type.is_guarded:
+	_places.current.done.append(option)
+	if _places.outcome.remember != &"" and _places.outcome.remember not in _places.remembered:
+		_places.remembered.append(_places.outcome.remember)
+	if _places.outcome.opens_way or not (_places.current.type.is_guarded or _places.current.type.is_lived_in):
 		_places.remove(_places.current)
 	EventBus.publish(OptionChosenEvent.new(_places.visitor_id, _places.current, option, _places.outcome))
 

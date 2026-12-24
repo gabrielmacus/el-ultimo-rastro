@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/tribes/view/villages/varkai_shape.tscn" id="shape"]
+[ext_resource type="PackedScene" path="res://modules/places/view/place.tscn" id="place"]
+[ext_resource type="Resource" path="res://modules/places/definitions/varkai_village.tres" id="type"]
+[ext_resource type="Script" path="res://modules/world/view/solid_spot.gd" id="solid"]
+
+[node name="Village" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Shape" parent="." instance=ExtResource("shape")]
+
+[node name="Place" parent="." instance=ExtResource("place")]
+type = ExtResource("type")
+sign_from = 5.0
+

@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="opt"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="out"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="res"]
+[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="trade"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="card"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/healing_herb.tres" id="r_healing_herb"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/water.tres" id="r_water"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/remedy.tres" id="r_remedy"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/poison_herb.tres" id="r_poison_herb"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/fruit_for_herbs.tres" id="t_fruit_for_herbs"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/wood_for_hide.tres" id="t_wood_for_hide"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="t_water_for_meat"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/poison_for_flower.tres" id="t_poison_for_flower"]
+
+[sub_resource type="Resource" id="odrakai_sit_0"]
+script = ExtResource("out")
+text = "@odrakai_sit_done"
+health = 3
+trust = 2
+remember = &"odrakai_sat"
+
+[sub_resource type="Resource" id="odrakai_sit"]
+script = ExtResource("opt")
+text = "@odrakai_sit"
+minutes = 60
+unless = &"odrakai_sat"
+outcomes = Array[ExtResource("out")]([SubResource("odrakai_sit_0")])
+
+[sub_resource type="Resource" id="odrakai_water_0"]
+script = ExtResource("out")
+text = "@odrakai_water_done"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_healing_herb"): 2
+})
+trust = 1
+remember = &"odrakai_watered"
+
+[sub_resource type="Resource" id="odrakai_water"]
+script = ExtResource("opt")
+text = "@odrakai_water"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_water"): 2
+})
+outcomes = Array[ExtResource("out")]([SubResource("odrakai_water_0")])
+
+[sub_resource type="Resource" id="odrakai_cover_0"]
+script = ExtResource("out")
+text = "@odrakai_cover_done"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_remedy"): 1
+})
+
+[sub_resource type="Resource" id="odrakai_cover"]
+script = ExtResource("opt")
+text = "@odrakai_cover"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_poison_herb"): 1
+})
+after = &"odrakai_sat"
+minutes = 60
+outcomes = Array[ExtResource("out")]([SubResource("odrakai_cover_0")])
+
+[sub_resource type="Resource" id="odrakai_heal_0"]
+script = ExtResource("out")
+text = "@odrakai_heal_done"
+health = 10
+
+[sub_resource type="Resource" id="odrakai_heal"]
+script = ExtResource("opt")
+text = "@odrakai_heal"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_healing_herb"): 1
+})
+least = 3
+minutes = 60
+outcomes = Array[ExtResource("out")]([SubResource("odrakai_heal_0")])
+
+[sub_resource type="Resource" id="odrakai_night_0"]
+script = ExtResource("out")
+text = "@odrakai_night_well"
+weight = 3.0
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_remedy"): 1,
+ExtResource("r_healing_herb"): 1
+})
+
+[sub_resource type="Resource" id="odrakai_night_1"]
+script = ExtResource("out")
+text = "@odrakai_night_badly"
+weight = 2.0
+health = -5
+trust = -3
+remember = &"odrakai_caught"
+
+[sub_resource type="Resource" id="odrakai_night"]
+script = ExtResource("opt")
+text = "@odrakai_night"
+most = 2
+hour = 2
+outcomes = Array[ExtResource("out")]([SubResource("odrakai_night_0"), SubResource("odrakai_night_1")])
+
+[resource]
+script = ExtResource("type")
+id = &"odrakai_village"
+display_name = "La aldea"
+verb = "Entrar a la aldea"
+text = "@odrakai_village"
+options = Array[ExtResource("opt")]([SubResource("odrakai_sit"), SubResource("odrakai_water"), SubResource("odrakai_cover"), SubResource("odrakai_heal"), SubResource("odrakai_night")])
+is_lived_in = true
+again = Dictionary[StringName, String]({
+&"odrakai_sat": "@odrakai_village_odrakai_sat",
+&"odrakai_watered": "@odrakai_village_odrakai_watered",
+&"odrakai_caught": "@odrakai_village_odrakai_caught"
+})
+trades = Array[ExtResource("trade")]([ExtResource("t_fruit_for_herbs"), ExtResource("t_wood_for_hide"), ExtResource("t_water_for_meat"), ExtResource("t_poison_for_flower")])

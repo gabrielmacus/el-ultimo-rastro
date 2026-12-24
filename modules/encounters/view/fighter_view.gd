@@ -15,6 +15,8 @@ var rival: FighterView
 ## Si el otro lo espera firme: aunque le ganen de mano, llega hasta él.
 var is_awaited := false
 ## Lo que tiene en la mano para lo que está por hacer. El dibujado puede tener su versión, como "shoot_blowgun".
+## Lo que se ve sin filo cuando lo tiene en la mano.
+var blunt: Array[StringName] = []
 var holding: StringName
 
 var _pose: StringName = &"idle"

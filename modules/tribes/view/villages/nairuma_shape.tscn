@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="still"]
+[ext_resource type="Script" path="res://modules/tribes/view/villages/carved_stone.gd" id="carved"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/water.tres" id="w_water"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/meat.tres" id="w_meat"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/moon_flower.tres" id="w_moon_flower"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/poison_herb.tres" id="w_poison_herb"]
+[ext_resource type="Texture2D" path="res://modules/tribes/view/villages/hut_1.png" id="p0"]
+[ext_resource type="Texture2D" path="res://modules/tribes/view/villages/hut_2.png" id="p1"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/campfire_lit.png" id="p2"]
+[ext_resource type="Texture2D" path="res://modules/ruins/view/pictures/sign_stone_wide.png" id="p3"]
+
+[node name="Shape" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Huts" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Hut1" type="Node2D" parent="Huts"]
+position = Vector2(-53.5, -8)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p0")])
+sink = 18.0
+
+[node name="Hut2" type="Node2D" parent="Huts"]
+position = Vector2(54.2, -6)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p1")])
+sink = 16.0
+
+[node name="Fire1" type="Node2D" parent="."]
+position = Vector2(-2, 24)
+scale = Vector2(1.25, 1.25)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p2")])
+sink = 7.0
+
+[node name="Stone2" type="Node2D" parent="."]
+position = Vector2(-104, 30)
+script = ExtResource("carved")
+pictures = Array[Texture2D]([ExtResource("p3")])
+sink = 3.0
+word = ExtResource("w_water")
+
+[node name="Stone3" type="Node2D" parent="."]
+position = Vector2(-70, 54)
+script = ExtResource("carved")
+pictures = Array[Texture2D]([ExtResource("p3")])
+sink = 3.0
+word = ExtResource("w_meat")
+
+[node name="Stone4" type="Node2D" parent="."]
+position = Vector2(72, 52)
+script = ExtResource("carved")
+pictures = Array[Texture2D]([ExtResource("p3")])
+sink = 3.0
+word = ExtResource("w_moon_flower")
+
+[node name="Stone5" type="Node2D" parent="."]
+position = Vector2(108, 26)
+script = ExtResource("carved")
+pictures = Array[Texture2D]([ExtResource("p3")])
+sink = 3.0
+word = ExtResource("w_poison_herb")
+

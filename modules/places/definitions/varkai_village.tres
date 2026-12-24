@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="opt"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="out"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="res"]
+[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="trade"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="card"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="r_fruit"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/blowgun.tres" id="c_blowgun"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/net.tres" id="c_net"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fiber.tres" id="r_fiber"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/bolas.tres" id="c_bolas"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/fiber_for_poison.tres" id="t_fiber_for_poison"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/herbs_for_net.tres" id="t_herbs_for_net"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/stone_for_bolas.tres" id="t_stone_for_bolas"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/hide_for_shield.tres" id="t_hide_for_shield"]
+
+[sub_resource type="Resource" id="varkai_leave_0"]
+script = ExtResource("out")
+text = "@varkai_leave_done"
+trust = 1
+remember = &"varkai_left"
+
+[sub_resource type="Resource" id="varkai_leave"]
+script = ExtResource("opt")
+text = "@varkai_leave"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_fruit"): 1
+})
+unless = &"varkai_left"
+outcomes = Array[ExtResource("out")]([SubResource("varkai_leave_0")])
+
+[sub_resource type="Resource" id="varkai_eat_0"]
+script = ExtResource("out")
+text = "@varkai_eat_done"
+cards = Array[ExtResource("card")]([ExtResource("c_blowgun")])
+trust = 1
+shows_ruin = true
+remember = &"varkai_ate"
+
+[sub_resource type="Resource" id="varkai_eat"]
+script = ExtResource("opt")
+text = "@varkai_eat"
+after = &"varkai_left"
+unless = &"varkai_ate"
+least = 2
+minutes = 60
+outcomes = Array[ExtResource("out")]([SubResource("varkai_eat_0")])
+
+[sub_resource type="Resource" id="varkai_learn_0"]
+script = ExtResource("out")
+text = "@varkai_learn_done"
+cards = Array[ExtResource("card")]([ExtResource("c_net")])
+
+[sub_resource type="Resource" id="varkai_learn"]
+script = ExtResource("opt")
+text = "@varkai_learn"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_fiber"): 2
+})
+after = &"varkai_left"
+least = 2
+minutes = 60
+outcomes = Array[ExtResource("out")]([SubResource("varkai_learn_0")])
+
+[sub_resource type="Resource" id="varkai_huts_0"]
+script = ExtResource("out")
+text = "@varkai_huts_well"
+weight = 2.0
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_fiber"): 1
+})
+cards = Array[ExtResource("card")]([ExtResource("c_bolas")])
+
+[sub_resource type="Resource" id="varkai_huts_1"]
+script = ExtResource("out")
+text = "@varkai_huts_badly"
+weight = 3.0
+health = -5
+trust = -3
+remember = &"varkai_caught"
+
+[sub_resource type="Resource" id="varkai_huts"]
+script = ExtResource("opt")
+text = "@varkai_huts"
+most = 2
+outcomes = Array[ExtResource("out")]([SubResource("varkai_huts_0"), SubResource("varkai_huts_1")])
+
+[resource]
+script = ExtResource("type")
+id = &"varkai_village"
+display_name = "La aldea"
+verb = "Mirar entre las hojas"
+text = "@varkai_village"
+options = Array[ExtResource("opt")]([SubResource("varkai_leave"), SubResource("varkai_eat"), SubResource("varkai_learn"), SubResource("varkai_huts")])
+is_lived_in = true
+again = Dictionary[StringName, String]({
+&"varkai_left": "@varkai_village_varkai_left",
+&"varkai_ate": "@varkai_village_varkai_ate",
+&"varkai_caught": "@varkai_village_varkai_caught"
+})
+hides_until = &"varkai_left"
+trades = Array[ExtResource("trade")]([ExtResource("t_fiber_for_poison"), ExtResource("t_herbs_for_net"), ExtResource("t_stone_for_bolas"), ExtResource("t_hide_for_shield")])

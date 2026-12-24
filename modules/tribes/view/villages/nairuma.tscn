@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/tribes/view/villages/nairuma_shape.tscn" id="shape"]
+[ext_resource type="PackedScene" path="res://modules/places/view/place.tscn" id="place"]
+[ext_resource type="Resource" path="res://modules/places/definitions/nairuma_village.tres" id="type"]
+[ext_resource type="Script" path="res://modules/world/view/solid_spot.gd" id="solid"]
+[ext_resource type="Script" path="res://modules/world/view/smoke.gd" id="smoke"]
+
+[node name="Village" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Shape" parent="." instance=ExtResource("shape")]
+
+[node name="Place" parent="." instance=ExtResource("place")]
+type = ExtResource("type")
+
+[node name="Mark" parent="Place" index="0"]
+kind = 2
+
+[node name="Solid1" type="StaticBody2D" parent="."]
+position = Vector2(-104, 30)
+script = ExtResource("solid")
+radius = 0.4
+
+[node name="Solid2" type="StaticBody2D" parent="."]
+position = Vector2(-70, 54)
+script = ExtResource("solid")
+radius = 0.4
+
+[node name="Solid3" type="StaticBody2D" parent="."]
+position = Vector2(72, 52)
+script = ExtResource("solid")
+radius = 0.4
+
+[node name="Solid4" type="StaticBody2D" parent="."]
+position = Vector2(108, 26)
+script = ExtResource("solid")
+radius = 0.4
+
+[node name="Smoke" type="Node2D" parent="."]
+z_index = 5
+position = Vector2(0, 14)
+script = ExtResource("smoke")
+
+[editable path="Place"]

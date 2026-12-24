@@ -9,6 +9,7 @@ static var remove_place: RemovePlaceHandler
 static var find_place: FindPlaceHandler
 static var enter_place: EnterPlaceHandler
 static var can_choose: CanChooseHandler
+static var remembers: RemembersHandler
 static var choose_option: ChooseOptionHandler
 static var leave_place: LeavePlaceHandler
 
@@ -26,6 +27,7 @@ static func register() -> void:
 		places, GatheringModule.has_resources, EnergyModule.get_energy, InfectionModule.get_infection,
 		TribesModule.get_host, TribesModule.get_attitude, RuinsModule.find_ruin,
 		TribesModule.get_guards, TribesModule.get_opinion, DayModule.get_day)
+	remembers = RemembersHandler.new(places)
 	choose_option = ChooseOptionHandler.new(places, can_choose, RandomNumberGenerator.new())
 	leave_place = LeavePlaceHandler.new(places)
 	_offer_places = OfferPlacesHandler.new(places)

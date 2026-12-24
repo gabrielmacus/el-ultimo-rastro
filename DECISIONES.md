@@ -65,6 +65,8 @@ Gabriel aprobó hacer una sola ruina chica. Al jugarla la encontró prometedora 
 - La infección se siente en el cuerpo, sin explicarla con texto. El problema y quien lo alivia están los dos en la primera zona.
 - El paso a otra zona lo cuidan los Odrakai, y no se abre a machetazos. Hay varias maneras de pasar y siempre queda una: la ruina no depende de ninguna tribu, así que tener una enemiga nunca cierra el final. La flor de luna es una manera más, nunca la llave de todas las zonas ni la más fácil.
 - Hay un solo nombre, **enraizados**. En el camino son cuerpos que guardan su último momento (su eco); en las ruinas algunos se levantan y pelean, y se distinguen porque respiran. Lo que cuentan hoy es provisorio, hasta que Rocío lo vea.
+- Cada tribu tiene una aldea distinta, que se reconoce de lejos y se usa distinto, y ninguna visita es igual a la anterior. Los textos y lo que pide cada una son provisorios hasta que opine Rocío.
+- Que un arma perdió el filo se ve en el dibujo, sin cartel ni aviso en el mapa.
 - Dormir da energía, no vida. Hay mucho menos suelto en el mapa, para que haga falta tratar con la gente.
 
 ## Rechazado

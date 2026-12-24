@@ -12,7 +12,11 @@ const REMEDY_AT := Vector2(2.2, 1.6)   # metros desde la aldea: adelante de las 
 ## Por dónde se pasa a la otra zona: ahí hay siempre alguien cuidando.
 @export var way_out: ThingKind
 
+## Cómo es la aldea de cada una.
+@export var villages: Dictionary[TribeType, PackedScene] = {}
+
 var _stand: RemedyStand
+var _village: Node2D
 
 
 func _ready() -> void:
@@ -29,13 +33,20 @@ func _on_map_generated(event: MapGeneratedEvent) -> void:
 	TribesModule.settle_tribes.handle(event.map, tribes, home, way_out)
 	if is_instance_valid(_stand):
 		_stand.queue_free()
+	if is_instance_valid(_village):
+		_village.queue_free()
 	var owner_now := TribesModule.get_host.handle(null)
 	for thing in event.map.things:
-		if thing.kind == home and owner_now != null and owner_now.has_cure():
+		if thing.kind != home or owner_now == null:
+			continue
+		_village = villages[owner_now].instantiate()
+		_village.position = IsoProjection.to_screen(thing.position)
+		get_parent().add_child(_village)   # como las cosas del mapa: tapa y se la tapa
+		if owner_now.has_cure():
 			_stand = RemedyStand.new()
 			_stand.remedy = owner_now.cure()
 			_stand.position = IsoProjection.to_screen(thing.position + REMEDY_AT)
-			get_parent().add_child(_stand)   # es una cosa del mapa, no gente
+			get_parent().add_child(_stand)
 
 
 func _on_appeared(event: TribesmanAppearedEvent) -> void:

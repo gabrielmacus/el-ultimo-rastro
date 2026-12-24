@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="opt"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="out"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="res"]
+[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="trade"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="card"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="r_fruit"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/torch.tres" id="c_torch"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/wood.tres" id="r_wood"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/meat.tres" id="r_meat"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/meat_for_spear.tres" id="t_meat_for_spear"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/stone_for_fruit.tres" id="t_stone_for_fruit"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/wood_for_hide.tres" id="t_wood_for_hide"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="t_water_for_meat"]
+
+[sub_resource type="Resource" id="nairuma_story_0"]
+script = ExtResource("out")
+text = "@nairuma_story_done"
+teaches = 1
+trust = 2
+remember = &"nairuma_told"
+
+[sub_resource type="Resource" id="nairuma_story"]
+script = ExtResource("opt")
+text = "@nairuma_story"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_fruit"): 1
+})
+minutes = 60
+unless = &"nairuma_told"
+outcomes = Array[ExtResource("out")]([SubResource("nairuma_story_0")])
+
+[sub_resource type="Resource" id="nairuma_burn_0"]
+script = ExtResource("out")
+text = "@nairuma_burn_done"
+cards = Array[ExtResource("card")]([ExtResource("c_torch")])
+trust = 1
+upsets = Dictionary[int, int]({
+0: 2
+})
+remember = &"nairuma_burned"
+
+[sub_resource type="Resource" id="nairuma_burn"]
+script = ExtResource("opt")
+text = "@nairuma_burn"
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_wood"): 1
+})
+least = 1
+outcomes = Array[ExtResource("out")]([SubResource("nairuma_burn_0")])
+
+[sub_resource type="Resource" id="nairuma_copy_0"]
+script = ExtResource("out")
+text = "@nairuma_copy_done"
+teaches = 2
+shows_writing = true
+
+[sub_resource type="Resource" id="nairuma_copy"]
+script = ExtResource("opt")
+text = "@nairuma_copy"
+after = &"nairuma_told"
+least = 2
+minutes = 60
+outcomes = Array[ExtResource("out")]([SubResource("nairuma_copy_0")])
+
+[sub_resource type="Resource" id="nairuma_food_0"]
+script = ExtResource("out")
+text = "@nairuma_food_well"
+weight = 3.0
+resources = Dictionary[ExtResource("res"), int]({
+ExtResource("r_meat"): 2
+})
+
+[sub_resource type="Resource" id="nairuma_food_1"]
+script = ExtResource("out")
+text = "@nairuma_food_badly"
+weight = 2.0
+health = -5
+trust = -3
+remember = &"nairuma_caught"
+
+[sub_resource type="Resource" id="nairuma_food"]
+script = ExtResource("opt")
+text = "@nairuma_food"
+most = 2
+outcomes = Array[ExtResource("out")]([SubResource("nairuma_food_0"), SubResource("nairuma_food_1")])
+
+[resource]
+script = ExtResource("type")
+id = &"nairuma_village"
+display_name = "La aldea"
+verb = "Sentarte al fuego"
+text = "@nairuma_village"
+options = Array[ExtResource("opt")]([SubResource("nairuma_story"), SubResource("nairuma_burn"), SubResource("nairuma_copy"), SubResource("nairuma_food")])
+is_lived_in = true
+again = Dictionary[StringName, String]({
+&"nairuma_told": "@nairuma_village_nairuma_told",
+&"nairuma_burned": "@nairuma_village_nairuma_burned",
+&"nairuma_caught": "@nairuma_village_nairuma_caught"
+})
+trades = Array[ExtResource("trade")]([ExtResource("t_meat_for_spear"), ExtResource("t_stone_for_fruit"), ExtResource("t_wood_for_hide"), ExtResource("t_water_for_meat")])

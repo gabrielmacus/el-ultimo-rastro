@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="still"]
+[ext_resource type="Texture2D" path="res://modules/tribes/view/villages/hut_1.png" id="p0"]
+[ext_resource type="Texture2D" path="res://modules/tribes/view/villages/hut_2.png" id="p1"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/campfire_rest.png" id="p2"]
+[ext_resource type="Texture2D" path="res://modules/world/view/undergrowth/broad_leaves.png" id="p3"]
+[ext_resource type="Texture2D" path="res://modules/world/view/undergrowth/monstera.png" id="p4"]
+[ext_resource type="Texture2D" path="res://modules/world/view/undergrowth/tall_blades.png" id="p5"]
+[ext_resource type="Texture2D" path="res://modules/world/view/undergrowth/bush.png" id="p6"]
+[ext_resource type="Texture2D" path="res://modules/world/view/undergrowth/taro.png" id="p7"]
+[ext_resource type="Texture2D" path="res://modules/world/view/undergrowth/fern_1.png" id="p8"]
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/net.png" id="p9"]
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/bolas.png" id="p10"]
+[ext_resource type="Script" path="res://modules/tribes/view/villages/watching_eyes.gd" id="eyes"]
+
+[node name="Shape" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Huts" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Hut1" type="Node2D" parent="Huts"]
+modulate = Color(0.6, 0.74, 0.55, 1)
+position = Vector2(-53.5, -8)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p0")])
+sink = 18.0
+
+[node name="Hut2" type="Node2D" parent="Huts"]
+modulate = Color(0.6, 0.74, 0.55, 1)
+position = Vector2(54.2, -6)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p1")])
+sink = 16.0
+
+[node name="Ashes1" type="Node2D" parent="."]
+position = Vector2(-2, 24)
+scale = Vector2(0.42, 0.42)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p2")])
+sink = 10.0
+
+[node name="Leaves2" type="Node2D" parent="."]
+position = Vector2(-86, 14)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p3")])
+sink = 4.0
+
+[node name="Leaves3" type="Node2D" parent="."]
+position = Vector2(-56, 20)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p4")])
+sink = 4.0
+
+[node name="Leaves4" type="Node2D" parent="."]
+position = Vector2(-30, 16)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p5")])
+sink = 4.0
+
+[node name="Leaves5" type="Node2D" parent="."]
+position = Vector2(-104, 2)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p6")])
+sink = 4.0
+
+[node name="Leaves6" type="Node2D" parent="."]
+position = Vector2(-20, 4)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p7")])
+sink = 4.0
+
+[node name="Leaves7" type="Node2D" parent="."]
+position = Vector2(30, 16)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p4")])
+sink = 4.0
+
+[node name="Leaves8" type="Node2D" parent="."]
+position = Vector2(66, 21)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p3")])
+sink = 4.0
+
+[node name="Leaves9" type="Node2D" parent="."]
+position = Vector2(92, 18)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p5")])
+sink = 4.0
+
+[node name="Leaves10" type="Node2D" parent="."]
+position = Vector2(104, 4)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p6")])
+sink = 4.0
+
+[node name="Leaves11" type="Node2D" parent="."]
+position = Vector2(12, 2)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p8")])
+sink = 4.0
+
+[node name="Net12" type="Node2D" parent="."]
+position = Vector2(-86, 40)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p9")])
+sink = 6.0
+
+[node name="Net13" type="Node2D" parent="."]
+position = Vector2(96, 38)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p9")])
+sink = 6.0
+
+[node name="Trap14" type="Node2D" parent="."]
+position = Vector2(44, 46)
+scale = Vector2(0.7, 0.7)
+script = ExtResource("still")
+pictures = Array[Texture2D]([ExtResource("p10")])
+sink = 6.0
+
+[node name="Eyes" type="Node2D" parent="."]
+z_index = 1
+script = ExtResource("eyes")
+places = PackedVector2Array(-70, -4, 18, -10, 84, 0)
+

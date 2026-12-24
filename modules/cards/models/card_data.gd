@@ -3,6 +3,7 @@ extends RefCounted
 ## Una carta en particular y el desgaste del objeto que la da. No sabe si se fabricó, se encontró o vino de entrada.
 
 const WORN_DAMAGE := 2   # gastada, pega dividido esto
+const RUNNING_OUT := 4   # le queda un cuarto o menos
 
 var type: CardType
 var wear: WearData
@@ -18,6 +19,11 @@ func _init(card_type: CardType, shared_wear: WearData = null) -> void:
 
 func is_worn_out() -> bool:
 	return type.uses > 0 and uses_left == 0
+
+
+## Conviene arreglarla antes de seguir: no llega entera a otra pelea.
+func needs_repair() -> bool:
+	return not type.repair_cost.is_empty() and uses_left * RUNNING_OUT <= type.uses
 
 
 ## Se gastó y no hay forma de arreglarla.

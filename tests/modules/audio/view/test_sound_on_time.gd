@@ -40,6 +40,17 @@ func test_every_card_sounds_when_its_blow_is_seen() -> void:
 				_lands(sound, explorer.time_to_hit(act), "%s, %s" % [file, act])
 
 
+func test_a_blunt_edge_sounds_dull_and_on_time() -> void:
+	var explorer := _fighter(EXPLORER)
+	var card := CardData.new(load(CARDS + "machete.tres") as CardType)
+	var sharp := _sounds.in_battle(CardPlayedEvent.new(1, card, false))
+	card.wear.uses_left = 0
+	var blunt := _sounds.in_battle(CardPlayedEvent.new(1, card, false))
+	assert_ne(blunt, sharp)
+	explorer.holding = card.type.held
+	_lands(blunt, explorer.time_to_hit(card.type.act(false)), "sin filo")
+
+
 func test_every_attack_sounds_when_it_is_seen() -> void:
 	var encounters: EncountersView = autofree((load("res://modules/encounters/view/encounters.tscn") as PackedScene).instantiate())
 	for type in encounters.fighters:   # con su dibujo o, si no tiene, con sus formas

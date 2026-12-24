@@ -552,6 +552,10 @@ func _toward(row: int) -> Vector2:
 func _show(sheet: ActionSheet) -> void:
 	_dye_with(sheet.mask)
 	_draw_frame(sheet.texture, sheet.columns, sheet.rows, _frame, sheet.foot, 1)
+	if _picture.material != null:
+		var skin: ShaderMaterial = _picture.material
+		skin.set_shader_parameter("is_blunt", sheet.holds in blunt)
+		skin.set_shader_parameter("cell", sheet.texture.get_size() / Vector2(sheet.columns, sheet.rows))
 
 
 ## Los colores van en su escena; qué parte se tiñe lo dice cada hoja.

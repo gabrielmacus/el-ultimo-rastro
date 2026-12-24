@@ -130,14 +130,15 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | alguien que vive adentro de una ruina | una ficha `AnimalType` con sus dos escenas, como cualquier otro, puesta en `Guardian` o `Sleepers` de la ruina. Si duerme y oye: `Hears`. Si no se rinde: `Never Gives Up`. Si no se lo puede asustar: `Fearless` | `modules/ruins/definitions/dwellers/` |
 | que alguien aceche escondido | `Pounces From` en su ficha: a cuántos metros salta | `modules/animals/definitions/` |
 | un lugar único del mapa | una ficha `ThingKind` con `Amount`. Si va al costado de los caminos y no en un rincón propio, `Is By The Way` | `modules/world/` |
-| un lugar donde se elige | una ficha `PlaceType` con su `Verb` (el cartel), sus opciones y lo que puede pasar; su dibujo; su escena como `village.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |
+| que la gente de un lugar recuerde algo | `Remember` en lo que pasa; en otras opciones, `After` o `Unless`, y en el lugar, `Again` con lo que se lee al volver | `modules/places/definitions/` |
+| un lugar donde se elige | una ficha `PlaceType` con su `Verb` (el cartel), sus opciones y lo que puede pasar; su dibujo; su escena como `shrine.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |
 | cómo crecen las raíces del piso en la tierra de una tribu | una ficha `RootSoil` con su `Bond`, y sumarla a `Soils` en `root_signs.tscn` | `modules/journey/definitions/soils/` |
 | una pista | una ficha `ClueType` con su pregunta, y sumarla a `Clues` en lo que pasa (`PlaceOutcome`) en algún lugar. Ver MECANICAS.md | `modules/clues/definitions/clues/` |
 | una palabra de las tribus | una ficha `WordType` (símbolo, gesto y qué nombra), y sumarla a `Words` en `notebook.tscn` | `modules/language/definitions/words/` |
 | un lugar vigilado | `Is Guarded` en su `PlaceType`, con `Text Alone` para cuando no queda nadie. En sus opciones, `Watch`, `Hour` y `Earned`; lo que enoja a los que vigilan, `Angers` en lo que pasa | `modules/places/definitions/` |
 | un intercambio | una ficha `TradeType`, y sumarla a `Trades` del lugar | `modules/language/definitions/trades/` |
 | algo que una tribu recuerda | un `Deed` con lo que vale, avisarlo en `RememberDeedHandler` y escribirlo en `OpinionText`. Si es una opción de un lugar, alcanza con `Trust` en lo que pasa (`PlaceOutcome`). Solo cuenta lo que alguno de ellos vio | `modules/tribes/` |
-| otra tribu | una ficha `TribeType` con su vínculo con la planta (`Bond`), quién pelea (`AnimalType`, con su escena sumada a `Fighters`) y su encuentro (`PlaceType`, sumado a `Pictures`), y sumarla a `Tribes` en `tribes.tscn` y en `tribes_page.tscn` | `modules/tribes/definitions/` |
+| otra tribu | una ficha `TribeType` con su vínculo con la planta (`Bond`), quién pelea (`AnimalType`, con su escena sumada a `Fighters`) su encuentro y su aldea (`PlaceType`, sumados a `Pictures`; la aldea, además, con su escena en `Villages` de `tribes.tscn`, como `nairuma.tscn`), y sumarla a `Tribes` en `tribes.tscn` y en `tribes_page.tscn` | `modules/tribes/definitions/` |
 | una historia (misión secundaria) | una ficha `StoryType` con sus pasos, y sumarla a `Stories` en `stories.tscn`. Ver MECANICAS.md | `modules/stories/definitions/` |
 | alguien con nombre | una ficha `PersonType` con su tribu | `modules/stories/definitions/people/` |
 | un recuerdo de la planta | una ficha `MemoryType`, y sumarla a `Memories` en `journey.tscn` | `modules/journey/definitions/memories/` |

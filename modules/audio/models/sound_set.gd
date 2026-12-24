@@ -42,6 +42,8 @@ extends Resource
 @export var card: SoundType
 ## Lo que hace el explorador con la carta, según su animación. Si depende de lo que tiene en la mano, como "shoot_net".
 @export var card_acts: Dictionary[StringName, SoundType] = {}
+## Cuando pega con algo que ya no tiene filo, en lugar de lo suyo: un golpe sordo.
+@export var blunt: SoundType
 ## Cómo suena cada uno cuando ataca, según su ficha. Quien no está no suena: nadie usa la voz de otro.
 @export var voices: Dictionary[AnimalType, SoundType] = {}
 ## Con qué pega cada uno, según su ficha: garras, una lanza. Un rugido o un grito no lo usa.
@@ -58,6 +60,8 @@ extends Resource
 func in_battle(event: GameEvent, fighters: Dictionary[int, AnimalType] = {}) -> SoundType:
 	if event is CardPlayedEvent:
 		var played: CardPlayedEvent = event
+		if played.was_worn and played.card.type.damage > 0:
+			return blunt
 		var act := played.card.type.act(played.is_counter)
 		return card_acts.get(StringName("%s_%s" % [act, played.card.type.held]), card_acts.get(act))
 	if event is AnimalActedEvent:

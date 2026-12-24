@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://modules/gathering/models/resource_source_type.gd" id="3_source"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/sources/fallen_log.tres" id="4_tree"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/exploring.tres" id="s_exploring"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/blunt_blade.tres" id="s_blunt"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/night.tres" id="s_night"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/fighting.tres" id="s_fighting"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/day_ambience.tres" id="s_day_ambience"]
@@ -204,6 +205,7 @@ ExtResource("a_hidden"): ExtResource("s_spear"),
 ExtResource("a_taken"): ExtResource("s_taken_blow"),
 ExtResource("a_guardian"): ExtResource("s_guardian_blow")
 })
+blunt = ExtResource("s_blunt")
 hurt = ExtResource("s_hurt")
 blocked = ExtResource("s_blocked")
 groans = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({

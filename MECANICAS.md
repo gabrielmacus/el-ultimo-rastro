@@ -108,7 +108,7 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 - Fogata: 2 de madera, dura hasta el amanecer. Sin madera se arma igual, sin fuego. El fuego aleja a los animales, no a la gente.
 - Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, pero **no da vida**: para eso hacen falta remedios. Descansar 1 h: 10 o 5 de energía.
 - **Cura la pierna** (sección 20): descansar o dormir saca la renguera.
-- Ahí se fabrican cartas (`RecipeType`) y se arreglan las que tienen `Repair Cost`.
+- Ahí se fabrican cartas (`RecipeType`) y se arreglan las que tienen `Repair Cost`. Si a algo le queda un cuarto de sus usos o menos (`needs_repair`), arreglarlo es lo primero de la lista.
 
 **Ampliar:** los números en `camp.tres`; las recetas, en `Recipes` de `camp.tscn`.
 
@@ -118,6 +118,8 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 
 - **El mazo es el personaje.** Arma, cura y defensa son la misma clase, `CardType`; no importa si se fabricó, se ganó o se regaló.
 - Cada carta tiene `Uses` (0 = no se gasta). Al terminarse se pierde, salvo que se pueda arreglar: entonces pega la mitad.
+- **Lo que quedó sin filo se ve**: la hoja mellada y con óxido en la carta y en la mano (`worn_blade.gdshaderinc`, que reconoce el metal por su color), y pega con un golpe sordo (`Blunt` en `sounds.tres`).
+  Al volver al mapa, el explorador lo levanta y lo mira, una sola vez (`WornToolView`).
 - `Copies`: un objeto puede dar varias cartas que comparten el desgaste. El machete da 3, con 12 usos, y se afila con 1 piedra.
 - **Contra un gesto:** `Counters` nombra un gesto (golpear, saltar, rodear, rugir). Si el enemigo está por hacerlo, la carta
   hace el doble de daño, suma `Counter Damage` y le saca `Counter Prevents` % al golpe. Con 100, el enemigo pierde la jugada.
@@ -293,7 +295,9 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 - **`PlaceOutcome`**: lo que pasa. Con más de uno, sale uno al azar según `Weight` y la opción dice "Puede salir bien o mal".
   Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), enojo de otras tribus (`Upsets`), el rastro a la ruina (`Shows Ruin`), una emboscada (`Ambush`), enojar a los que vigilan (`Angers`), una pista (`Clues`), el paso a otra zona
   (`Opens Way`) o el paso siguiente de una historia (`Next Step`).
-- Se elige **una sola vez**. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
+- Se elige **una sola vez**, salvo donde vive gente (`Is Lived In`): ahí se puede volver, y cada opción se hace una vez por lugar. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
+- **La gente se acuerda** (`RemembersHandler`). Lo que pasa puede dejar un recuerdo (`Remember`), que va de zona en zona: abre opciones (`After`), cierra otras (`Unless`), cambia lo que se lee al volver
+  (`Again`, vale lo último de la lista) y hace que salgan los que se escondían (`Hides Until`). Poné `Remember` solo si se enteran.
 - `places` no aplica nada: publica `OptionChosenEvent` y **cada módulo aplica lo suyo**.
 
 **Ampliar:** una ficha `PlaceType`; lo que se ve detrás va en `Backdrops` de `places.tscn` (sin uno propio, el claro de la selva). Un efecto nuevo es un dato en `PlaceOutcome`, un módulo que lo aplique al escuchar
@@ -321,8 +325,17 @@ Las fichas conservan el nombre de antes: `tender` son los Odrakai, `burner` los 
 | Nairuma | Los signos: hacen falta para las palancas, los intercambios y los ecos | Que le cuentes dónde está la ruina. Enoja a los Odrakai | Pagar una fruta por un signo, o robar una tablilla |
 | Varkai | Rastros y trampas: muestran el camino a la ruina (`RuinTrack`) | Que le cuentes por dónde andan los otros. Enoja a las otras dos | Pagar 2 fibras por el rastro, o robar una red |
 
+- **Cada una tiene su aldea** (`Village` en su ficha y su escena en `Villages` de `tribes.tscn`). El mapa solo guarda el lugar y lo que frena; `TribesView` pone la de la dueña:
+
+| Aldea | Cómo se la ve | Cómo se la trata |
+|---|---|---|
+| Nairuma | Abierta: fuego grande, humo y piedras con signos | Te llaman ellos. Contar algo al fuego enseña una palabra y abre copiar las piedras; quemar raíces da una antorcha y enoja a los Odrakai |
+| Varkai | Chozas tapadas de hojas, redes, cenizas, y ojos que miran hasta que uno se arrima. El papelito se ve recién a 5 m | No hay nadie hasta que se deja algo y uno se aleja. Después se come con ellos (cerbatana y el rastro) o se aprende a atar una red |
+| Odrakai | Hileras de plantas, cuencos y raíces. Sin fuego | Nadie habla. Sentarse en silencio da un poco de vida y abre mostrarles la marca (remedio); llevar agua da hierbas; de noche se puede robar |
+
+- Robar en una aldea cierra puertas: si te ven, la próxima vez, también en otra zona, se lee distinto y la confianza baja 3.
 - Las tres andan por cada zona: una dueña, con aldea y 3 personas, y las otras de paso, con 2 cada una. Cada mañana se repone la gente que falta.
-- La dueña nunca se repite en la zona siguiente. En la primera es una que sepa achicar la infección (`TribeType.has_cure`): hoy, los Odrakai. El remedio se ve al lado del fuego de la aldea
+- La dueña nunca se repite en la zona siguiente. En la primera es una que sepa achicar la infección (`TribeType.has_cure`): hoy, los Odrakai. El remedio se ve adelante de las chozas
   (`RemedyStand`), y aunque desconfíen hay tres maneras de conseguirlo: ayudarlos, pagar con sangre o robarlo.
 - **Le miran la marca** (`NoticeMarkHandler`): la primera vez que uno lo tiene a menos de 6 m se queda quieto 1,8 s y la señala. Los que cuidan a la planta la reconocen siempre; los demás, desde el paso 3.
 - **La aldea queda de paso** entre el comienzo y la salida (`Is On The Way` en su rincón). Medido en 40 mapas: 11 s corriendo desde el comienzo (de 7 a 15), y pasar por ahí alarga el viaje 2 s (mediana; 10 s en el peor).

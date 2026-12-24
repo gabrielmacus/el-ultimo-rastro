@@ -227,8 +227,17 @@ func test_one_tool_gives_several_cards_that_wear_together() -> void:
 	var cards := CardsModule.get_cards.handle(_me)
 	assert_eq(cards.size(), 3)
 
+	var worn_out: Array[CardWornOutEvent] = []
+	EventBus.subscribe(CardWornOutEvent, func(event: CardWornOutEvent) -> void: worn_out.append(event))
+	var worn_blows := 0
 	for card: CardData in cards.duplicate():
-		EventBus.publish(CardPlayedEvent.new(_me, card, false))
+		var played := CardPlayedEvent.new(_me, card, false)
+		worn_blows += int(played.was_worn)
+		EventBus.publish(played)
+	EventBus.publish(CardPlayedEvent.new(_me, cards[0], false))
+	assert_eq(worn_out.size(), 1, "avisa una sola vez, cuando se gasta")
+	assert_eq(worn_blows, 3 - machete.uses, "el último golpe con filo todavía es con filo")
+	assert_true(cards[0].needs_repair())
 
 	assert_eq(cards.size(), 3, "gastada no se pierde")
 	assert_eq(cards[0].uses_left, 0)

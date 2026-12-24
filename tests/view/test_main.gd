@@ -193,7 +193,16 @@ func test_the_backpack_says_what_things_are_for_and_uses_them() -> void:
 	assert_false(get_tree().paused)
 
 
+# La gente de la aldea se queda afuera: no interrumpe
+func _settle() -> void:
+	var view: TribesView = _main.get_node("Tribes")
+	view.tribes = [load("res://modules/tribes/definitions/tender.tres") as TribeType, load("res://modules/tribes/definitions/burner.tres") as TribeType]
+	EventBus.unsubscribe(TribesmanAppearedEvent, view._on_appeared)
+	_main._open_map(7)
+
+
 func test_a_place_is_visited_and_something_happens() -> void:
+	_settle()
 	var village := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"village")
 	_player.global_position = IsoProjection.to_screen((village[0] as ThingPlacement).position + Vector2(0, 2))
 	await _frames(2)
@@ -205,11 +214,11 @@ func test_a_place_is_visited_and_something_happens() -> void:
 	assert_eq(place._options.get_child_count(), 3)
 
 	(place._options.get_child(0) as OptionView).pressed.emit()
-	assert_eq(CardsModule.get_cards.handle(_player.explorer_id).size(), 9, "por la comida, una cerbatana")
+	assert_eq(TribesModule.get_opinion.handle(TribesModule.get_host.handle(null)).trust, 2, "por sentarse con ellos")
 	place._leave.pressed.emit()
 	await _until(func() -> bool: return not get_tree().paused)
 
-	assert_eq(PlacesModule._offer_places.handle(_where()).size(), 0)
+	assert_eq(PlacesModule._offer_places.handle(_where()).size(), 1, "vive gente: se puede volver")
 
 
 func test_a_clue_is_told_in_the_place_and_kept_in_the_backpack() -> void:
@@ -345,6 +354,8 @@ func test_everything_the_tribes_name_has_its_word() -> void:
 
 
 func test_you_trade_in_the_village() -> void:
+	_settle()
+	TribesModule.get_opinion.handle(TribesModule.get_host.handle(null)).trust = 2   # con quien no confían no hacen tratos
 	var village := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"village")
 	_player.global_position = IsoProjection.to_screen((village[0] as ThingPlacement).position + Vector2(0, 2))
 	await _frames(2)

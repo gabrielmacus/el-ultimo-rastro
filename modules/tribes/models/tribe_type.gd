@@ -9,6 +9,8 @@ extends Resource
 @export var fighter: AnimalType
 ## Lo que se puede hacer al hablar con uno que anda por el mapa.
 @export var meeting: PlaceType
+## Su aldea, cuando la zona es de ellos.
+@export var village: PlaceType
 @export_group("Cómo se los reconoce")
 @export var cloth := Color.WHITE
 @export var feathers := Color.WHITE

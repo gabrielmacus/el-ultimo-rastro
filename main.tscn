@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://modules/clues/view/sketch.tscn" id="31_sketch"]
 [ext_resource type="Script" path="res://modules/infection/view/mark_view.gd" id="32_mark"]
 [ext_resource type="Script" path="res://modules/infection/view/infection_view.gd" id="34_infection"]
+[ext_resource type="Script" path="res://modules/cards/view/worn_tool_view.gd" id="35_worn"]
 [ext_resource type="Script" path="res://modules/ruins/view/ruin_track.gd" id="33_track"]
 
 [node name="Main" type="Node2D" unique_id=9408244]
@@ -93,6 +94,11 @@ explorer = NodePath("../Player")
 [node name="Gathering" parent="." unique_id=1206794763 node_paths=PackedStringArray("gatherer", "targets") instance=ExtResource("4_5vw27")]
 gatherer = NodePath("../Player")
 targets = NodePath("../Targets")
+
+[node name="WornTool" type="Sprite2D" parent="." node_paths=PackedStringArray("explorer")]
+process_mode = 3
+script = ExtResource("35_worn")
+explorer = NodePath("../Player")
 
 [node name="Infection" type="CanvasLayer" parent="." node_paths=PackedStringArray("explorer", "mark", "screen")]
 process_mode = 3

@@ -25,6 +25,8 @@ extends Resource
 @export var upsets: Dictionary[Bond.Kind, int] = {}
 ## Muestra el rastro hasta la ruina de la zona.
 @export var shows_ruin := false
+## Lo que la gente de ahí va a recordar, aunque pasen zonas. Solo si se enteran.
+@export var remember: StringName
 ## Si es de una historia, a qué paso va. Vacío = se termina ahí.
 @export var next_step: StringName
 ## Al irse, pasa a la zona siguiente.

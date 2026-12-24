@@ -12,6 +12,9 @@ func _init(cards: CardRepository) -> void:
 func handle(event: CardPlayedEvent) -> void:
 	if event.card.type.uses == 0:
 		return
+	var was_worn := event.card.is_worn_out()
 	event.card.wear.uses_left = maxi(0, event.card.uses_left - 1)
 	if event.card.is_lost():
 		_cards.remove(event.explorer_id, event.card)
+	elif event.card.is_worn_out() and not was_worn:
+		EventBus.publish(CardWornOutEvent.new(event.explorer_id, event.card))

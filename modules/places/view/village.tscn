@@ -1,18 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://modules/places/view/village_shape.tscn" id="2_shape"]
-[ext_resource type="PackedScene" path="res://modules/places/view/place.tscn" id="3_place"]
-[ext_resource type="Resource" path="res://modules/places/definitions/village.tres" id="4_type"]
-[ext_resource type="Script" path="res://modules/world/view/smoke.gd" id="smoke"]
 
 [node name="Village" type="Node2D"]
+editor_description = "Solo el lugar y lo que frena. Lo que se ve lo pone TribesView, según de quién sea la zona."
 
 [node name="Shape" parent="." instance=ExtResource("2_shape")]
-
-[node name="Place" parent="." instance=ExtResource("3_place")]
-type = ExtResource("4_type")
-
-[node name="Smoke" type="Node2D" parent="."]
-z_index = 5
-position = Vector2(0, 14)
-script = ExtResource("smoke")
+visible = false

@@ -5,6 +5,7 @@ extends RefCounted
 var current: PlaceData   # null = nadie está en ninguno
 var visitor_id: int
 var outcome: PlaceOutcome   # lo que pasó en este, si ya se eligió
+var remembered: Array[StringName] = []   # lo que la gente recuerda del explorador: va de zona en zona
 
 var _places: Array[PlaceData] = []
 var _next_id := 1

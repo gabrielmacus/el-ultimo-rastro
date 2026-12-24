@@ -118,9 +118,11 @@ func _grow(plant: WildPlant, place: Vector2, is_mirrored: bool, ground: Terrain.
 	_shadows.append(shadow)
 
 
-static func _wear(place: Rect2i, view: Sprite2D) -> void:
-	if not is_instance_valid(view):
+# Pudo irse con el mapa anterior antes de que la pinten
+static func _wear(place: Rect2i, plant: Variant) -> void:
+	if not is_instance_valid(plant):
 		return
+	var view: Sprite2D = plant
 	view.texture = PaintedThings.texture
 	view.region_enabled = true
 	view.region_rect = place

@@ -35,14 +35,14 @@ func _ready() -> void:
 	($Scenery/Stage/Spot as Node2D).add_child(picture.instantiate())
 	_title.text = type.display_name
 	var is_watched := PlacesModule.can_choose.is_watched()
-	_text.text = StoryText.read(type.text_alone if type.is_guarded and not is_watched else type.text)
+	_text.text = StoryText.read(type.text_alone if type.is_guarded and not is_watched else PlacesModule.remembers.text_of(type))
 	_gains.hide()
 	_show_options()
 	_villager.hide()
 	_talk.hide()
 	if type.person != null:
 		_show_person(type.person)
-	elif not type.trades.is_empty() or is_watched:
+	elif (not type.trades.is_empty() or is_watched) and PlacesModule.remembers.shows_people(type):
 		_show_host(TribesModule.get_host.handle(type))
 	_talk.pressed.connect(_on_talk_pressed)
 	_trade.closed.connect(_on_trade_closed)

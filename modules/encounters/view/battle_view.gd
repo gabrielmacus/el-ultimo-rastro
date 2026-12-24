@@ -489,6 +489,9 @@ func _settle() -> void:
 
 
 func _show_turn() -> void:
+	for card in CardsModule.get_cards.handle(_explorer_id):
+		if card.is_worn_out() and card.type.held not in _explorer.blunt:
+			_explorer.blunt.append(card.type.held)
 	var encounter := EncountersModule.get_encounter.handle()
 	if encounter != null:
 		_hand.deal(encounter.hand)
@@ -513,6 +516,8 @@ func _show_card(event: CardPlayedEvent) -> void:
 		return
 	await _explorer.settle()
 	_explorer.holding = card.type.held
+	if not event.was_worn:   # el último golpe con filo todavía lo tiene
+		_explorer.blunt.erase(card.type.held)
 	if card.type.reaches_all:
 		await _show_to_all(event)
 		return
@@ -545,6 +550,8 @@ func _show_counter(event: CardPlayedEvent) -> void:
 	await _settle()
 	var act := card.act(true)
 	_explorer.holding = card.held
+	if not event.was_worn:
+		_explorer.blunt.erase(card.held)
 	if target_id == 0:
 		await _act_out(_explorer, act, card.color, event)
 	else:

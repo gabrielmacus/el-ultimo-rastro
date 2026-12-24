@@ -37,12 +37,13 @@ func handle(option: PlaceOption) -> bool:
 		and _has_resources.handle(option.resources) and _get_energy.handle(_places.visitor_id) >= option.energy \
 		and (not _infects(option) or _get_infection.handle(_places.visitor_id) < InfectionRepository.MAXIMUM) \
 		and (not option.needs_ruin or _find_ruin.is_known()) and _attitude() >= option.least and _attitude() <= option.most \
-		and (option.earned == 0 or _trust() >= option.earned) and _is_the_moment(option)
+		and (option.earned == 0 or _trust() >= option.earned) and _is_the_moment(option) \
+		and _is_left(option)
 
 
 ## Si vale la pena mostrarla: lo que es solo para los de la familia, o ya no va con un amigo, no se ve.
 func is_offered(option: PlaceOption) -> bool:
-	return _is_the_moment(option) and _attitude() <= option.most and (option.least < Attitude.Kind.KIN or _attitude() >= option.least)
+	return _is_the_moment(option) and _is_left(option) and _attitude() <= option.most and (option.least < Attitude.Kind.KIN or _attitude() >= option.least)
 
 
 ## Si donde está hay alguien vigilando.
@@ -55,6 +56,13 @@ func _is_the_moment(option: PlaceOption) -> bool:
 	var is_night := _get_day.handle().phase() == DayPhase.Kind.NIGHT
 	return (option.watch == PlaceOption.Watch.ANY or is_watched() == (option.watch == PlaceOption.Watch.WATCHED)) \
 		and (option.hour == PlaceOption.Hour.ANY or is_night == (option.hour == PlaceOption.Hour.NIGHT))
+
+
+# Lo que ya se hizo ahí no se repite, y algunas cosas dependen de lo que recuerdan
+func _is_left(option: PlaceOption) -> bool:
+	return (not _places.current.type.is_lived_in or option not in _places.current.done) \
+		and (option.after == &"" or option.after in _places.remembered) \
+		and (option.unless == &"" or option.unless not in _places.remembered)
 
 
 func _trust() -> int:

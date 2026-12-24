@@ -21,6 +21,9 @@ enum Hour { ANY, DAY, NIGHT }
 ## Solo si alguien vigila el lugar, o solo si no.
 @export var watch := Watch.ANY
 @export var hour := Hour.ANY
+## Solo si la gente recuerda esto, o solo si no. Vale también en otra aldea de los mismos.
+@export var after: StringName
+@export var unless: StringName
 @export_group("Lo que puede pasar")
 ## Si se dice antes de elegir lo que se va a ganar. En una historia, mejor que no.
 @export var tells_gains := true

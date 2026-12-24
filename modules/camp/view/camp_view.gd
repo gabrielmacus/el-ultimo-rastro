@@ -139,6 +139,7 @@ func _show_options() -> void:
 	for option in _options.get_children():
 		_options.remove_child(option)
 		option.queue_free()
+	_show_repairs(true)
 	for recipe in recipes:
 		_add_option(
 			"%s: %s  (%s)" % [
@@ -147,16 +148,18 @@ func _show_options() -> void:
 			CardText.under(recipe.card, CardsModule.knows_rule.handle(explorer.explorer_id, recipe.card)),
 			GatheringModule.has_resources.handle(recipe.ingredients),
 			CardsModule.craft_card.handle.bind(explorer.explorer_id, recipe))
-	_show_repairs()
+	_show_repairs(false)
 
 
-# Una por objeto, aunque dé varias cartas
-func _show_repairs() -> void:
+# Una por objeto, aunque dé varias cartas. Lo que hace falta arreglar va primero que nada
+func _show_repairs(is_needed: bool) -> void:
 	var seen: Array[WearData] = []
 	for card in CardsModule.get_cards.handle(explorer.explorer_id):
 		if card.type.repair_cost.is_empty() or card.wear in seen:
 			continue
 		seen.append(card.wear)
+		if card.needs_repair() != is_needed:
+			continue
 		_add_option(
 			"%s %s: %d de %d usos  (%s)" % [
 				card.type.repair_name, card.type.display_name.to_lower(), card.uses_left, card.type.uses,

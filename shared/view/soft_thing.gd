@@ -89,6 +89,8 @@ func sway(inside: Array[WalkerSprite], layer: Node2D, delta: float, strength := 
 	# Se acerca a su límite sin chocarlo: si no, al darse vuelta adentro se acostaría
 	var most := maxf(_bend * strength * MOST, 0.01)
 	_tell("lean", most * tanh(_lean / most))
+	if _source is StillSprite:
+		(_source as StillSprite).lean = most * tanh(_lean / most)
 	if inside.is_empty() and absf(_lean) < 0.3 and absf(_pull) < 0.3 and absf(_swing) < 2:
 		join()
 		return false
@@ -110,6 +112,8 @@ func join() -> void:
 	_front = null
 	if not is_gone():
 		_source.self_modulate.a = 1
+		if _source is StillSprite:
+			(_source as StillSprite).lean = 0
 
 
 func _split(layer: Node2D) -> void:

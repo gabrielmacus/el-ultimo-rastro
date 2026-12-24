@@ -76,6 +76,7 @@ func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:
 		and TribesModule.get_attitude.handle(tribe, explorer_id) != Attitude.Kind.HOSTILE
 	if is_open and _place_id == 0:
 		_place_id = PlacesModule.add_place.handle(tribe.meeting, place)
+		TargetView.show_as(OfferPlacesHandler.KIND, _place_id, _shape)
 	elif not is_open and _place_id != 0:
 		PlacesModule.remove_place.handle(_place_id)
 		_place_id = 0

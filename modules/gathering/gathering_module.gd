@@ -1,14 +1,17 @@
 class_name GatheringModule
 extends RefCounted
 ## Registro del módulo: crea los datos, los casos de uso y lo que reacciona a otros módulos. Va después de
-## EnergyModule y DayModule: les pregunta cuánta energía queda y si es de noche.
+## TargetsModule, donde ofrece lo que hay para juntar, y de EnergyModule y DayModule: les pregunta cuánta energía queda y si es
+## de noche.
 
 static var add_source: AddSourceHandler
 static var find_source: FindSourceHandler
+static var check_source: CheckSourceHandler
 static var gather_resource: GatherResourceHandler
 static var has_resources: HasResourcesHandler
 static var count_resource: CountResourceHandler
 
+static var _offer_sources: OfferSourcesHandler
 static var _spend_resources: SpendResourcesHandler
 static var _bring_resources: BringResourcesHandler
 static var _lose_half: LoseHalfHandler
@@ -20,12 +23,15 @@ static func register() -> void:
 	var effort := Effort.new(EnergyModule.get_energy, DayModule.get_day)
 	add_source = AddSourceHandler.new(sources)
 	find_source = FindSourceHandler.new(sources, inventory, effort)
+	check_source = CheckSourceHandler.new(sources, inventory, effort)
 	gather_resource = GatherResourceHandler.new(sources, inventory, effort)
 	has_resources = HasResourcesHandler.new(inventory)
 	count_resource = CountResourceHandler.new(inventory)
 	_spend_resources = SpendResourcesHandler.new(inventory)
 	_bring_resources = BringResourcesHandler.new(inventory)
 	_lose_half = LoseHalfHandler.new(inventory)
+	_offer_sources = OfferSourcesHandler.new(sources)
+	TargetsModule.add_offer.handle(_offer_sources.handle)
 	EventBus.subscribe(MapGeneratedEvent, func(_event: MapGeneratedEvent) -> void: sources.clear())
 	EventBus.subscribe(ExplorerJoinedEvent,
 		func(event: ExplorerJoinedEvent) -> void: _bring_resources.handle(event.kit.resources))

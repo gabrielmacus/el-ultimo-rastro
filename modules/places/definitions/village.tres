@@ -74,6 +74,7 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_2_0"), SubRes
 script = ExtResource("1_place_type")
 id = &"village"
 display_name = "La aldea"
+verb = "Acercarse a la aldea"
 text = "Unas chozas y un fuego encendido. Alguien te mira desde una puerta, sin levantar el arma. Todavía."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_2")])
 trades = Array[ExtResource("20_trade_type")]([ExtResource("21_trade"), ExtResource("22_trade"), ExtResource("23_trade"), ExtResource("24_trade"), ExtResource("25_trade"), ExtResource("26_trade"), ExtResource("27_trade"), ExtResource("28_trade"), ExtResource("29_trade"), ExtResource("30_trade")])

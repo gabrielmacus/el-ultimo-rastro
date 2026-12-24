@@ -43,6 +43,7 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_1")])
 script = ExtResource("1_place_type")
 id = &"tender_meeting"
 display_name = "Un cuidador"
+verb = "Hablar con un cuidador"
 text = "Te mira las raíces de la mano y baja la lanza. Para él, sos de la familia."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1")])
 trades = Array[ExtResource("5_trade_type")]([ExtResource("22_r"), ExtResource("23_r"), ExtResource("24_r"), ExtResource("25_r")])

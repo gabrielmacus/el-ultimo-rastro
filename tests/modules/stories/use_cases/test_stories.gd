@@ -11,6 +11,7 @@ func before_each() -> void:
 	EventBus.clear()
 	_appeared.clear()
 	ActorsModule.register()
+	TargetsModule.register()
 	WorldModule.register()
 	EnergyModule.register()
 	DayModule.register()
@@ -150,7 +151,7 @@ func _next_zone() -> void:
 
 
 func _choose(index: int) -> void:
-	PlacesModule.enter_place.handle(_me, _appeared[-1].position)
+	PlacesModule.enter_place.handle(_me, _appeared[-1].place_id)
 	PlacesModule.choose_option.handle(_story_in(index))
 	PlacesModule.leave_place.handle()
 

@@ -17,6 +17,8 @@ var _source_id: int
 func _ready() -> void:
 	add_to_group(ALL)
 	_source_id = GatheringModule.add_source.handle(type, IsoProjection.to_world(global_position), width)
+	var shape := owner.get_node_or_null("Shape") as Node2D
+	TargetView.show_as(OfferSourcesHandler.KIND, _source_id, shape if shape != null else self)
 	EventBus.subscribe(SourceDepletedEvent, _on_depleted)
 
 

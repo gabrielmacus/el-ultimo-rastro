@@ -64,8 +64,13 @@ func test_every_resource_can_be_gathered() -> void:
 		if not WorldModule.find_way.is_clear(place, place):
 			continue   # un árbol del borde, adentro del matorral
 		_player.global_position = IsoProjection.to_screen(place)
-		var source := GatheringModule.find_source.handle(_player.explorer_id, place)
-		if source == null or found.has(source.type.resource.id):
+		var targets: TargetView = _main.get_node("Targets")
+		ActorsModule.place_actor.handle(_player.explorer_id, place)
+		targets._physics_process(0)
+		if targets.target == null or targets.target.kind != OfferSourcesHandler.KIND:
+			continue
+		var source := GatheringModule.check_source.handle(_player.explorer_id, targets.target.id)
+		if found.has(source.type.resource.id):
 			continue
 		found[source.type.resource.id] = true
 		Input.action_press(&"gather")
@@ -82,6 +87,7 @@ func test_letting_go_of_the_key_cancels_the_work() -> void:
 		if thing.kind.id == &"tree":
 			_player.global_position = IsoProjection.to_screen(thing.position)
 			break
+	await wait_physics_frames(2)
 	Input.action_press(&"gather")
 	await wait_physics_frames(30)
 	assert_true((_main.get_node("Gathering/Bar") as Control).visible)
@@ -184,7 +190,7 @@ func test_a_place_is_visited_and_something_happens() -> void:
 	var village := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"village")
 	_player.global_position = IsoProjection.to_screen((village[0] as ThingPlacement).position + Vector2(0, 2))
 	await _frames(2)
-	assert_true((_main.get_node("Places/Prompt") as Control).visible)
+	assert_true((_main.get_node("Targets/Prompt") as Control).is_visible_in_tree())
 	await _tap(&"gather")
 	await _until(func() -> bool: return _main.get_node("Places").get_child(0) is PlaceSceneView)
 	var place: PlaceSceneView = _main.get_node("Places").get_child(0)
@@ -196,7 +202,7 @@ func test_a_place_is_visited_and_something_happens() -> void:
 	place._leave.pressed.emit()
 	await _until(func() -> bool: return not get_tree().paused)
 
-	assert_null(PlacesModule.find_place.handle(_where()))
+	assert_eq(PlacesModule._offer_places.handle(_where()).size(), 0)
 
 
 func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> void:
@@ -228,9 +234,8 @@ func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> voi
 	assert_false(CampModule.get_camp.handle().has_fire, "el campamento quedó atrás")
 	var found := 0
 	for thing in _map.things:
-		var found_place := PlacesModule.find_place.handle(thing.position)
-		if found_place != null and found_place.position == thing.position:
-			found += 1
+		found += PlacesModule._offer_places.handle(thing.position).filter(
+			func(place: TargetData) -> bool: return place.position == thing.position).size()
 	assert_eq(found, 5, "un lugar de cada uno, y ninguno del mapa anterior")
 
 
@@ -265,7 +270,7 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 			man.global_position = IsoProjection.to_screen(_map.start)
 	friend.global_position = _player.global_position + Vector2(40, 0)
 	await _frames(3)
-	assert_eq(PlacesModule.find_place.handle(_where()).type, burner.meeting)
+	assert_eq(PlacesModule.find_place.handle(PlacesModule._offer_places.handle(_where())[0].id).type, burner.meeting)
 
 	friend.global_position = IsoProjection.to_screen(_map.start)
 	foe.global_position = _player.global_position + Vector2(20, 0)

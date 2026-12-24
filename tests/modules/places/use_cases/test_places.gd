@@ -2,6 +2,7 @@ extends GutTest
 ## Los lugares donde se elige, con los módulos juntos.
 
 var _me: int
+var _place_id: int
 var _food: ResourceType
 var _type: PlaceType
 var _option: PlaceOption
@@ -11,6 +12,7 @@ var _outcome: PlaceOutcome
 func before_each() -> void:
 	EventBus.clear()
 	ActorsModule.register()
+	TargetsModule.register()
 	WorldModule.register()
 	EnergyModule.register()
 	DayModule.register()
@@ -32,7 +34,7 @@ func before_each() -> void:
 	var kit := StartingKit.new()
 	kit.resources = {_food: 2}
 	_me = ActorsModule.add_explorer.handle(Vector2.ZERO, 4, kit)
-	PlacesModule.add_place.handle(_type, Vector2(1, 0))
+	_place_id = PlacesModule.add_place.handle(_type, Vector2(1, 0))
 
 
 func after_all() -> void:
@@ -73,7 +75,7 @@ func test_you_choose_once_but_may_leave_and_come_back() -> void:
 	_outcome.resources = {_food: 1}
 	_visit()
 	PlacesModule.leave_place.handle()
-	assert_not_null(PlacesModule.find_place.handle(Vector2.ZERO), "sin elegir, sigue ahí")
+	assert_not_null(PlacesModule.find_place.handle(_place_id), "sin elegir, sigue ahí")
 	_visit()
 
 	PlacesModule.choose_option.handle(_option)
@@ -81,7 +83,7 @@ func test_you_choose_once_but_may_leave_and_come_back() -> void:
 	PlacesModule.leave_place.handle()
 
 	assert_eq(GatheringModule.count_resource.handle(_food), 3)
-	assert_null(PlacesModule.find_place.handle(Vector2.ZERO))
+	assert_null(PlacesModule.find_place.handle(_place_id))
 
 
 func test_a_place_hurts_but_never_knocks_you_down() -> void:
@@ -117,4 +119,4 @@ func test_what_was_waiting_attacks_when_you_leave() -> void:
 
 
 func _visit() -> void:
-	PlacesModule.enter_place.handle(_me, Vector2.ZERO)
+	PlacesModule.enter_place.handle(_me, _place_id)

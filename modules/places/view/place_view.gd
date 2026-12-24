@@ -9,6 +9,7 @@ var _id: int
 
 func _ready() -> void:
 	_id = PlacesModule.add_place.handle(type, IsoProjection.to_world(global_position))
+	TargetView.show_as(OfferPlacesHandler.KIND, _id, owner.get_node("Shape") as Node2D)
 	EventBus.subscribe(OptionChosenEvent, _on_option_chosen)
 
 

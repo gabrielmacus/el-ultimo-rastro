@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://modules/stories/view/stories.tscn" id="22_stories"]
 [ext_resource type="Script" path="res://shared/view/shadow_layer.gd" id="23_shadows"]
 [ext_resource type="PackedScene" path="res://modules/audio/view/audio.tscn" id="24_audio"]
+[ext_resource type="PackedScene" path="res://modules/targets/view/targets.tscn" id="26_targets"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_2ktl4"]
 font_size = 15
@@ -68,8 +69,12 @@ explorer = NodePath("../Player")
 physics_interpolation_mode = 1
 explorer = NodePath("../Player")
 
-[node name="Gathering" parent="." unique_id=1206794763 node_paths=PackedStringArray("gatherer") instance=ExtResource("4_5vw27")]
+[node name="Targets" parent="." node_paths=PackedStringArray("explorer") instance=ExtResource("26_targets")]
+explorer = NodePath("../Player")
+
+[node name="Gathering" parent="." unique_id=1206794763 node_paths=PackedStringArray("gatherer", "targets") instance=ExtResource("4_5vw27")]
 gatherer = NodePath("../Player")
+targets = NodePath("../Targets")
 
 [node name="Screen" type="CanvasLayer" parent="." unique_id=340319846]
 
@@ -133,8 +138,8 @@ explorer = NodePath("../../Player")
 [node name="Encounters" parent="." node_paths=PackedStringArray("daylight") instance=ExtResource("15_encounter")]
 daylight = NodePath("../Daylight")
 
-[node name="Places" parent="." node_paths=PackedStringArray("explorer", "daylight") instance=ExtResource("17_places")]
-explorer = NodePath("../Player")
+[node name="Places" parent="." node_paths=PackedStringArray("targets", "daylight") instance=ExtResource("17_places")]
+targets = NodePath("../Targets")
 daylight = NodePath("../Daylight")
 
 [node name="Journey" parent="." instance=ExtResource("19_journey")]

@@ -11,6 +11,7 @@ var _grid: WalkGrid
 var _me: int
 var _animal: int
 var _random: RandomNumberGenerator
+var _luck_to_walk: RandomNumberGenerator
 var _caught: Array[ExplorerCaughtEvent] = []
 
 
@@ -26,9 +27,10 @@ func before_each() -> void:
 	_animals.explorers = [_me]
 	_grid = WalkGrid.new()
 	_random = RandomNumberGenerator.new()
+	_luck_to_walk = RandomNumberGenerator.new()
 	_guide = GuideAnimalHandler.new(
 		_animals, GetPositionHandler.new(_actors), GetPaceHandler.new(_actors), GetDayHandler.new(_day), GetCampHandler.new(_camp),
-		Steering.new(FindWayHandler.new(_grid), RandomNumberGenerator.new()),
+		Steering.new(FindWayHandler.new(_grid), _luck_to_walk),
 		_random)
 	_animal = _actors.add(ActorData.new(HERE, 4))
 	_animals.add(_animal, AnimalData.new(AnimalType.new()))
@@ -521,14 +523,19 @@ func test_between_two_that_scare_it_does_not_go_back_and_forth() -> void:
 
 
 func test_one_that_gets_nowhere_tries_another_way() -> void:
-	_put(5)
-	var ways: Array[Vector2] = []
+	for luck in 100:
+		_luck_to_walk.seed = luck
+		_animals.get_animal(_animal).tries_for = 0
+		_animals.get_animal(_animal).detours_for = 0
+		_animals.get_animal(_animal).looks_in = 0
+		_put(5)
+		var ways: Array[Vector2] = []
 
-	for i in 40:   # camina, pero algo que las reglas no ven no lo deja
-		ways.append(_guide.handle(_animal, 0.05).normalized())
+		for i in 40:   # camina, pero algo que las reglas no ven no lo deja
+			ways.append(_guide.handle(_animal, 0.05).normalized())
 
-	assert_eq(ways[0], Vector2(-1, 0))
-	assert_true(ways.any(func(way: Vector2) -> bool: return way.distance_to(Vector2(-1, 0)) > 0.1))
+		assert_eq(ways[0], Vector2(-1, 0))
+		assert_true(ways.any(func(way: Vector2) -> bool: return way.distance_to(Vector2(-1, 0)) > 0.7), "suerte %d" % luck)
 	for i in 20:
 		_walk(0.05)
 	assert_eq(_mood(), Mood.Kind.CHASING)

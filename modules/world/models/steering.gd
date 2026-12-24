@@ -10,6 +10,7 @@ const ARRIVES := 0.5   # metros
 const STUCK_AFTER := 1.5   # segundos caminando sin alejarse
 const GETS_NOWHERE := 0.5   # metros
 const DETOURS_FOR := 0.8   # segundos
+const OTHER_WAY := PI / 3   # cuánto se aparta, por lo menos, de donde no puede avanzar
 
 var _find_way: FindWayHandler
 var _random: RandomNumberGenerator
@@ -77,7 +78,7 @@ func unstick(state: WalkState, position: Vector2, velocity: Vector2, delta: floa
 	if state.tries_for > STUCK_AFTER:
 		state.tries_for = 0
 		state.detours_for = DETOURS_FOR
-		state.detour = _open_way(position, Vector2.from_angle(_random.randf() * TAU))
+		state.detour = _another_way(position, velocity.normalized())
 		state.looks_in = 0
 		state.is_running = false
 	return state.detour * velocity.length() if state.detours_for > 0 and state.detour != Vector2.ZERO else velocity
@@ -88,6 +89,15 @@ func _nearest(places: Array[Vector2], from: Vector2) -> float:
 	for place in places:
 		shortest = minf(shortest, place.distance_to(from))
 	return shortest
+
+
+# Hacia cualquier lado, menos hacia donde no puede avanzar. Si no hay, sigue como iba
+func _another_way(position: Vector2, blocked: Vector2) -> Vector2:
+	for i in 8:
+		var direction := blocked.rotated(_random.randf_range(OTHER_WAY, TAU - OTHER_WAY))
+		if _find_way.is_clear(position, position + direction):
+			return direction
+	return Vector2.ZERO
 
 
 # Cuanto más le cuesta encontrar lugar, más se abre. Si no hay, se queda quieto

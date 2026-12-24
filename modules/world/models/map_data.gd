@@ -5,6 +5,7 @@ extends RefCounted
 var size: int
 var start := Vector2.ZERO
 var things: Array[ThingPlacement] = []
+var areas: Array[ZoneArea] = []   # sus rincones, si tiene
 
 var _terrain := PackedByteArray()
 

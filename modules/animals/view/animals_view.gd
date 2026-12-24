@@ -13,12 +13,14 @@ func _ready() -> void:
 	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.subscribe(AnimalAppearedEvent, _on_appeared)
 	EventBus.subscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.subscribe(AnimalCrushedEvent, _on_crushed)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.unsubscribe(AnimalAppearedEvent, _on_appeared)
 	EventBus.unsubscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.unsubscribe(AnimalCrushedEvent, _on_crushed)
 
 
 func _on_map_generated(event: MapGeneratedEvent) -> void:
@@ -38,10 +40,18 @@ func _on_appeared(event: AnimalAppearedEvent) -> void:
 
 
 func _on_clash_ended(event: ClashEndedEvent) -> void:
-	if event.dropped == null:
+	_leave(event.dropped, event.position)
+
+
+func _on_crushed(event: AnimalCrushedEvent) -> void:
+	_leave(event.dropped, event.position)
+
+
+func _leave(dropped: ResourceSourceType, place: Vector2) -> void:
+	if dropped == null:
 		return
 	var bundle: Node2D = bundle_scene.instantiate()
-	(bundle.get_node("Gatherable") as GatherableView).type = event.dropped
-	bundle.position = IsoProjection.to_screen(event.position)
+	(bundle.get_node("Gatherable") as GatherableView).type = dropped
+	bundle.position = IsoProjection.to_screen(place)
 	add_child(bundle)
 	_bundles.append(bundle)

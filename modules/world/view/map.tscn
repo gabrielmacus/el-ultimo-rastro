@@ -29,6 +29,8 @@
 [ext_resource type="Resource" path="res://modules/world/definitions/mother_root.tres" id="38_kind"]
 [ext_resource type="PackedScene" path="res://modules/places/view/mother_root.tscn" id="39_scene"]
 [ext_resource type="TileSet" path="res://modules/world/view/greybox_tiles.tres" id="17_6r57c"]
+[ext_resource type="Script" path="res://modules/world/view/painted_ground.gd" id="painted"]
+[ext_resource type="Script" path="res://modules/world/view/water_view.gd" id="water_view"]
 [ext_resource type="Shader" path="res://modules/world/view/ground.gdshader" id="g_shader"]
 [ext_resource type="Texture2D" path="res://modules/world/view/ground/grass.png" id="g_grass"]
 [ext_resource type="Texture2D" path="res://modules/world/view/ground/tall_grass.png" id="g_tall_grass"]
@@ -47,6 +49,8 @@
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/mushrooms.tres" id="u_mushrooms"]
 [ext_resource type="Resource" path="res://modules/world/definitions/fallen_log.tres" id="log_kind"]
 [ext_resource type="PackedScene" path="res://modules/world/view/fallen_log.tscn" id="log_scene"]
+[ext_resource type="Resource" path="res://modules/world/definitions/old_column.tres" id="column_kind"]
+[ext_resource type="PackedScene" path="res://modules/world/view/old_column.tscn" id="column_scene"]
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/leaf_litter.tres" id="u_leaf_litter"]
 [ext_resource type="Resource" path="res://modules/world/view/undergrowth/low_roots.tres" id="u_low_roots"]
 [ext_resource type="Script" path="res://modules/world/view/wild_plant.gd" id="u_plant"]
@@ -57,6 +61,12 @@
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_3.png" id="far_3"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_5.png" id="far_5"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_6.png" id="far_6"]
+[ext_resource type="Script" path="res://modules/world/models/area_type.gd" id="area"]
+[ext_resource type="Resource" path="res://modules/world/definitions/areas/glade.tres" id="a_glade"]
+[ext_resource type="Resource" path="res://modules/world/definitions/areas/deep_jungle.tres" id="a_deep_jungle"]
+[ext_resource type="Resource" path="res://modules/world/definitions/areas/rocky.tres" id="a_rocky"]
+[ext_resource type="Resource" path="res://modules/world/definitions/areas/settled.tres" id="a_settled"]
+[ext_resource type="Resource" path="res://modules/world/definitions/areas/plant_land.tres" id="a_plant_land"]
 
 [sub_resource type="ShaderMaterial" id="Ground"]
 shader = ExtResource("g_shader")
@@ -75,6 +85,16 @@ shader_parameter/water = ExtResource("g_water")
 shader_parameter/thicket = ExtResource("g_thicket")
 shader_parameter/only_water = true
 
+[sub_resource type="ShaderMaterial" id="WaterOver"]
+shader = ExtResource("g_shader")
+shader_parameter/grass = ExtResource("g_grass")
+shader_parameter/tall_grass = ExtResource("g_tall_grass")
+shader_parameter/dirt = ExtResource("g_dirt")
+shader_parameter/water = ExtResource("g_water")
+shader_parameter/thicket = ExtResource("g_thicket")
+shader_parameter/only_water = true
+shader_parameter/strength = 0.6
+
 [node name="Map" type="Node2D" unique_id=1387227799]
 y_sort_enabled = true
 script = ExtResource("1_1wk7o")
@@ -92,16 +112,23 @@ ExtResource("9_kpwx7"): ExtResource("10_u4rxk"),
 ExtResource("11_40ibb"): ExtResource("12_p2tdc"),
 ExtResource("13_rgo62"): ExtResource("14_31jjj"),
 ExtResource("15_c2paf"): ExtResource("16_d6qkc"),
-ExtResource("log_kind"): ExtResource("log_scene")
+ExtResource("log_kind"): ExtResource("log_scene"),
+ExtResource("column_kind"): ExtResource("column_scene")
 })
+areas = Array[ExtResource("area")]([ExtResource("a_glade"), ExtResource("a_deep_jungle"), ExtResource("a_rocky"), ExtResource("a_settled"), ExtResource("a_plant_land")])
 
-[node name="Beyond" type="Polygon2D" parent="."]
+[node name="PaintedGround" type="Node2D" parent="."]
 z_index = -4
-material = SubResource("Ground")
+script = ExtResource("painted")
+paint = SubResource("Ground")
+
+[node name="Water" type="Node2D" parent="."]
+z_index = -3
+material = SubResource("Water")
+script = ExtResource("water_view")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=794305001]
-z_index = -3
-material = SubResource("Ground")
+visible = false
 position = Vector2(-32, 0)
 tile_set = ExtResource("17_6r57c")
 
@@ -129,6 +156,7 @@ z_index = -2
 [node name="SeeThrough" type="Node" parent="."]
 script = ExtResource("see_through")
 
-[node name="OverShadows" type="Polygon2D" parent="."]
+[node name="OverShadows" type="Node2D" parent="."]
 z_index = -1
-material = SubResource("Water")
+material = SubResource("WaterOver")
+script = ExtResource("water_view")

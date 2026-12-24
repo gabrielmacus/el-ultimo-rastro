@@ -26,6 +26,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	MapCurtain.open()
 	EventBus.unsubscribe(EncounterStartedEvent, _on_started)
 
 
@@ -44,6 +45,7 @@ func _on_started(_event: EncounterStartedEvent) -> void:
 	battle.closed.connect(_on_closed.bind(battle))
 	battle_opened.emit(battle)
 	await _transition.cover()
+	MapCurtain.close(self)
 	battle.show()
 	await _transition.uncover()
 	battle.begin()
@@ -52,5 +54,6 @@ func _on_started(_event: EncounterStartedEvent) -> void:
 func _on_closed(battle: BattleView) -> void:
 	await _transition.cover()
 	battle.queue_free()
+	MapCurtain.open()
 	await _transition.uncover()
 	get_tree().paused = false

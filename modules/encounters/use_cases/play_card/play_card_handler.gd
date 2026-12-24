@@ -17,7 +17,7 @@ func handle(card: CardData, target_id := 0) -> void:
 	var encounter := _encounters.current
 	if encounter == null or not encounter.can_play(card):
 		return
-	var target: FoeData = null
+	var target: FoeData = null   # si alcanza a todos, ninguno en particular
 	if card.type.needs_target():
 		target = encounter.get_foe(target_id) if target_id != 0 else encounter.foes[0]
 		if target == null:
@@ -26,6 +26,8 @@ func handle(card: CardData, target_id := 0) -> void:
 	var helped_id := 0 if helped == null else helped.id
 	var countered := encounter.foes.filter(func(foe: FoeData) -> bool:
 		return (foe == target or (target == null and foe.target_id == helped_id)) and foe.is_countered_by(card.type))
+	if card.type.reaches_all:
+		countered = encounter.foes.filter(func(foe: FoeData) -> bool: return foe.is_countered_by(card.type))
 	encounter.plays_left -= 1
 	if helped == null:
 		encounter.block += card.type.block
@@ -38,7 +40,10 @@ func handle(card: CardData, target_id := 0) -> void:
 	if card.type.heal > 0:
 		EventBus.publish(ActorHealedEvent.new(
 			encounter.explorer_id if helped == null else helped.id, card.type.heal))
-	if target != null:
+	if card.type.reaches_all:
+		for foe: FoeData in encounter.foes.duplicate():
+			_hit(encounter, card, foe, foe in countered)
+	elif target != null:
 		_hit(encounter, card, target, not countered.is_empty())
 	encounter.discard(card)
 	if encounter.foes.is_empty():

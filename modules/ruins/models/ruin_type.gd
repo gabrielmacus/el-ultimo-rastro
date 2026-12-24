@@ -1,0 +1,23 @@
+class_name RuinType
+extends Resource
+## Ficha de una ruina que se recorre por dentro: qué hay en cada sala, qué la hace despertar y cuánto. Cómo quedan las salas
+## sale de la semilla (RuinPlan).
+
+## Qué cosa del mapa es su entrada: se entra caminando hasta el medio.
+@export var door: ThingKind
+@export_group("Lo que se puede sacar")
+## A mitad de camino: lo que hace falta.
+@export var halfway: TreasureType
+## Al fondo: lo que vale el riesgo.
+@export var deepest: TreasureType
+## En la sala de abajo, a la que también se cae desde afuera.
+@export var below: TreasureType
+@export_group("Lo que pasa adentro")
+@export var rock: HazardType
+@export var loose_floor: HazardType
+## Con cuánto despierta empiezan a rodar piedras, y cada cuántos segundos. Más despierta, más seguido.
+@export var rolls_at := 1
+@export var rolls_every := 11.0
+@export var never_sooner := 6.0
+## Con cuánto se derrumba el paso por donde se volvía derecho, y se aflojan más losas.
+@export var closes_at := 2

@@ -22,6 +22,10 @@ extends Resource
 @export_group("Lugares únicos")
 ## Si es mayor que 0, hay exactamente esta cantidad, escondidas en cualquier lado donde se camine.
 @export var amount := 0
+## Si tiene que haber al menos una en todas las zonas, porque hace falta para seguir. Queda lejos del camino derecho a la salida.
+@export var is_always_there := false
+## Lo que se va encontrando de a poco por el paso que lleva hasta ahí, para que se lo sospeche desde lejos.
+@export var heralds: ThingKind
 ## Metros mínimos hasta el comienzo.
 @export var far_from_start := 0.0
 ## Metros a su alrededor donde no crece nada. Adelante, por donde se entra, un poco más.

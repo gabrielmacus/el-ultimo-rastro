@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TreasureType" format=3]
+
+[ext_resource type="Script" path="res://modules/ruins/models/treasure_type.gd" id="t"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="r"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/moon_flower.tres" id="flower"]
+
+[resource]
+script = ExtResource("t")
+display_name = "la flor de luna"
+verb = "Cortar la flor de luna"
+gesture = &"cut"
+held = &"machete"
+resources = Dictionary[ExtResource("r"), int]({
+ExtResource("flower"): 1
+})

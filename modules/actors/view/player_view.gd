@@ -21,18 +21,23 @@ func _ready() -> void:
 	SeeThrough.keep_seen(self, true)
 	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.subscribe(WokeUpEvent, _on_woke_up)
+	EventBus.subscribe(ActorSentEvent, _on_sent)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.unsubscribe(WokeUpEvent, _on_woke_up)
+	EventBus.unsubscribe(ActorSentEvent, _on_sent)
 
 
 func _physics_process(_delta: float) -> void:
 	var pressed := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	# "Arriba" es arriba de la pantalla, que en el mundo es una diagonal
 	var direction := pressed.rotated(-PI / 4)
-	velocity = IsoProjection.to_screen(ActorsModule.move_actor.handle(explorer_id, direction))
+	_shape.is_sunk = ActorsModule.get_condition.is_held(explorer_id)
+	_shape.is_lame = ActorsModule.get_condition.is_lame(explorer_id)
+	velocity = IsoProjection.to_screen(
+		ActorsModule.move_actor.handle(explorer_id, direction) + ActorsModule.get_condition.slips(explorer_id))
 	move_and_slide()
 	ActorsModule.place_actor.handle(explorer_id, IsoProjection.to_world(global_position))
 
@@ -66,6 +71,11 @@ func _on_map_generated(event: MapGeneratedEvent) -> void:
 
 func _on_woke_up(event: WokeUpEvent) -> void:
 	_appear_at(event.position)
+
+
+func _on_sent(event: ActorSentEvent) -> void:
+	if event.actor_id == explorer_id:
+		_appear_at(event.position)
 
 
 func _appear_at(place: Vector2) -> void:

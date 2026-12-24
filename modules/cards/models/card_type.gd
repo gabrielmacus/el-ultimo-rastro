@@ -32,6 +32,8 @@ const COUNTER_TIMES := 2   # cuánto rinde contra el gesto indicado
 @export var heal := 0
 ## Los estados que le deja al animal, y cuánto de cada uno.
 @export var statuses: Dictionary[StatusType, int] = {}
+## Si alcanza a todos los que están en contra, y no a uno.
+@export var reaches_all := false
 @export_group("En su momento")
 ## Contra qué gesto rinde más: su daño y lo que le saca por turno valen el doble, y suma lo de abajo.
 @export var counters := Gesture.Kind.NONE
@@ -55,6 +57,11 @@ func amount_of(status: StatusType, is_counter: bool) -> int:
 	return statuses[status] * (COUNTER_TIMES if is_counter and status.drains else 1)
 
 
-## Si va contra uno. Las que curan o defienden no.
+## Si hay que decir contra quién. Las que curan o defienden no, y las que alcanzan a todos tampoco.
 func needs_target() -> bool:
+	return attacks() and not reaches_all
+
+
+## Si le hace algo a los que están en contra.
+func attacks() -> bool:
 	return damage > 0 or counter_damage > 0 or not statuses.is_empty()

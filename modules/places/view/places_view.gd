@@ -23,6 +23,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	MapCurtain.open()
 	EventBus.unsubscribe(PlaceEnteredEvent, _on_entered)
 
 
@@ -38,6 +39,7 @@ func _on_entered(event: PlaceEnteredEvent) -> void:
 	var has_people := event.place.type.person != null or not event.place.type.trades.is_empty()
 	explorer.work_ahead(TALK if has_people else REACH, 0.5)
 	await _transition.cover()
+	MapCurtain.close(self)
 	explorer.stop_working()
 	var view: PlaceSceneView = scene.instantiate()
 	view.explorer_id = event.explorer_id
@@ -53,6 +55,7 @@ func _on_entered(event: PlaceEnteredEvent) -> void:
 func _on_closed(view: PlaceSceneView) -> void:
 	await _transition.cover()
 	view.queue_free()
+	MapCurtain.open()
 	await _transition.uncover()
 	get_tree().paused = false
 	# Recién ahora: si algo esperaba afuera, empieza la pelea

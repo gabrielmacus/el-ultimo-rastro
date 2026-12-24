@@ -14,6 +14,8 @@ var type: PlaceType:
 var picture: PackedScene
 var light := Color.WHITE
 
+var _clue: ClueType   # lo que se descubrió acá
+
 @onready var _scenery: Control = $Scenery
 @onready var _story: PanelContainer = $Story
 @onready var _title: Label = $Story/Rows/Title
@@ -42,10 +44,12 @@ func _ready() -> void:
 	_talk.pressed.connect(_on_talk_pressed)
 	_trade.closed.connect(_on_trade_closed)
 	_leave.pressed.connect(_on_leave_pressed)
+	EventBus.subscribe(ClueFoundEvent, _on_clue_found)
 	EventBus.subscribe(OptionChosenEvent, _on_option_chosen)
 
 
 func _exit_tree() -> void:
+	EventBus.unsubscribe(ClueFoundEvent, _on_clue_found)
 	EventBus.unsubscribe(OptionChosenEvent, _on_option_chosen)
 
 
@@ -100,11 +104,19 @@ func _show_options() -> void:
 		view.pressed.connect(PlacesModule.choose_option.handle.bind(option))
 
 
+# Llega antes que lo elegido: las reglas ya lo resolvieron
+func _on_clue_found(event: ClueFoundEvent) -> void:
+	_clue = event.clue
+
+
 func _on_option_chosen(event: OptionChosenEvent) -> void:
 	_options.hide()
 	_talk.hide()
 	_text.text = event.outcome.text
 	_gains.text = PlaceText.gains(event.outcome).replace("\n", "     ")
+	if _clue != null:
+		_text.text += "\n" + _clue.text
+		_gains.text = "     ".join([_gains.text, "Una pista nueva (mochila, Rastro)"]).strip_edges()
 	_gains.visible = _gains.text != ""
 	_leave.text = "Continuar"
 

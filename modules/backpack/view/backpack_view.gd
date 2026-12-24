@@ -27,9 +27,17 @@ var _was_paused := false   # se puede abrir desde el campamento
 
 func _ready() -> void:
 	_window.hide()
+	_open.text = "Mochila" + TouchControls.key("  [I]")
+	TouchControls.fit(($Window/Panel/Rows/Tabs as TabContainer).get_tab_bar())
+	_close.text = "Cerrar" + TouchControls.key("  [I]")
 	_open.pressed.connect(toggle)
 	_close.pressed.connect(toggle)
 	_use.pressed.connect(_on_use_pressed)
+
+
+# Con pantalla táctil, mientras se camina está entre los demás botones
+func _process(_delta: float) -> void:
+	_open.visible = get_tree().paused or not TouchControls.is_used()
 
 
 func _unhandled_input(event: InputEvent) -> void:

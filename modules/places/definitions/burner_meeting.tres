@@ -13,6 +13,9 @@
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/fiber_for_poison.tres" id="24_r"]
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/stone_for_bolas.tres" id="25_r"]
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/meat_for_spear.tres" id="26_r"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/elders_fire.tres" id="41_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/cracked_door.tres" id="42_clue"]
 
 [sub_resource type="Resource" id="out_0"]
 script = ExtResource("3_place_outcome")
@@ -38,11 +41,22 @@ ExtResource("21_r"): 1
 })
 outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_1")])
 
+[sub_resource type="Resource" id="out_ask"]
+script = ExtResource("3_place_outcome")
+text = "Mira el fuego un rato largo antes de contestar."
+clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue")])
+
+[sub_resource type="Resource" id="option_ask"]
+script = ExtResource("2_place_option")
+text = "Preguntarle por la planta"
+minutes = 20
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_ask")])
+
 [resource]
 script = ExtResource("1_place_type")
 id = &"burner_meeting"
 display_name = "Un quemador"
 verb = "Hablar con un quemador"
 text = "Te revisa las manos, una y después la otra. No encuentra raíces, y te palmea el hombro."
-options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1")])
+options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_ask")])
 trades = Array[ExtResource("5_trade_type")]([ExtResource("22_r"), ExtResource("23_r"), ExtResource("24_r"), ExtResource("25_r"), ExtResource("26_r")])

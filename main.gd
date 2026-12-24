@@ -27,7 +27,10 @@ func _enter_tree() -> void:
 	EncountersModule.register()
 	InfectionModule.register()
 	BackpackModule.register()
+	HazardsModule.register()
+	RuinsModule.register()
 	TribesModule.register()
+	CluesModule.register()
 	PlacesModule.register()
 	LanguageModule.register()
 	JourneyModule.register()
@@ -40,6 +43,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	_help.visible = not TouchControls.is_used()
 	_journey.crossing.connect(func() -> void: _open_map(_seed + 1))
 	_open_map(map_seed if map_seed != 0 else randi_range(1, 999_999))
 

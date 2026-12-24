@@ -29,6 +29,7 @@ var _get_camp: GetCampHandler
 var _steering: Steering
 var _clash: Clash
 var _company: Company
+var _stalk: Stalk
 var _random: RandomNumberGenerator
 
 
@@ -45,9 +46,12 @@ func _init(
 	_random = random
 	_clash = Clash.new(animals, get_health, random)
 	_company = Company.new(animals, get_position)
+	_stalk = Stalk.new(animals, steering)
 
 
 func handle(id: int, delta: float) -> Vector2:
+	if _get_pace.handle(id) == 0:
+		return Vector2.ZERO   # atrapado: ni camina ni agarra a nadie
 	return _steering.unstick(_animals.get_animal(id), _get_position.handle(id), _decide(id, delta) * _get_pace.handle(id), delta)
 
 
@@ -66,6 +70,7 @@ func _decide(id: int, delta: float) -> Vector2:
 	var mood := Mood.Kind.CLASHING if animal.rival != 0 else _look_around(id, animal, position, explorer_id)
 	_notice(id, animal, mood, position.distance_to(explorer), explorer_id)
 	if mood != animal.mood:
+		_tell_if_it_stalks(id, animal, mood)
 		animal.looks_in = 0
 		animal.busy_for = 0
 		if mood == Mood.Kind.GREETING and _comes_to_talk(animal):
@@ -90,6 +95,8 @@ func _decide(id: int, delta: float) -> Vector2:
 			return _fight(id, animal, position)
 		Mood.Kind.CHASING:
 			return _chase(id, animal, position)
+		Mood.Kind.LURKING:
+			return _creep(animal, position, delta)
 		Mood.Kind.LEAVING:
 			return _steering.run_from(animal, position, _scary_places(animal, explorer)) * animal.type.chase_speed
 		Mood.Kind.WARNING, Mood.Kind.EATING:
@@ -134,7 +141,7 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 	animal.fears = []
 	if now < animal.eats_until:
 		return Mood.Kind.EATING
-	var is_attentive := animal.mood in [Mood.Kind.WARNING, Mood.Kind.CHASING, Mood.Kind.LEAVING]
+	var is_attentive := animal.mood in [Mood.Kind.WARNING, Mood.Kind.CHASING, Mood.Kind.LEAVING, Mood.Kind.LURKING]
 	var nearest := INF
 	var found := 0
 	var mood := Mood.Kind.ROAMING
@@ -156,7 +163,10 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 			found = other
 			mood = wants
 	if mood != Mood.Kind.ROAMING:
+		var is_after := animal.mood == Mood.Kind.CHASING and animal.target == found
 		animal.target = found
+		if mood == Mood.Kind.CHASING and not is_after and _can_stalk(animal, position, nearest):
+			return Mood.Kind.LURKING
 		return mood
 	return _welcome(animal, position.distance_to(explorer))
 
@@ -204,6 +214,28 @@ func _welcome(animal: AnimalData, distance: float) -> Mood.Kind:
 # Si se arrima por su cuenta. A los demás apenas les importa que uno pase cerca
 func _comes_to_talk(animal: AnimalData) -> bool:
 	return animal.feeling_for_explorers() == Feeling.Kind.GREETS and not _is_calm(animal)
+
+
+# Una vez que saltó, ya no se vuelve a esconder
+func _can_stalk(animal: AnimalData, position: Vector2, distance: float) -> bool:
+	return distance > animal.type.pounces_from and animal.type.pounces_from > 0 \
+		and _stalk.has_cover(position, _get_position.handle(animal.target), animal.type.pounces_from)
+
+
+# De pasto en pasto, y quieto de a ratos. Al que no es un explorador no lo espera para siempre
+func _creep(animal: AnimalData, position: Vector2, delta: float) -> Vector2:
+	if _animals.has_animal(animal.target) and animal.busy_for >= GIVES_UP:
+		_animals.quiet_until = _get_day.handle().minutes + RESTS_MINUTES
+	return _stalk.creep(animal, position, _get_position.handle(animal.target), delta)
+
+
+func _tell_if_it_stalks(id: int, animal: AnimalData, mood: Mood.Kind) -> void:
+	if mood == Mood.Kind.LURKING:
+		animal.hides_in = 0
+		animal.is_hidden = false
+		EventBus.publish(AnimalLurkedEvent.new(id, _get_position.handle(id)))
+	elif mood == Mood.Kind.CHASING and animal.mood == Mood.Kind.LURKING:
+		EventBus.publish(AnimalPouncedEvent.new(id, animal.type, _get_position.handle(id)))
 
 
 func _chase(id: int, animal: AnimalData, position: Vector2) -> Vector2:

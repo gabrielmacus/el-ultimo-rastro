@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AreaType" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/area_type.gd" id="t"]
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="k"]
+[ext_resource type="Resource" path="res://modules/world/definitions/tree.tres" id="tree"]
+[ext_resource type="Resource" path="res://modules/world/definitions/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://modules/world/definitions/vines.tres" id="vines"]
+[ext_resource type="Resource" path="res://modules/world/definitions/fruit_bush.tres" id="fruit_bush"]
+[ext_resource type="Resource" path="res://modules/world/definitions/sealed_ruin.tres" id="sealed_ruin"]
+[ext_resource type="Resource" path="res://modules/world/definitions/moon_ruin.tres" id="moon_ruin"]
+
+[resource]
+script = ExtResource("t")
+id = &"rocky"
+weight = 0.8
+tall_grass = 0.25
+is_aside = true
+plenty = Dictionary[ExtResource("k"), float]({
+ExtResource("tree"): 0.7,
+ExtResource("rock"): 7.0,
+ExtResource("vines"): 0.4,
+ExtResource("fruit_bush"): 0.4
+})
+hosts = Array[ExtResource("k")]([ExtResource("sealed_ruin"), ExtResource("moon_ruin")])

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="1_still"]
-[ext_resource type="PackedScene" path="res://modules/world/view/moon_flower.tscn" id="5_flower"]
+[ext_resource type="Script" path="res://modules/ruins/view/ruin_door.gd" id="5_door"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/moon_ruin.png" id="p0"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/column_1.png" id="c1"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/column_2.png" id="c2"]
@@ -42,9 +42,6 @@ script = ExtResource("1_still")
 pictures = Array[Texture2D]([ExtResource("c4")])
 sink = 1.9
 
-[node name="Flower" parent="." instance=ExtResource("5_flower")]
-
-[node name="Shape" parent="Flower" index="0"]
+[node name="Door" type="Node2D" parent="."]
 position = Vector2(0, -13.6)
-
-[editable path="Flower"]
+script = ExtResource("5_door")

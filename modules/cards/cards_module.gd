@@ -36,6 +36,8 @@ static func register() -> void:
 		func(event: InfectionSpreadEvent) -> void: _receive_cards.handle(event.explorer_id, [event.gift]))
 	EventBus.subscribe(OptionChosenEvent,
 		func(event: OptionChosenEvent) -> void: _receive_cards.handle(event.explorer_id, event.outcome.cards))
+	EventBus.subscribe(RuinLeftEvent,
+		func(event: RuinLeftEvent) -> void: _receive_cards.handle(event.explorer_id, event.cards))
 	EventBus.subscribe(ItemOfferedEvent, func(event: ItemOfferedEvent) -> void:
 		if event.answer == TradeAnswer.Kind.ACCEPTED and event.trade.card != null:
 			_receive_cards.handle(event.explorer_id, [event.trade.card]))

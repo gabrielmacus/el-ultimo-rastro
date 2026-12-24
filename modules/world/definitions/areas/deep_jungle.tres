@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AreaType" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/area_type.gd" id="t"]
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="k"]
+[ext_resource type="Resource" path="res://modules/world/definitions/tree.tres" id="tree"]
+[ext_resource type="Resource" path="res://modules/world/definitions/vines.tres" id="vines"]
+[ext_resource type="Resource" path="res://modules/world/definitions/poison_herb.tres" id="poison_herb"]
+[ext_resource type="Resource" path="res://modules/world/definitions/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://modules/world/definitions/fallen_log.tres" id="fallen_log"]
+[ext_resource type="Resource" path="res://modules/world/definitions/sealed_ruin.tres" id="sealed_ruin"]
+[ext_resource type="Resource" path="res://modules/world/definitions/shrine.tres" id="shrine"]
+[ext_resource type="Resource" path="res://modules/world/definitions/abandoned_camp.tres" id="abandoned_camp"]
+
+[resource]
+script = ExtResource("t")
+id = &"deep_jungle"
+weight = 1.6
+tall_grass = 1.0
+plenty = Dictionary[ExtResource("k"), float]({
+ExtResource("tree"): 2.2,
+ExtResource("vines"): 1.6,
+ExtResource("poison_herb"): 1.8,
+ExtResource("rock"): 0.5,
+ExtResource("fallen_log"): 3.0
+})
+hosts = Array[ExtResource("k")]([ExtResource("sealed_ruin"), ExtResource("shrine"), ExtResource("abandoned_camp")])

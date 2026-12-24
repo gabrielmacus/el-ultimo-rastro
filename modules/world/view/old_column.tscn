@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="1_still"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/column_1.png" id="c1"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/column_2.png" id="c2"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/column_3.png" id="c3"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/column_4.png" id="c4"]
+
+[node name="OldColumn" type="Node2D"]
+
+[node name="Shape" type="Node2D" parent="."]
+script = ExtResource("1_still")
+pictures = Array[Texture2D]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4")])
+can_mirror = true
+sinks = PackedFloat32Array(2.9, -0.2, -0.2, 1.9)

@@ -21,7 +21,7 @@ static func effect(type: CardType, damage := type.damage) -> String:
 		parts.append("Cura %d" % type.heal)
 	for status in type.statuses:
 		parts.append(StatusText.on_animal(status, type.statuses[status]))
-	return "\n".join(parts)
+	return ("A todos:\n" if type.reaches_all else "") + "\n".join(parts)
 
 
 ## Contra qué rinde más y qué se gana: "Si va a saltar: doble daño y no te ataca". Vacío si rinde siempre igual.

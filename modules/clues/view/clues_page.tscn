@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/clues/view/clues_page.gd" id="1_page"]
+[ext_resource type="Script" path="res://modules/clues/view/old_drawing.gd" id="2_drawing"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_question.gd" id="3_question"]
+[ext_resource type="Script" path="res://modules/language/models/word_type.gd" id="4_word"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/what.tres" id="10_question"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/where.tres" id="11_question"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/way.tres" id="12_question"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/water.tres" id="20_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/wood.tres" id="21_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/stone.tres" id="22_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/fiber.tres" id="23_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/fruit.tres" id="24_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/meat.tres" id="25_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/healing_herb.tres" id="26_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/poison_herb.tres" id="27_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/hide.tres" id="28_word"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/moon_flower.tres" id="29_word"]
+
+[node name="CluesPage" type="HBoxContainer"]
+theme_override_constants/separation = 20
+script = ExtResource("1_page")
+questions = Array[ExtResource("3_question")]([ExtResource("10_question"), ExtResource("11_question"), ExtResource("12_question")])
+words = Array[ExtResource("4_word")]([ExtResource("20_word"), ExtResource("21_word"), ExtResource("22_word"), ExtResource("23_word"), ExtResource("24_word"), ExtResource("25_word"), ExtResource("26_word"), ExtResource("27_word"), ExtResource("28_word"), ExtResource("29_word")])
+goals = Array[String](["Tengo raíces adentro. Alguien, en esta selva, tiene que saber cómo curarme.", "No soy el único infectado. Todo esto sale de un mismo lugar, y mi cura tiene que estar ahí.", "Si esto sale de la selva, no se salva nadie. Curarme yo ya no alcanza.", "Tengo que llegar a la pirámide y frenarla. Por mí, y por todos los que no saben que existe."])
+
+[node name="Drawing" type="Control" parent="."]
+custom_minimum_size = Vector2(330, 330)
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("2_drawing")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 9

@@ -36,6 +36,11 @@ func _ready() -> void:
 	_pitching.hide()
 	_pitching.text = "Armando el campamento  (%s)" % GameTime.duration(type.pitch_minutes)
 	_bar.max_value = PITCH_SECONDS
+	for button: Button in [_fire, _rest, _sleep, _leave] as Array[Button]:
+		TouchControls.fit(button)
+	if TouchControls.is_used():
+		_leave.get_parent().add_theme_constant_override("separation", 6)
+	_leave.text = "Salir" + TouchControls.key("  [C]")
 	_fire.pressed.connect(func() -> void:
 		CampModule.light_fire.handle()
 		_crouch_once()
@@ -122,7 +127,8 @@ func _refresh() -> void:
 	_fire.visible = not camp.has_fire
 	_fire.disabled = not GatheringModule.has_resources.handle(camp.type.fire_cost)
 	_fire.text = "Encender fogata hasta el amanecer  (%s)" % _list(camp.type.fire_cost)
-	_rest.text = "Descansar 1 hora  (+%d energía)" % camp.energy_from_resting()
+	_rest.text = "%s  (+%d energía)" % ["Vendarte la pierna y descansar 1 hora" if ActorsModule.get_condition.is_lame(explorer.explorer_id) \
+		else "Descansar 1 hora", camp.energy_from_resting()]
 	_sleep.disabled = not CampModule.can_sleep.handle()
 	_sleep.text = "Dormir: recién cuando atardece" if _sleep.disabled \
 		else "Dormir hasta mañana  (+%d energía)" % camp.energy_from_sleeping()
@@ -168,6 +174,7 @@ func _add_option(text: String, hint: String, is_available: bool, action: Callabl
 	button.pressed.connect(func() -> void:
 		action.call()
 		_refresh())
+	TouchControls.fit(button)
 	_options.add_child(button)
 
 

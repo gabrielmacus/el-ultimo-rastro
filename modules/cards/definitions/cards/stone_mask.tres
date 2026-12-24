@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CardType" format=3]
+
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="5_status"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/statuses/scared.tres" id="6_scared"]
+
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/stone_mask.png" id="picture"]
+
+[resource]
+script = ExtResource("1_type")
+id = &"stone_mask"
+display_name = "Máscara de piedra"
+picture = ExtResource("picture")
+uses = 8
+color = Color(0.62, 0.72, 0.66, 1)
+animation = &"scare"
+held = &"mask"
+reaches_all = true
+statuses = Dictionary[ExtResource("5_status"), int]({
+ExtResource("6_scared"): 1
+})

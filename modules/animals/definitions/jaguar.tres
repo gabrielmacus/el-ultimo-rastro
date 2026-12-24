@@ -66,4 +66,7 @@ ExtResource("5_hide"): 1
 })
 rewards = Array[ExtResource("7_card")]([ExtResource("8_fang"), ExtResource("8_net"), ExtResource("8_bolas"), ExtResource("8_mud"), ExtResource("8_spear"), ExtResource("8_hide_shield"), ExtResource("8_blowgun")])
 chase_speed = 4.4
+pounces_from = 3.0
+sight = 9.0
+sight_at_night = 12.0
 eats_prey = true

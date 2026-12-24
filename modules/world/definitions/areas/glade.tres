@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AreaType" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/area_type.gd" id="t"]
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="k"]
+[ext_resource type="Resource" path="res://modules/world/definitions/tree.tres" id="tree"]
+[ext_resource type="Resource" path="res://modules/world/definitions/vines.tres" id="vines"]
+[ext_resource type="Resource" path="res://modules/world/definitions/fruit_bush.tres" id="fruit_bush"]
+[ext_resource type="Resource" path="res://modules/world/definitions/healing_herb.tres" id="healing_herb"]
+[ext_resource type="Resource" path="res://modules/world/definitions/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://modules/world/definitions/abandoned_camp.tres" id="abandoned_camp"]
+[ext_resource type="Resource" path="res://modules/world/definitions/moon_ruin.tres" id="moon_ruin"]
+
+[resource]
+script = ExtResource("t")
+id = &"glade"
+weight = 1.0
+tall_grass = 0.15
+can_start = true
+plenty = Dictionary[ExtResource("k"), float]({
+ExtResource("tree"): 0.35,
+ExtResource("vines"): 0.2,
+ExtResource("fruit_bush"): 2.5,
+ExtResource("healing_herb"): 2.5,
+ExtResource("rock"): 0.6
+})
+hosts = Array[ExtResource("k")]([ExtResource("abandoned_camp"), ExtResource("moon_ruin")])

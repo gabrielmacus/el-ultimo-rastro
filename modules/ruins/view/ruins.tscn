@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/ruins/view/ruins_view.gd" id="view"]
+[ext_resource type="Script" path="res://modules/ruins/models/ruin_type.gd" id="type"]
+[ext_resource type="Script" path="res://modules/ruins/models/treasure_type.gd" id="treasure"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/buried_ruin.tres" id="buried"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/moon_flower.tres" id="flower"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/stone_mask.tres" id="mask"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/offering.tres" id="offering"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/moon_flower.png" id="p_flower"]
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/stone_mask.png" id="p_mask"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/bundle.png" id="p_offering"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/rock_1.png" id="r1"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/rock_2.png" id="r2"]
+[ext_resource type="Texture2D" path="res://modules/world/view/things/rock_3.png" id="r3"]
+
+[sub_resource type="CanvasItemMaterial" id="Unlit"]
+light_mode = 1
+
+[node name="Ruins" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("view")
+types = Array[ExtResource("type")]([ExtResource("buried")])
+pictures = Dictionary[ExtResource("treasure"), Texture2D]({
+ExtResource("flower"): ExtResource("p_flower"),
+ExtResource("mask"): ExtResource("p_mask"),
+ExtResource("offering"): ExtResource("p_offering")
+})
+rubble = Array[Texture2D]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3")])
+
+[node name="ExitSign" type="Label" parent="."]
+z_index = 20
+material = SubResource("Unlit")
+horizontal_alignment = 1
+theme_type_variation = &"Sign"

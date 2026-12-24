@@ -1,0 +1,23 @@
+class_name HallData
+extends RefCounted
+## Un pasillo entre dos salas.
+
+var from: int   # salas, por su lugar en la lista
+var to: int
+var ends := PackedVector2Array()   # metros: el medio de cada boca
+var plug: Array[Vector2i] = []   # las celdas que se llenan si se derrumba. Vacío = no se derrumba
+var rolls := false   # si puede pasar una piedra
+var is_closed := false
+
+
+func _init(from_room: int, to_room: int) -> void:
+	from = from_room
+	to = to_room
+
+
+func length() -> float:
+	return ends[0].distance_to(ends[1])
+
+
+func middle() -> Vector2:
+	return (ends[0] + ends[1]) / 2

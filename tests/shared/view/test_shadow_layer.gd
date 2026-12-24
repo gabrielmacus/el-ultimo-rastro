@@ -28,10 +28,10 @@ func test_a_shadow_leaves_with_its_owner() -> void:
 	var tree := StillSprite.new()
 	tree.pictures = [PlaceholderTexture2D.new()]
 	add_child(tree)
-	assert_eq(layer.get_child_count(), 1)
+	assert_eq(layer.all().size(), 1)
 	tree.free()
 	await wait_physics_frames(2)
-	assert_eq(layer.get_child_count(), 0)
+	assert_eq(layer.all().size(), 0)
 
 
 func test_what_is_seen_in_a_window_leaves_no_shadow_on_the_map() -> void:
@@ -40,7 +40,7 @@ func test_what_is_seen_in_a_window_leaves_no_shadow_on_the_map() -> void:
 	var hut := StillSprite.new()
 	hut.pictures = [PlaceholderTexture2D.new()]
 	window.add_child(hut)
-	assert_eq(layer.get_child_count(), 0)
+	assert_eq(layer.all().size(), 0)
 
 
 func test_the_shadow_hides_and_moves_with_its_owner() -> void:
@@ -49,7 +49,7 @@ func test_the_shadow_hides_and_moves_with_its_owner() -> void:
 	tent.pictures = [PlaceholderTexture2D.new()]
 	tent.hide()
 	add_child_autofree(tent)
-	var shadow: CastShadow = layer.get_child(0)
+	var shadow: CastShadow = layer.all()[0]
 	assert_false(shadow.visible)
 	tent.position = Vector2(40, 20)
 	tent.show()

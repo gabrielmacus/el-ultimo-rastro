@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TreasureType" format=3]
+
+[ext_resource type="Script" path="res://modules/ruins/models/treasure_type.gd" id="t"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="r"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/healing_herb.tres" id="herb"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/stone.tres" id="stone"]
+
+[resource]
+script = ExtResource("t")
+display_name = "la ofrenda"
+verb = "Llevarte la ofrenda"
+gesture = &"pick_up"
+held = &"hands"
+resources = Dictionary[ExtResource("r"), int]({
+ExtResource("herb"): 2,
+ExtResource("stone"): 1
+})

@@ -6,6 +6,7 @@ extends Node
 const EFFECTS := &"Effects"
 const NIGHTFALL := 5.0   # segundos que tarda la música en pasar del día a la noche
 const CUT := 0.25   # segundos en que la música y el ambiente del mapa dejan lugar a la pelea
+const HEARS_FROM := 14.0   # metros: lo que pasa más lejos no se oye
 const CALL_REST := 30.0   # segundos hasta que un grupo pueda repetir el mismo grito
 const HEARD_WHOLE := 2.0   # metros: más lejos, el grito se oye más bajo
 const FADES := 1.5   # decibeles menos por cada metro de más
@@ -39,12 +40,26 @@ func _ready() -> void:
 		encounters.clashes.attacked.connect(func(type: AnimalType) -> void: play(sounds.voices.get(type)))
 		encounters.clashes.landed.connect(_on_landed)
 	EventBus.subscribe(ResourceGatheredEvent, _on_gathered)
+	EventBus.subscribe(RockSetOffEvent, _on_rock_set_off)
+	EventBus.subscribe(RockStoppedEvent, _on_rock_stopped)
+	EventBus.subscribe(ActorStruckEvent, _on_struck)
+	EventBus.subscribe(TreasureTakenEvent, _on_treasure_taken)
+	EventBus.subscribe(RuinChangedEvent, _on_ruin_changed)
+	EventBus.subscribe(AnimalLurkedEvent, _on_lurked)
+	EventBus.subscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.subscribe(AnimalGreetedEvent, _on_greeted)
 	EventBus.subscribe(ExplorerNoticedEvent, _on_noticed)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(ResourceGatheredEvent, _on_gathered)
+	EventBus.unsubscribe(RockSetOffEvent, _on_rock_set_off)
+	EventBus.unsubscribe(RockStoppedEvent, _on_rock_stopped)
+	EventBus.unsubscribe(ActorStruckEvent, _on_struck)
+	EventBus.unsubscribe(TreasureTakenEvent, _on_treasure_taken)
+	EventBus.unsubscribe(RuinChangedEvent, _on_ruin_changed)
+	EventBus.unsubscribe(AnimalLurkedEvent, _on_lurked)
+	EventBus.unsubscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.unsubscribe(AnimalGreetedEvent, _on_greeted)
 	EventBus.unsubscribe(ExplorerNoticedEvent, _on_noticed)
 
@@ -62,7 +77,8 @@ func _process(delta: float) -> void:
 			_on_noticed(next)
 	var day := DayModule.get_day.handle()
 	_music.change_to(_theme_at(day.phase()), NIGHTFALL)
-	_ambience.change_to(sounds.ambience.get(day.phase()))
+	var is_below := walker != null and RuinsModule.find_ruin.at(IsoProjection.to_world(walker.global_position)) != null
+	_ambience.change_to(null if is_below else sounds.ambience.get(day.phase()))
 	if _day != 0 and day.number() != _day:
 		play(sounds.dawn)
 	_day = day.number()
@@ -98,6 +114,41 @@ func _player_for(sound: SoundType) -> AudioStreamPlayer:
 
 func _on_gathered(_event: ResourceGatheredEvent) -> void:
 	play(sounds.gathered)
+
+
+# Lo que pasa en el mapa se oye si es cerca de quien camina
+func _play_at(sound: SoundType, place: Vector2) -> void:
+	if walker == null or IsoProjection.to_world(walker.global_position).distance_to(place) <= HEARS_FROM:
+		play(sound)
+
+
+func _on_rock_set_off(event: RockSetOffEvent) -> void:
+	_play_at(sounds.hazard_starts.get(event.hazard.type), event.hazard.position)
+
+
+func _on_rock_stopped(event: RockStoppedEvent) -> void:
+	_play_at(sounds.rock_stops, event.position)
+
+
+func _on_struck(event: ActorStruckEvent) -> void:
+	_play_at(sounds.hazard_strikes.get(event.hazard.type), event.hazard.position)
+
+
+func _on_treasure_taken(event: TreasureTakenEvent) -> void:
+	play(sounds.gathered)
+	_play_at(sounds.ruin_stirs, event.treasure.position)
+
+
+func _on_ruin_changed(_event: RuinChangedEvent) -> void:
+	play(sounds.rock_stops)
+
+
+func _on_lurked(event: AnimalLurkedEvent) -> void:
+	_play_at(sounds.lurking, event.position)
+
+
+func _on_pounced(event: AnimalPouncedEvent) -> void:
+	_play_at(sounds.voices.get(event.type), event.position)
 
 
 func _on_greeted(event: AnimalGreetedEvent) -> void:

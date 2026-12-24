@@ -42,10 +42,14 @@ var is_on_soil := false
 ## Qué dibujo le toca y si va espejado. Si no se lo dicen (-1), sale del lugar donde está.
 var look := -1
 var is_mirrored := false
+## Cuánto la mece el viento, en la punta.
+var wind := 0.0
 ## Cuánto está inclinado porque alguien lo atraviesa.
 var lean := 0.0
 var is_clear := false   # si está dejando ver a alguien
 
+var _painted: Rect2   # dónde está en PaintedThings; vacío si todavía no
+var _worn: Texture2D
 var _shadow: CastShadow
 var _covers := 0
 var _fading: Tween
@@ -60,11 +64,13 @@ func _ready() -> void:
 		return
 	if material == null:
 		material = ground_material(is_on_soil)
+		_worn = picture_now()
+		_dress.call_deferred()   # después de saber si la mece el viento
 	if z_index >= 0 and picture_now().get_height() * SIZE - sink > TALL:
 		add_to_group(SeeThrough.COVERS)
 	if not has_shadow:
 		return
-	_shadow = layer.cast()
+	_shadow = layer.cast_still(global_position)
 	set_notify_transform(true)
 	_place_shadow()
 	var picture := picture_now()
@@ -86,7 +92,20 @@ func _draw() -> void:
 		return
 	var picture := picture_now()
 	draw_set_transform(Vector2.ZERO, 0, Vector2(-SIZE if is_mirrored_now() else SIZE, SIZE))
-	draw_texture(picture, -foot_now())
+	if _painted.has_area() and picture == _worn:
+		draw_texture_rect_region(PaintedThings.texture, Rect2(-foot_now() - Vector2.ONE * PaintedThings.MARGIN, _painted.size), _painted)
+	else:
+		draw_texture(picture, -foot_now())
+
+
+func _dress() -> void:
+	PaintedThings.dress(self, _worn, is_on_soil, _wear)
+
+
+func _wear(place: Rect2i) -> void:
+	_painted = place
+	material = PaintedThings.material
+	queue_redraw()
 
 
 ## Con qué se dibuja algo apoyado en el piso.

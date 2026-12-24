@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuinType" format=3]
+
+[ext_resource type="Script" path="res://modules/ruins/models/ruin_type.gd" id="t"]
+[ext_resource type="Resource" path="res://modules/world/definitions/moon_ruin.tres" id="door"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/moon_flower.tres" id="flower"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/stone_mask.tres" id="mask"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/offering.tres" id="offering"]
+[ext_resource type="Resource" path="res://modules/hazards/definitions/rolling_rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://modules/hazards/definitions/loose_floor.tres" id="floor"]
+
+[resource]
+script = ExtResource("t")
+door = ExtResource("door")
+halfway = ExtResource("flower")
+deepest = ExtResource("mask")
+below = ExtResource("offering")
+rock = ExtResource("rock")
+loose_floor = ExtResource("floor")

@@ -1,0 +1,15 @@
+class_name TreasureType
+extends Resource
+## Ficha de algo que se puede sacar de una ruina. Sacarlo la despierta.
+
+## Con artículo: "la flor de luna".
+@export var display_name: String
+## El cartel: "Cortar la flor de luna".
+@export var verb: String
+## El movimiento con que se saca, y lo que tiene en la mano: `hands` si nada.
+@export var gesture: StringName
+@export var held: StringName
+@export var resources: Dictionary[ResourceType, int] = {}
+@export var cards: Array[CardType] = []
+## Cuánto despierta a la ruina.
+@export var wakes := 1

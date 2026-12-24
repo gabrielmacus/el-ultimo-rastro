@@ -37,4 +37,4 @@ static func register() -> void:
 	EventBus.subscribe(DayStartedEvent, _put_out_fire.handle)
 	EventBus.subscribe(EncounterEndedEvent, _wake_up.handle)
 	EventBus.subscribe(MapGeneratedEvent,
-		func(event: MapGeneratedEvent) -> void: camp.leave_behind(event.map.start))
+		func(event: MapGeneratedEvent) -> void: camp.leave_behind(event.map))

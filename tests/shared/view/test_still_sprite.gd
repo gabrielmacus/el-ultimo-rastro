@@ -17,5 +17,5 @@ func test_all_the_pictures_are_used() -> void:
 
 # La pantalla no se puede mirar desde acá: sin el color del nodo, lo que se aclara para dejar ver se dibuja entero
 func test_the_ground_shade_respects_the_transparency_of_the_node() -> void:
-	assert_string_contains(StillSprite.GROUNDED.code, "tint = COLOR;")
-	assert_string_contains(StillSprite.GROUNDED.code, "* tint;")
+	assert_string_contains(FileAccess.get_file_as_string("res://shared/view/grounded.gdshaderinc"), "tint = COLOR;")
+	assert_string_contains(FileAccess.get_file_as_string("res://shared/view/grounded.gdshaderinc"), "* tint;")

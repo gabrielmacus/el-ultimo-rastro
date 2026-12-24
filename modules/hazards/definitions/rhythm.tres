@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RhythmType" format=3]
+
+[ext_resource type="Script" path="res://modules/hazards/models/rhythm_type.gd" id="t"]
+
+[resource]
+script = ExtResource("t")
+notices_from = 7.0
+calm = 26.0
+dull = 34.0

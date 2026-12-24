@@ -15,6 +15,7 @@ var _fire_id: int
 
 func _ready() -> void:
 	hide()
+	_prompt.text = TouchControls.key("[C] ") + "Campamento"
 	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.subscribe(CampPitchedEvent, _on_pitched)
 	EventBus.subscribe(FireLitEvent, _on_fire_lit)

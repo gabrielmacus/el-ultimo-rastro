@@ -69,3 +69,10 @@ Medido en una RTX 3090, sin contar los intentos que salen mal:
 ## Pendientes
 
 Un renglón por pedido, con los ocho datos de arriba. Se borra al entregarlo.
+
+Provisorios, hechos con formas de colores en la prueba de la ruina (faltan los ocho datos):
+
+- La ruina por dentro: piso, paredes, pared rajada y entrada (`ruin_view.gd`, `ruin_door.gd`).
+- La losa floja y los dos pozos, tapados y abiertos (`loose_slab.gd`, `pit_view.gd`).
+- La máscara de piedra (`modules/cards/view/pictures/stone_mask.png`), y el explorador usándola: hoy se ve el gesto de la antorcha.
+- La ofrenda: hoy es el dibujo de un atado.

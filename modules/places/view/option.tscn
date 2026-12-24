@@ -4,7 +4,7 @@
 
 [node name="Option" type="Button"]
 theme_type_variation = &"CardButton"
-custom_minimum_size = Vector2(250, 176)
+custom_minimum_size = Vector2(250, 204)
 focus_mode = 0
 script = ExtResource("1_view")
 

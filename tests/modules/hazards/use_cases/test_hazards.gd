@@ -1,0 +1,200 @@
+extends GutTest
+## Los peligros del entorno: a cualquiera le pasa lo mismo.
+
+const HERE := Vector2(20, 20)
+const EXPLORER_HEALTH := 20
+
+var _actors: ActorRepository
+var _health: HealthRepository
+var _hazards: HazardRepository
+var _run: RunHazardsHandler
+var _condition: GetConditionHandler
+var _pace: GetPaceHandler
+var _me: int
+var _animal: int
+var _pit: HazardType = load("res://modules/hazards/definitions/hunting_pit.tres")
+var _rock: HazardType = load("res://modules/hazards/definitions/rolling_rock.tres")
+var _struck: Array[ActorStruckEvent] = []
+var _listening: Array[RefCounted] = []   # el bus no los retiene
+
+
+func before_each() -> void:
+	EventBus.clear()
+	_struck.clear()
+	_actors = ActorRepository.new()
+	_health = HealthRepository.new()
+	_hazards = HazardRepository.new()
+	_hazards.map = MapData.new(60)
+	_condition = GetConditionHandler.new(_actors)
+	_pace = GetPaceHandler.new(_actors)
+	_run = RunHazardsHandler.new(_hazards, GetPositionHandler.new(_actors), GetHealthHandler.new(_health))
+	var suffer := SufferHazardHandler.new(_actors)
+	var change := ChangeHealthHandler.new(_health)
+	_listening = [suffer, change]
+	EventBus.subscribe(ActorStruckEvent, suffer.handle)
+	EventBus.subscribe(ActorStruckEvent, func(event: ActorStruckEvent) -> void:
+		_struck.append(event)
+		change.handle(event.actor_id, -event.damage))
+	EventBus.subscribe(ActorFreedEvent, suffer.let_go)
+	_me = _actors.add(ActorData.new(HERE, 4))
+	_health.add(_me, EXPLORER_HEALTH)
+	_hazards.explorers = [_me]
+	_animal = _actors.add(ActorData.new(HERE + Vector2(10, 0), 4))
+	_health.add(_animal, 30)
+	_hazards.others = {_animal: &"wild"}
+
+
+func after_all() -> void:
+	EventBus.clear()
+
+
+func test_a_pit_holds_whoever_steps_on_it_for_a_while() -> void:
+	for id: int in [_me, _animal]:
+		var place := _actors.get_actor(id).position
+		var pit := _hazards.add(_pit, place)
+		_run.handle(0.1)
+
+		assert_eq(_struck.back().actor_id, id)
+		assert_true(_condition.is_held(id))
+		assert_eq(_pace.handle(id), 0.0, "adentro no se camina")
+		assert_true(pit.is_open, "ahora se ve")
+	_run.handle(_pit.holds_explorer)
+	assert_false(_condition.is_held(_me))
+	assert_true(_condition.is_held(_animal), "a un animal le cuesta más salir")
+	_run.handle(_pit.holds_others)
+	assert_false(_condition.is_held(_animal))
+
+
+func test_an_open_pit_catches_nobody_else() -> void:
+	_hazards.add(_pit, HERE)
+	_run.handle(0.1)
+	_actors.get_actor(_animal).position = HERE
+	_run.handle(0.1)
+
+	assert_eq(_struck.size(), 1)
+
+
+func test_those_who_dug_the_pit_know_where_it_is() -> void:
+	var pit := _hazards.add(_pit, HERE + Vector2(10, 0))
+	pit.side = &"wild"
+	_run.handle(0.1)
+
+	assert_eq(_struck.size(), 0)
+	_hazards.others[_animal] = &"other"
+	_run.handle(0.1)
+	assert_eq(_struck.size(), 1)
+
+
+func test_the_rock_warns_and_then_runs_over_everyone_on_its_way() -> void:
+	_roll(HERE - Vector2(9, 0), HERE + Vector2(16, 0))
+	_run.handle(_rock.warns_for - 0.1)
+	assert_eq(_struck.size(), 0)
+	_run.handle(0.2)
+	_run_for(8)
+
+	assert_eq(_struck.map(func(event: ActorStruckEvent) -> int: return event.actor_id), [_me, _animal], "una vez a cada uno")
+	assert_eq(_health.health_of(_animal), 30 - _rock.damage)
+	assert_true(_condition.is_lame(_animal))
+	assert_false(_condition.is_held(_me), "la piedra no deja atrapado")
+
+
+func test_stepping_aside_is_enough() -> void:
+	_roll(HERE - Vector2(9, 0), HERE + Vector2(8, 0))
+	_actors.get_actor(_me).position += Vector2(0, 1.5)
+	_run_for(8)
+
+	assert_eq(_struck.size(), 0)
+
+
+func test_a_hazard_never_kills_the_explorer() -> void:
+	_health.change(_me, 2 - EXPLORER_HEALTH)
+	_roll(HERE - Vector2(3, 0), HERE + Vector2(3, 0))
+	_run_for(5)
+	assert_eq(_health.health_of(_me), 1)
+
+	_hazards.add(_pit, HERE)
+	_run.handle(0.1)
+	assert_eq(_health.health_of(_me), 1)
+	assert_true(_condition.is_held(_me))
+
+
+func test_a_rock_that_kills_an_animal_leaves_what_it_drops() -> void:
+	var animals := AnimalRepository.new()
+	animals.add(_animal, AnimalData.new(load("res://modules/animals/definitions/jaguar.tres") as AnimalType))
+	_health.change(_animal, 1 - 30)
+	var crushed: Array[AnimalCrushedEvent] = []
+	EventBus.subscribe(AnimalCrushedEvent, func(event: AnimalCrushedEvent) -> void: crushed.append(event))
+	var crush := BeCrushedHandler.new(animals, GetHealthHandler.new(_health), GetPositionHandler.new(_actors))
+	EventBus.subscribe(ActorStruckEvent, crush.handle)
+	_hazards.add(_pit, HERE + Vector2(10, 0))
+	_run.handle(0.1)
+
+	assert_eq(crushed.size(), 1)
+	assert_not_null(crushed[0].dropped)
+	assert_false(animals.has_animal(_animal))
+
+
+func test_the_spikes_can_kill_a_jaguar_but_not_the_explorer() -> void:
+	var jaguar: AnimalType = load("res://modules/animals/definitions/jaguar.tres")
+	assert_gt(_pit.damage_others, jaguar.health / 2, "conviene llevarlo hasta ahí")
+	_hazards.add(_pit, HERE + Vector2(10, 0))
+	_run.handle(0.1)
+	assert_eq(_health.health_of(_animal), 0)
+	_hazards.add(_pit, HERE)
+	_run.handle(0.1)
+	assert_eq(_health.health_of(_me), EXPLORER_HEALTH - _pit.damage)
+
+
+func test_a_hollow_pit_sends_the_explorer_down_and_stays_open() -> void:
+	var hollow: HazardType = load("res://modules/hazards/definitions/hollow_pit.tres")
+	var sent: Array[ActorSentEvent] = []
+	EventBus.subscribe(ActorSentEvent, func(event: ActorSentEvent) -> void: sent.append(event))
+	var pit := _hazards.add(hollow, HERE)
+	pit.leads_to = Vector2(300, 300)
+	_run.handle(0.1)
+	assert_eq(sent.size(), 1)
+	assert_eq(sent[0].position, pit.leads_to)
+	assert_false(_condition.is_held(_me))
+	var before := _health.health_of(_me)
+	_run.handle(0.1)
+	assert_eq(sent.size(), 2, "abierto, se baja a propósito")
+	assert_eq(_health.health_of(_me), before, "y sin golpe")
+	ShutHollowHandler.new(_hazards).handle(Rect2(290, 290, 40, 40))
+	_run.handle(0.1)
+	assert_eq(sent.size(), 2, "derrumbada, ya no se baja")
+
+
+func test_a_loose_slab_bears_you_a_moment() -> void:
+	var slab_type: HazardType = load("res://modules/hazards/definitions/loose_floor.tres")
+	var creaks: Array[FloorCreakedEvent] = []
+	EventBus.subscribe(FloorCreakedEvent, func(event: FloorCreakedEvent) -> void: creaks.append(event))
+	var slab := _hazards.add(slab_type, HERE)
+	slab.leads_to = Vector2(300, 300)
+	_run.handle(slab_type.bears / 2)
+	assert_eq(creaks.size(), 1, "avisa")
+	assert_eq(_struck.size(), 0)
+	_run.handle(slab_type.bears)
+	assert_eq(_struck.size(), 1)
+
+
+func test_the_limp_goes_away_in_the_camp() -> void:
+	EventBus.clear()
+	ActorsModule.register()
+	for cure: GameEvent in [RestedEvent.new(60, 10), SleptEvent.new(50), WokeUpEvent.new(HERE)] as Array[GameEvent]:
+		var id := ActorsModule.add_actor.handle(HERE, 4)
+		EventBus.publish(ExplorerJoinedEvent.new(id, null))
+		EventBus.publish(ActorStruckEvent.new(id, HazardData.new(1, _rock, HERE), 1, 0))
+		assert_almost_eq(ActorsModule.get_pace.handle(id), GetPaceHandler.LAME, 0.001)
+		EventBus.publish(cure)
+		assert_eq(ActorsModule.get_pace.handle(id), 1.0)
+
+
+func _roll(from: Vector2, to: Vector2) -> void:
+	var rock := _hazards.add(_rock, from)
+	rock.way = [from, to]
+
+
+func _run_for(seconds: float) -> void:
+	for i in roundi(seconds / 0.05):
+		_run.handle(0.05)
+

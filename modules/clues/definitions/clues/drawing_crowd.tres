@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ClueType" format=3]
+
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="1_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/what.tres" id="2_question"]
+
+[resource]
+script = ExtResource("1_clue")
+id = &"drawing_crowd"
+question = ExtResource("2_question")
+text = "En la pared del fondo, cientos de personas arrastran piedras alrededor de una flor enorme. Ninguna mira hacia afuera."
+note = "Un dibujo en una ruina: cientos de personas levantan piedras alrededor de una flor. Todas miran hacia adentro."

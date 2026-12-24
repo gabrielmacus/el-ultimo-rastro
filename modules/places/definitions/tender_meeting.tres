@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="23_r"]
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/herbs_for_net.tres" id="24_r"]
 [ext_resource type="Resource" path="res://modules/language/definitions/trades/poison_for_flower.tres" id="25_r"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/guarded_seal.tres" id="41_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/shared_burden.tres" id="42_clue"]
 
 [sub_resource type="Resource" id="out_0"]
 script = ExtResource("3_place_outcome")
@@ -39,11 +42,22 @@ ExtResource("21_r"): 1
 })
 outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_1")])
 
+[sub_resource type="Resource" id="out_ask"]
+script = ExtResource("3_place_outcome")
+text = "Se queda callado, midiendo cuánto decirte."
+clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue")])
+
+[sub_resource type="Resource" id="option_ask"]
+script = ExtResource("2_place_option")
+text = "Preguntarle qué cuidan"
+minutes = 20
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_ask")])
+
 [resource]
 script = ExtResource("1_place_type")
 id = &"tender_meeting"
 display_name = "Un cuidador"
 verb = "Hablar con un cuidador"
 text = "Te mira las raíces de la mano y baja la lanza. Para él, sos de la familia."
-options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1")])
+options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_ask")])
 trades = Array[ExtResource("5_trade_type")]([ExtResource("22_r"), ExtResource("23_r"), ExtResource("24_r"), ExtResource("25_r")])

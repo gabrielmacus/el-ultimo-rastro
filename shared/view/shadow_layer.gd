@@ -1,7 +1,8 @@
 class_name ShadowLayer
-extends CanvasGroup
+extends Node2D
 ## Las sombras de todo lo que está parado en el mapa. Van juntas en una sola capa, encima del piso y debajo de las cosas: así
-## donde se tocan no se oscurecen de más. Todas caen para el mismo lado, y la hora dice cuánto se estiran.
+## donde se tocan no se oscurecen de más. Se dibujan aparte, en una hoja con menos detalle que la pantalla: un CanvasGroup obliga
+## a copiar la pantalla entera, y en un celular eso cuesta mucho. Todas caen para el mismo lado, y la hora dice cuánto se estiran.
 
 const COLOR := Color(0.02, 0.08, 0.09)
 const DAY := 12 * 60.0       # minutos con sol
@@ -11,11 +12,31 @@ const BY_DAY := 0.52
 const BY_NIGHT := 0.14
 const LONG := Vector2(1.0, 0.45)    # cuánto se corre y cuánto sube la sombra por cada píxel de alto
 const SHORT := Vector2(0.35, 0.28)
+const DETAIL := 0.5          # puntos de la hoja por cada punto de la pantalla
 const NOTICEABLE := 0.01     # con menos cambio, no se tocan
 
 static var _current: ShadowLayer
 
 var _reach := SHORT
+var _still := Patches.new()   # las de lo que no se mueve
+var _sheet := SubViewport.new()
+var _view := Sprite2D.new()
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 100   # después de la cámara
+	_sheet.disable_3d = true
+	_sheet.transparent_bg = true
+	_sheet.gui_disable_input = true
+	_sheet.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_sheet)
+	_sheet.add_child(_still)
+	_view.texture = _sheet.get_texture()
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_view.centered = false
+	_view.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # va con la cámara, cuadro a cuadro
+	add_child(_view)
 
 
 func _enter_tree() -> void:
@@ -40,20 +61,47 @@ static func shine_at(minutes_since_dawn: float) -> void:
 
 ## Una sombra nueva. Quien la pide la mueve, y la saca al irse.
 func cast() -> CastShadow:
+	return _add_to(_sheet)
+
+
+## La de algo que no se mueve de ahí.
+func cast_still(place: Vector2) -> CastShadow:
+	var shadow := _add_to(_still.at(place))
+	shadow.move_to(place)
+	return shadow
+
+
+func _add_to(parent: Node) -> CastShadow:
 	var shadow := CastShadow.new()
-	add_child(shadow)
+	parent.add_child(shadow)
 	shadow.stretch(_reach)
 	return shadow
 
 
+# La hoja mira lo mismo que la pantalla
+func _process(_delta: float) -> void:
+	_sheet.render_target_update_mode = SubViewport.UPDATE_DISABLED if MapCurtain.is_closed or not is_visible_in_tree() else SubViewport.UPDATE_ALWAYS
+	var screen := get_viewport().get_screen_transform().get_scale() * get_viewport_rect().size
+	_sheet.size = Vector2i((screen * DETAIL).ceil()).max(Vector2i(2, 2))
+	var shrink := Vector2(_sheet.size) / get_viewport_rect().size
+	_sheet.canvas_transform = Transform2D(0, shrink, 0, Vector2.ZERO) * get_canvas_transform()
+	_view.global_transform = get_canvas_transform().affine_inverse() * Transform2D(0, Vector2.ONE / shrink, 0, Vector2.ZERO)
+
+
 func shine(minutes_since_dawn: float) -> void:
-	self_modulate = Color(COLOR, strength_at(minutes_since_dawn))
+	_view.modulate = Color(COLOR, strength_at(minutes_since_dawn))
 	var reach := reach_at(minutes_since_dawn)
 	if reach.distance_to(_reach) < NOTICEABLE:
 		return
 	_reach = reach
-	for shadow: CastShadow in get_children():
+	for shadow in all():
 		shadow.stretch(_reach)
+
+
+func all() -> Array[CastShadow]:
+	var found: Array[CastShadow] = []
+	found.assign((_sheet.get_children() + _still.all()).filter(func(child: Node) -> bool: return child is CastShadow))
+	return found
 
 
 ## Larga cuando el sol está bajo, corta al mediodía.

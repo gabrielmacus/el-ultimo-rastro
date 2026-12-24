@@ -2,7 +2,8 @@ shader_type canvas_item;
 // El piso: a cada terreno le pone su textura, y los bordes entre uno y otro salen irregulares en vez de en rombos.
 
 uniform sampler2D terrain : filter_nearest, repeat_disable;   // qué terreno hay en cada metro
-uniform bool only_water = false;   // la segunda pasada, encima de las sombras
+uniform bool only_water = false;   // el agua se mueve: va aparte de lo que se pinta una sola vez
+uniform float strength = 1.0;      // encima de las sombras va otra vez, más transparente
 uniform sampler2D grass : source_color, filter_nearest, repeat_enable;
 uniform sampler2D tall_grass : source_color, filter_nearest, repeat_enable;
 uniform sampler2D dirt : source_color, filter_nearest, repeat_enable;
@@ -104,5 +105,5 @@ void fragment() {
 	} else if (above != kind) {
 		color *= 0.8;
 	}
-	COLOR = vec4(color, only_water ? 0.6 : 1.0);
+	COLOR = vec4(color, strength);
 }

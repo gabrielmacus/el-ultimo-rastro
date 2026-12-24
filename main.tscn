@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://shared/view/touch_controls.gd" id="28_touch"]
+[ext_resource type="Script" path="res://shared/view/speed_meter.gd" id="30_meter"]
 [ext_resource type="Script" path="res://main.gd" id="1_lquwl"]
 [ext_resource type="PackedScene" path="res://modules/world/view/map.tscn" id="2_7mycd"]
 [ext_resource type="PackedScene" path="res://modules/actors/view/player.tscn" id="3_272bh"]
@@ -16,7 +18,7 @@
 [ext_resource type="PackedScene" path="res://modules/animals/view/animals.tscn" id="14_animals"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/encounters.tscn" id="15_encounter"]
 [ext_resource type="PackedScene" path="res://modules/places/view/places.tscn" id="17_places"]
-[ext_resource type="PackedScene" path="res://modules/journey/view/root_trail.tscn" id="18_trail"]
+[ext_resource type="PackedScene" path="res://modules/journey/view/root_signs.tscn" id="18_roots"]
 [ext_resource type="PackedScene" path="res://modules/journey/view/journey.tscn" id="19_journey"]
 [ext_resource type="PackedScene" path="res://modules/tribes/view/tribes.tscn" id="20_tribes"]
 [ext_resource type="PackedScene" path="res://modules/backpack/view/news_notice.tscn" id="21_notice"]
@@ -24,6 +26,9 @@
 [ext_resource type="Script" path="res://shared/view/shadow_layer.gd" id="23_shadows"]
 [ext_resource type="PackedScene" path="res://modules/audio/view/audio.tscn" id="24_audio"]
 [ext_resource type="PackedScene" path="res://modules/targets/view/targets.tscn" id="26_targets"]
+[ext_resource type="PackedScene" path="res://modules/hazards/view/hazards.tscn" id="27_hazards"]
+
+[ext_resource type="PackedScene" path="res://modules/ruins/view/ruins.tscn" id="29_ruins"]
 
 [node name="Main" type="Node2D" unique_id=9408244]
 physics_interpolation_mode = 2
@@ -32,9 +37,9 @@ script = ExtResource("1_lquwl")
 
 [node name="Map" parent="." unique_id=1387227799 instance=ExtResource("2_7mycd")]
 
-[node name="RootTrail" parent="." instance=ExtResource("18_trail")]
+[node name="RootSigns" parent="." instance=ExtResource("18_roots")]
 
-[node name="Shadows" type="CanvasGroup" parent="."]
+[node name="Shadows" type="Node2D" parent="."]
 physics_interpolation_mode = 1
 z_index = -2
 script = ExtResource("23_shadows")
@@ -49,6 +54,21 @@ physics_interpolation_mode = 1
 [node name="Tribes" parent="." node_paths=PackedStringArray("explorer") instance=ExtResource("20_tribes")]
 physics_interpolation_mode = 1
 explorer = NodePath("../Player")
+
+[node name="Hazards" parent="." node_paths=PackedStringArray("explorer", "map", "notice") instance=ExtResource("27_hazards")]
+physics_interpolation_mode = 1
+explorer = NodePath("../Player")
+map = NodePath("../Map")
+notice = NodePath("../Screen/NewsNotice")
+
+[node name="Ruins" parent="." node_paths=PackedStringArray("explorer", "hazards", "targets", "notice", "touch", "curtain") instance=ExtResource("29_ruins")]
+physics_interpolation_mode = 1
+explorer = NodePath("../Player")
+hazards = NodePath("../Hazards")
+targets = NodePath("../Targets")
+notice = NodePath("../Screen/NewsNotice")
+touch = NodePath("../Screen/Touch")
+curtain = NodePath("../Screen/Curtain")
 
 [node name="Stories" parent="." instance=ExtResource("22_stories")]
 
@@ -67,6 +87,16 @@ gatherer = NodePath("../Player")
 targets = NodePath("../Targets")
 
 [node name="Screen" type="CanvasLayer" parent="." unique_id=340319846]
+
+[node name="Curtain" type="ColorRect" parent="Screen"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.03, 1)
 
 [node name="Vitals" type="PanelContainer" parent="Screen"]
 offset_left = 16.0
@@ -124,11 +154,47 @@ offset_top = 56.0
 offset_bottom = 56.0
 grow_horizontal = 2
 
+[node name="Touch" type="Control" parent="Screen"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("28_touch")
+
 [node name="Camp" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("11_camp")]
 explorer = NodePath("../../Player")
 
 [node name="Backpack" parent="Screen" node_paths=PackedStringArray("explorer") instance=ExtResource("16_backpack")]
 explorer = NodePath("../../Player")
+
+[node name="Meter" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="SpeedMeter" type="PanelContainer" parent="Meter" node_paths=PackedStringArray("clock")]
+visible = false
+offset_left = 270.0
+offset_top = 84.0
+offset_right = 790.0
+offset_bottom = 84.0
+script = ExtResource("30_meter")
+clock = NodePath("../../Screen/Day")
+suspects = Dictionary[String, NodePath]({
+"Sombras": NodePath("../../Shadows"),
+"Plantas": NodePath("../../Map/Undergrowth"),
+"Piso": NodePath("../../Map/PaintedGround"),
+"Agua": NodePath("../../Map/Water"),
+"Luz": NodePath("../../Daylight")
+})
+
+[node name="Rows" type="VBoxContainer" parent="Meter/SpeedMeter"]
+layout_mode = 2
+
+[node name="Reading" type="Label" parent="Meter/SpeedMeter/Rows"]
+layout_mode = 2
+
+[node name="Switches" type="HFlowContainer" parent="Meter/SpeedMeter/Rows"]
+layout_mode = 2
 
 [node name="Encounters" parent="." node_paths=PackedStringArray("daylight") instance=ExtResource("15_encounter")]
 daylight = NodePath("../Daylight")

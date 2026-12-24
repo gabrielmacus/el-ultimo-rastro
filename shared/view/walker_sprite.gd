@@ -8,6 +8,10 @@ extends Node2D
 signal stepped
 
 const ALL := &"walkers"
+const SUNK := 40.0   # píxeles
+const SINKS := 7.0   # qué tan rápido cae y sale
+const LIMP := 5.0        # píxeles que se hunde al pisar con la pierna lastimada
+const LEANS := 0.07      # y cuánto se inclina
 const LUNGE := 14.0   # píxeles
 const LONG := 26.0         # píxeles del medio a las patas, en un cuerpo largo visto de costado
 const BODY := 0.6          # qué parte de lo que mide de frente es el cuerpo: lo demás, cola y patas abiertas
@@ -25,6 +29,10 @@ const SOLE_COVER: Shader = preload("res://shared/view/sole_cover.gdshader")
 
 var speed := 0.0   # a cuánto se movió recién, en metros por segundo; 0 = quieto
 var is_fighting := false
+## Si está metido en un pozo: se lo ve más abajo.
+var is_sunk := false
+## Si renguea.
+var is_lame := false
 ## Lo que se tumba al caer.
 var picture := Sprite2D.new()
 
@@ -39,6 +47,7 @@ var _turns := 0.0   # vueltas de la animación, en cualquier dirección
 var _last_place: Vector2
 var _is_acting := false   # se ve otra hoja, por ejemplo trabajando
 var _lift := 0.0   # cuánto más arriba del piso está, por ejemplo sobre una plataforma
+var _depth := 0.0
 var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 
 
@@ -71,7 +80,8 @@ func _physics_process(delta: float) -> void:
 	var moved := IsoProjection.to_world(global_position - _last_place)
 	var meters := moved.length()
 	_last_place = global_position
-	_lift = RaisedFloor.height_at(get_tree(), global_position)
+	_depth = lerpf(_depth, SUNK if is_sunk else 0.0, 1 - exp(-SINKS * delta))
+	_lift = RaisedFloor.height_at(get_tree(), global_position) - _depth
 	if is_instance_valid(_shadow):
 		_shadow.move_to(global_position + Vector2.UP * _lift)
 	speed = meters / delta if meters / delta > STILL else 0.0
@@ -98,6 +108,10 @@ func _process(delta: float) -> void:
 	var ahead := IsoProjection.to_screen(_direction).normalized()
 	picture.position = ahead * maxf(0, sin(_time * 12)) * LUNGE if is_fighting else Vector2.ZERO
 	picture.position.y -= _lift
+	# Uno de los dos pasos es corto y cae
+	var limp := maxf(0, sin(_turns * TAU)) if is_lame and speed > 0 else 0.0
+	picture.position.y += limp * LIMP
+	picture.rotation = limp * LEANS * (-1 if _is_mirrored else 1)
 	var breath := sin(_time * BREATHS) * BREATH if speed == 0 and not is_fighting else 0.0
 	picture.scale.y = _gait.size * (1 + breath)
 	_show_frame()

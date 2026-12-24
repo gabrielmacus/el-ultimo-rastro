@@ -9,11 +9,15 @@ const PATH_HALF_WIDTH := 1.2
 const PATH_MARGIN := 7
 const START_CLEARANCE := 2.0
 const ATTEMPTS := 2000
+const FIRST_HERALD := 6.0   # metros del lugar al primer resto
+const FARTHER := 1.3        # y cuánto más separado está cada uno del anterior
 const WITHIN_REACH := 1.0   # metros
+const FROM_EDGE := 0.8      # y desde el borde de algo que no se atraviesa
 const IN_FRONT := Vector2(0.45, 0.45)   # cuánto se corre el claro de un lugar hacia adelante, según su tamaño
 
 
-func handle(map_seed: int, size: int, kinds: Array[ThingKind]) -> void:
+## Con `types`, la zona tiene rincones; sin ellos, es un solo lugar abierto.
+func handle(map_seed: int, size: int, kinds: Array[ThingKind], types: Array[AreaType] = [], places := 99) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = map_seed
 	var noise := FastNoiseLite.new()
@@ -21,9 +25,17 @@ func handle(map_seed: int, size: int, kinds: Array[ThingKind]) -> void:
 	noise.frequency = 0.08
 
 	var map := MapData.new(size)
-	_paint(map, noise, random)
+	var shape: ShapeZone
+	if types.is_empty():
+		_paint(map, noise, random)
+	else:
+		shape = ShapeZone.new()
+		shape.handle(map, types, noise, random)
 	_close_unreachable(map)
-	_scatter(map, kinds, random)
+	if shape != null:
+		_settle(map, kinds, places, random)
+		_herald(map, random)
+	_scatter(map, kinds, shape, random)
 	_open_pockets(map)
 	EventBus.publish(MapGeneratedEvent.new(map))
 
@@ -71,14 +83,124 @@ func _close_unreachable(map: MapData) -> void:
 				map.set_terrain(cell, Terrain.Kind.THICKET)
 
 
-func _scatter(map: MapData, kinds: Array[ThingKind], random: RandomNumberGenerator) -> void:
+# Cada lugar único va en un rincón que lo pueda tener, uno por rincón. No todos están en todas las zonas
+func _settle(map: MapData, kinds: Array[ThingKind], places: int, random: RandomNumberGenerator) -> void:
+	var asked := kinds.filter(func(kind: ThingKind) -> bool: return kind.amount > 0)
+	var fixed := asked.filter(func(kind: ThingKind) -> bool:
+		return map.areas.any(func(area: ZoneArea) -> bool: return area.type.weight == 0 and kind in area.type.hosts))
+	var others: Array[ThingKind] = []
+	for kind: ThingKind in asked:
+		if kind not in fixed:
+			for i in kind.amount - int(kind.is_always_there and _settle_aside(map, kind, random)):
+				others.append(kind)
+	for i in range(others.size() - 1, 0, -1):
+		var other := random.randi_range(0, i)
+		var kind := others[i]
+		others[i] = others[other]
+		others[other] = kind
+	for kind: ThingKind in fixed + others.slice(0, places):
+		var free := map.areas.filter(func(area: ZoneArea) -> bool:
+			return not area.is_taken and kind in area.type.hosts \
+				and (kind in fixed or area.center.distance_to(map.start) >= kind.far_from_start))
+		while not free.is_empty():
+			var area: ZoneArea = free.pop_at(random.randi_range(0, free.size() - 1))
+			if _put_near(map, kind, area.center, 0.7, random) or (kind in fixed and _put_near(map, kind, area.center, 0.4, random)):
+				area.is_taken = true
+				break
+
+
+# Lo que hace falta para seguir va en el rincón que queda más a trasmano: hay que ir a buscarlo. Si ahí no entra, en el que sigue
+func _settle_aside(map: MapData, kind: ThingKind, random: RandomNumberGenerator) -> bool:
+	var detours := _detours(map)
+	var free := detours.keys().filter(func(area: ZoneArea) -> bool: return not area.is_taken and area.type.weight > 0)
+	free.sort_custom(func(one: ZoneArea, other: ZoneArea) -> bool: return detours[one] > detours[other])
+	for area: ZoneArea in free:
+		for open: float in [0.7, 0.4]:
+			if _put_near(map, kind, area.center, open, random):
+				area.is_taken = true
+				return true
+	return false
+
+
+# Restos al costado del paso que lleva hasta un lugar: cada vez más seguido, y del comienzo para allá
+func _herald(map: MapData, random: RandomNumberGenerator) -> void:
+	for thing: ThingPlacement in map.things.filter(func(placed: ThingPlacement) -> bool: return placed.kind.heralds != null):
+		var area: ZoneArea = map.areas.reduce(func(one: ZoneArea, other: ZoneArea) -> ZoneArea:
+			return one if one.center.distance_to(thing.position) < other.center.distance_to(thing.position) else other)
+		var way := PackedVector2Array([thing.position])
+		var steps := area.walks()
+		var here: ZoneArea = map.areas.filter(func(one: ZoneArea) -> bool: return one.center == map.start)[0]
+		var from_start := PackedVector2Array()
+		while here != area:
+			from_start.append(here.center)
+			here = here.links.reduce(func(one: ZoneArea, other: ZoneArea) -> ZoneArea:
+				return one if steps[one] + one.center.distance_to(here.center) < steps[other] + other.center.distance_to(here.center) else other)
+		from_start.append(area.center)
+		from_start.reverse()
+		way.append_array(from_start)
+		var left := FIRST_HERALD
+		var gap := FIRST_HERALD
+		for i in range(1, way.size()):
+			var long := way[i - 1].distance_to(way[i])
+			while left <= long:
+				_drop_beside(map, thing.kind.heralds, way[i - 1].move_toward(way[i], left), random)
+				gap *= FARTHER
+				left += gap
+			left -= long
+
+
+func _drop_beside(map: MapData, kind: ThingKind, place: Vector2, random: RandomNumberGenerator) -> void:
+	for attempt in 30:
+		var position := place + Vector2.from_angle(random.randf() * TAU) * random.randf_range(1.0, 4.5)
+		if map.is_walkable(Vector2i(position.floor())) and _has_room(map, position, kind.spacing):
+			map.things.append(ThingPlacement.new(kind, position))
+			return
+
+
+# Cuántos metros camina quien va del comienzo a la salida pasando por cada rincón
+func _detours(map: MapData) -> Dictionary[ZoneArea, float]:
+	var from_start: Dictionary[ZoneArea, float] = {}
+	var from_end: Dictionary[ZoneArea, float] = {}
+	for area in map.areas:
+		if area.center == map.start:
+			from_start = area.walks()
+		if area.type.is_far_end:
+			from_end = area.walks()
+	var detours: Dictionary[ZoneArea, float] = {}
+	for area in from_start:
+		if from_end.has(area):
+			detours[area] = from_start[area] + from_end[area]
+	return detours
+
+
+func _put_near(map: MapData, kind: ThingKind, center: Vector2, open: float, random: RandomNumberGenerator) -> bool:
+	for attempt in 200:
+		var position := Vector2((center + Vector2.from_angle(random.randf() * TAU) * (2 + attempt * 0.025)).floor()) + Vector2(0.5, 0.5)
+		if map.is_walkable(Vector2i(position)) and _is_open(map, position, kind.clearing * open) and _has_room(map, position, kind.spacing) \
+				and (kind.raised == null or _has_ground(map, position, kind.raised)):
+			map.things.append(ThingPlacement.new(kind, position))
+			return true
+	return false
+
+
+func _is_open(map: MapData, position: Vector2, reach: float) -> bool:
+	for i in 12:
+		if not map.is_walkable(Vector2i((position + Vector2.from_angle(TAU * i / 12) * reach).floor())):
+			return false
+	return true
+
+
+func _scatter(map: MapData, kinds: Array[ThingKind], shape: ShapeZone, random: RandomNumberGenerator) -> void:
 	for kind in kinds:
-		for i in kind.amount:
-			_hide(map, kind, random)
+		if shape == null:
+			for i in kind.amount:
+				_hide(map, kind, random)
 		for x in map.size:
 			for y in map.size:
 				var cell := Vector2i(x, y)
 				var chance: float = kind.chances.get(map.terrain_at(cell), 0.0)
+				if shape != null and map.is_walkable(cell):
+					chance *= shape.area_at(cell).type.plenty.get(kind, 1.0)
 				if random.randf() >= chance or (kind.only_on_shore and not _is_shore(map, cell)):
 					continue
 				var position := Vector2(cell) + Vector2(0.5, 0.5)
@@ -100,7 +222,9 @@ func _open_pockets(map: MapData) -> void:
 		var reached := grid.reached_from(map.start)
 		var closing := ids.keys().filter(func(thing: ThingPlacement) -> bool: return thing.kind.amount == 0 and _closes(thing, grid, reached))
 		if closing.is_empty():
-			map.things = map.things.filter(func(thing: ThingPlacement) -> bool: return not thing.kind.bases.is_empty() or _is_near(thing.position, reached))
+			map.things = map.things.filter(func(thing: ThingPlacement) -> bool:
+				return thing.kind.amount > 0 or _is_near(thing.position, reached, maxf(WITHIN_REACH, thing.reach() + FROM_EDGE)) \
+					or (not thing.kind.bases.is_empty() and map.terrain_at(Vector2i(thing.position.floor())) == Terrain.Kind.THICKET))
 			return
 		for thing: ThingPlacement in closing:
 			ids[thing].map(grid.remove)
@@ -108,12 +232,13 @@ func _open_pockets(map: MapData) -> void:
 			map.things.erase(thing)
 
 
-# Lo que se junta y quedó en un rincón donde no se entra, no está
-func _is_near(place: Vector2, reached: Dictionary[Vector2i, bool]) -> bool:
-	for x in range(-2, 3):
-		for y in range(-2, 3):
+# Lo que quedó en un rincón donde no se entra, no está. Los árboles de la selva cerrada sí: son el fondo
+func _is_near(place: Vector2, reached: Dictionary[Vector2i, bool], within: float) -> bool:
+	var points := ceili(within / WalkGrid.STEP)
+	for x in range(-points, points + 1):
+		for y in range(-points, points + 1):
 			var point := Vector2i((place / WalkGrid.STEP).round()) + Vector2i(x, y)
-			if reached.has(point) and (Vector2(point) * WalkGrid.STEP).distance_to(place) <= WITHIN_REACH:
+			if reached.has(point) and (Vector2(point) * WalkGrid.STEP).distance_to(place) <= within:
 				return true
 	return false
 

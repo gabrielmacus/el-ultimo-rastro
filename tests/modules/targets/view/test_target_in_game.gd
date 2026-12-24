@@ -123,7 +123,8 @@ func test_what_cannot_be_done_says_why() -> void:
 ## Si algo nuevo escucha la tecla por su cuenta, esto falla: tiene que ofrecerse en TargetsModule.
 func test_only_the_target_view_reads_the_key() -> void:
 	for path in _scripts_in("res://modules") + _scripts_in("res://shared"):
-		if not path.ends_with("target_view.gd"):
+		# La palanca táctil la manda, pero no la lee
+		if not path.ends_with("target_view.gd") and not path.ends_with("touch_controls.gd"):
 			assert_false((load(path) as GDScript).source_code.contains("\"gather\""), path)
 
 

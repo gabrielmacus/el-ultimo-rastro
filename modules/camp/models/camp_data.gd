@@ -4,15 +4,17 @@ extends RefCounted
 
 var type: CampType   # null = todavía no se armó ninguno
 var position: Vector2   # metros. Antes del primero, donde empezó el grupo
+var map: MapData   # donde se puede armar: a cielo abierto
 var has_fire := false
 var is_inside := false   # el grupo está adentro, eligiendo qué hacer
 
 
 ## Otro mapa: el campamento quedó atrás.
-func leave_behind(start: Vector2) -> void:
+func leave_behind(new_map: MapData) -> void:
+	map = new_map
 	type = null
 	has_fire = false
-	position = start
+	position = map.start
 
 
 func energy_from_sleeping() -> int:

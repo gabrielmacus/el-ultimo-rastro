@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ClueType" format=3]
+
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="1_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/where.tres" id="2_question"]
+
+[resource]
+script = ExtResource("1_clue")
+id = &"carved_river"
+question = ExtResource("2_question")
+text = "Hay una línea de símbolos tallada bien hondo, para que dure. La copiás en el cuaderno."
+note = "Lo que está tallado en una ruina: donde el {water} entra en la {stone}."

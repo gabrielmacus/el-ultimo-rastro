@@ -33,6 +33,8 @@ static func register() -> void:
 		_change_health.handle(event.winner_id, -get_health.handle(event.winner_id) / 2))
 	EventBus.subscribe(ActorHurtEvent,
 		func(event: ActorHurtEvent) -> void: _change_health.handle(event.actor_id, -event.amount))
+	EventBus.subscribe(ActorStruckEvent,
+		func(event: ActorStruckEvent) -> void: _change_health.handle(event.actor_id, -event.damage))
 	EventBus.subscribe(ActorHealedEvent,
 		func(event: ActorHealedEvent) -> void: _change_health.handle(event.actor_id, event.amount))
 	EventBus.subscribe(ItemUsedEvent,

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AreaType" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/area_type.gd" id="t"]
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="k"]
+[ext_resource type="Resource" path="res://modules/world/definitions/tree.tres" id="tree"]
+[ext_resource type="Resource" path="res://modules/world/definitions/vines.tres" id="vines"]
+[ext_resource type="Resource" path="res://modules/world/definitions/fruit_bush.tres" id="fruit_bush"]
+[ext_resource type="Resource" path="res://modules/world/definitions/poison_herb.tres" id="poison_herb"]
+[ext_resource type="Resource" path="res://modules/world/definitions/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://modules/world/definitions/village.tres" id="village"]
+
+[resource]
+script = ExtResource("t")
+id = &"settled"
+weight = 0.0
+tall_grass = 0.1
+by_water = true
+trodden = 34
+plenty = Dictionary[ExtResource("k"), float]({
+ExtResource("tree"): 0.25,
+ExtResource("vines"): 0.2,
+ExtResource("fruit_bush"): 3.0,
+ExtResource("poison_herb"): 0.0,
+ExtResource("rock"): 0.4
+})
+hosts = Array[ExtResource("k")]([ExtResource("village")])

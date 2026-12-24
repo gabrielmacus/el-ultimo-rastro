@@ -6,6 +6,9 @@ var position: Vector2      # metros
 var speed: float           # metros por segundo
 var facing := Vector2i(1, 1)   # hacia dónde mira, en el plano del mundo: una de ocho direcciones
 var is_walking := false
+var is_held := false   # atrapado: no se puede mover
+var held_at := Vector2.ZERO   # dónde
+var is_lame := false   # rengo: va más despacio
 
 
 func _init(initial_position: Vector2, initial_speed: float) -> void:

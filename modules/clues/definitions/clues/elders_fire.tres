@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ClueType" format=3]
+
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="1_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/what.tres" id="2_question"]
+
+[resource]
+script = ExtResource("1_clue")
+id = &"elders_fire"
+question = ExtResource("2_question")
+text = "«Nuestros abuelos le prendieron fuego», dice. «Siguió viva. Entonces la taparon.»"
+note = "Los Quemadores dicen que el fuego no la mató, y que por eso la taparon."

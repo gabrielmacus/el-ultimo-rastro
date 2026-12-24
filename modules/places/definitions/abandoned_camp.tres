@@ -9,6 +9,10 @@
 [ext_resource type="Resource" path="res://modules/cards/definitions/cards/bandage.tres" id="7_bandage"]
 [ext_resource type="Resource" path="res://modules/animals/definitions/jaguar.tres" id="8_jaguar"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/wood.tres" id="9_wood"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/diary_locks.tres" id="41_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/torn_map.tres" id="42_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/diary_cold_air.tres" id="43_clue"]
 
 [sub_resource type="Resource" id="out_0_0"]
 script = ExtResource("3_place_outcome")
@@ -18,6 +22,7 @@ resources = Dictionary[ExtResource("4_resource_type"), int]({
 ExtResource("5_fiber"): 2
 })
 cards = Array[ExtResource("6_card_type")]([ExtResource("7_bandage")])
+clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue"), ExtResource("43_clue")])
 
 [sub_resource type="Resource" id="out_0_1"]
 script = ExtResource("3_place_outcome")
@@ -25,6 +30,7 @@ text = "Metés la mano y algo te muerde. La víbora se va más asustada que vos.
 weight = 2.0
 cards = Array[ExtResource("6_card_type")]([ExtResource("7_bandage")])
 health = -4
+clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue"), ExtResource("43_clue")])
 
 [sub_resource type="Resource" id="option_0"]
 script = ExtResource("2_place_option")

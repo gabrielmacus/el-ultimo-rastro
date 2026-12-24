@@ -23,6 +23,8 @@ extends Resource
 @export var fears_fire := true
 ## Si camina a la par de los suyos.
 @export var walks_together := false
+## Si acecha: persigue escondido en el pasto alto, y salta recién a esta distancia, en metros. 0 = no acecha.
+@export var pounces_from := 0.0
 ## Si al ganarle a otro en el mapa se queda comiendo, y después anda tranquilo.
 @export var eats_prey := false
 @export var roam_speed := 1.5    # metros por segundo

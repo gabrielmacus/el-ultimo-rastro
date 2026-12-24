@@ -84,9 +84,16 @@ func test_every_resource_can_be_gathered() -> void:
 
 func test_letting_go_of_the_key_cancels_the_work() -> void:
 	for thing in _map.things:
-		if thing.kind.id == &"tree":
-			_player.global_position = IsoProjection.to_screen(thing.position)
-			break
+		var place := _beside(thing.position)
+		if thing.kind.id != &"tree" or not WorldModule.find_way.is_clear(place, place):
+			continue
+		_player.global_position = IsoProjection.to_screen(place)
+		ActorsModule.place_actor.handle(_player.explorer_id, place)
+		var targets: TargetView = _main.get_node("Targets")
+		targets._physics_process(0)
+		if targets.target != null and targets.target.kind == OfferSourcesHandler.KIND \
+				and GatheringModule.check_source.handle(_player.explorer_id, targets.target.id).type.resource.id == &"wood":
+			break   # al lado de otros hay algo más a mano
 	await wait_physics_frames(2)
 	Input.action_press(&"gather")
 	await wait_physics_frames(30)
@@ -205,9 +212,32 @@ func test_a_place_is_visited_and_something_happens() -> void:
 	assert_eq(PlacesModule._offer_places.handle(_where()).size(), 0)
 
 
+func test_a_clue_is_told_in_the_place_and_kept_in_the_backpack() -> void:
+	var ruin := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"sealed_ruin")
+	_player.global_position = IsoProjection.to_screen((ruin[0] as ThingPlacement).position + Vector2(0, 2))
+	await _frames(2)
+	await _tap(&"gather")
+	await _until(func() -> bool: return _main.get_node("Places").get_child(0) is PlaceSceneView)
+	var place: PlaceSceneView = _main.get_node("Places").get_child(0)
+	(place._options.get_child(1) as OptionView).pressed.emit()
+	assert_string_contains(place._gains.text, "Una pista nueva")
+	place._leave.pressed.emit()
+	await _until(func() -> bool: return not get_tree().paused)
+
+	await _tap(&"backpack")
+	var page: CluesPage = _main.get_node("Screen/Backpack/Window/Panel/Rows/Tabs/Rastro")
+	(page.get_parent() as TabContainer).current_tab = page.get_index()
+	await _frames(2)
+	assert_eq((page._rows.get_child(0) as Label).text, page.goals[0], "todavía no entendió nada")
+	assert_eq((page._rows.get_child(1) as Label).text, page.questions[0].title)
+	assert_true(page._drawing.visible)
+	await _tap(&"backpack")
+
+
 func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> void:
 	var wood: ResourceType = load("res://modules/gathering/definitions/resources/wood.tres")
-	GatheringModule._bring_resources.handle({wood: 3})
+	var flower: ResourceType = load("res://modules/gathering/definitions/resources/moon_flower.tres")
+	GatheringModule._bring_resources.handle({wood: 3, flower: 1})
 	CampModule.get_camp.handle().has_fire = true
 	var cards := CardsModule.get_cards.handle(_player.explorer_id).size()
 	var first := _map
@@ -230,18 +260,34 @@ func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> voi
 	assert_almost_eq(_where(), _map.start, Vector2(0.01, 0.01))
 	assert_eq(_main.get_node("Map/Things").get_child_count(), _map.things.size(), "del mapa anterior no queda nada")
 	assert_eq(GatheringModule.count_resource.handle(wood), 3)
+	assert_eq(GatheringModule.count_resource.handle(flower), 0, "la flor quedó en la raíz")
 	assert_eq(CardsModule.get_cards.handle(_player.explorer_id).size(), cards)
 	assert_false(CampModule.get_camp.handle().has_fire, "el campamento quedó atrás")
 	var found := 0
 	for thing in _map.things:
 		found += PlacesModule._offer_places.handle(thing.position).filter(
 			func(place: TargetData) -> bool: return place.position == thing.position).size()
-	assert_eq(found, 5, "un lugar de cada uno, y ninguno del mapa anterior")
+	var pictures := (_main.get_node("Places") as PlacesView).pictures.keys().map(func(type: PlaceType) -> StringName: return type.id)
+	var places := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id in pictures).size()
+	assert_gt(places, 2)
+	assert_eq(found, places, "los lugares de este mapa, y ninguno del anterior")
 
 
-func test_the_roots_always_lead_to_the_mother_root() -> void:
+func test_a_new_map_has_its_own_roots_on_the_floor() -> void:
+	await get_tree().process_frame
+	var signs := _main.get_node("RootSigns")
+	assert_gt(signs.get_child_count(), 20)
+	var old := signs.get_child(0)
+	_main._open_map(8)
+	await get_tree().process_frame
+	assert_gt(signs.get_child_count(), 20)
+	assert_false(is_instance_valid(old) and old.is_inside_tree(), "las del mapa anterior se van")
+
+
+func test_the_mother_root_can_always_be_reached() -> void:
 	for map_seed in range(1, 26):
 		_main._open_map(map_seed)
+		await get_tree().process_frame   # para que suelte el mapa anterior
 		var root := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"mother_root")
 		assert_eq(root.size(), 1, "mapa %d" % map_seed)
 		var way := WorldModule.trace_way.handle(_map.start, (root[0] as ThingPlacement).position)

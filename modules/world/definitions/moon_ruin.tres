@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://modules/world/models/solid_base.gd" id="base"]
 [ext_resource type="Script" path="res://shared/iso/raised_ground.gd" id="raised"]
 [ext_resource type="Script" path="res://shared/iso/ground_access.gd" id="access"]
+[ext_resource type="Resource" path="res://modules/world/definitions/old_column.tres" id="column"]
 
 [sub_resource type="Resource" id="Base_0"]
 script = ExtResource("base")
@@ -32,7 +33,9 @@ script = ExtResource("1_kind")
 id = &"moon_ruin"
 contact = 5
 spacing = 14.0
-amount = 2
+amount = 1
+is_always_there = true
+heralds = ExtResource("column")
 far_from_start = 14.0
 clearing = 3.6
 bases = Array[ExtResource("base")]([SubResource("Base_0")])

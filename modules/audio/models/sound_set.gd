@@ -13,6 +13,15 @@ extends Resource
 ## Cada golpe mientras se junta, según de dónde se saca.
 @export var strokes: Dictionary[ResourceSourceType, SoundType] = {}
 @export var gathered: SoundType
+## Cuando un peligro del entorno se suelta, y cuando le toca a alguien.
+@export var hazard_starts: Dictionary[HazardType, SoundType] = {}
+## Una ruina que se mueve: sacaron algo, o se derrumbó un paso.
+@export var ruin_stirs: SoundType
+@export var hazard_strikes: Dictionary[HazardType, SoundType] = {}
+## La piedra que rodaba, al frenarse.
+@export var rock_stops: SoundType
+## Uno que se mete en el pasto a acechar.
+@export var lurking: SoundType
 ## Cómo saluda cada uno cuando se arrima, según su ficha.
 @export var greetings: Dictionary[AnimalType, SoundType] = {}
 ## Qué grita cada uno, si no confía en el explorador, al verlo.

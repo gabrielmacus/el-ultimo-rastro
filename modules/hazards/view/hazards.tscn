@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/hazards/view/hazards_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/hazards/models/hazard_type.gd" id="type"]
+[ext_resource type="Resource" path="res://modules/hazards/definitions/hollow_pit.tres" id="hollow"]
+[ext_resource type="Resource" path="res://modules/hazards/definitions/hunting_pit.tres" id="spikes"]
+[ext_resource type="Resource" path="res://modules/hazards/definitions/rhythm.tres" id="rhythm"]
+
+[node name="Hazards" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_view")
+pits = Array[ExtResource("type")]([ExtResource("hollow"), ExtResource("spikes")])
+rhythm = ExtResource("rhythm")

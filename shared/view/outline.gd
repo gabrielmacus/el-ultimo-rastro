@@ -114,9 +114,7 @@ func _trace_still(edge: Sprite2D, still: StillSprite) -> void:
 	_trace(edge, picture, Rect2(Vector2.ZERO, picture.get_size()), -still.foot_now())
 	edge.scale = Vector2(-StillSprite.SIZE if still.is_mirrored_now() else StillSprite.SIZE, StillSprite.SIZE)
 	_tell(edge, &"lean", still.lean)
-	var soft := still.material as ShaderMaterial
-	var wind: Variant = soft.get_shader_parameter(&"wind") if soft != null else null
-	_tell(edge, &"wind", wind if wind != null else 0.0)
+	_tell(edge, &"wind", still.wind)
 
 
 func _trace_walker(edge: Sprite2D, picture: Sprite2D) -> void:

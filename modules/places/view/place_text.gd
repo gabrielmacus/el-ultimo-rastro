@@ -12,6 +12,8 @@ static func cost(option: PlaceOption) -> String:
 		parts.append("Si no desconfían de vos")
 	if option.minutes > 0:
 		parts.append(GameTime.duration(option.minutes))
+	if not option.is_risky() and option.outcomes[0].health < 0:
+		parts.append("%d de vida" % option.outcomes[0].health)
 	if not option.is_risky() and option.outcomes[0].gift != null:
 		parts.append(_gift_price())
 	return "\n".join(parts)
@@ -21,7 +23,12 @@ static func cost(option: PlaceOption) -> String:
 static func promise(option: PlaceOption) -> String:
 	if not option.tells_gains:
 		return ""
-	return "Puede salir bien o mal" if option.is_risky() else "\n".join(_given(option.outcomes[0]))
+	if option.is_risky():
+		return "Puede salir bien o mal"
+	var parts := _given(option.outcomes[0], false)
+	if CluesModule.next_clue.handle(option.outcomes[0].clues) != null:
+		parts.append("Una pista")
+	return "\n".join(parts)
 
 
 static func gains(outcome: PlaceOutcome) -> String:
@@ -31,11 +38,11 @@ static func gains(outcome: PlaceOutcome) -> String:
 	return "\n".join(parts)
 
 
-static func _given(outcome: PlaceOutcome) -> Array[String]:
+static func _given(outcome: PlaceOutcome, tells_harm := true) -> Array[String]:
 	var parts := _amounts(outcome.resources, "+%d %s")
 	for card in outcome.cards:
 		parts.append("Carta: %s" % card.display_name)
-	if outcome.health != 0:
+	if outcome.health > 0 or (outcome.health < 0 and tells_harm):
 		parts.append("%+d de vida" % outcome.health)
 	if outcome.energy != 0:
 		parts.append("%+d energía" % outcome.energy)

@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://modules/language/view/notebook.tscn" id="21_notebook"]
 [ext_resource type="PackedScene" path="res://modules/tribes/view/tribes_page.tscn" id="22_tribes"]
 [ext_resource type="PackedScene" path="res://modules/stories/view/stories_page.tscn" id="23_stories"]
+[ext_resource type="PackedScene" path="res://modules/clues/view/clues_page.tscn" id="24_clues"]
 
 [node name="Backpack" type="Control"]
 process_mode = 3
@@ -132,6 +133,10 @@ visible = false
 layout_mode = 2
 
 [node name="Historias" parent="Window/Panel/Rows/Tabs" instance=ExtResource("23_stories")]
+visible = false
+layout_mode = 2
+
+[node name="Rastro" parent="Window/Panel/Rows/Tabs" instance=ExtResource("24_clues")]
 visible = false
 layout_mode = 2
 

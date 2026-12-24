@@ -1,9 +1,10 @@
 class_name ShowPeopleHandler
 extends RefCounted
-## Pone en el mapa a quienes esperan al explorador en cada historia. Van al costado del camino, para que se los cruce.
+## Pone en el mapa a quienes esperan al explorador en cada historia. Van cerca de adonde él tiene que llegar,
+## porque nada le marca por dónde ir.
 
-const FIRST := 0.35   # a qué altura del camino está el primero
-const APART := 0.2   # y cuánto más adelante cada uno de los otros
+const FIRST := 0.75   # a qué altura del camino está el primero
+const APART := 0.1   # y cuánto más adelante cada uno de los otros
 const ASIDE: Array[float] = [1.5, -1.5, 1.0, -1.0, 0.5, -0.5]   # metros: el primero donde se pueda estar parado
 
 var _stories: StoryRepository
@@ -40,7 +41,7 @@ func handle() -> void:
 		if story.is_over or story.place_id != 0 or _get_zone.handle() < story.ready_in:
 			continue
 		# Los pasos que siguen en el mismo mapa van más adelante que el anterior
-		var along := minf(0.85, FIRST + APART * (i + story.notes.size() * int(story.step.zones_later == 0)))
+		var along := minf(0.9, FIRST + APART * (i + story.notes.size() * int(story.step.zones_later == 0)))
 		var position := _beside(roundi(along * (_stories.way.size() - 1)))
 		story.place_id = _add_place.handle(story.step.scene, position)
 		EventBus.publish(StoryPersonAppearedEvent.new(story.place_id, story.step.scene.person, position))

@@ -24,19 +24,22 @@ func _ready() -> void:
 	_shape.wear(tribe)
 	EventBus.subscribe(AnimalLeftEvent, _on_left)
 	EventBus.subscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.subscribe(AnimalCrushedEvent, _on_crushed)
 	EventBus.subscribe(OptionChosenEvent, _on_option_chosen)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(AnimalLeftEvent, _on_left)
 	EventBus.unsubscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.unsubscribe(AnimalCrushedEvent, _on_crushed)
 	EventBus.unsubscribe(OptionChosenEvent, _on_option_chosen)
 
 
 func _physics_process(delta: float) -> void:
 	if _has_fallen or ClashStage.holds(tribesman_id):
 		return
-	velocity = IsoProjection.to_screen(AnimalsModule.guide_animal.handle(tribesman_id, delta))
+	velocity = IsoProjection.to_screen(
+		AnimalsModule.guide_animal.handle(tribesman_id, delta) + ActorsModule.get_condition.slips(tribesman_id))
 	# Pudo caer recién
 	if _has_fallen:
 		return
@@ -44,6 +47,8 @@ func _physics_process(delta: float) -> void:
 	var position_now := IsoProjection.to_world(global_position)
 	ActorsModule.place_actor.handle(tribesman_id, position_now)
 	var mood := AnimalsModule.get_mood.handle(tribesman_id)
+	_shape.is_sunk = ActorsModule.get_condition.is_held(tribesman_id)
+	_shape.is_lame = ActorsModule.get_condition.is_lame(tribesman_id)
 	_shape.walk(velocity)
 	if velocity.is_zero_approx() and mood != Mood.Kind.CLASHING:
 		_look_at_explorer(position_now)
@@ -99,5 +104,12 @@ func _on_clash_ended(event: ClashEndedEvent) -> void:
 		_has_fallen = true
 		if ClashStage.lay(tribesman_id):
 			return
+		_shape.stop()
+		FallenBody.lay(self, _shape.picture)
+
+
+func _on_crushed(event: AnimalCrushedEvent) -> void:
+	if event.animal_id == tribesman_id:
+		_has_fallen = true
 		_shape.stop()
 		FallenBody.lay(self, _shape.picture)

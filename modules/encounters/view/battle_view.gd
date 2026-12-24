@@ -88,6 +88,7 @@ var _lost_poses: Dictionary[int, StringName] = {}
 @onready var _veil: ColorRect = $Veil
 @onready var _voice: Label = $Veil/Voice
 @onready var _listen: Button = $Actions/Listen
+@onready var _backdrop: Control = $Scenery/Backdrop
 @onready var _drawn_backdrop: TextureRect = $Scenery/DrawnBackdrop
 
 
@@ -103,6 +104,8 @@ func _ready() -> void:
 	_scenery.modulate = light.lerp(Color.WHITE, 0.35)
 	_explorer_box.open("Vos", _health(_explorer_id), HealthModule.get_maximum.handle(_explorer_id))
 	_flee.text = "Huir (%s)" % GameTime.duration(FleeHandler.MINUTES)
+	if TouchControls.is_used():   # sin mouse no hay ayuda al pasar por encima
+		_flee.text += "\nRecibís un golpe"
 	_flee.tooltip_text = "Les das la espalda: el que pega más fuerte te alcanza, y después escapás"
 	_hand.explorer_id = _explorer_id
 	_listen.tooltip_text = CardText.in_full(gift, CardsModule.knows_rule.handle(_explorer_id, gift))
@@ -169,6 +172,7 @@ func _draw_if_everyone_is_drawn(encounter: EncounterData) -> void:
 	_stage.add_child(_explorer)
 	_explorer.light_from(minutes_since_dawn)
 	_drawn_backdrop.show()
+	_backdrop.hide()   # queda tapado: no hace falta pintarlo
 	if encounter.foes.size() > 1:
 		_add_patch(Vector2(CROWD_CENTER, CROWD_FEET), Vector2((CROWD_WIDTH / 2 + 30) / PATCH_REACH, 1.1))
 	if encounter.ally != null:
@@ -320,7 +324,7 @@ func _on_card_chosen(card: CardData) -> void:
 		EncountersModule.swap_card.handle(card)
 	elif card.type.needs_target() and _animals.size() > 1:
 		_pick_target(card)
-	elif _ally != null and not card.type.needs_target():
+	elif _ally != null and not card.type.attacks():
 		_pick_friend(card)
 	else:
 		EncountersModule.play_card.handle(card)

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ClueQuestion" format=3]
+
+[ext_resource type="Script" path="res://modules/clues/models/clue_question.gd" id="1_question"]
+
+[resource]
+script = ExtResource("1_question")
+id = &"way"
+title = "¿Cómo se entra?"
+conclusion = "Se entra hacia abajo. Y abrirla para entrar es abrirla para que ella salga."
+part = 2

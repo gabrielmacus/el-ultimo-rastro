@@ -13,6 +13,7 @@ static var get_clash_time: GetClashTimeHandler
 static var _populate: PopulateHandler
 static var _finish_encounter: FinishEncounterHandler
 static var _ambush: AmbushHandler
+static var _be_crushed: BeCrushedHandler
 static var _adopt: AdoptTribesmanHandler
 
 
@@ -48,4 +49,6 @@ static func register() -> void:
 	EventBus.subscribe(AllyFellEvent, func(event: AllyFellEvent) -> void:
 		animals.remove(event.ally_id)
 		EventBus.publish(AnimalLeftEvent.new(event.ally_id)))
+	_be_crushed = BeCrushedHandler.new(animals, HealthModule.get_health, ActorsModule.get_position)
+	EventBus.subscribe(ActorStruckEvent, _be_crushed.handle)
 	EventBus.subscribe(EncounterEndedEvent, _finish_encounter.handle)

@@ -20,22 +20,30 @@ var _has_fallen := false
 @onready var _walker := _shape as WalkerSprite   # nulo si todavía se lo dibuja con formas
 @onready var _alert: MapSign = $Alert
 
+var _hideout: Hideout   # nulo si no acecha
+
 
 func _ready() -> void:
+	if type.pounces_from > 0:
+		_hideout = Hideout.new()
+		add_child(_hideout)
 	($Collision as CollisionPolygon2D).polygon = IsoProjection.circle_to_screen(body_radius)
 	EventBus.subscribe(AnimalLeftEvent, _on_left)
 	EventBus.subscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.subscribe(AnimalCrushedEvent, _on_crushed)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(AnimalLeftEvent, _on_left)
 	EventBus.unsubscribe(ClashEndedEvent, _on_clash_ended)
+	EventBus.unsubscribe(AnimalCrushedEvent, _on_crushed)
 
 
 func _physics_process(delta: float) -> void:
 	if _has_fallen or ClashStage.holds(animal_id):
 		return
-	velocity = IsoProjection.to_screen(AnimalsModule.guide_animal.handle(animal_id, delta))
+	velocity = IsoProjection.to_screen(
+		AnimalsModule.guide_animal.handle(animal_id, delta) + ActorsModule.get_condition.slips(animal_id))
 	# Pudo caer recién
 	if _has_fallen:
 		return
@@ -43,6 +51,8 @@ func _physics_process(delta: float) -> void:
 	ActorsModule.place_actor.handle(animal_id, IsoProjection.to_world(global_position))
 	var mood := AnimalsModule.get_mood.handle(animal_id)
 	if _walker != null:
+		_walker.is_sunk = ActorsModule.get_condition.is_held(animal_id)
+		_walker.is_lame = ActorsModule.get_condition.is_lame(animal_id)
 		_walker.walk(velocity)
 		_face_rival(mood)
 		_walker.is_fighting = mood == Mood.Kind.CLASHING
@@ -50,6 +60,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_move_shape(mood)
 	_show_mood(mood)
+	_hide_away()
 
 
 func _face_rival(mood: Mood.Kind) -> void:
@@ -79,6 +90,17 @@ static func sign_of(mood: Mood.Kind, id: int) -> int:
 	return SIGNS[mood]
 
 
+# Escondido, en lugar del cuerpo se ven hojas y ojos
+func _hide_away() -> void:
+	if _hideout == null:
+		return
+	_hideout.is_hidden = AnimalsModule.get_mood.is_hidden(animal_id)
+	_hideout.is_moving = not velocity.is_zero_approx()
+	_hideout.looks = global_position.direction_to(IsoProjection.to_screen(ActorsModule.get_position.handle(
+		AnimalsModule.get_mood.target_of(animal_id)))) if _hideout.is_hidden else Vector2.ZERO
+	_shape.visible = not _hideout.is_hidden
+
+
 func _on_left(event: AnimalLeftEvent) -> void:
 	if event.animal_id == animal_id and not _has_fallen:
 		set_physics_process(false)   # puede quedar un cuadro más
@@ -90,6 +112,16 @@ func _on_clash_ended(event: ClashEndedEvent) -> void:
 		_has_fallen = true
 		if ClashStage.lay(animal_id):
 			return
+		if _walker != null:
+			_walker.stop()
+			FallenBody.lay(self, _walker.picture, _walker.sheet.falls_on_back)
+		else:
+			FallenBody.lay(self, _shape)
+
+
+func _on_crushed(event: AnimalCrushedEvent) -> void:
+	if event.animal_id == animal_id:
+		_has_fallen = true
 		if _walker != null:
 			_walker.stop()
 			FallenBody.lay(self, _walker.picture, _walker.sheet.falls_on_back)

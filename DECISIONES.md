@@ -31,9 +31,30 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
   *Propuesto por Claude, a confirmar por Rocío.*
 - La planta tiene voz hablada. La muestra gustó como base; sus textos van a cambiar.
 
+**La historia de fondo** (Rocío, 23/12)
+- El objetivo final es una pirámide antigua, en lo profundo de la selva. Debajo está encerrada la planta, el origen de la plaga.
+- El explorador empieza buscando su cura, y termina queriendo frenar la plaga antes de que llegue a toda la humanidad.
+- Una civilización la encerró hace siglos, porque no la pudo destruir. Se descubre de a poco: nunca se cuenta de entrada.
+- Los Cuidadores protegen la pirámide para que ella no salga. No son malvados. Llevan raíces a propósito, para mantenerla dormida.
+- Se llega juntando pistas, no siguiendo un camino. Las raíces del piso son señales de la planta, y no una línea: más cerca de su origen y de las ruinas, y distintas
+  según la tribu.
+- El interior de la pirámide pone a prueba todo lo aprendido, y la pelea final es con las cartas.
+- Hay dos finales: el explorador muere, y termina la partida; o salva a todos y sale de la pirámide.
+- El orden: pistas (hecho), raíces como señal (hecho), guardar la partida, tierra de la pirámide, interior y pelea final.
+
 **Cómo se trabaja**
 - El código se comunica por eventos, y el contenido son fichas.
 - Antes de construir algo grande, se propone y se espera la respuesta.
+
+## A prueba, sin decidir
+
+Construido para probarlo en la rama `prueba-zona`. Gabriel aprobó hacer una sola ruina chica; los detalles los propuso Claude.
+
+- Ruinas que se recorren por dentro, con peligros del lugar en vez de peleas.
+- Al salir con algo, la entrada se derrumba.
+- Lo que se saca se pierde si se sale a la rastra.
+- La máscara de piedra, una carta que no se consigue en otro lado.
+- Dos pozos: el de pinchos y el que da a las catacumbas.
 
 ## Rechazado
 
@@ -46,7 +67,6 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 ## Abierto
 
 - El comienzo de la historia. Hay un borrador con una maestra llamada Inés, sin aprobar.
-- La última zona y el final.
 - Si se juega en grupo.
 - Amagues del jaguar: que muestre un gesto y haga otra cosa.
 - Una trampa con cebo.

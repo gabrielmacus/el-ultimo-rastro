@@ -68,7 +68,7 @@ func finish_if_over(id: int, animal: AnimalData, place: Vector2, now: float) -> 
 	var winner := animal.rival if animal.is_beaten else id
 	var helpers := _against(winner)
 	helpers.erase(loser)
-	var dropped := _drop(_animals.get_animal(loser).type)
+	var dropped := drop(_animals.get_animal(loser).type)
 	stop(loser)
 	_animals.get_animal(winner).rival = 0
 	_animals.remove(loser)
@@ -103,7 +103,8 @@ func _strength(ids: Array[int]) -> int:
 	return total
 
 
-func _drop(type: AnimalType) -> ResourceSourceType:
+## Lo que deja el que cae.
+static func drop(type: AnimalType) -> ResourceSourceType:
 	if type.loot.is_empty():
 		return null
 	var dropped := ResourceSourceType.new()

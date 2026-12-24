@@ -42,11 +42,14 @@ func _init(source: CanvasItem, picture: Texture2D, foot: Vector2, is_mirrored: b
 ## La mece el viento: esa parte de lo que se inclina al pasar.
 func wave(wind: float) -> void:
 	_material = StillSprite.in_the_wind(_material, _bend * wind)
+	_source.set_meta(PaintedThings.SWAY, _bend * wind / _picture.get_height())
+	if _source is StillSprite:
+		(_source as StillSprite).wind = _bend * wind
 	_source.material = _material
 
 
 func is_gone() -> bool:
-	return not is_instance_valid(_source) or _source.is_queued_for_deletion()
+	return not is_instance_valid(_source) or _source.is_queued_for_deletion() or not _source.visible
 
 
 ## Si quien pisa ahí la toca. Lo de atrás de la planta es media altura: más lejos, ya está detrás de ella.

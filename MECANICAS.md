@@ -12,12 +12,12 @@ va a programar acá. Las reglas de código están en [AGENTS.md](AGENTS.md).
 
 ## 1. De qué se trata
 
-Un explorador infectado por una planta avanza por la selva siguiendo sus raíces. La planta y todo lo infectado son un mismo
+Un explorador infectado por una planta busca su cura y descubre que la plaga puede llegar a toda la humanidad. La planta y todo lo infectado son un mismo
 ser. En la selva viven tribus que eran un solo pueblo y se dividieron por ella: unas la cuidan, otras la queman y otras se
 esconden.
 
 **La vuelta del juego:** llegar a una zona → elegir en el mapa qué juntar, a quién acercarse y qué evitar → resolver los
-encuentros con cartas u opciones → preparar cartas en el campamento → seguir las raíces hasta la raíz madre → zona nueva.
+encuentros con cartas u opciones → preparar cartas en el campamento → leer las señales de la planta hasta dar con la raíz madre → zona nueva.
 
 ### Decisiones de diseño que no se cambian sin preguntar
 
@@ -37,8 +37,8 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 
 *Módulos `world`, `actors`.*
 
-- Mapa isométrico de 60 × 60 m, distinto según una semilla (`Map Seed` en `Main`). Tiene río, sendero, árboles y cosas.
-- Se camina con WASD. Lo que choca se rodea: `WorldModule.find_way` da el próximo punto y `trace_way` el camino entero.
+- Mapa isométrico de 84 × 84 m, distinto según una semilla (`Map Seed` en `Main`). Tiene río, sendero, árboles y cosas.
+- Se camina con WASD o, en una pantalla táctil, con la palanca (sección 22). Lo que choca se rodea: `WorldModule.find_way` da el próximo punto y `trace_way` el camino entero.
 - Cada mapa nuevo publica `MapGeneratedEvent`, y **cada módulo limpia lo suyo** al escucharlo.
 - Los lugares únicos son un `ThingKind` con `Amount`.
 - **Cada cosa dice en su ficha cómo responde a quien la pisa** (`Contact`): frena (`SOLID`), se sube por sus accesos (`RAISED`), se aparta y tapa los pies (`SOFT`), o
@@ -48,9 +48,14 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
   (plantas, hojarasca, raíz guía). Vale igual para el explorador, los animales y la gente. La forma es la base del
   dibujo y está en `Bases` de su ficha.
 - **A lo elevado se sube por sus accesos** (`RaisedGround`): una escalera o una rampa. El resto del borde frena, de abajo y de arriba. Ahí todos van a la mitad de
-  velocidad (`GetPaceHandler`) y se los dibuja más arriba según cuánto subieron; las distancias no cambian. Hoy solo la plataforma de la flor de luna, con dos rampas.
+  velocidad (`GetPaceHandler`) y se los dibuja más arriba según cuánto subieron; las distancias no cambian. Hoy solo la plataforma donde se entra a la ruina, con dos rampas.
+- **La zona tiene rincones** (`ZoneArea`, y su tipo en `AreaType`): claros, selva cerrada, pasos. Los lugares únicos van en los rincones que los aceptan (`Hosts`), y algunos
+  se repiten poco. Lo que haga falta para seguir se marca con `Is Always There`: hay uno en cada zona. Hoy, la flor de luna.
+- **Lo que hace falta nunca queda de paso.** El comienzo, la salida y el rincón apartado (`Is Aside`) se eligen juntos (`ShapeZone`), para que pasar por él sea por lo menos el doble de
+  largo que ir derecho. En 40 mapas: 17 s derecho y 39 s buscando la flor (medianas, corriendo). Se lo sospecha desde lejos por lo que nombra `Heralds` de su ficha: columnas sueltas al costado del camino, cada vez más seguidas.
 - Al armar el mapa se saca lo que deje un lugar encerrado, así que siempre se llega a todo. Delante de los lugares queda un claro.
 - El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
+- **Solo se dibuja lo cercano a la cámara** del sotobosque y de las sombras de lo quieto: van en pedazos (`Patches`) que se muestran un poco antes de entrar en la pantalla.
 - El sotobosque (`UndergrowthView`) es adorno: no frena, no se junta y deja libre lo que sí. Es más denso al pie de los árboles.
   Sigue más allá del borde del mapa, donde no se camina.
 - Lo alto se vuelve medio transparente si tapa al explorador o a quien avisa, persigue o pelea (`SeeThrough`); si son varios, cada uno un poco más. Solo dibujo: choca y se junta igual.
@@ -99,6 +104,7 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 - C (mantener) lo arma en un lugar despejado. Lleva 1 h 30. Hay uno solo: queda donde se armó y volver a entrar es gratis.
 - Fogata: 2 de madera, dura hasta el amanecer. Sin madera se arma igual, sin fuego. El fuego aleja a los animales, no a la gente.
 - Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, y también cura. Descansar 1 h: 10 o 5 de energía.
+- **Cura la pierna** (sección 20): descansar o dormir saca la renguera.
 - Ahí se fabrican cartas (`RecipeType`) y se arreglan las que tienen `Repair Cost`.
 
 **Ampliar:** los números en `camp.tres`; las recetas, en `Recipes` de `camp.tscn`.
@@ -215,6 +221,10 @@ lo que ese otro le provoca (`Feeling`):
   separan de un salto, a veces cambian de lado caminando (`CIRCLES`), y vuelven a chocar. Los tiempos nunca son iguales. Las reglas deciden quién cae casi 3 s antes del
   final (`ClashDecidedEvent`): desde ahí espera agachado, contesta poco, y cae siempre por el último golpe. Vale para cualquier par que esté en `Drawn Fighters`.
 
+- **Acechar** (`Stalk`, ánimo `LURKING`): el que tiene `Pounces From` en su ficha no corre de entrada. Si hay pasto alto cerca se mete, se arrastra de pasto en pasto, quieto de a
+  ratos, y salta cuando está a esa distancia; ahí persigue como siempre. Escondido no se lo ve: solo ojos ámbar que parpadean, hojas que se mueven y un ruido. No sale del
+  pasto, así que pasar lejos alcanza. Sin pasto cerca, persigue de entrada. Una vez que saltó no se vuelve a esconder. Acecha igual a un explorador que a un animal. Hoy, el jaguar: ve a 9 m
+  (12 de noche) y salta a 3.
 - **El que escapa mira a todos los que lo asustan**, no solo al más cercano, y no cambia de rumbo por poco: si no, entre dos iba y
   venía sin parar. Si está acorralado, lo alcanzan.
 - **Nadie queda trabado** (`Steering.unstick`): si camina 1,5 s sin alejarse ni medio metro, prueba otro rumbo, nunca el mismo, un momento y después
@@ -262,7 +272,7 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 - **`PlaceOption`**: lo que cuesta (`Resources`, `Energy`, `Minutes`), si pide que la tribu no te quiera lejos
   (`Needs Welcome`) y si anticipa lo que se gana (`Tells Gains`).
 - **`PlaceOutcome`**: lo que pasa. Con más de uno, sale uno al azar según `Weight` y la opción dice "Puede salir bien o mal".
-  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), una emboscada (`Ambush`), el paso a otra zona
+  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), una emboscada (`Ambush`), una pista (`Clues`), el paso a otra zona
   (`Opens Way`) o el paso siguiente de una historia (`Next Step`).
 - Se elige **una sola vez**. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
 - `places` no aplica nada: publica `OptionChosenEvent` y **cada módulo aplica lo suyo**.
@@ -336,7 +346,7 @@ es la decisión y su consecuencia.
 **Cómo funciona:**
 
 - Una historia (`StoryType`) es una lista de pasos (`StoryStep`). Empieza por el primero.
-- Cada paso es un encuentro: una persona espera al costado del camino a la raíz madre, con su nombre y una pluma.
+- Cada paso es un encuentro: una persona espera cerca de la raíz madre, en el último cuarto del camino, con su nombre y una pluma.
 - La escena del paso es un `PlaceType` común con `Person`. Todo lo de la sección 10 sirve: pedir recursos, dar cartas,
   cambiar la confianza de su tribu, emboscar.
 - Cada `PlaceOutcome` dice en `Next Step` a qué paso va. Así se arman las ramas.
@@ -382,19 +392,52 @@ La ropa sale de la tribu: no hay un dibujo propio por persona.
 
 *Módulo `journey`.*
 
-- Unas raíces por el piso llevan siempre a la raíz madre. Entrar cuesta 1 h, muestra un recuerdo de la planta y abre otra zona.
+- **No hay un camino marcado.** Es una sola planta (`SpreadRootsHandler`): de la raíz madre salen raíces largas que llegan a las ruinas y a toda
+  la zona, por debajo de la tierra y de la selva, y asoman de a tramos (`RootStretch`). Cada tramo sale de la tierra, se abre en raicitas y se vuelve a meter.
+- Cerca de la raíz madre son más gruesas, asoman más seguido y se las ve salir de ella. La savia corre hacia allá. El juego no lo explica: se entiende mirando.
+- Cambian según de quién es la tierra (`RootSoil`): con piedras arrimadas donde salen en la de los Cuidadores, quemadas y con brotes nuevos en la de los
+  Quemadores, finas y pocas en la de los Escondidos.
+- **La raíz madre está cerrada.** Se abre con una flor de luna (1 h), que hay que ir a buscar, o por la fuerza: 60 de energía, 4 h y 8 de vida, sin que pueda tumbarlo. Las dos dan
+  las mismas pistas, y como la segunda no pide nada que haya que encontrar, nadie queda trabado. El texto dice qué falta: un hueco con forma de flor. La misma flor
+  también saca una raíz del cuerpo (sección 9): hay que elegir en qué se usa.
+- Al abrirla se ve un recuerdo de la planta, y se pasa a otra zona.
 - **No se vuelve atrás.** El explorador conserva lo que lleva, su mazo, sus raíces, la confianza, las palabras y las historias.
   El campamento queda atrás.
 - Los recuerdos (`MemoryType`) salen en orden; después se repite el último. Todavía no hay una última zona.
 
+**Ampliar:** otra tierra es una ficha `RootSoil`, sumada a `Soils` en `root_signs.tscn`.
+
 ## 16. Mochila
 
 *Módulo `backpack`.* Se abre con I y frena el juego. Pestañas: Cosas (usar comida, remedios y la flor), Cartas, Cuaderno,
-Tribus e Historias.
+Tribus, Historias y Rastro.
 
 **Ampliar:** otra pestaña es una escena sumada a `Tabs` en `backpack.tscn`; el nombre del nodo es el título.
 
-## 17. Cómo se conectan
+## 17. Las pistas y el dibujo antiguo
+
+*Módulo `clues`. Modelos: Outer Wilds, Chants of Sennaar, Curious Expedition.*
+
+Es la primera parte del camino a la pirámide. La historia de fondo, que el jugador descubre de a poco y **nunca se cuenta de entrada**:
+hace siglos una civilización encerró a la planta debajo de una pirámide, porque no la pudo destruir. Las tribus descienden de
+ella. Los Cuidadores llevan raíces a propósito, para mantenerla dormida.
+
+- Hay tres preguntas (`ClueQuestion`): qué es, dónde está y cómo se entra. Cada una se responde con 2 pistas (`Needed`), de cualquier origen.
+- Un lugar dice en `Clues`, de cada `PlaceOutcome`, qué pistas puede dar. **Aparece una sola:** de las que faltan, la de la pregunta más
+  atrasada; si da igual, la primera de la lista. Nunca se repite.
+- Las dan la ruina cerrada, las mochilas del campamento abandonado, la gente de las tres tribus y la raíz madre.
+- **Nadie se traba:** la raíz madre da siempre una, y con las suyas alcanza para responder todo (lo controla `test_clues.gd`).
+- La planta cuenta su versión, en la que es la víctima. Las demás pistas la contradicen, y el jugador saca la conclusión.
+- Van con el explorador de zona en zona, y no se pierden al caer en una pelea.
+- Se ven en la pestaña "Rastro" de la mochila: el dibujo antiguo, que se aclara por partes (`Part`); lo que el explorador busca
+  (`Goals`, según cuántas preguntas respondió); y sus pistas. Una pregunta sin pistas no se muestra, para no adelantar nada.
+- Una pista puede estar escrita con palabras de las tribus entre llaves ("{water}"): se traduce sola a medida que se aprenden.
+
+**Ampliar:** una ficha `ClueType` sumada a `Clues` de algún lugar. Otra pregunta es una ficha `ClueQuestion`, sumada a `Questions` en
+`clues_page.tscn`, con un objetivo más en `Goals`.
+**Falta:** que responder todo abra el camino a la pirámide.
+
+## 18. Cómo se conectan
 
 Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica su parte.
 
@@ -405,14 +448,17 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 | `AllyFellEvent` | `animals` lo saca del mapa; `tribes` lo recuerda si el explorador gana |
 | `AnimalFellEvent` | `gathering` suma lo que deja; `animals` lo saca del mapa; `tribes` cambia la confianza |
 | `EncounterEndedEvent` | `encounters` ofrece cartas; `animals` los aleja; `gathering`, `day` y `camp` aplican la derrota o la huida |
-| `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `language`, `tribes` y `stories` aplican lo suyo |
+| `ResourceGatheredEvent` | `energy` y `day` cobran lo suyo; `hazards` suelta la piedra si lo que se sacó tenía una trampa (`Sets Off`) |
+| `ActorStruckEvent` | `actors` lo deja atrapado o rengo; `health` le saca vida; `animals` saca del mapa al que no aguantó |
+| `RestedEvent`, `SleptEvent`, `WokeUpEvent` | `actors` cura la pierna |
 | `TargetUsedEvent` | `gathering` empieza a juntar; `places` abre el lugar |
+| `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `clues`, `language`, `tribes` y `stories` aplican lo suyo |
 | `PlaceLeftEvent` | `animals` larga la emboscada; `journey` pasa de zona |
 | `ItemUsedEvent` | `gathering`, `energy`, `health` e `infection` aplican lo que da |
 
 El orden de `register()` en `main.gd` importa: un módulo va después de los que consulta, y los eventos llegan en ese orden.
 
-## 18. Sonido
+## 19. Sonido
 
 *Módulo `audio`.* Los archivos están en `modules/audio/files`.
 
@@ -435,12 +481,13 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - **Al juntar** suena un golpe cada 45 minutos del juego, como mucho: un árbol son dos (`GatheringView.struck`). Si el trabajo está dibujado, suena en el cuadro en que pega.
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
 - **Al empezar una pelea** la música del mapa se corta enseguida y el ambiente se apaga: la de pelea entra de golpe y llega a lo más intenso en 5 segundos.
+- **Los peligros** (sección 20) suenan de donde vienen: el piso que tiembla, las hojas del pozo, el golpe, y el pasto donde alguien se escondió. A más de 14 m no se oyen.
 - Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos. Un limitador en la salida evita que la mezcla sature.
 
 **Ampliar:** ver la tabla de AGENTS.md. Los sonidos se generan con `sonidos.py`, se miden con `escuchar.py` y los
 elegidos pasan al juego con `al_juego.py`, en `comfy/herramientas/`.
 
-## 19. La pantalla
+## 20. La pantalla
 
 - **Todo se ve como un cuaderno de explorador:** hojas de papel en pixel art, tinta marrón, y en rojo lo que se aprendió o avisa algo. Sale de un solo tema (`shared/view/theme`), con letra Alegreya: versalitas en títulos y botones, inclinada en las pistas.
 - **En la pelea** cada uno tiene su vida encima, lo que pasa se escribe arriba a la izquierda y las cartas van abajo: nada las tapa. En el mapa, lo que se puede hacer con E va abajo al medio.
@@ -454,8 +501,78 @@ elegidos pasan al juego con `al_juego.py`, en `comfy/herramientas/`.
 | Un ojo, sin papel | Avisa: si te acercás más, ataca |
 | Tres arañazos, sin papel | Persigue o pelea |
 
-## 20. Lo que falta
+## 21. Peligros del entorno
+
+*Módulo `hazards`. Modelos: Indiana Jones, Spelunky.*
+
+Cosas del lugar que lastiman. **Todo avisa antes**, y para salvarse alcanza con mirar: nada pide reflejos.
+Le pasa lo mismo al explorador, a los animales y a la gente.
+
+| Peligro | Cómo avisa | Qué hace |
+|---|---|---|
+| Pozo de pinchos | Hojas juntas, con huesos y moscas | Saca 10 de vida (30 a los demás), deja rengo y atrapa: 1,8 s al explorador, 25 s a los otros. Queda abierto y se rodea |
+| Pasadizo a las catacumbas | Hojas que se mueven con el aire que sale de abajo | Saca 2 y el explorador cae en una sala de la ruina. Queda abierto: se puede bajar a propósito |
+| Piedra que rueda | El piso tiembla y se la oye 1,6 s antes | Saca 7 y deja rengo. No persigue: alcanza con correrse. Solo adentro de las ruinas |
+| Piso flojo | Una losa rajada, que tiembla y se raja más con alguien encima | Aguanta 0,6 s sumando las pasadas. Saca 2 y se cae a la sala de abajo. Solo adentro |
+
+- **Al explorador un peligro nunca lo tumba:** queda con 1 de vida. Un animal sí puede caer, y deja lo mismo que si lo vencían.
+- **Rengo** va al 60 % de su velocidad hasta descansar, dormir o vendarse en el campamento.
+- **No hay una cantidad fija de pozos** (`PlaceHazardsHandler`). Cada uno necesita un motivo para estar ahí (`Motive`): los de pinchos, un paso por donde se
+  llega a la aldea; los otros, que abajo haya una sala. Y además lo pide el ritmo (`rhythm.tres`): por lo menos 26 m de calma entre uno y otro, y solo donde se
+  caminan más de 34 m sin que pase nada. Siempre se puede pasar al costado.
+- Los de la aldea saben dónde están los suyos y no caen. Quien persigue al explorador, sí.
+
+**Medido** en 80 zonas, por los caminos más cortos: algo a la vista cada 4 s; el rato más largo sin nada, unos 11 s en una zona típica y 19,6 s en la peor. De 0 a 3 pozos de
+pinchos, casi siempre 1; pasadizo, en 50 de 80.
+
+**Ampliar:** otro peligro es una ficha `HazardType`: el que atrapa, con sus segundos; el que rueda, con `Speed` y `Warns For`; el que cede, con `Bears`; el que
+tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
+
+### Las ruinas por dentro
+
+*Módulo `ruins`. Modelos: Indiana Jones, y Pharaoh's Tomb.*
+
+- Se entra y se sale **caminando** hasta la boca. Afuera todo queda como estaba. Adentro no se acampa y es siempre oscuro.
+- Son cuatro salas en ronda y una más abajo, en el medio (`RuinPlan`). La semilla decide tamaños y para dónde mira. Como es una ronda, si se cierra un paso queda la otra vuelta:
+  **siempre hay salida** (una prueba lo mira en 300 semillas).
+- **Tentar la suerte.** La flor de luna está a mitad de camino y alcanza para abrir la raíz madre. Al fondo está la carta difícil, y abajo una ofrenda. Cada cosa que se saca
+  despierta a la ruina: primero ruedan piedras; después se derrumba el paso por donde se volvía derecho y se aflojan losas. Se ve y se oye, sin barra ni cartel.
+- Una piedra que rueda puede abrir la pared rajada, y queda un paso.
+- **Lo que se saca es del explorador recién al salir.** Si un peligro lo deja con 1 de vida, sale a la rastra y sin nada de eso.
+- Al salir con algo, la entrada se viene abajo, y también los pasadizos. Si se sale sin nada, se puede volver a entrar.
+
+**La máscara de piedra** (carta, 8 usos): asusta a todos los rivales a la vez. No se consigue en otro lado. Simulado, 400 peleas por caso, con el mazo inicial y con la máscara de más:
+jaguar + puma, de 46 a 91 % de victorias; tres cuidadores, de 80 a 100 %. Con otra carta de más, jaguar + puma queda entre 70 y 76 %.
+
+**Ampliar:** otra ruina es una ficha `RuinType` (qué se saca en cada sala, qué rueda, con cuánto despierta), sumada a `Types` en `ruins.tscn`. Algo para sacar es un `TreasureType`,
+con su dibujo en `Pictures`, y dice con qué movimiento se saca (`Gesture`) y qué se tiene en la mano (`Held`), como lo que se junta.
+
+## 22. Pantalla táctil
+
+*`TouchControls`, en `shared/view`.* Aparece solo si la pantalla es táctil: una palanca donde se apoye el pulgar izquierdo y tres botones, Usar (mantener, como E), Acampar (mantener, como C) y
+Mochila. Mandan las mismas acciones que el teclado, así que ninguna regla se entera. En pausa se guardan y se tocan los botones de cada pantalla.
+
+Un botón que ahí no sirve se guarda (`TouchControls.offer`): adentro de una ruina no está Acampar. Se dibujan con las hojas y la letra del tema del cuaderno.
+
+**Ampliar:** la tecla de un cartel se escribe con `TouchControls.key`, y un botón bajo se agranda con `TouchControls.fit`. Con el dedo no hay ayuda al pasar por encima: lo importante va escrito.
+
+## 23. Que ande rápido, también en un celular
+
+Todo esto es solo dibujo: se ve igual y ninguna regla cambia.
+
+- **Lo que no cambia se pinta una sola vez.** El piso, de a pedazos, cuando se acerca la cámara (`PaintedGround`); el agua se mueve y va
+  aparte, solo donde hay (`WaterView`). Las plantas y las cosas quietas, ya apoyadas, en una sola imagen (`PaintedThings`).
+- **Todo lo que comparte imagen, material y color se dibuja junto.** Un `modulate`, un material o una luz distinta en cada cosa lo corta:
+  por eso el viento viaja adentro de la imagen, y la luz de la noche se apaga de día.
+- **Lo que se dibuja con formas de colores** (la ruina por dentro) se junta en una sola (`Mosaic`).
+- **Lo tapado no se dibuja:** en una pelea o un lugar, el mapa se guarda (`MapCurtain`).
+- Nada que copie la pantalla entera (`CanvasGroup`, `BackBufferCopy`, sombreadores que leen la pantalla): en un celular es carísimo.
+- En el celular hay un tope de 60 cuadros por segundo (`run/max_fps.mobile`).
+- **Para medir en el equipo:** en las versiones de prueba, tocar el reloj tres veces muestra la velocidad y botones para apagar de a una
+  las cosas que más pesan (`SpeedMeter`). Lo nuevo que pese se suma a `Suspects` en `main.tscn`.
+
+## 24. Lo que falta
 
 - **Sin definir en el mapa:** la gente de las historias está quieta en su lugar; nadie la ataca ni la cuida.
-- **Sin definir:** guardar la partida, una última zona y un final, si se juega en grupo, y un comienzo que cuente quién es el explorador.
+- **Sin definir:** guardar la partida, la pirámide y los dos finales (ver DECISIONES.md), si se juega en grupo, y un comienzo que cuente quién es el explorador.
 - **Descartado:** pelear en tiempo real, resaltar la carta que conviene, y mostrar por adelantado la jugada del enemigo a cambio de vida.

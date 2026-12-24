@@ -59,7 +59,7 @@ func _show_target() -> void:
 	if text == null:
 		return
 	_outline.is_available = text.is_available
-	_prompt.text = "[E] " + text.words if text.is_available else text.words
+	_prompt.text = TouchControls.key("[E] ") + text.words if text.is_available else text.words
 	_slip.reset_size()
 
 

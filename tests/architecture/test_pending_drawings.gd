@@ -5,6 +5,7 @@ extends GutTest
 const RESOURCES := "res://modules/gathering/definitions/resources/"
 const CARDS := "res://modules/cards/definitions/cards/"
 const SOURCES := "res://modules/gathering/definitions/sources/"
+const TREASURES := "res://modules/ruins/definitions/treasures/"
 const SOUNDS := "res://modules/audio/definitions/sounds/"
 
 
@@ -36,14 +37,14 @@ func test_every_act_says_its_gesture_and_what_is_held() -> void:
 			assert_ne(card.animation, &"", file)
 			assert_ne(card.held, &"", file)
 	var works := _works()
-	for file in DirAccess.get_files_at(SOURCES):
-		var source: ResourceSourceType = load(SOURCES + file)
-		assert_ne(source.gesture, &"", file)
-		assert_ne(source.held, &"", file)
-		assert_true(works.has(source.gesture), "%s: falta el dibujo de su movimiento" % file)
-		if works.has(source.gesture):
-			for sheet: ActionSheet in [works[source.gesture].down, works[source.gesture].up]:
-				assert_eq(sheet.holds, source.held, file)
+	for folder: String in [SOURCES, TREASURES]:
+		for file in DirAccess.get_files_at(folder):
+			var source: Resource = load(folder + file)
+			var gesture: Variant = source.get(&"gesture")
+			assert_true(works.has(gesture), "%s: falta el dibujo de su movimiento" % file)
+			if works.has(gesture):
+				for sheet: ActionSheet in [works[gesture].down, works[gesture].up]:
+					assert_eq(sheet.holds, source.get(&"held"), file)
 
 
 func test_every_card_and_resource_has_its_picture() -> void:

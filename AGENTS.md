@@ -49,13 +49,16 @@ addons/gut/               GUT 9.7.1 (de terceros, no se toca)
 | `camp` | El campamento, uno solo, que queda donde se arma; la fogata dura una noche: fabricar, descansar, y dormir desde el atardecer |
 | `cards` | El mazo de cada explorador, cómo se fabrican las cartas y cómo se gastan |
 | `health` | La vida de exploradores y animales |
+| `hazards` | Los peligros del entorno, que valen igual para cualquiera: pozos tapados, piedras que ruedan y piso flojo. Avisa a quién le tocó y cada módulo aplica lo suyo |
+| `ruins` | Las ruinas que se recorren por dentro: las salas, lo que se puede sacar y cómo despiertan |
 | `animals` | Todos los que andan por el mapa, animales y gente, con las mismas reglas: cada uno mira a quién tiene cerca y reacciona según lo que le provoca (`Feeling`, que sale de su carácter, su bando y sus enemigos). También sus peleas entre ellos (`Clash`) |
 | `encounters` | La pelea, contra uno o varios (`FoeData`), que si son de distinto bando también se pegan entre ellos, y a veces con un compañero al lado (`ally`): turnos, mano de cartas, y ganar, huir o perder. Se ve en su propia escena, `battle.tscn` |
 | `infection` | La infección del explorador: la planta le habla, escucharla en una pelea da una carta y cuesta vida máxima, y la flor de luna la hace retroceder |
 | `places` | Los lugares del mapa donde se elige qué hacer. Lo que pasa lo aplica cada módulo al escuchar `OptionChosenEvent` |
+| `clues` | Las pistas sobre el origen de la plaga: cuál se encuentra en cada lugar, qué preguntas responden y lo que el explorador va entendiendo |
 | `language` | El idioma de las tribus: palabras que se aprenden, el cuaderno y los intercambios |
 | `tribes` | Las tribus: dos por zona, una con aldea y otra de paso. Cada una recibe al explorador según lo que piensa de él (`OpinionData`): la primera impresión sale de su vínculo con la planta (`Bond`) y de si él lleva raíces, y después suma o resta lo que él hace (`Deed`). Cómo camina y pelea su gente está en `animals` |
-| `journey` | El viaje de zona en zona: las raíces que llevan a la raíz madre y los recuerdos de la planta. Un mapa nuevo limpia lo del anterior: cada módulo escucha `MapGeneratedEvent` |
+| `journey` | El viaje de zona en zona: las raíces del piso, que son señales de la planta, la raíz madre y los recuerdos de la planta. Un mapa nuevo limpia lo del anterior: cada módulo escucha `MapGeneratedEvent` |
 | `stories` | Las historias (misiones secundarias): personas con nombre que siguen de una zona a otra. Cada encuentro es un lugar de `places`, y lo que se elige decide el paso siguiente |
 | `backpack` | La mochila: qué se lleva, para qué sirve y usarlo |
 | `audio` | Música, ambiente y efectos. Solo escucha: los demás módulos no saben que hay sonido. No tiene reglas, así que no se registra |
@@ -97,6 +100,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 
 | Querés agregar... | Creás... | Dónde |
 |---|---|---|
+| guardar un botón del celular donde no sirve | `TouchControls.offer(acción, false)`, y `true` al volver | la `view/` del módulo que lo sabe |
 | algo que el jugador puede hacer | un handler y sus eventos | `modules/<módulo>/use_cases/<caso>/` |
 | una reacción a algo que pasó | un handler suscripto al evento | el módulo que reacciona |
 | algo que se usa con E | ofrecerlo en `TargetsModule.add_offer`, escuchar `TargetUsedEvent`, y en la vista `TargetView.describe` (el cartel) y `TargetView.show_as` (qué dibujo se resalta) | el módulo que lo ofrece |
@@ -119,8 +123,14 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | algo que se usa desde la mochila (comida, remedio) | lo que da, en el grupo `Usarlo desde la mochila` de su ficha. Un efecto nuevo es un dato más, sumado a `CanUseHandler` e `ItemText`, y un módulo que escucha `ItemUsedEvent` | `modules/gathering/definitions/resources/` |
 | algo que aparece en el mapa | una ficha `ThingKind`, con su `Contact` (cómo responde a quien la pisa; si falta, falla una prueba), su escena, y sumarlas a `Things` en `map.tscn` | `modules/world/definitions/` y `view/` |
 | que esa escena se pueda juntar | un nodo `GatherableView` adentro, con su ficha | la escena |
+| otra ruina por dentro | una ficha `RuinType`, sumada a `Types` en `ruins.tscn`, con su puerta (`ThingKind`) en el mapa | `modules/ruins/definitions/` |
+| algo que se saca de una ruina | una ficha `TreasureType`, con su `Gesture` y su `Held`, puesta en la ruina, y su dibujo en `Pictures` de `ruins.tscn` | `modules/ruins/definitions/treasures/` |
+| un peligro del entorno | una ficha `HazardType`. Si aparece en el mapa, con su motivo (`Motive`) y su señal (`Sign Shown`). Su dibujo, en `HazardsView`. Tiene que avisar antes | `modules/hazards/definitions/` |
+| que alguien aceche escondido | `Pounces From` en su ficha: a cuántos metros salta | `modules/animals/definitions/` |
 | un lugar único del mapa | una ficha `ThingKind` con `Amount` | `modules/world/` |
 | un lugar donde se elige | una ficha `PlaceType` con su `Verb` (el cartel), sus opciones y lo que puede pasar; su dibujo; su escena como `village.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |
+| cómo crecen las raíces del piso en la tierra de una tribu | una ficha `RootSoil` con su `Bond`, y sumarla a `Soils` en `root_signs.tscn` | `modules/journey/definitions/soils/` |
+| una pista | una ficha `ClueType` con su pregunta, y sumarla a `Clues` en lo que pasa (`PlaceOutcome`) en algún lugar. Ver MECANICAS.md | `modules/clues/definitions/clues/` |
 | una palabra de las tribus | una ficha `WordType` (símbolo, gesto y qué nombra), y sumarla a `Words` en `notebook.tscn` | `modules/language/definitions/words/` |
 | un intercambio | una ficha `TradeType`, y sumarla a `Trades` del lugar | `modules/language/definitions/trades/` |
 | algo que una tribu recuerda | un `Deed` con lo que vale, avisarlo en `RememberDeedHandler` y escribirlo en `OpinionText`. Si es una opción de un lugar, alcanza con `Trust` en lo que pasa (`PlaceOutcome`). Solo cuenta lo que alguno de ellos vio | `modules/tribes/` |
@@ -136,6 +146,9 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | un cartel, botón o texto en pantalla | nada propio: el estilo sale del tema, nombrándolo en `Theme Type Variation` (`MainButton`, `Title`, `Hint`, `Learned`, `Sign`...). Desde código, `Ink.write(texto, estilo)`. Los colores, tamaños y papeles se cambian en `comfy/herramientas/papel.py`, que escribe todo el tema. Falla una prueba si una pantalla trae letra o cajas propias | `shared/view/theme/` |
 | un símbolo arriba de alguien en el mapa | un nodo `MapSign` y `tell(cuál)`. Uno nuevo es otro dibujo en `SIMBOLOS` de `papel.py` y su nombre en `MapSign.Kind`, en el mismo orden | `shared/view/` |
 | el dibujo de algo quieto (una planta, un lugar) | un nodo `StillSprite` llamado `Shape` en su escena, con una o varias imágenes en `Pictures`. La sombra sale sola de su silueta (`ShadowLayer`), según la hora: no la pintes en el dibujo. También se oscurece solo el piso donde se apoya (`grounded.gdshader`). Se dibuja con `comfy/herramientas/objetos.py` | `view/` de su módulo |
+| algo que se hace con una tecla | el mismo gesto con el dedo: un botón en `TouchControls`, que manda la misma acción | `shared/view/` |
+| mucho dibujo quieto repartido por el mapa | ponerlo en un `Patches` con `at(lugar)`: solo se dibuja lo cercano | `view/` de su módulo |
+| lo que anuncia un lugar desde lejos | `Heralds` en su `ThingKind` | `modules/world/definitions/` |
 | que un árbol no esconda a alguien | `SeeThrough.keep_seen(nodo, true)`, y `false` cuando deja de importar | `view/` de su módulo |
 | algo a lo que se sube caminando (una plataforma) | en `comfy/herramientas/bases.json`, su `raised`: borde, alto y accesos (escalera o rampa: pie, arriba y ancho de 1,3 m o más), y correr `bases.py`, que lo escribe en `Raised` de su `ThingKind`. El borde frena solo, menos en los accesos. En su escena, el piso va en un `StillSprite` con `Z Index` -3 y lo que está parado encima, aparte, como `moon_ruin.tscn` | `modules/world/definitions/` y `view/` |
 | una planta de adorno, blanda: no se junta ni frena | una ficha `WildPlant`, con `Contact` en `SOFT` (se aparta y tapa los pies) o `FLAT` (queda debajo de los pies), y en `Bend` cuánto se inclina, sumada a `Plants` del nodo `Undergrowth` de `map.tscn` | `modules/world/view/undergrowth/` |
@@ -145,4 +158,5 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | qué suena en un momento | su lugar en la ficha general, `sounds.tres` (`SoundSet`): las cartas van por su `Animation` y juntar por su `ResourceSourceType` | `modules/audio/definitions/` |
 | la voz de un animal o de una tribu | una ficha `SoundType`, sumada a `Voices` (ataca), `Groans` (recibe un golpe), `Greetings` (saluda), `Alarms` (ve al explorador y no confía), `Warnings` (duda y se le arrima) o `Charges` (lo persigue) de `sounds.tres` junto a su `AnimalType`. Sin voz propia queda en silencio | `modules/audio/definitions/` |
 | un momento nuevo que suene | un dato en `SoundSet`, y que `AudioView` escuche su evento. En la pelea no se usa el `EventBus`, que avisa antes de que se vea: se usa `shown` de `BattleView` | `modules/audio/` |
+| algo que se dibuja en todo el mapa | que comparta imagen y material, y que lo quieto se pinte una vez. Ver "Que ande rápido" en MECANICAS.md | `view/` de su módulo |
 | otra parte del juego | un módulo, registrado en `main.gd` | `modules/` |

@@ -1,12 +1,13 @@
 class_name NewsNotice
 extends PanelContainer
 ## Avisa que hay algo nuevo para mirar en la mochila: una tribu cambió de opinión, o siguió una historia. Espera a que se
-## vuelva al mapa, para no tapar lo que está pasando.
+## vuelva al mapa, para no tapar lo que está pasando. Otras pantallas del mapa también avisan por acá (`tell`).
 
 const LASTS := 3.5   # segundos
 
 var _opinions: Dictionary[TribeType, OpinionChangedEvent] = {}   # varios cambios de la misma tribu son un solo aviso
 var _stories: Array[StoryData] = []
+var _told: Array[Array] = []   # título, motivo y color
 var _is_showing := false
 
 @onready var _title: Label = $Rows/Title
@@ -28,7 +29,10 @@ func _exit_tree() -> void:
 func _process(_delta: float) -> void:
 	if _is_showing:
 		return
-	if not _stories.is_empty():
+	if not _told.is_empty():
+		var told: Array = _told.pop_front()
+		_show(told[0] as String, told[1] as String, told[2] as Color)
+	elif not _stories.is_empty():
 		var story: StoryData = _stories.pop_front()
 		_show(story.type.title, "Terminó esta historia" if story.is_over else "Lo anotaste en la mochila, en Historias", Ink.PLAIN)
 	elif not _opinions.is_empty():
@@ -38,6 +42,10 @@ func _process(_delta: float) -> void:
 		if event.now != event.before:
 			_show(OpinionText.change(tribe, event.before, event.now), OpinionText.REASONS[event.deed], OpinionText.COLORS[
 				Attitude.Kind.FRIENDLY if event.now > event.before else Attitude.Kind.HOSTILE])
+
+
+func tell(title: String, reason: String, color: Color) -> void:
+	_told.append([title, reason, color])
 
 
 func _on_opinion_changed(event: OpinionChangedEvent) -> void:

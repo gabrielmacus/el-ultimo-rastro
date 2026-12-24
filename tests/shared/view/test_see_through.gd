@@ -69,7 +69,7 @@ func test_the_shadow_stays_the_same() -> void:
 	_walker.position = Vector2(0, -40)
 	_see.look()
 	await wait_seconds(StillSprite.FADE * 1.5)
-	for shadow: CastShadow in ShadowLayer.under(_tree).get_children():
+	for shadow: CastShadow in ShadowLayer.under(_tree).all():
 		assert_eq(shadow.modulate.a, 1.0)
 
 

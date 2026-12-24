@@ -7,6 +7,7 @@
 --escala: píxeles del juego por cada uno del video.
 --cuadros 0,4,7-12: usa justo esos, en ese orden, aunque se repitan. Para una acción que se repite, o que después se deshace.
 --golpe-en 22: el cuadro del video en que llega. Para lo que golpea sin saltar: antes es aviso, y después, recuperación.
+--paleta <dibujo> [<dibujo>…]: los dibujos aprobados; todo cuadro queda con sus colores. El primero es el diseño.
 --en-mano hacha: lo que lleva. Una prueba controla que sea lo que dice la ficha de la carta o del trabajo.
 Las fases salen de `accion.py`; si en <video>.json hay "fases" corregidas a mano con "a_mano": true, usa esas.
 """
@@ -23,9 +24,11 @@ from scipy.spatial import cKDTree
 import accion
 import contacto
 import hoja
+import paleta
 from cuatro_patas import contornear
 
 FASES = {f: i for i, f in enumerate(accion.FASES)}
+EN_ALTO = .4   # se golpea por encima de esta parte de su altura de pie
 COLUMNAS = 6
 ESPERA = 7      # cuadros casi iguales seguidos
 
@@ -124,7 +127,7 @@ def main():
     p.add_argument("video"), p.add_argument("nombre"), p.add_argument("--a", default="modules/encounters/view/sheets")
     p.add_argument("--escala", type=float, default=.795), p.add_argument("--golpe", action="store_true"), p.add_argument("--mirar"), p.add_argument("--teñir", action="store_true")
     p.add_argument("--desde", type=int, default=0), p.add_argument("--hasta", type=int, default=-1)
-    p.add_argument("--cuadros"), p.add_argument("--golpe-en", type=int, default=-1), p.add_argument("--en-mano", default="")
+    p.add_argument("--cuadros"), p.add_argument("--golpe-en", type=int, default=-1), p.add_argument("--en-mano", default=""), p.add_argument("--paleta", nargs="+")
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     cuadros, tocados = limpiar(hoja.leer_video(a.video))
@@ -153,6 +156,9 @@ def main():
                 cuadros[i] = ImageChops.offset(cuadros[i], 0, int(m["alto"][i]))
     # cada cuadro, recortado alrededor de donde está parado; el corte cae en un píxel entero, para que el pie no tiemble
     chicos = [achicar(cuadros[i], a.escala) for i in usa]
+    if a.paleta:
+        colores = paleta.de(a.paleta)
+        chicos = [paleta.llevar(c, colores) for c in paleta.tono(chicos, Image.open(a.paleta[0]).convert("RGBA"))]
     pies = [round(parado[i] * a.escala) for i in usa]
     piso = round((m["piso"] + 1) * a.escala)
     izq = der = arriba = abajo = 0
@@ -172,8 +178,13 @@ def main():
         k = usa.index(a.golpe_en)
         fs = ["aviso"] * max(k - 2, 0) + ["impulso"] * min(k, 2) + ["impacto" if usa[i] - usa[k] < 6 else "recuperación" for i in range(k, len(usa))]
     llega_a = lambda k: int(np.nonzero(np.asarray(chicos[k])[..., 3].any(0))[0].max()) - pies[k]
-    if golpe >= 0:   # al caer, el cuadro en que la garra o el arma está más adelante
-        golpe = max((k for k in range(golpe, min(golpe + 3, len(fs))) if fs[k] == "impacto"), key=llega_a)
+    if golpe >= 0:   # cerca de la caída, el cuadro en que la garra o el arma llega más adelante sin ir ya contra el piso
+        de_pie = np.nonzero(np.asarray(chicos[0])[..., 3].any(1))[0]
+        bajo = piso - round((de_pie[-1] - de_pie[0]) * EN_ALTO)
+        en_alto = lambda k: int(np.nonzero(np.asarray(chicos[k])[:bajo, :, 3].any(0))[0].max()) - pies[k]
+        golpe = max(range(max(golpe - 4, 0), min(golpe + 3, len(fs))), key=en_alto)
+        for k in range(golpe, len(fs)):   # desde que pega ya no avanza
+            fs[k] = "impacto" if fs[k] == "aire" else fs[k]
     if a.golpe_en >= 0:
         golpe = usa.index(a.golpe_en)
     signo = 1 if llega >= sale else -1
@@ -181,17 +192,18 @@ def main():
     if golpe >= 0:   # lo más adelante que llega desde que cae hasta que se vuelve a parar
         alcance = max(llega_a(k) for k in range(golpe, len(fs)) if fs[k] == "impacto")
     destino = Path(a.a)
+    en_el_juego = destino.as_posix()[destino.as_posix().rfind("modules/"):]
     destino.mkdir(parents=True, exist_ok=True)
     todo.save(destino / f"{a.nombre}.png")
     if a.teñir:
         mascara(todo).save(destino / f"{a.nombre}_mask.png")
-    recurso = f'[ext_resource type="Texture2D" path="res://{(destino / a.nombre).as_posix()}_mask.png" id="3_mask"]\n' if a.teñir else ""
+    recurso = f'[ext_resource type="Texture2D" path="res://{en_el_juego}/{a.nombre}_mask.png" id="3_mask"]\n' if a.teñir else ""
     usa_mascara = 'mask = ExtResource("3_mask")\n' if a.teñir else ""
     sostiene = f'holds = &"{a.en_mano}"\n' if a.en_mano else ""
     (destino / f"{a.nombre}_action.tres").write_text(f"""[gd_resource type="Resource" script_class="ActionSheet" format=3]
 
 [ext_resource type="Script" path="res://modules/encounters/view/action_sheet.gd" id="1_sheet"]
-[ext_resource type="Texture2D" path="res://{(destino / a.nombre).as_posix()}.png" id="2_texture"]
+[ext_resource type="Texture2D" path="res://{en_el_juego}/{a.nombre}.png" id="2_texture"]
 {recurso}
 [resource]
 script = ExtResource("1_sheet")

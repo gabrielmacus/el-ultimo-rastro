@@ -44,7 +44,7 @@ loops = false
 [sub_resource type="Resource" id="tense"]
 script = ExtResource("clip")
 sheet = ExtResource("jaguar_pounce")
-first = 7
+first = 11
 last = 16
 sways = true
 
@@ -72,28 +72,28 @@ loops = false
 [sub_resource type="Resource" id="low"]
 script = ExtResource("clip")
 sheet = ExtResource("jaguar_hurt")
-first = 4
-last = 4
+first = 10
+last = 10
 loops = false
 
 [sub_resource type="Resource" id="roar"]
 script = ExtResource("clip")
 sheet = ExtResource("jaguar_roar")
 first = 2
-last = 42
+last = -1
 loops = false
 
 [sub_resource type="Resource" id="growl"]
 script = ExtResource("clip")
 sheet = ExtResource("jaguar_roar")
 first = 2
-last = 7
+last = 12
 loops = false
 
 [sub_resource type="Resource" id="fall"]
 script = ExtResource("clip")
 sheet = ExtResource("jaguar_fall")
-first = 4
+first = 1
 last = -1
 loops = false
 

@@ -88,6 +88,20 @@ saca solo lo que inventa el video: fondo que se cuela, estelas que se quedan, ob
 la lámina que deja `--mirar`. En `--quien` va quién es ("young explorer man…"); sin eso, un animal. Lo que no vuelve a la pose del principio, como caer, lleva `--libre`.
 Para que no aparezca un segundo objeto, no pedir que algo le pegue: pedir que se encoja de dolor.
 
+### Que la cara y las manos no se deformen
+
+Un video largo inventa la cara. Por eso primero se dibujan quietas las poses que importan, y el video solo las une:
+
+1. `pose_clave.py <salida> <hoja> <cuadro> "<qué rehacer>" 7 21`: toma la postura de un cuadro y dibuja de nuevo la cabeza, las manos o el arma. Se elige la
+   mejor semilla (40 s cada una).
+2. `entre_poses.py <salida> <hoja> <pose A> <cuadro A> <pose B> <cuadro B> <largo> <desde> <hasta> "<acción>"`: filma el paso de una a otra, del mismo tamaño.
+3. `empalmar.py <salida.webp> <video:desde-hasta> …`: une los pedazos. Avisa si en el corte el cuerpo no coincide.
+4. `accion_al_juego.py … --paleta <diseño> <poses…>`: todos los cuadros quedan con los colores del diseño aprobado, sin ruido ni cambios de tono. El golpe cae
+   en el cuadro en que la garra o el arma llega más adelante y en alto.
+5. `parecido.py <personaje> <hojas…>`: busca en cada cuadro la cabeza del diseño y dice si la hoja está bien. Las cabezas de cada uno están en `parecido.json`.
+
+`contacto.py` mide a qué altura y hasta dónde llega el golpe; lo llama solo `accion_al_juego.py`.
+
 ## Cosas quietas y pisos
 
     objetos.py --lista herramientas\objetos.json --salida objetos-mapa [--solo tree_3,rock_1]

@@ -2,7 +2,7 @@
 
 El último rastro: RPG isométrico 2D en la jungla, con combate por turnos. Godot 4.7, GDScript. Respondé en
 **español**. En el mapa ya tienen sprite el explorador, la gente de las tribus, el jaguar, el puma y el ocelote (`WalkerSprite`), y las cosas
-y los lugares (`StillSprite`). En la pelea están dibujados el explorador, el jaguar y el puma (`DrawnFighter`); los demás, con formas de colores (greyboxing).
+y los lugares (`StillSprite`). En la pelea están dibujados el explorador, el jaguar, el puma y la gente de las tribus (`DrawnFighter`); los demás, con formas de colores (greyboxing).
 
 La forma de organizar el código sale de otro proyecto, Catalyst; no hace falta tenerlo. Solo eso: sus físicas y su sistema de materiales no se copian.
 
@@ -106,7 +106,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | contra qué rinde más una carta | `Counters` en su ficha, que nombra un gesto (`Gesture`) y no un animal; el texto de la carta se escribe solo (`CardText`) | `modules/cards/definitions/cards/` |
 | un gesto nuevo | sumarlo a `Gesture` y a `CardText.WHEN`, y ponerlo en `Gesture` de la jugada del animal | `modules/cards/` y la ficha del animal |
 | cómo se ve jugar una carta o un ataque | una animación en el nodo `Animations` de `explorer_fighter.tscn` o del animal, con una marca `hit` cuando llega el golpe; la ficha la nombra en `Animation` | `modules/encounters/view/` |
-| el dibujo de alguien en la pelea | cada acción se filma con `comfy/herramientas/filmar_accion.py` y pasa al juego con `accion_al_juego.py`, que la limpia, mide los pies y escribe su ficha (`ActionSheet`: qué hace el cuerpo en cada cuadro). Su escena es un `DrawnFighter`, como `jaguar_drawn.tscn`: en `Clips`, qué pedazo de qué hoja va con cada animación (la que falta usa `idle`). Se suma a `Drawn Fighters` en `encounters.tscn`. Se ve solo si todos los de la pelea tienen dibujo | `modules/encounters/view/` |
+| el dibujo de alguien en la pelea | cada acción se filma con `comfy/herramientas/filmar_accion.py` y pasa al juego con `accion_al_juego.py`, que la limpia, mide los pies y escribe su ficha (`ActionSheet`: qué hace el cuerpo en cada cuadro). Su escena es un `DrawnFighter`, como `jaguar_drawn.tscn`: en `Clips`, qué pedazo de qué hoja va con cada animación (la que falta usa `idle`). Si lleva colores propios, `--teñir` deja además su máscara, y los colores van en el material de `Picture`: otra tribu es copiar `tender_drawn.tscn` y cambiar `cloth` y `feathers`. Se suma a `Drawn Fighters` en `encounters.tscn`. Se ve solo si todos los de la pelea tienen dibujo | `modules/encounters/view/` |
 | un arma que da varias cartas | `Copies` en su ficha: comparten el desgaste, y se arregla en el campamento con `Repair Cost` | `modules/cards/definitions/cards/` |
 | lo que da la planta | `Gift` en `battle.tscn` | `modules/encounters/view/` |
 | cómo se fabrica una carta | una ficha `RecipeType`, y sumarla a `Recipes` en `camp.tscn` | `modules/cards/definitions/recipes/` |

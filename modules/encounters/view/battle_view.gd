@@ -233,6 +233,10 @@ func _lead(id: int) -> void:
 	var tween := _moving(time)
 	tween.tween_property(_ally, "position", LEAD_SPOT if is_ally else REAR_SPOT, time)
 	tween.tween_property(_explorer, "position", REAR_SPOT if is_ally else LEAD_SPOT, time)
+	# El de adelante se ve en su tamaño y el de atrás, un poco más chico
+	var ally_size := _ally.scale.abs() * (1 / REAR_SCALE if is_ally else REAR_SCALE)
+	tween.tween_property(_ally, "scale", ally_size * Vector2(-1, 1), time)
+	tween.tween_property(_explorer, "scale", _explorer.scale * (REAR_SCALE if is_ally else 1 / REAR_SCALE), time)
 	tween.tween_property(_explorer, "modulate", BEHIND if is_ally else Color.WHITE, time)
 	_stage.move_child(_ally if is_ally else _explorer, -1)
 	await tween.finished

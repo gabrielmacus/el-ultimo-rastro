@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/encounters/view/burner_fighter.tscn" id="base"]
+[ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
+[ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
+[ext_resource type="Resource" path="res://modules/tribes/view/tribesman_run_sheet.tres" id="run"]
+[ext_resource type="Shader" path="res://modules/tribes/view/dye.gdshader" id="dye"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_thrust_action.tres" id="tribe_thrust"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_return_action.tres" id="tribe_return"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_hurt_action.tres" id="tribe_hurt"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_shout_action.tres" id="tribe_shout"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_fall_action.tres" id="tribe_fall"]
+
+[sub_resource type="Resource" id="back"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_return")
+first = 14
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="thrust"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_thrust")
+first = 4
+last = 31
+loops = false
+then = SubResource("back")
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_thrust")
+first = 0
+last = 0
+loops = false
+
+[sub_resource type="Resource" id="drawn_back"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_thrust")
+first = 4
+last = 12
+loops = false
+
+[sub_resource type="Resource" id="half"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_thrust")
+first = 4
+last = 5
+loops = false
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_hurt")
+first = 5
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="low"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_hurt")
+first = 9
+last = 9
+loops = false
+
+[sub_resource type="Resource" id="shout"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_shout")
+first = 2
+last = -1
+loops = false
+
+[sub_resource type="Resource" id="warn"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_shout")
+first = 4
+last = 6
+loops = false
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_fall")
+first = 3
+last = -1
+loops = false
+
+[sub_resource type="ShaderMaterial" id="skin"]
+resource_local_to_scene = true
+shader = ExtResource("dye")
+shader_parameter/cloth = Color(0.85, 0.33, 0.2, 1)
+shader_parameter/feathers = Color(1, 0.75, 0.25, 1)
+
+[node name="Fighter" instance=ExtResource("base")]
+script = ExtResource("view")
+clips = Dictionary[StringName, ExtResource("clip")]({
+&"idle": SubResource("idle"),
+&"leap": SubResource("thrust"),
+&"claw": SubResource("thrust"),
+&"circle": SubResource("thrust"),
+&"roar": SubResource("shout"),
+&"leap_ready": SubResource("drawn_back"),
+&"claw_ready": SubResource("drawn_back"),
+&"roar_ready": SubResource("warn"),
+&"hurt": SubResource("hurt"),
+&"flinch": SubResource("hurt"),
+&"scared": SubResource("low"),
+&"stunned": SubResource("low"),
+&"fall": SubResource("fall")
+})
+runs = ExtResource("run")
+run_size = 1.35
+chest = 30.0
+
+[node name="Drawing" type="Node2D" parent="." index="2"]
+scale = Vector2(-1, 1)
+
+[node name="Cast" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Underfoot" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Picture" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+material = SubResource("skin")

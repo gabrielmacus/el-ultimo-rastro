@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
@@ -136,6 +136,10 @@ def main():
     usa, estelas = elegir(cuadros, m, a.desde, a.hasta if a.hasta >= 0 else n - 1, a.golpe)
     if estelas:
         tocados["algo ajeno"] = [0] * estelas
+    if not se_mueve:   # sin saltar, lo más bajo del cuerpo siempre toca el piso: también al caer
+        for i in usa:
+            if m["alto"][i] > 2:
+                cuadros[i] = ImageChops.offset(cuadros[i], 0, int(m["alto"][i]))
     # cada cuadro, recortado alrededor de donde está parado; el corte cae en un píxel entero, para que el pie no tiemble
     chicos = [achicar(cuadros[i], a.escala) for i in usa]
     pies = [round(parado[i] * a.escala) for i in usa]

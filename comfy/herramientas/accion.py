@@ -71,6 +71,9 @@ def fases(m):
     zonas, k = ndimage.label(aire)
     vuelo = np.nonzero(zonas == np.bincount(zonas)[1:].argmax() + 1)[0]
     sale, cae = int(vuelo.min()), int(vuelo.max()) + 1
+    # el que quedó quieto a ras del piso ya cayó, aunque pise un poco más atrás que al principio
+    clavado = lambda i: m["alto"][i] < .06 * m["largo"] and all(abs(m[k][i + 1] - m[k][i]) <= 1 for k in ("alto", "centro"))
+    cae = next((i for i in range(sale + 2, cae - 1) if clavado(i)), cae)
     dif = lambda i, j: np.logical_xor(m["ms"][i], m["ms"][j]).sum() / m["ms"][0].sum()
     empieza = next((i for i in range(sale) if dif(i, 0) > .06), 0)
     v = np.gradient(m["centro"])

@@ -152,7 +152,7 @@ func body_position() -> Vector2:
 ## La sombra cae según la hora, como en el mapa.
 func light_from(minutes_since_dawn: float) -> void:
 	var reach := ShadowLayer.reach_at(minutes_since_dawn)
-	_cast.transform = Transform2D(Vector2.RIGHT, Vector2(-reach.x * _drawing.scale.x, reach.y), Vector2.ZERO)
+	_cast.transform = Transform2D(Vector2.RIGHT, Vector2(-reach.x * _forward() * signf(scale.x), reach.y), Vector2.ZERO)
 	_cast.modulate = Color(ShadowLayer.COLOR, SHADOW_BY_DAY * ShadowLayer.strength_at(minutes_since_dawn) / ShadowLayer.BY_DAY)
 
 

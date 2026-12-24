@@ -102,6 +102,9 @@ func test_a_wrong_lever_hurries_them_and_only_one_is_right() -> void:
 	assert_eq(ruin.chamber.mechanisms.filter(func(one: MechanismData) -> bool: return one.is_right).size(), 1)
 	_pull(ruin, false)
 	assert_gt(ruin.chamber.hurry, 1.0)
+	var before := ruin.chamber.half
+	_wait(0.15)
+	assert_lt(ruin.chamber.half, before - UseMechanismHandler.LURCH, "pegan un tirón en el momento")
 	assert_eq(ruin.chamber.state, ChamberData.State.CLOSING)
 
 

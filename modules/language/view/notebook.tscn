@@ -38,3 +38,8 @@ layout_mode = 2
 theme_override_constants/h_separation = 7
 theme_override_constants/v_separation = 2
 script = ExtResource("4_writing")
+
+[node name="Sketches" type="HFlowContainer" parent="."]
+layout_mode = 2
+alignment = 1
+theme_override_constants/h_separation = 14

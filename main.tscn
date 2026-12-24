@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://modules/hazards/view/hazards.tscn" id="27_hazards"]
 
 [ext_resource type="PackedScene" path="res://modules/ruins/view/ruins.tscn" id="29_ruins"]
+[ext_resource type="PackedScene" path="res://modules/clues/view/sketch.tscn" id="31_sketch"]
 
 [node name="Main" type="Node2D" unique_id=9408244]
 physics_interpolation_mode = 2
@@ -203,6 +204,8 @@ daylight = NodePath("../Daylight")
 explorer = NodePath("../Player")
 targets = NodePath("../Targets")
 daylight = NodePath("../Daylight")
+
+[node name="Sketch" parent="." instance=ExtResource("31_sketch")]
 
 [node name="Journey" parent="." instance=ExtResource("19_journey")]
 

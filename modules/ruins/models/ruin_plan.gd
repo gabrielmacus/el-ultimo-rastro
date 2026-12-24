@@ -81,6 +81,8 @@ func lay(ruin: RuinData) -> void:
 	_put(ruin.type.halfway, Vector2(halfway.get_center()) + Vector2(0.5, 0.5))
 	_put(ruin.type.deepest, Vector2(deepest.get_center()) + Vector2(1.5, 0.5))
 	_put(ruin.type.below, Vector2(below.position) + Vector2(4.5, 1.2))
+	if ruin.type.belongings != null:
+		ruin.treasures.append(TreasureData.new(0, ruin.type.belongings, ruin.remains()))
 	ruin.spare_floors = PackedVector2Array([
 		_place(Vector2(deepest.position.x + 1.9, deepest.end.y + 5)), _place(Vector2(loose.end.x + 1, deepest.end.y + 1.9))])
 

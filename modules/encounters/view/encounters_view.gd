@@ -5,6 +5,8 @@ extends CanvasLayer
 ## Empieza a taparse la pantalla para pasar a esta pelea.
 signal battle_opened(battle: BattleView)
 
+const GRABS := 0.28   # segundos que se ve quién lo agarró, antes de taparse la pantalla
+
 @export var battle_scene: PackedScene
 ## Con qué escena pelea cada animal.
 @export var fighters: Dictionary[AnimalType, PackedScene] = {}
@@ -50,9 +52,11 @@ func _on_started(_event: EncounterStartedEvent) -> void:
 	if not cast.is_bringing(types):
 		# Se crea ya, para que no se pierda ningún evento, pero se muestra recién con la pantalla tapada
 		var battle := _open_battle()
+		await get_tree().create_timer(GRABS).timeout
 		await _transition.cover()
 		_show(battle)
 		return
+	await get_tree().create_timer(GRABS).timeout
 	await _transition.cover()
 	while cast.is_bringing(types):
 		await get_tree().process_frame

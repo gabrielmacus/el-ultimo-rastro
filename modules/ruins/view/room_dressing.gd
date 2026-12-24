@@ -4,7 +4,6 @@ extends Node2D
 ## altar. Es solo dibujo, y lo que es de piedra no se atraviesa.
 
 const BODY := 0.32          # metros
-const FROM_FRONT := 0.3     # metros más adentro que lo demás: contra una pared de adelante, asomarían por encima de ella
 const APART := 1.6          # metros entre algo de adorno y lo que importa
 const TINTS: Dictionary[RuinPlan.Room, Color] = {
 	RuinPlan.Room.DOOR: Color(0.95, 1.0, 0.95),
@@ -16,12 +15,16 @@ const TINTS: Dictionary[RuinPlan.Room, Color] = {
 const STATUE_SINK := 9.0    # píxeles
 const RELIEF_UP := 32.0     # del piso a su borde
 const TORCH_UP := 58.0
+const SQUASHED_HIGH := 163.0  # píxeles de la imagen: el alto del tramo con pinchos y huesos
+const SQUASHED_OUT := 10.0    # y cuánto asoman de más por abajo
 const STRIDE := 0.62        # metros entre una huella y la otra
 const FROM_SLAB := 1.75     # metros del medio de un montón de raíces a una losa floja
 const FROM_ROOTS := 2.1     # y a otro montón
 
 var ruin: RuinData
 var is_tall: Callable   # si en una pared se puede colgar algo
+
+var _spikes := Vector2.INF   # dónde toca el piso la pared con pinchos del pasillo
 
 
 func _ready() -> void:
@@ -37,18 +40,22 @@ func _ready() -> void:
 	water.area = ruin.rooms[RuinPlan.Room.BELOW]
 	add_child(water)
 	for spot in RuinData.spread(_clear_of(ruin.wall_spots(RuinPlan.Room.BELOW, false)), 3):
-		_put_bones(_from_front(RuinPlan.Room.BELOW, spot))
+		_put_bones(ruin.from_front(RuinPlan.Room.BELOW, spot))
 	_hang_relief("relief_2", RuinPlan.Room.HALFWAY, 2, 0)   # la flor que abre la raíz madre
 	_hang_relief("relief_3", RuinPlan.Room.BELOW, 2, 0)
 	_hang_relief("relief_1", RuinPlan.Room.DEEPEST, 4, 1)
 	_hang_relief("relief_3", RuinPlan.Room.DEEPEST, 4, 2)
+	_show_what_waits()
 	var hall := ruin.halls[RuinPlan.Hall.ROLLING].ends
 	for part: float in [0.2, 0.8]:
 		_hang_torch(hall[0], hall[1], part)
 	_open_way_out()
+	var trail := GuardianTrail.new()
+	trail.ruin = ruin
+	add_child(trail)
 
 
-# Dos estatuas, dos braseros, alguien que no salió, y sus huellas hacia adentro
+# Dos estatuas, dos braseros, y las huellas hacia adentro del que no salió
 func _dress_door() -> void:
 	var places := ruin.statues()
 	for i in places.size():
@@ -58,9 +65,6 @@ func _dress_door() -> void:
 			_put_torch(places[i])
 		else:
 			_put_statue(places[i])
-	var front := ruin.wall_spots(RuinPlan.Room.DOOR, false)
-	if front.size() > ruin.wall_spots(RuinPlan.Room.DOOR, true).size():
-		_put_bones(_from_front(RuinPlan.Room.DOOR, front[front.size() - 1]), true)
 	var prints := Node2D.new()
 	prints.z_index = -3
 	prints.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -126,7 +130,7 @@ func _hang_torch(from: Vector2, to: Vector2, part: float) -> void:
 		while ruin.is_floor(place):
 			place += back
 		var foot := place - back * 0.5
-		if not is_tall.call(foot, is_left, 0):
+		if not is_tall.call(foot, is_left, 0) or foot.distance_to(_spikes) < APART:
 			continue
 		var torch := StoneWork.hung(
 			StoneWork.put(self, StoneWork.picture("wall_torch"), IsoProjection.to_screen(foot) + Vector2.UP * TORCH_UP), foot, is_left)
@@ -137,10 +141,6 @@ func _hang_torch(from: Vector2, to: Vector2, part: float) -> void:
 		light.position = torch.position + Vector2.DOWN * TORCH_UP * 0.6
 		add_child(light)
 		return
-
-
-func _from_front(room: RuinPlan.Room, spot: Vector2) -> Vector2:
-	return spot.min(ruin.rooms[room].end - Vector2.ONE * (RuinData.FROM_WALL + FROM_FRONT))
 
 
 # Donde no moleste a los que viven ahí, a lo que se puede sacar, ni a quien cae de arriba
@@ -175,9 +175,36 @@ func _open_way_out() -> void:
 	StoneWork.hang(self, "door_open", ruin.way_out + out * RuinPlan.OUT, out.y < 0)
 
 
-func _put_bones(place: Vector2, has_backpack := false) -> void:
+# Camino a la sala que se cierra, en la primera pared entera que se ve de frente, desde el final del pasillo hacia atrás: unos
+# pinchos ya cerrados, con alguien adentro
+func _show_what_waits() -> void:
+	if ruin.chamber == null:
+		return
+	var ends := ruin.halls[RuinPlan.Hall.ROLLING].ends
+	var is_left := absf(ends[1].x - ends[0].x) > absf(ends[1].y - ends[0].y)
+	var back := Vector2.UP if is_left else Vector2.LEFT
+	var along := ends[1].direction_to(ends[0])
+	for i in range(1, floori(ends[0].distance_to(ends[1]))):
+		var middle := ends[1] + along * i
+		var feet: Array[Vector2] = []
+		for side: float in [-0.5, 0.5]:
+			var place := middle + along * side
+			while ruin.is_floor(place):
+				place += back
+			feet.append(place.floor() + (Vector2(0.5, 1) if is_left else Vector2(1, 0.5)))
+		var foot := (feet[0] + feet[1]) / 2
+		if absf((feet[0] - feet[1]).dot(back)) > 0.1 or not feet.all(func(one: Vector2) -> bool: return is_tall.call(one, is_left, 0)):
+			continue
+		_spikes = foot
+		var squashed := StoneWork.picture("spike_wall_bones_left" if is_left else "spike_wall_bones_right")
+		StoneWork.hung(StoneWork.put(self, squashed, IsoProjection.to_screen(foot) + Vector2.UP * (SQUASHED_HIGH / 2 - SQUASHED_OUT) * StoneWork.SIZE), foot, is_left) \
+			.set_meta(&"wide", 2.0)   # el resto son pinchos, en el aire
+		add_child(RuinView.glow(IsoProjection.to_screen(foot - back * 0.5), 0.9, TorchView.LIT, 0.8))
+		return
+
+
+func _put_bones(place: Vector2) -> void:
 	var bones := BonePile.new()
-	bones.has_backpack = has_backpack
 	bones.look = hash(place)
 	_put(bones, place)
 

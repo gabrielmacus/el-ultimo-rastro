@@ -49,6 +49,8 @@ func _ready() -> void:
 	EventBus.subscribe(ChamberClosedEvent, _on_chamber_closed)
 	EventBus.subscribe(RuinCollapsingEvent, _on_ruin_collapsing)
 	EventBus.subscribe(MechanismUsedEvent, _on_mechanism_used)
+	EventBus.subscribe(ChamberFreedEvent, _on_chamber_freed)
+	EventBus.subscribe(BelongingsFoundEvent, _on_belongings_found)
 	EventBus.subscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.subscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.subscribe(AnimalGreetedEvent, _on_greeted)
@@ -66,6 +68,8 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(ChamberClosedEvent, _on_chamber_closed)
 	EventBus.unsubscribe(RuinCollapsingEvent, _on_ruin_collapsing)
 	EventBus.unsubscribe(MechanismUsedEvent, _on_mechanism_used)
+	EventBus.unsubscribe(ChamberFreedEvent, _on_chamber_freed)
+	EventBus.unsubscribe(BelongingsFoundEvent, _on_belongings_found)
 	EventBus.unsubscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.unsubscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.unsubscribe(AnimalGreetedEvent, _on_greeted)
@@ -165,6 +169,14 @@ func _on_chamber_closed(event: ChamberClosedEvent) -> void:
 
 func _on_mechanism_used(_event: MechanismUsedEvent) -> void:
 	play(sounds.ruin_stirs)
+
+
+func _on_chamber_freed(_event: ChamberFreedEvent) -> void:
+	play(sounds.rock_stops)
+
+
+func _on_belongings_found(_event: BelongingsFoundEvent) -> void:
+	play(sounds.gathered)
 
 
 func _on_lurked(event: AnimalLurkedEvent) -> void:

@@ -58,16 +58,21 @@ func handle(id: int, delta: float) -> Vector2:
 	return _steering.unstick(_animals.get_animal(id), _get_position.handle(id), _decide(id, delta) * _get_pace.handle(id), delta)
 
 
-# Duerme, se está levantando o quedó aturdido. Lo despierta quien corre cerca, o quien casi lo toca
+# Duerme, se está levantando o quedó aturdido. Quien corre cerca lo inquieta, y si sigue lo despierta; quien casi lo toca, enseguida
 func _is_still(id: int, delta: float) -> bool:
 	var animal := _animals.get_animal(id)
 	if animal.is_asleep and animal.type.hears > 0:
+		var hears := false
 		for explorer_id in _animals.explorers:
 			var distance := _get_position.handle(id).distance_to(_get_position.handle(explorer_id))
-			if distance <= TOUCHES or (distance <= animal.type.hears and _get_pace.is_heard(explorer_id)):
-				animal.wake()
-				EventBus.publish(AnimalWokeEvent.new(id, animal.type, _get_position.handle(id)))
-				break
+			if distance <= animal.type.hears and _get_pace.is_heard(explorer_id):
+				hears = true
+				animal.disturbed_by = explorer_id
+			animal.unrest = 1.0 if distance <= TOUCHES else animal.unrest
+		animal.unrest = clampf(animal.unrest + (delta / AnimalData.STIRS if hears else -delta / AnimalData.SETTLES if animal.unrest < 1 else 0.0), 0, 1)
+		if animal.unrest >= 1:
+			animal.wake()
+			EventBus.publish(AnimalWokeEvent.new(id, animal.type, _get_position.handle(id)))
 	animal.still_for -= 0.0 if animal.is_asleep else delta
 	if not animal.is_asleep and animal.still_for <= 0:
 		return false

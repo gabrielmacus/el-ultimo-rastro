@@ -13,6 +13,7 @@ var half_long: float
 var half: float           # metros del medio a cada pared, ahora
 var waits := 0.0          # segundos de temblor hasta que arrancan
 var hurry := 1.0          # cuánto más rápido van
+var lurch := 0.0          # metros que les falta avanzar de un golpe
 var doors: Array[Vector2i] = []   # las celdas que se tapan
 var cells: Array[Vector2i] = []   # las del piso
 var mechanisms: Array[MechanismData] = []

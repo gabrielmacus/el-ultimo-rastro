@@ -555,7 +555,7 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 - **La sala que se cierra** (`ChamberData`, `RunChamberHandler`). Con un explorador en el medio se traban las puertas, tiembla 1,5 s y dos paredes avanzan de verdad: a 0,16 m/s, unos 28 s
   hasta alcanzarlo. Lo que tapan ya no se pisa. Mientras tanto no ruedan piedras. Se frenan de dos maneras:
   - **La palanca que corresponde.** Hay tres, cada una con una palabra de las tribus. En el piso está tallada la cosa que nombra la correcta, y en la sala anterior hay tres piedras con esos
-    signos y su dibujo: quien no sabe el idioma lo puede deducir. Otra palanca las apura una vez y media. Acertar enseña la palabra. Da tiempo a probar las tres, aun rengo (lo mira una prueba).
+    signos y su dibujo: quien no sabe el idioma lo puede deducir. Otra palanca les hace pegar un tirón de 20 cm y las apura un cuarto más. Acertar enseña la palabra. Da tiempo a probar las tres, aun rengo (lo mira una prueba).
   - **La columna rota.** Empujarla la deja atravesada, y traba las paredes cuando llegan.
   - Si no se frenan, el explorador sale a la rastra con 1 de vida y sin lo que había sacado. La sala vuelve a su lugar y se puede intentar de nuevo. Aplastan igual a cualquier otro.
 - **La huida** (`CollapseData`). Al sacar la máscara la ruina se cae desde el fondo hacia la salida, a 2,2 m/s, y nunca queda a más de 7 m del que corre. Se escapa por una galería larga, que se abre
@@ -566,13 +566,18 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
   escritas no tapan lo que se saca, y a todo se llega.
 - Una piedra que rueda puede abrir la pared rajada, más baja que las otras, y queda un paso.
 - **Lo que se saca es del explorador recién al salir.** Si un peligro lo deja con 1 de vida, sale a la rastra y sin nada de eso.
+- **La mochila del que no salió** (`Belongings`, en la entrada) se revisa una vez. No es de la ruina (`Is Left Behind`): lo que tiene es de uno ahí mismo y no despierta nada. Da una
+  venda gastada, que cura menos que la común, y un dibujo (`SketchType`) de la sala que se cierra con una columna atravesada: se ve al sacarlo y queda en el Cuaderno. Ayuda a seguir, no
+  alcanza para irse con eso.
+- **Los peligros se entienden mirando:** primero se los ve sin riesgo, después avisan, y cada cosa que hace el explorador se nota enseguida. Camino a la sala hay unos pinchos ya cerrados, con
+  huesos. La primera vez que se traban las puertas, y al derrumbarse todo, el juego se frena un momento y la cámara mira lo que importa (`CameraMoment`).
 - Al salir con algo, la entrada se viene abajo, y también los pasadizos. Si se sale sin nada, se puede volver a entrar.
 
 **Los que viven adentro** (`DwellerData`, `KeepWatchHandler`). Son fichas `AnimalType` comunes, del bando `ruin`: pelean y se mueven con las reglas de la sección 8. Al salir el explorador, cada uno vuelve a su lugar a dormir.
 
-- **El Guardián.** Parece una estatua más de la entrada. Apenas nadie la ve (a más de 13 m de su lugar y del que elige) aparece en la sala del fondo, y nunca se la ve moverse. Al sacar la máscara
+- **El Guardián.** Parece una estatua más de la entrada. Apenas nadie la ve (a más de 13 m de su lugar y del que elige) aparece en la sala del fondo, y nunca se la ve moverse: quedan su pedestal vacío y marcas de arrastre. Al sacar la máscara
   despierta y persigue a 3,6 m/s: quien corre siempre escapa (se probó en 40 ruinas; lo más cerca que llega es 4,3 m). El derrumbe no lo frena.
-- **Los tomados por la planta.** Dos, dormidos de pie en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) o los toca; despacio no oyen. Tardan 1,8 s en
+- **Los tomados por la planta.** Dos, dormidos de pie en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) durante 0,9 s o los toca; antes se sacuden y giran, y si vuelve el silencio se calman. Despacio no oyen. Tardan 1,8 s en
   levantarse, van lento (1,6 m/s) y no se rinden: después de una pelea que no terminó quedan aturdidos 4 s y siguen.
 - A ninguno se lo asusta (`Fearless`): la carta se gasta y se lee "No le da miedo". Los tomados se **arraigan** (`rooted.tres`): cada golpe pega más fuerte que el anterior, así que conviene terminar rápido.
 - La pelea se ve adentro de la ruina (`Underground Picture` de `battle.tscn`). El Guardián y los tomados tienen dibujos provisorios.

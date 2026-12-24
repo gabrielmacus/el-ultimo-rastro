@@ -20,6 +20,8 @@ var cover := Vector2.ZERO   # el pasto donde se esconde, si acecha
 var hides_in := 0.0   # segundos hasta buscar otro más cerca
 var is_hidden := false   # si ahora lo tapa el pasto
 var is_asleep := false
+var unrest := 0.0   # de 0 a 1: dormido, cuánto lo molestó el ruido. Con 1 se despierta
+var disturbed_by := 0   # a quién oyó
 var still_for := 0.0   # segundos que le falta quedarse quieto: recién despierta, o quedó aturdido
 var busy_for := 0.0   # segundos que lleva peleando, persiguiendo a otro o saludando
 var calm_until := 0.0   # minuto del juego hasta el que no le presta atención a un explorador
@@ -28,6 +30,8 @@ var leaves_until := 0.0   # minuto del juego hasta el que se aleja, si antes no 
 
 
 const GETS_UP := 1.8   # segundos
+const STIRS := 0.9     # segundos de ruido cerca hasta que se despierta
+const SETTLES := 1.6   # y de silencio, hasta que se vuelve a dormir
 
 
 func _init(animal_type: AnimalType) -> void:
@@ -36,6 +40,7 @@ func _init(animal_type: AnimalType) -> void:
 
 func wake() -> void:
 	is_asleep = false
+	unrest = 0
 	still_for = GETS_UP
 
 

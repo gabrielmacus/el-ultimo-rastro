@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/clues/view/sketch_view.gd" id="view"]
+
+[node name="Sketch" type="CanvasLayer"]
+process_mode = 3
+layer = 9
+script = ExtResource("view")
+
+[node name="Veil" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.05, 0.04, 0.75)
+
+[node name="Place" type="CenterContainer" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -90.0
+mouse_filter = 2
+
+[node name="Continue" type="Button" parent="Veil"]
+theme_type_variation = &"MainButton"
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -90.0
+offset_right = 140.0
+offset_bottom = -40.0
+focus_mode = 0
+text = "Guardarlo en el cuaderno"

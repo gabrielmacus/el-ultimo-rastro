@@ -26,3 +26,13 @@ func is_after_explorer(id: int) -> bool:
 ## Si está acechando y el pasto lo tapa.
 func is_hidden(id: int) -> bool:
 	return handle(id) == Mood.Kind.LURKING and _animals.get_animal(id).is_hidden
+
+
+## De 0 a 1: cuánto lo está molestando el ruido mientras duerme. Todavía se puede volver a dormir.
+func unrest_of(id: int) -> float:
+	return _animals.get_animal(id).unrest if _animals.has_animal(id) else 0.0
+
+
+## A quién oyó el que duerme.
+func disturbed_by(id: int) -> int:
+	return _animals.get_animal(id).disturbed_by

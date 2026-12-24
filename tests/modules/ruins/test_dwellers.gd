@@ -94,7 +94,14 @@ func test_running_nearby_wakes_a_sleeper_but_walking_softly_does_not() -> void:
 	_let_pass(ruin, 3)
 	assert_eq(_mood(sleeper), Mood.Kind.ASLEEP)
 	_walk(false)
-	_let_pass(ruin, 0.1)
+	_let_pass(ruin, AnimalData.STIRS * 0.7)
+	assert_gt(_animals.get_animal(sleeper.id).unrest, 0.5, "se inquieta")
+	_actors.get_actor(_me).is_walking = false
+	_let_pass(ruin, 3)
+	assert_eq(_animals.get_animal(sleeper.id).unrest, 0.0, "y con el silencio se vuelve a dormir")
+	assert_true(_animals.get_animal(sleeper.id).is_asleep)
+	_walk(false)
+	_let_pass(ruin, AnimalData.STIRS + 0.1)
 	_actors.get_actor(_me).is_walking = false
 	assert_eq(_mood(sleeper), Mood.Kind.ASLEEP, "primero se levanta")
 	_let_pass(ruin, 2)

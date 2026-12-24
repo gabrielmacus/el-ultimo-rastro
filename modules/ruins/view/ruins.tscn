@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" path="res://modules/world/view/things/moon_flower.png" id="p_flower"]
 [ext_resource type="Texture2D" path="res://modules/cards/view/pictures/stone_mask.png" id="p_mask"]
 [ext_resource type="Texture2D" path="res://modules/ruins/view/pictures/offering.png" id="p_offering"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/lost_backpack.tres" id="backpack"]
+[ext_resource type="Texture2D" path="res://modules/ruins/view/pictures/bones_backpack.png" id="p_backpack"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/rock_1.png" id="r1"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/rock_2.png" id="r2"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/rock_3.png" id="r3"]
@@ -24,7 +26,8 @@ types = Array[ExtResource("type")]([ExtResource("buried")])
 pictures = Dictionary[ExtResource("treasure"), Texture2D]({
 ExtResource("flower"): ExtResource("p_flower"),
 ExtResource("mask"): ExtResource("p_mask"),
-ExtResource("offering"): ExtResource("p_offering")
+ExtResource("offering"): ExtResource("p_offering"),
+ExtResource("backpack"): ExtResource("p_backpack")
 })
 rubble = Array[Texture2D]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3")])
 

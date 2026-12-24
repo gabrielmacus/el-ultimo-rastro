@@ -12,6 +12,8 @@ extends Resource
 @export var deepest: TreasureType
 ## En la sala de abajo, a la que también se cae desde afuera.
 @export var below: TreasureType
+## En la entrada: lo que dejó otro que no salió.
+@export var belongings: TreasureType
 @export_group("Lo que pasa adentro")
 @export var rock: HazardType
 @export var loose_floor: HazardType

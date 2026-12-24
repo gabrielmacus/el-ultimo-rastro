@@ -59,7 +59,7 @@ func test_what_hangs_has_a_whole_wall_behind() -> void:
 				continue   # esa tapa el paso
 			var is_left: bool = hung.get_meta(&"is_left")
 			var along := Vector2.RIGHT if is_left else Vector2.DOWN
-			var half := hung.texture.get_width() * StoneWork.SIZE / IsoProjection.HALF_TILE.x / 2 - 0.05
+			var half: float = hung.get_meta(&"wide", hung.texture.get_width() * StoneWork.SIZE / IsoProjection.HALF_TILE.x) / 2 - 0.05
 			for side: float in [-half, 0, half]:
 				var foot := (hung.get_meta(&"foot") as Vector2) + along * side
 				assert_true(_view._is_tall(foot, is_left, 0), "ruina %d: %s sin pared detrás" % [ruin_seed, name_of])
@@ -98,6 +98,31 @@ func test_everything_is_reached_around_the_solid_things() -> void:
 			var way := grid.way(_ruin.arrival - _ruin.origin, place - _ruin.origin)
 			assert_lt((way[-1] if not way.is_empty() else Vector2.INF).distance_to(place - _ruin.origin), 1.3, "ruina %d: no se llega" % ruin_seed)
 		_view.free()
+
+
+## Antes de la sala que se cierra se ve lo que hace.
+func test_the_spikes_are_seen_before_the_chamber() -> void:
+	for ruin_seed in SEEDS:
+		_open(ruin_seed)
+		assert_eq(_view.find_children("*", "Sprite2D", true, false).filter(func(sprite: Sprite2D) -> bool:
+			return sprite.texture.resource_path.get_file().begins_with("spike_wall_bones")).size(), 1, "ruina %d" % ruin_seed)
+		_view.free()
+
+
+## La estatua que se movió deja su pedestal vacío y marcas en el piso, y todo eso se va cuando vuelve.
+func test_a_statue_that_moved_leaves_a_trail() -> void:
+	_open(3)
+	var trail: GuardianTrail = _view.find_children("*", "GuardianTrail", true, false)[0]
+	assert_eq(trail.get_child_count(), 0)
+	for dweller in _ruin.dwellers:
+		dweller.stands = 1 if dweller.is_guardian() else 0
+	await wait_physics_frames(2)
+	assert_gt(trail.get_child_count(), 4)
+	for dweller in _ruin.dwellers:
+		dweller.stands = 0
+	await wait_physics_frames(2)
+	assert_eq(trail.get_child_count(), 0)
+	_view.free()
 
 
 ## La puerta se ve siempre: por eso no hace falta un cartel.

@@ -15,12 +15,14 @@ const CRACKED := 55.0     # píxeles de alto de la pared rajada: más baja que l
 const MURAL_APART := 1.4   # metros entre una y otra
 const MURAL_HIDES := Vector2(48, 64)   # píxeles: lo que tapa para cada lado y para arriba
 const MURAL_OUT := 0.2     # metros más lejos de la pared que lo demás: es ancha
+const BACKPACK_SINK := 5.0
 const ALTAR_SINK := 18.5  # píxeles que asoma su esquina de adelante
 
 var ruin: RuinData
 var pictures: Dictionary[TreasureType, Texture2D] = {}
 var rubble: Array[Texture2D] = []
 var explorer: Node2D
+var chamber_view: ChamberView   # nula si no hay sala que se cierre
 
 var _walls := StaticBody2D.new()
 var _chunks: Array[Node2D] = []
@@ -42,7 +44,8 @@ func _ready() -> void:
 	for treasure in ruin.treasures:
 		_show_treasure(treasure)
 	if ruin.chamber != null:
-		var chamber := ChamberView.new()
+		chamber_view = ChamberView.new()
+		var chamber := chamber_view
 		chamber.chamber = ruin.chamber
 		chamber.origin = ruin.origin
 		chamber.is_tall = _is_tall
@@ -123,7 +126,7 @@ func show_taken(treasure: TreasureData) -> void:
 	var shape := _treasures[treasure.id].get_node("Shape") as StillSprite
 	if treasure.type.brings_down:
 		shape.pictures = [StoneWork.picture("altar" if treasure.is_taken else "altar_mask")]
-	else:
+	elif not treasure.type.is_left_behind:   # la mochila revisada sigue ahí
 		shape.visible = not treasure.is_taken
 		if treasure.type.base > 0:
 			(_treasures[treasure.id].get_node("Body/Base") as CollisionPolygon2D).set_deferred(&"disabled", treasure.is_taken)
@@ -147,6 +150,10 @@ func _show_treasure(treasure: TreasureData) -> void:
 		shape.pictures = [StoneWork.picture("altar_mask")]
 		shape.look = 0
 		shape.sink = ALTAR_SINK
+	elif treasure.type.is_left_behind:
+		shape.look = 0
+		shape.sink = BACKPACK_SINK
+		light.energy = 0.45
 	if treasure.type.base > 0:
 		StoneWork.solid(spot, treasure.position, PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(
 			func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner * treasure.type.base))))

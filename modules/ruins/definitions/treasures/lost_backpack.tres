@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TreasureType" format=3]
+
+[ext_resource type="Script" path="res://modules/ruins/models/treasure_type.gd" id="t"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="c"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/worn_bandage.tres" id="bandage"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/sketches/spiked_room.tres" id="sketch"]
+
+[resource]
+script = ExtResource("t")
+display_name = "la mochila"
+verb = "Revisar la mochila"
+gesture = &"pick_up"
+held = &"hands"
+base = 0.32
+wakes = 0
+is_left_behind = true
+sketch = ExtResource("sketch")
+cards = Array[ExtResource("c")]([ExtResource("bandage")])

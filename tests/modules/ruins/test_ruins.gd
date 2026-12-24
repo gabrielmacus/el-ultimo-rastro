@@ -203,6 +203,36 @@ func test_the_card_is_nowhere_else() -> void:
 				assert_false(FileAccess.get_file_as_string(folder + "/" + file).contains(card.resource_path), file)
 
 
+## Lo que dejó otro explorador no es de la ruina: sirve ahí mismo, no la despierta, se saca una sola vez y no se pierde al salir a la rastra.
+func test_what_someone_left_behind_is_yours_at_once() -> void:
+	var found: Array[BelongingsFoundEvent] = []
+	EventBus.subscribe(BelongingsFoundEvent, func(event: BelongingsFoundEvent) -> void: found.append(event))
+	for ruin_seed in 30:
+		found.clear()
+		var ruin := _dig(ruin_seed)
+		var backpack: TreasureData = ruin.treasures.filter(func(one: TreasureData) -> bool: return one.type.is_left_behind)[0]
+		assert_true(ruin.rooms[RuinPlan.Room.DOOR].has_point(backpack.position))
+		ruin.inside = [_me]
+		_use(backpack)
+		_use(backpack)
+		assert_eq(found.size(), 1)
+		assert_eq(ruin.awake, 0)
+		assert_eq(ruin.carried.size(), 0)
+		RuinExit.leave(_me, ruin, true)
+		assert_true(backpack.is_taken, "no vuelve a llenarse")
+		assert_false(ruin.is_shut, "y se puede volver a entrar")
+
+
+## No alcanza como premio para irse: solo ayuda a seguir.
+func test_the_backpack_is_worth_less_than_anything_of_the_ruin() -> void:
+	var bag := _type.belongings
+	assert_true(bag.resources.is_empty())
+	assert_eq(bag.cards.size(), 1)
+	var common: CardType = load("res://modules/cards/definitions/cards/bandage.tres")
+	assert_lt(bag.cards[0].heal * bag.cards[0].uses, common.heal * common.uses)
+	assert_not_null(bag.sketch)
+
+
 func _closed(ruin: RuinData) -> Array[HallData]:
 	return ruin.halls.filter(func(hall: HallData) -> bool: return hall.is_closed)
 

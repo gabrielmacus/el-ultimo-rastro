@@ -5,6 +5,7 @@ extends RefCounted
 
 const MIDDLE := 1.3       # metros a lo largo: recién ahí se cierra, con las puertas ya lejos
 const CRUSHES := 0.45     # metros del medio a cada pared
+const LURCHES := 3.0      # metros por segundo, de un golpe
 const GIVES_WAY := 2.0    # metros por segundo a los que vuelven a su lugar
 
 var _ruins: RuinRepository
@@ -51,7 +52,9 @@ func _close_in(ruin: RuinData, delta: float) -> void:
 	if chamber.waits > 0:
 		chamber.waits -= delta
 		return
-	chamber.half -= ruin.type.walls.speed * chamber.hurry * delta
+	var jolt := minf(chamber.lurch, LURCHES * delta)
+	chamber.lurch -= jolt
+	chamber.half -= ruin.type.walls.speed * chamber.hurry * delta + jolt
 	_fill(ruin)
 	if chamber.column() != null and chamber.column().is_used and chamber.half <= MechanismData.COLUMN_REACH:
 		chamber.half = MechanismData.COLUMN_REACH
@@ -76,6 +79,7 @@ func _crush(ruin: RuinData) -> void:
 	chamber.state = ChamberData.State.WAITING
 	chamber.half = chamber.half_wide
 	chamber.hurry = 1.0
+	chamber.lurch = 0
 	for mechanism in chamber.mechanisms:
 		mechanism.is_used = false
 	_fill(ruin)

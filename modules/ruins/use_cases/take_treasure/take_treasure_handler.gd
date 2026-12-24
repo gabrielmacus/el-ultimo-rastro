@@ -20,6 +20,9 @@ func handle(event: TargetUsedEvent) -> void:
 	if ruin == null or treasure == null or treasure.is_taken:
 		return
 	treasure.is_taken = true
+	if treasure.type.is_left_behind:
+		EventBus.publish(BelongingsFoundEvent.new(event.explorer_id, treasure))
+		return
 	ruin.carried.append(treasure)
 	var is_first := not treasure.has_woken
 	if is_first:

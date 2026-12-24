@@ -14,6 +14,9 @@ const GRINDS := 2.2          # píxeles que tiembla mientras se cierran las pare
 const SEES_SLEEPERS := 2.5   # metros alrededor de la sala donde duermen
 const COLLAPSES := 4.5       # píxeles que tiembla mientras se cae
 const DUST_EVERY := 1.6      # segundos
+const THUD := 14.0           # píxeles que sacude la sala al frenarse de golpe
+const LOOKS_AT := 0.55       # segundos que la cámara se queda mirando cada cosa
+const WAKES := Color(1.0, 0.55, 0.35)
 const DUST := Color(0.62, 0.55, 0.44, 0.75)
 
 @export var explorer: PlayerView
@@ -33,6 +36,7 @@ const DUST := Color(0.62, 0.55, 0.44, 0.75)
 var _gesture := &""          # lo que se lo ve hacer con las manos, y dónde
 var _hands_at: Vector2       # metros
 var _knows_of_sleepers := false
+var _has_seen_closing := false
 var _dust_in := 0.0
 var _took := 0.0            # de 0 a 1
 var _views: Dictionary[RuinData, RuinView] = {}
@@ -55,6 +59,7 @@ func _ready() -> void:
 	EventBus.subscribe(RuinDugEvent, _on_dug)
 	EventBus.subscribe(ActorSentEvent, _on_sent)
 	EventBus.subscribe(TreasureTakenEvent, _on_taken)
+	EventBus.subscribe(BelongingsFoundEvent, _on_belongings_found)
 	EventBus.subscribe(RuinChangedEvent, _on_changed)
 	EventBus.subscribe(RuinLeftEvent, _on_left)
 
@@ -68,6 +73,7 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(RuinDugEvent, _on_dug)
 	EventBus.unsubscribe(ActorSentEvent, _on_sent)
 	EventBus.unsubscribe(TreasureTakenEvent, _on_taken)
+	EventBus.unsubscribe(BelongingsFoundEvent, _on_belongings_found)
 	EventBus.unsubscribe(RuinChangedEvent, _on_changed)
 	EventBus.unsubscribe(RuinLeftEvent, _on_left)
 
@@ -106,6 +112,7 @@ func _on_map_generated(event: MapGeneratedEvent) -> void:
 		remove_child(view)
 		view.queue_free()
 	_views.clear()
+	_has_seen_closing = false
 	RuinsModule.dig_ruins.handle(event.map, types)
 
 
@@ -137,6 +144,17 @@ func _on_taken(event: TreasureTakenEvent) -> void:
 	_shed_dust(event.treasure.position, 40)
 	if event.ruin.collapse == null:
 		notice.tell("Tenés " + event.treasure.type.display_name, "Es tuya cuando salgas de acá. Algo se movió en la ruina", Ink.GREEN)
+
+
+# No es de la ruina: queda todo como estaba, y es suyo desde ya
+func _on_belongings_found(event: BelongingsFoundEvent) -> void:
+	for ruin in _views:
+		if event.treasure in ruin.treasures:
+			_views[ruin].show_taken(event.treasure)
+	_use_hands(event.treasure.type.gesture, event.treasure.position)
+	var names := event.treasure.type.cards.map(func(card: CardType) -> String: return card.display_name)
+	if not names.is_empty():
+		notice.tell("Encontraste: " + ", ".join(names), "Está en tus cartas", Ink.GREEN)
 
 
 func _use_hands(gesture: StringName, place: Vector2) -> void:
@@ -186,18 +204,58 @@ func _rain_dust(delta: float) -> void:
 func _on_collapsing(event: RuinCollapsingEvent) -> void:
 	_dust_in = 0
 	_views[event.ruin].collapse()
-	notice.warn("¡Se viene todo abajo!", "Se abrió otro paso. Corré hacia la luz", Ink.RED)
+	_look_at(_what_the_collapse_does(event.ruin))
 
 
-func _on_chamber_closed(_event: ChamberClosedEvent) -> void:
+# Lo que se cayó, quién despertó y por dónde se sale ahora
+func _what_the_collapse_does(ruin: RuinData) -> PackedVector2Array:
+	var places := PackedVector2Array()
+	var fallen := ruin.halls[RuinPlan.Hall.OUT].ends
+	places.append((fallen[0] + fallen[1]) / 2)
+	for dweller in ruin.dwellers:
+		if dweller.is_guardian():
+			places.append(ActorsModule.get_position.handle(dweller.id))
+			_light_up(places[-1])
+	places.append(ruin.halls[RuinPlan.Hall.FAR].ends[0])
+	return places
+
+
+# Para que se vea a quien despierta aunque esté en lo oscuro
+func _light_up(place: Vector2) -> void:
+	var light := RuinView.glow(IsoProjection.to_screen(place) + Vector2.UP * 24, 1.1, WAKES, 1.3)
+	add_child(light)
+	var tween := light.create_tween()   # en pausa espera: se apaga cuando el juego sigue
+	tween.tween_property(light, "energy", 0.0, 1.5)
+	tween.tween_callback(light.queue_free)
+
+
+# El juego se frena un momento y la cámara va a mirar
+func _look_at(places: PackedVector2Array, moves: Node = null) -> void:
+	var moment := CameraMoment.new()
+	moment.camera = explorer.get_node("Camera")
+	moment.moves = moves
+	add_child(moment)
+	moment.look(places, LOOKS_AT)
+
+
+# La primera vez se ve qué se mueve y con qué se lo puede frenar
+func _on_chamber_closed(event: ChamberClosedEvent) -> void:
 	_dust_in = 0
-	notice.warn("¡Se trabaron las puertas!", "Las paredes se están moviendo", Ink.RED)
+	hazards.shake(SHAKES)
+	if _has_seen_closing:
+		return
+	_has_seen_closing = true
+	var chamber := event.ruin.chamber
+	var back := -1 if chamber.across.dot(Vector2.ONE) > 0 else 1   # la que se ve de frente
+	_look_at([chamber.center + chamber.across * back * chamber.half, chamber.mechanisms[0].position, chamber.column().position], _views[event.ruin].chamber_view)
 
 
+# Un golpe seco y polvo de las dos: se frenaron
 func _on_chamber_freed(event: ChamberFreedEvent) -> void:
-	notice.warn(
-		"¡La columna aguantó!" if event.is_jammed else "Las paredes se frenaron",
-		"Las puertas se abrieron", Ink.GREEN)
+	var chamber := event.ruin.chamber
+	hazards.shake(THUD)
+	for side: int in [-1, 1]:
+		_shed_dust(chamber.center + chamber.across * side * chamber.half, 50)
 
 
 func _on_mechanism_used(event: MechanismUsedEvent) -> void:
@@ -205,8 +263,10 @@ func _on_mechanism_used(event: MechanismUsedEvent) -> void:
 	hazards.shake(SHAKES)
 	if event.mechanism.is_column():
 		_shed_dust(event.ruin.chamber.center, 50)
-	elif not event.mechanism.is_right:
-		notice.warn("No era esa", "Ahora vienen más rápido", Ink.RED)
+	elif not event.mechanism.is_right:   # pegan un tirón, y desde ahí vienen más rápido
+		hazards.shake(THUD)
+		for side: int in [-1, 1]:
+			_shed_dust(event.ruin.chamber.center + event.ruin.chamber.across * side * event.ruin.chamber.half, 30)
 
 
 # Ya es suyo desde que apretó: es solo dibujo, y si sale caminando se corta

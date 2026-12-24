@@ -3,6 +3,7 @@ extends RefCounted
 ## Una ruina por dentro. Es otro lugar donde se camina, lejos del mapa: afuera todo sigue como estaba.
 
 const FROM_WALL := 0.5   # metros
+const FROM_FRONT := 0.3  # metros
 const CLEAR := 1.7       # metros libres alrededor de cada paso
 const GUARDED := 2       # cuál de las cosas de la entrada es la estatua que cuida
 const FIRES := 3         # al fondo
@@ -38,6 +39,17 @@ func bounds() -> Rect2:
 ## Lo que hay contra la pared de la entrada: fuego, estatua, estatua, fuego.
 func statues() -> PackedVector2Array:
 	return spread(wall_spots(RuinPlan.Room.DOOR, true), 4)
+
+
+## Dónde quedó el que no salió: contra una pared de adelante de la entrada, sin asomar por encima.
+func remains() -> Vector2:
+	var spots := wall_spots(RuinPlan.Room.DOOR, false)
+	return from_front(RuinPlan.Room.DOOR, spots[spots.size() - 1])
+
+
+## Más adentro que lo demás, si es una pared de adelante: contra ella, asomaría por encima.
+func from_front(room: RuinPlan.Room, spot: Vector2) -> Vector2:
+	return spot.min(rooms[room].end - Vector2.ONE * (FROM_WALL + FROM_FRONT))
 
 
 ## Los lugares pegados a las paredes de una sala, lejos de los pasos. `behind`: solo las que quedan al fondo de la pantalla.

@@ -9,6 +9,8 @@ const SPIKES := 40.0        # píxeles de la imagen que asoman a cada lado
 const COLUMN_SINK := 6.0    # píxeles
 const COLUMN_BASE := 0.3    # metros
 const FALLS_IN := 0.45     # segundos que tarda en caer la columna
+const RATTLES := 1.6        # píxeles que tiemblan las paredes antes de moverse, y la columna con cada avance
+const LURCHES := 5.0        # y de un golpe
 const LEANS := 1.1          # radianes: cuán parada está la columna cuando empieza a caer
 
 var chamber: ChamberData
@@ -23,6 +25,7 @@ var _low_slab := Rect2()     # la de adelante: qué ocupa, en metros
 var _shapes: Array[CollisionPolygon2D] = []
 var _stones: Dictionary[MechanismData, SignStone] = {}
 var _shown := -1.0
+var _lights: Array[PointLight2D] = []   # lo que se mueve se tiene que ver
 var _fall := 0.0   # de 0 a 1: cuánto cayó la columna
 
 
@@ -43,6 +46,8 @@ func _ready() -> void:
 		body.add_child(shape)
 		add_child(body)
 		_shapes.append(shape)
+		_lights.append(RuinView.glow(Vector2.ZERO, 1.5, TorchView.LIT, 0.9))
+		add_child(_lights[side])
 	for mechanism in chamber.mechanisms:
 		_show_mechanism(mechanism)
 	_hang_doors()
@@ -60,9 +65,23 @@ func _physics_process(delta: float) -> void:
 		_show(_stones[mechanism], _is_uncovered(mechanism))
 		if _stones[mechanism].is_down != mechanism.is_used:
 			_stones[mechanism].is_down = mechanism.is_used
-	_slabs.visible = chamber.state == ChamberData.State.CLOSING
+	if _slabs.visible != (chamber.state == ChamberData.State.CLOSING):
+		_slabs.visible = not _slabs.visible
+		_blocks.queue_redraw()
+	for light in _lights:
+		light.visible = _slabs.visible
 	if chamber.half != _shown:
 		_follow()
+	_rattle()
+
+
+# Antes de moverse tiemblan; con un golpe, más. La columna se sacude con cada avance: está floja
+func _rattle() -> void:
+	var is_closing := chamber.state == ChamberData.State.CLOSING
+	var wall := LURCHES if chamber.lurch > 0 else RATTLES if is_closing and chamber.waits > 0 else 0.0
+	_blocks.position.x = randf_range(-wall, wall)
+	var loose := maxf(wall, RATTLES * chamber.hurry * 0.6) if is_closing and not chamber.column().is_used else 0.0
+	_standing.position.x = IsoProjection.to_screen(chamber.column().position).x + randf_range(-loose, loose)
 
 
 # Lo que no se ve tampoco se choca
@@ -81,6 +100,7 @@ func _follow() -> void:
 	_blocks.queue_redraw()
 	for i in 2:
 		var area := _block(i * 2 - 1)
+		_lights[i].position = IsoProjection.to_screen(chamber.center + chamber.across * (i * 2 - 1) * (chamber.half - 0.6)) + Vector2.UP * 20
 		_shapes[i].disabled = area.size.x < 0.01 or area.size.y < 0.01
 		if not _shapes[i].disabled:
 			_shapes[i].polygon = _corners(area)
@@ -154,10 +174,12 @@ func _hang_doors() -> void:
 func _draw_blocks() -> void:
 	for side: int in [-1, 1]:
 		var area := _block(side)
-		if area.size.x < 0.01 or area.size.y < 0.01:
-			continue
 		var out := chamber.across * side
 		var is_behind := out.dot(Vector2.ONE) < 0
+		if area.size.x < 0.01 or area.size.y < 0.01:
+			if is_behind and chamber.state == ChamberData.State.CLOSING:   # los pinchos salen antes de que se mueva
+				_draw_spikes(area, out.y < 0)
+			continue
 		var on := Mosaic.new()
 		on.blank = StoneWork.blank()
 		_block_up(on, area, RuinView.TALL if is_behind else LOW)

@@ -64,6 +64,7 @@ func _decide(id: int, delta: float) -> Vector2:
 	elif position.distance_to(explorer) > CATCH * 2:
 		animal.leaves_until = 0   # el explorador ya se apartó: si vuelve a meterse, entra
 	var mood := Mood.Kind.CLASHING if animal.rival != 0 else _look_around(id, animal, position, explorer_id)
+	_notice(id, animal, mood, position.distance_to(explorer), explorer_id)
 	if mood != animal.mood:
 		animal.looks_in = 0
 		animal.busy_for = 0
@@ -97,6 +98,22 @@ func _decide(id: int, delta: float) -> Vector2:
 		Mood.Kind.GREETING:
 			return _greet(animal, position, explorer)
 	return _wander(id, animal, position, explorer, delta) * animal.type.roam_speed
+
+
+# Cuenta que se fijó en el explorador, una vez por motivo. A quien confía en él, o quiere que lo dejen en paz, no le llama la atención
+func _notice(id: int, animal: AnimalData, mood: Mood.Kind, distance: float, explorer_id: int) -> void:
+	var had_seen := animal.sees_explorer
+	animal.sees_explorer = distance <= _sight(animal) * (KEEPS_TRACK if had_seen else 1.0)
+	if mood == Mood.Kind.CLASHING or _is_calm(animal) or animal.feeling_for_explorers() == Feeling.Kind.GREETS:
+		return
+	var why := ExplorerNoticedEvent.Why.SPOTTED
+	if mood == Mood.Kind.CHASING and animal.mood != mood and animal.target == explorer_id:
+		why = ExplorerNoticedEvent.Why.CHASED
+	elif mood == Mood.Kind.GREETING and animal.mood != mood:
+		why = ExplorerNoticedEvent.Why.TOO_CLOSE
+	elif had_seen or not animal.sees_explorer:
+		return
+	EventBus.publish(ExplorerNoticedEvent.new(id, animal.type, why, distance))
 
 
 # Si puede ir a ayudar: no se está yendo ni persigue a un explorador

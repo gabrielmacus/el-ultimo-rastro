@@ -425,8 +425,13 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.
 - **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve.
 - **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
-- **Las tribus no hablan: gritan, se quejan y saludan sin palabras**, porque su idioma se aprende con símbolos. El quejido (`Groans`) suena junto con el golpe, y el
+- **Las tribus gritan al atacar, se quejan y saludan sin palabras.** El quejido (`Groans`) suena junto con el golpe, y el
   saludo (`Greetings`) cuando uno que confía en el explorador empieza a arrimarse (`AnimalGreetedEvent`). Vale para cualquiera que esté en esas listas.
+- **También dicen palabras sueltas en español**, si no confían en el explorador (`ExplorerNoticedEvent`, que solo avisa: nadie cambia lo que hace). Al verlo (`Alarms`): "¡Forastero!".
+  Si dudan de él y se arrima a 2,5 m (`Warnings`): "¡Fuera de acá!" o "¡Atrás!". Cuando empiezan a perseguirlo (`Charges`): "¡A él!", "¡Atrás!" o "¡Viene alguien!".
+  De un grupo grita uno solo a la vez, cada grito espera 30 segundos para repetirse, y de lejos se oye más bajo. En la pelea no hablan.
+  Por qué saben español (*propuesto por Claude, a confirmar por Rocío, que lleva la historia*): aprendieron unas pocas palabras por el trato con exploradores.
+  Entre ellos hablan su idioma, y para intercambiar siguen haciendo falta los símbolos.
 - **Al juntar** suena un golpe cada 45 minutos del juego, como mucho: un árbol son dos (`GatheringView.struck`). Si el trabajo está dibujado, suena en el cuadro en que pega.
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
 - **Al empezar una pelea** la música del mapa se corta enseguida y el ambiente se apaga: la de pelea entra de golpe y llega a lo más intenso en 5 segundos.

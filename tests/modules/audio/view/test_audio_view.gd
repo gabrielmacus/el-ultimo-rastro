@@ -73,6 +73,36 @@ func test_who_fights_on_the_map_sounds_with_its_own_voice() -> void:
 	assert_eq(_heard(_view), 1)
 
 
+func test_one_of_the_group_calls_at_a_time_and_does_not_repeat_soon() -> void:
+	var man := AnimalType.new()
+	var alarm := _sound()
+	var charge := _sound()
+	_view.sounds.alarms = {man: alarm}
+	_view.sounds.charges = {man: charge}
+	add_child_autofree(_view)
+	_view.set_process(false)
+	_notice(AnimalType.new(), ExplorerNoticedEvent.Why.SPOTTED)
+	assert_eq(_heard(_view), 0, "no tiene qué gritar")
+	_notice(man, ExplorerNoticedEvent.Why.SPOTTED)
+	assert_eq(_heard(_view), 1)
+	_notice(man, ExplorerNoticedEvent.Why.CHASED, 6)
+	assert_eq(_heard(_view), 1, "todavía está gritando otro")
+	_view._players[alarm].stop()
+	_notice(man, ExplorerNoticedEvent.Why.SPOTTED)
+	assert_eq(_heard(_view), 0, "recién lo gritaron")
+	_view._process(0.1)
+	assert_true(_view._players[charge].playing, "esperó su turno")
+	assert_lt(_view._players[charge].volume_db, _view._players[alarm].volume_db, "de lejos se oye más bajo")
+	_view._players[charge].stop()
+	_view._process(AudioView.CALL_REST + 1)
+	_notice(man, ExplorerNoticedEvent.Why.SPOTTED)
+	assert_eq(_heard(_view), 1)
+
+
+func _notice(type: AnimalType, why: ExplorerNoticedEvent.Why, distance := 1.0) -> void:
+	EventBus.publish(ExplorerNoticedEvent.new(1, type, why, distance))
+
+
 func test_the_battle_has_its_music_until_it_ends() -> void:
 	add_child_autofree(_view)
 	assert_eq(_music.playing, _theme)

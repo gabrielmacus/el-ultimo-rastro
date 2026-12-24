@@ -6,6 +6,9 @@ extends Node
 const EFFECTS := &"Effects"
 const NIGHTFALL := 5.0   # segundos que tarda la música en pasar del día a la noche
 const CUT := 0.25   # segundos en que la música y el ambiente del mapa dejan lugar a la pelea
+const CALL_REST := 30.0   # segundos hasta que un grupo pueda repetir el mismo grito
+const HEARD_WHOLE := 2.0   # metros: más lejos, el grito se oye más bajo
+const FADES := 1.5   # decibeles menos por cada metro de más
 const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
 
 @export var sounds: SoundSet
@@ -17,6 +20,8 @@ const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
 var _players: Dictionary[SoundType, AudioStreamPlayer] = {}
 var _is_fighting := false
 var _fighters: Dictionary[int, AnimalType] = {}   # quién es cada uno en esta pelea
+var _call_rests: Dictionary[SoundType, float] = {}   # segundos que faltan para que cada grito se pueda repetir
+var _next_calls: Dictionary[AnimalType, ExplorerNoticedEvent] = {}   # lo que cada grupo grita cuando termine el anterior
 var _day := 0   # el último que se vio; 0 = recién empieza
 
 @onready var _music: BackgroundSound = $Music
@@ -35,17 +40,26 @@ func _ready() -> void:
 		encounters.clashes.landed.connect(_on_landed)
 	EventBus.subscribe(ResourceGatheredEvent, _on_gathered)
 	EventBus.subscribe(AnimalGreetedEvent, _on_greeted)
+	EventBus.subscribe(ExplorerNoticedEvent, _on_noticed)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(ResourceGatheredEvent, _on_gathered)
 	EventBus.unsubscribe(AnimalGreetedEvent, _on_greeted)
+	EventBus.unsubscribe(ExplorerNoticedEvent, _on_noticed)
 
 
 # El día se consulta, como hace la luz: si se pierde una pelea ya amaneció, pero recién se oye al volver al mapa
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	for call in _call_rests:
+		_call_rests[call] -= delta
 	if _is_fighting:
 		return
+	for type: AnimalType in _next_calls.keys():
+		if not _is_calling(type):
+			var next := _next_calls[type]
+			_next_calls.erase(type)
+			_on_noticed(next)
 	var day := DayModule.get_day.handle()
 	_music.change_to(_theme_at(day.phase()), NIGHTFALL)
 	_ambience.change_to(sounds.ambience.get(day.phase()))
@@ -59,11 +73,12 @@ func _theme_at(phase: DayPhase.Kind) -> SoundType:
 
 
 ## Un efecto, encima de lo que ya suena. Sin ficha o sin archivos, nada.
-func play(sound: SoundType) -> void:
+func play(sound: SoundType, quieter := 0.0) -> void:
 	if sound == null or sound.ready_files().is_empty():
 		return
 	if not _players.has(sound):
 		_players[sound] = _player_for(sound)
+	_players[sound].volume_db = sound.volume - quieter
 	_players[sound].play()
 
 
@@ -89,6 +104,25 @@ func _on_greeted(event: AnimalGreetedEvent) -> void:
 	play(sounds.greetings.get(event.type))
 
 
+# De un grupo grita uno solo a la vez, y no repite enseguida
+func _on_noticed(event: ExplorerNoticedEvent) -> void:
+	var call := sounds.call_in(event)
+	if call == null or _is_fighting or _call_rests.get(call, 0.0) > 0:
+		return
+	if _is_calling(event.type):
+		_next_calls[event.type] = event
+		return
+	_call_rests[call] = CALL_REST
+	play(call, maxf(0, event.distance - HEARD_WHOLE) * FADES)
+
+
+func _is_calling(type: AnimalType) -> bool:
+	for call: SoundType in [sounds.alarms.get(type), sounds.warnings.get(type), sounds.charges.get(type)]:
+		if _players.has(call) and _players[call].playing:
+			return true
+	return false
+
+
 func _on_landed(on: AnimalType) -> void:
 	play(sounds.hurt)
 	play(sounds.groans.get(on))
@@ -96,6 +130,7 @@ func _on_landed(on: AnimalType) -> void:
 
 func _on_battle_opened(battle: BattleView) -> void:
 	_is_fighting = true
+	_next_calls.clear()
 	_fighters = _who_fights()
 	play(sounds.encounter)
 	_music.change_to(sounds.fighting, CUT)

@@ -35,6 +35,13 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_cry.tres" id="s_hidden_cry"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_groan.tres" id="s_hidden_groan"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_greeting.tres" id="s_hidden_greeting"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/burner_alarm.tres" id="s_burner_alarm"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/burner_warning.tres" id="s_burner_warning"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/burner_charge.tres" id="s_burner_charge"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tender_alarm.tres" id="s_tender_alarm"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tender_warning.tres" id="s_tender_warning"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_alarm.tres" id="s_hidden_alarm"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_charge.tres" id="s_hidden_charge"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hurt.tres" id="s_hurt"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/won.tres" id="s_won"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/lost.tres" id="s_lost"]
@@ -64,6 +71,20 @@ greetings = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
 ExtResource("a_tender"): ExtResource("s_tender_greeting"),
 ExtResource("a_burner"): ExtResource("s_burner_greeting"),
 ExtResource("a_hidden"): ExtResource("s_hidden_greeting")
+})
+alarms = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_tender"): ExtResource("s_tender_alarm"),
+ExtResource("a_burner"): ExtResource("s_burner_alarm"),
+ExtResource("a_hidden"): ExtResource("s_hidden_alarm")
+})
+warnings = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_tender"): ExtResource("s_tender_warning"),
+ExtResource("a_burner"): ExtResource("s_burner_warning")
+})
+charges = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_tender"): ExtResource("s_tender_warning"),
+ExtResource("a_burner"): ExtResource("s_burner_charge"),
+ExtResource("a_hidden"): ExtResource("s_hidden_charge")
 })
 encounter = ExtResource("s_encounter")
 card = ExtResource("s_card")

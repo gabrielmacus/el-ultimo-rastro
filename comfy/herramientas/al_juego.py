@@ -30,7 +30,11 @@ CORTOS = {"roar_jaguar_1": ("rugido-202", -3), "chop_1": ("machetazo-203", -6), 
           "burner_groan_1": ("quejido_quemadores-701", -7, 0, 1), "burner_groan_2": ("quejido_quemadores-701", -7, 1, 2),
           "hidden_groan_1": ("quejido_escondidos-701", -7, 0, 1), "hidden_groan_2": ("quejido_escondidos-701", -7, 1, 2),
           "tender_greeting_1": ("saludo_cuidadores-701", -9), "burner_greeting_1": ("saludo_quemadores-701", -9),
-          "hidden_greeting_1": ("saludo_escondidos-701", -9)}
+          "hidden_greeting_1": ("saludo_escondidos-701", -9),
+          # Lo que dicen las tribus: cortado con voces.py de una sola toma por tribu, para que sea la misma persona
+          "burner_alarm_1": ("forastero-1", -4), "burner_warning_1": ("fuera_quemadores-1", -4), "burner_charge_1": ("a_el_quemadores-1", -4),
+          "tender_alarm_1": ("forastero_cuidadores-1", -4), "tender_warning_1": ("atras_cuidadores-1", -4),
+          "hidden_alarm_1": ("forastero_escondidos-1", -5), "hidden_charge_1": ("viene_alguien_escondidos-1", -5)}
 REFORZADOS = ("hurt_1",)
 PISADAS = ("pasos-203", (0.20, 1.14, 2.18, 3.21, 4.23), -13)   # dónde cae cada una, en segundos
 ESPERA = {"blade_1": 0.42}   # a cuántos segundos tiene que caer el golpe, para coincidir con el dibujo

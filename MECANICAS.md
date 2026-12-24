@@ -408,7 +408,8 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
 - **Al juntar** suena un golpe cada 45 minutos del juego, como mucho: un árbol son dos (`GatheringView.struck`). Si el trabajo está dibujado, suena en el cuadro en que pega.
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
-- Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos.
+- **Al empezar una pelea** la música del mapa se corta enseguida y el ambiente se apaga: la de pelea entra de golpe y llega a lo más intenso en 5 segundos.
+- Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos. Un limitador en la salida evita que la mezcla sature.
 
 **Ampliar:** ver la tabla de AGENTS.md. Los sonidos se generan con `sonidos.py`, se miden con `escuchar.py` y los
 elegidos pasan al juego con `al_juego.py`, en `comfy/herramientas/`.

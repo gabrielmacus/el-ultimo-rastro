@@ -5,6 +5,7 @@ extends Node
 
 const EFFECTS := &"Effects"
 const NIGHTFALL := 5.0   # segundos que tarda la música en pasar del día a la noche
+const CUT := 0.25   # segundos en que la música y el ambiente del mapa dejan lugar a la pelea
 const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
 
 @export var sounds: SoundSet
@@ -86,7 +87,8 @@ func _on_battle_opened(battle: BattleView) -> void:
 	_is_fighting = true
 	_fighters = _who_fights()
 	play(sounds.encounter)
-	_music.change_to(sounds.fighting)
+	_music.change_to(sounds.fighting, CUT)
+	_ambience.change_to(null, CUT)
 	battle.card_thrown.connect(func() -> void: play(sounds.card))
 	battle.shown.connect(_on_shown)
 	battle.closed.connect(_on_battle_closed)

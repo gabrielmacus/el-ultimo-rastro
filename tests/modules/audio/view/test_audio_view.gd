@@ -112,7 +112,7 @@ func test_the_background_follows_the_day_but_waits_for_the_battle() -> void:
 	_encounters.battle_opened.emit(_battle)
 	DayModule.advance_day.handle(DayData.MINUTES_PER_DAY - DayPhase.NIGHT_START)
 	await wait_process_frames(2)
-	assert_eq(_ambience.playing, by_night)
+	assert_null(_ambience.playing, "la pelea no tiene el ruido del mapa")
 	assert_eq(_heard(_view), 0)
 	_battle.closed.emit()
 	await wait_process_frames(2)
@@ -135,6 +135,20 @@ func test_the_night_has_its_own_music() -> void:
 	DayModule.advance_day.handle(DayData.MINUTES_PER_DAY - DayPhase.NIGHT_START)
 	await wait_process_frames(2)
 	assert_eq(_music.playing, _theme)
+
+
+func test_the_battle_music_takes_over_at_once() -> void:
+	_music.fade_seconds = 2.0
+	add_child_autofree(_view)
+	await wait_seconds(0.2)
+	_encounters.battle_opened.emit(_battle)
+	assert_eq(_heard(_music), 2)
+	await wait_seconds(AudioView.CUT + 0.15)
+	assert_eq(_heard(_music), 1, "la de explorar ya se fue")
+
+
+func test_the_mix_cannot_clip() -> void:
+	assert_true(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter)
 
 
 func test_changing_music_overlaps_and_then_leaves_only_one() -> void:

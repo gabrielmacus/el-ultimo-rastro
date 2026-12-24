@@ -6,14 +6,18 @@ Los originales no se tocan. Lo elegido está en ELEGIDOS; en qué ficha va cada 
 import sys, wave
 from pathlib import Path
 import numpy as np
-from escuchar import SILENCIO, a_mp3, leer, lufs, niveles, punto_de_bucle, reforzar
+from escuchar import SILENCIO, a_mp3, leer, lufs, niveles, reforzar
 
 DESTINO = Path(__file__).resolve().parents[2] / "modules/audio/files"
 # archivo: (original, volumen). En los largos el volumen es LUFS; en los cortes, el pico en dBFS
 LARGOS = {"exploring_1": ("exploracion-201", -16), "night_1": ("exploracion_noche-402", -18),
           "day_ambience_1": ("ambiente_dia-201", -21),
-          "night_ambience_1": ("ambiente_noche-201", -24), "fighting_1": ("pelea-501", -15)}
-CON_INTRODUCCION = ("fighting_1",)   # se repiten desde donde dice Loop From en su ficha, no desde el principio
+          "night_ambience_1": ("ambiente_noche-201", -24), "fighting_1": ("pelea-501", -14)}
+# Música con introducción, armada con partes del original cortadas en compás (de cada una: desde, hasta y decibeles de
+# más). La última sigue hasta el final. Se repite desde donde dice Loop From en su ficha, un momento antes del golpe fuerte.
+COMPAS = 4 * 60 / 130
+PARTES = {"fighting_1": ((24 * COMPAS, 25 * COMPAS, 0), (30 * COMPAS, 31 * COMPAS, 2), (31 * COMPAS, 48 * COMPAS - 0.35, 0))}
+VUELVE = {"fighting_1": 32 * COMPAS - 0.35}   # en segundos del original
 UNION = 0.3   # segundos que se encima cada vuelta: BackgroundSound.LOOP_FADE
 CORTOS = {"roar_jaguar_1": ("rugido-202", -3), "chop_1": ("machetazo-203", -6), "blade_1": ("machetazo-203", -4),
           "card_1": ("carta-201", -8), "dawn_1": ("amanecer-202", -8), "gathered_1": ("juntar-201", -10),
@@ -44,16 +48,31 @@ def a_wav(nombre, x, ritmo):
     print(f"{nombre}  {x.shape[1] / ritmo:.2f} s  pico {20 * np.log10(np.abs(x).max()):.1f} dBFS")
 
 
+def unir(x, ritmo, partes, fundido=0.02):
+    """Una parte atrás de la otra, con un fundido corto justo antes de cada unión: el golpe que sigue queda entero."""
+    largo, salida = int(fundido * ritmo), None
+    sube = np.sin(np.linspace(0, np.pi / 2, largo))
+    for i, (desde, hasta, mas) in enumerate(partes):
+        fin = hasta + (UNION if i == len(partes) - 1 else 0)
+        a = int(desde * ritmo) - (largo if i else 0)
+        parte = x[:, a:int(fin * ritmo)] * 10 ** (mas / 20)
+        if salida is None:
+            salida = parte
+        else:
+            medio = salida[:, -largo:] * sube[::-1] + parte[:, :largo] * sube
+            salida = np.concatenate([salida[:, :-largo], medio, parte[:, largo:]], axis=1)
+    return salida
+
+
 def main():
     carpetas = [Path(c) for c in sys.argv[1:]]
     buscar = lambda n: next(c / f"{n}.flac" for c in carpetas if (c / f"{n}.flac").exists())
     DESTINO.mkdir(exist_ok=True)
     for nombre, (original, volumen) in LARGOS.items():
         x, ritmo = leer(buscar(original))
-        if nombre in CON_INTRODUCCION:
-            desde, hasta, parecido = punto_de_bucle(x, ritmo)
-            x = x[:, :int((hasta + UNION) * ritmo)]
-            print(f"{nombre}: Loop From = {desde:.3f}, termina en {hasta:.3f}, parecido {parecido:.2f}")
+        if nombre in PARTES:
+            x, antes = unir(x, ritmo, PARTES[nombre]), sum(b - a for a, b, _ in PARTES[nombre][:-1])
+            print(f"{nombre}: Loop From = {antes + VUELVE[nombre] - PARTES[nombre][-1][0]:.3f}")
         else:
             x = recortar(x, ritmo)
         x = x * min(10 ** ((volumen - lufs(x, ritmo)) / 20), 0.89 / np.abs(x).max())   # deja 1 dB libre

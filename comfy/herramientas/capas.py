@@ -440,6 +440,67 @@ def fuego_quieto(v):
     return vuelta(mezclar(largo, (ruido(largo, 80, 520) * lomas(largo, 7, 90, 0.35), 0, -6), (granos(largo, 70, 900, 6500, 91, 0.01), 0, 0)), 1.0), None
 
 
+# --- Los que viven en la ruina ---
+
+def ronca(nombre, desde, hasta, semitonos, tapa=1500):
+    """Una voz de persona, apagada y áspera: más grave, sin brillo y temblando, como si no fuera suya."""
+    y = parejo(original(nombre, desde, hasta, semitonos))
+    y = sosfilt(butter(2, (70, tapa), "band", fs=R, output="sos"), np.tanh(3 * y))
+    x = np.arange(len(y)) / R
+    return y * (0.62 + 0.38 * np.sin(2 * np.pi * 29 * x + 2 * np.sin(2 * np.pi * 3.1 * x))) * np.minimum(1, x / 0.03) * np.minimum(1, (x[-1] - x) / 0.15)
+
+
+def enraizado_voz(v):
+    """La garganta y las raíces que se tensan, a la vez."""
+    g = 0.6
+    voz = ronca("grito_cuidadores-701", 0.3, 0.95, -6, 950)
+    voz *= 0.45 + 0.55 * np.exp(-((np.arange(len(voz)) / R - g) / 0.3) ** 2)
+    return mezclar(1.4, (voz, 0, 0), (suelto(original("creak2", semitonos=-10), 0.9, 0.1), 0.1, -9), (granos(1.0, 45, 250, 2600, 92, 0.02), 0.1, -13)), None
+
+
+def enraizado_golpe(v):
+    """Un brazo pesado, mojado y con madera adentro."""
+    g = 0.36
+    mojado = ruido(0.22, 220, 1700) * baja(0.22, 0.002) * (1 + 0.8 * np.sin(2 * np.pi * 24 * t(0.22)))
+    return mezclar(1.0, (aire(g, 330, 0.09), 0, -8), (seco("impactPunch_heavy_002", -4), g, 0), (mojado, g, -3), (seco("impactSoft_heavy_001", -3), g, -3),
+                   (seco("impactPlank_medium_001", -6), g, -3), (chasquido(0.03, 800, 4500), g, -4), (grave(0.3, 190, 62), g, -2),
+                   (suelto(original("creak3", semitonos=-8), 0.45), g + 0.04, -13), (granos(0.4, 26, 300, 3000, 93, 0.02), g + 0.01, -12)), g
+
+
+def enraizado_quejido(v):
+    """Se le ahoga adentro, y algo se quiebra."""
+    return mezclar(0.95, (ronca("quejido_escondidos-801", 0, 0.36, -5, 1000), 0.07, 0), (seco("impactWood_light_001", -7), 0.07, -10), (granos(0.4, 22, 300, 2600, 94, 0.02), 0.08, -12)), None
+
+
+def roce(largo, semilla, sube):
+    """Roca contra roca: agarra y suelta."""
+    return (ruido(largo, 80, 650) * lomas(largo, 34, semilla, 0.1) + 0.4 * ruido(largo, 650, 2600) * lomas(largo, 55, semilla + 1, 0.02)) * sube
+
+
+def guardian_voz(v):
+    """No tiene voz: es la piedra que se destraba y gira."""
+    largo = 1.3
+    x = t(largo)
+    forma = np.interp(x, (0, 0.45, 0.6, largo), (0.15, 1, 0.7, 0))
+    return mezclar(1.4, (roce(largo, 95, forma), 0, 0), (ruido(largo, 32, 110) * forma, 0, -2), (seco("impactMining_004", -9), 0.02, -9),
+                   (golpeteo(largo, 14, 97, PIEDRITAS, (-9, -3)) * forma, 0, -9)), None
+
+
+def guardian_golpe(v):
+    """Un bloque que cae con todo el peso."""
+    g = 0.4
+    return mezclar(1.5, (roce(g, 98, (t(g) / g) ** 2), 0, -9), (aire(g, 240, 0.1), 0, -9), (seco("impactMining_001", -7), g, 0), (seco("impactMining_003", -2), g, -2),
+                   (seco("impactPunch_heavy_004", -4), g, -2), (chasquido(0.04, 700, 5000), g, -3), (grave(0.6, 140, 38), g, 0), (seco("footstep_concrete_002", -5), g + 0.11, -9),
+                   (granos(0.7, 24, 900, 4500, 99), g + 0.05, -15)), g
+
+
+def guardian_quejido(v):
+    """Se agrieta: un chasquido hondo, la grieta que corre y pedacitos que caen."""
+    corre = granos(0.35, 46, 700, 5000, 100, 0.01) * np.linspace(1, 0.2, int(0.35 * R))
+    return mezclar(1.1, (seco("impactMining_002", 3), 0.05, 0), (chasquido(0.03, 1200, 7000), 0.05, -3), (corre, 0.06, -5), (seco("impactMining_000", -3), 0.17, -7),
+                   (golpeteo(1.05, 9, 101, PIEDRITAS, (0, 6), (-12, 0)), 0.25, -13)), None
+
+
 # archivo: (receta, versiones, pico en dBFS, cuánto espacio)
 RECETAS = {
     "blade": (machete, 3, -4, -22), "hurt": (recibe, 3, -1.5, -20), "fang": (colmillo, 1, -4, -22), "claws": (zarpazo, 3, -4, -21),
@@ -454,6 +515,8 @@ RECETAS = {
     "jaguar_groan": (quejido("rugido-202", 0.09, 0.62, 2), 1, -5, -15),
     "puma_groan": (quejido("rugido_puma-601", 1.12, 1.6, 1, 0.16), 1, -6, -15),
     "ocelot_groan": (quejido("rugido_ocelote-403", 0.7, 1.1, 2, 0.1), 1, -7, -16),
+    "taken_voice": (enraizado_voz, 1, -6, -13), "taken_blow": (enraizado_golpe, 1, -3, -16), "taken_groan": (enraizado_quejido, 1, -7, -14),
+    "guardian_voice": (guardian_voz, 1, -5, -13), "guardian_blow": (guardian_golpe, 1, -2, -13), "guardian_groan": (guardian_quejido, 1, -5, -14),
 }
 
 

@@ -506,7 +506,7 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
   (`Hits At`), y `AudioView.play_toward` lo hace coincidir. Una prueba lo mira en todas las cartas y todos los ataques: a más de 30 milésimas, falla (`test_sound_on_time.gd`).
 - **Un golpe son capas:** el aire y el arma (`Card Acts` del explorador, `Weapons` de los demás), el cuerpo que lo recibe (`Hurt`) o lo que lo frena (`Blocked`), y el quejido. Suenan juntas.
   `Card Acts` va por animación y, si depende de lo que tiene en la mano, con su nombre: `scare_mask`. Con cada golpe la música baja un instante (`Duck`, en su canal).
-- **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
+- **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. El Guardián no tiene voz: se oye la piedra que roza. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
 - **Las tribus gritan al atacar, se quejan y saludan sin palabras.** El quejido (`Groans`) suena junto con el golpe, y el
   saludo (`Greetings`) cuando uno que confía en el explorador empieza a arrimarse (`AnimalGreetedEvent`). Vale para cualquiera que esté en esas listas.
 - **También dicen palabras sueltas en español**, si no confían en el explorador (`ExplorerNoticedEvent`, que solo avisa: nadie cambia lo que hace). Al verlo (`Alarms`): "¡Forastero!".

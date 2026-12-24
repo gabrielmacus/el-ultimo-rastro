@@ -3,27 +3,41 @@ extends Node2D
 ## El agua, que se mueve. Se pinta solo donde hay, y no en toda la pantalla.
 
 const SHORE := 1   # metros alrededor: hasta ahí puede correrse la orilla
+const BLOCK := 12  # metros: cada bloque se dibuja de una vez, y los que quedan fuera de la pantalla no se dibujan
+
+
+var _shapes: Array[Mosaic] = []
 
 
 func flow(map: MapData) -> void:
+	_shapes.clear()
 	for old in get_children():
 		old.queue_free()
-	# De a tiras: las que quedan fuera de la pantalla no se dibujan
-	for y in map.size:
+	for x in range(0, map.size, BLOCK):
+		for y in range(0, map.size, BLOCK):
+			_add_block(map, Rect2i(x, y, BLOCK, BLOCK).intersection(Rect2i(0, 0, map.size, map.size)))
+
+
+func _add_block(map: MapData, block: Rect2i) -> void:
+	var shape := Mosaic.new()
+	var is_dry := true
+	for y in range(block.position.y, block.end.y):
 		var from := -1
-		for x in map.size + 1:
-			var is_wet := x < map.size and _is_wet(map, Vector2i(x, y))
+		for x in range(block.position.x, block.end.x + 1):
+			var is_wet := x < block.end.x and _is_wet(map, Vector2i(x, y))
 			if is_wet and from < 0:
 				from = x
 			elif not is_wet and from >= 0:
-				_add_strip(Rect2(from, y, x - from, 1))
+				var strip := Rect2(from, y, x - from, 1)
+				shape.polygon(PackedVector2Array([strip.position, Vector2(strip.end.x, strip.position.y), strip.end, Vector2(strip.position.x, strip.end.y)].map(IsoProjection.to_screen)), Color.WHITE)
+				is_dry = false
 				from = -1
-
-
-func _add_strip(strip: Rect2) -> void:
-	var view := Polygon2D.new()
+	if is_dry:
+		return
+	var view := Node2D.new()
 	view.use_parent_material = true
-	view.polygon = PackedVector2Array([strip.position, Vector2(strip.end.x, strip.position.y), strip.end, Vector2(strip.position.x, strip.end.y)].map(IsoProjection.to_screen))
+	view.draw.connect(shape.draw.bind(view))
+	_shapes.append(shape)
 	add_child(view)
 
 

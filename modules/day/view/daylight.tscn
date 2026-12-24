@@ -12,11 +12,11 @@ colors = PackedColorArray(0.8, 0.75, 0.6, 1, 0.45, 0.42, 0.34, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GlowTexture"]
 gradient = SubResource("Glow")
-width = 256
-height = 256
+width = 768
+height = 768
 fill = 1
 fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
+fill_to = Vector2(0.6666667, 0.5)
 
 [node name="Daylight" type="CanvasModulate"]
 process_mode = 3

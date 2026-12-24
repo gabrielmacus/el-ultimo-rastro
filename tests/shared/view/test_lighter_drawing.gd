@@ -46,8 +46,41 @@ func test_moving_water_covers_every_wet_meter() -> void:
 	for x in map.size:
 		for y in map.size:
 			if map.terrain_at(Vector2i(x, y)) == Terrain.Kind.WATER:
-				var place := IsoProjection.to_screen(Vector2(x, y) + Vector2(0.5, 0.5))
-				assert_true(water.get_children().any(func(strip: Polygon2D) -> bool: return Geometry2D.is_point_in_polygon(place, strip.polygon)))
+				var place := IsoProjection.to_screen(Vector2(x, y) + Vector2(0.5, 0.47))   # justo en el medio pasa la unión de dos triángulos
+				assert_true(water._shapes.any(func(shape: Mosaic) -> bool: return shape.covers(place)))
+
+
+func test_roots_are_painted_only_near_the_camera() -> void:
+	var root := RootStretchView.new()
+	root.stretch = RootStretch.new(PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2(2, 0.5), Vector2(3, 0.5)]), 0.8, false)
+	root.soil = RootSoil.new()
+	add_child_autofree(root)
+	assert_false(root.is_painted())
+	root.come_near(true, true)
+	assert_true(root.is_painted())
+	root.come_near(false, true)
+	assert_true(root.is_painted(), "cerca del borde no se vuelve a pintar a cada rato")
+	root.come_near(false, false)
+	assert_false(root.is_painted())
+
+
+func test_shadows_of_the_same_picture_go_one_after_the_other() -> void:
+	var tree := PlaceholderTexture2D.new()
+	var rock := PlaceholderTexture2D.new()
+	var turns: Array[int] = []
+	for picture: Texture2D in [tree, rock, tree]:
+		var shadow: CastShadow = autofree(CastShadow.new())
+		shadow.show_picture(picture, Vector2.ZERO, 1, false)
+		turns.append(shadow.z_index)
+	assert_eq(turns[0], turns[2])
+	assert_ne(turns[0], turns[1])
+
+
+func test_the_night_light_touches_the_whole_screen() -> void:
+	var daylight: Node = autofree((load("res://modules/day/view/daylight.tscn") as PackedScene).instantiate())
+	var light: PointLight2D = daylight.get_node("Light")
+	assert_gt(light.texture.get_width() * light.scale.x / 2, 2400 / 1080.0 * 648 / 1.6 / 2, "si toca una parte, cada cosa se dibuja de a una")
+	assert_gt(light.texture.get_height() * light.scale.y / 2, 648 / 1.6 / 2)
 
 
 func test_two_pictures_never_share_a_place() -> void:

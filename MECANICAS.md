@@ -564,7 +564,7 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 - **Los tomados por la planta.** Dos, dormidos de pie en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) o los toca; despacio no oyen. Tardan 1,8 s en
   levantarse, van lento (1,6 m/s) y no se rinden: después de una pelea que no terminó quedan aturdidos 4 s y siguen.
 - A ninguno se lo asusta (`Fearless`): la carta se gasta y se lee "No le da miedo". Los tomados se **arraigan** (`rooted.tres`): cada golpe pega más fuerte que el anterior, así que conviene terminar rápido.
-- La pelea se ve adentro de la ruina (`RuinBackdrop`), con dibujos provisorios.
+- La pelea se ve adentro de la ruina (`Underground Picture` de `battle.tscn`). El Guardián y los tomados tienen dibujos provisorios.
 
 Simulado, 400 peleas por caso, con el mazo inicial y con uno mejorado (lanza, escudo y máscara de más): un tomado, 100 y 100 % de victorias; dos, 75 y 91 %; el Guardián, 49 y 74 %; Guardián y un tomado, 9 y 27 %.
 Al Guardián conviene escaparle, y es a propósito.
@@ -589,9 +589,12 @@ Un botón que ahí no sirve se guarda (`TouchControls.offer`): adentro de una ru
 Todo esto es solo dibujo: se ve igual y ninguna regla cambia.
 
 - **Lo que no cambia se pinta una sola vez.** El piso, de a pedazos, cuando se acerca la cámara (`PaintedGround`); el agua se mueve y va
-  aparte, solo donde hay (`WaterView`). Las plantas y las cosas quietas, ya apoyadas, en una sola imagen (`PaintedThings`).
+  aparte, en bloques y solo donde hay (`WaterView`). Las plantas y las cosas quietas, ya apoyadas, en una sola imagen (`PaintedThings`).
+  Las raíces del piso, cada tramo en la suya, cuando se acerca la cámara (`RootStretchView`); las gotas de savia de todas van juntas.
 - **Todo lo que comparte imagen, material y color se dibuja junto.** Un `modulate`, un material o una luz distinta en cada cosa lo corta:
-  por eso el viento viaja adentro de la imagen, y la luz de la noche se apaga de día.
+  por eso el viento viaja adentro de la imagen, y la luz de la noche se apaga de día. Una luz tiene que tocar toda la pantalla, aunque
+  alumbre un poco (su imagen es negra alrededor): si toca una parte, corta los grupos. Las sombras se ordenan por imagen (`CastShadow`).
+- **Medido** en 26 lugares de 3 zonas (dibujos por cuadro, sin animales): lo típico, 75; el peor, 130, igual de día que de noche. La meta es no pasar de 150.
 - **Lo que se dibuja con formas de colores** (la ruina por dentro) se junta en una sola (`Mosaic`).
 - **Lo tapado no se dibuja:** en una pelea o un lugar, el mapa se guarda (`MapCurtain`).
 - Nada que copie la pantalla entera (`CanvasGroup`, `BackBufferCopy`, sombreadores que leen la pantalla): en un celular es carísimo.

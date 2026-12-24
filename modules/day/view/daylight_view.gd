@@ -17,6 +17,7 @@ var is_underground := false
 
 var _background := RenderingServer.get_default_clear_color()
 
+# Su imagen es mucho más grande que lo que alumbra: si solo tocara una parte de la pantalla, cortaría los dibujos que van juntos
 @onready var _light: PointLight2D = $Light
 
 

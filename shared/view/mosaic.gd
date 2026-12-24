@@ -36,6 +36,14 @@ func size() -> int:
 	return _triangles.size() / 3
 
 
+## Si alguna de las formas tapa ese punto.
+func covers(place: Vector2) -> bool:
+	for i in range(0, _triangles.size(), 3):
+		if Geometry2D.point_is_inside_triangle(place, _points[_triangles[i]], _points[_triangles[i + 1]], _points[_triangles[i + 2]]):
+			return true
+	return false
+
+
 ## Adentro del `_draw` de `on`.
 func draw(on: CanvasItem, picture: Texture2D = null) -> void:
 	if not _triangles.is_empty():

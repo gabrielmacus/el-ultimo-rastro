@@ -10,6 +10,7 @@ const BACK := 0.7    # a qué parte de su alto un cuerpo tiene ya todo su ancho
 const FAR := 100.0   # píxeles: más que esto no lo caminó, apareció ahí
 
 static var _flat: ShaderMaterial   # la misma para todas
+static var _turns: Dictionary[int, int] = {}   # en qué orden va cada imagen
 
 var _silhouette := Sprite2D.new()
 var _sides: Array[Sprite2D] = []   # la misma, corrida a lo ancho: un cuerpo no es una lámina
@@ -32,8 +33,17 @@ func _init() -> void:
 	add_child(_silhouette)
 
 
+# Todas son del mismo color, así que da igual cuál va encima: las de la misma imagen, seguidas, se dibujan de una sola vez
+func _join(picture: Texture2D) -> void:
+	var key := picture.get_rid().get_id()
+	if not _turns.has(key):
+		_turns[key] = _turns.size() % RenderingServer.CANVAS_ITEM_Z_MAX
+	z_index = _turns[key]
+
+
 ## El dibujo quieto de una cosa. `foot` es el punto donde se apoya, en píxeles de la imagen.
 func show_picture(picture: Texture2D, foot: Vector2, picture_size: float, is_mirrored: bool) -> void:
+	_join(picture)
 	_silhouette.texture = picture
 	_silhouette.offset = -foot
 	_silhouette.flip_h = is_mirrored
@@ -46,6 +56,8 @@ func show_picture(picture: Texture2D, foot: Vector2, picture_size: float, is_mir
 ## cuerpo al otro, en el piso: si el sol viene de adelante o de atrás, la sombra tiene ese ancho y no queda una raya.
 ## Se abre desde el pie: las patas no lo tienen, el lomo sí.
 func follow(picture: Sprite2D, is_mirrored: bool, slope: float, across := Vector2.ZERO) -> void:
+	if _silhouette.texture != picture.texture:
+		_join(picture.texture)
 	_silhouette.texture = picture.texture
 	_silhouette.hframes = picture.hframes
 	_silhouette.vframes = picture.vframes

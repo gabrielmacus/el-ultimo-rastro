@@ -1,7 +1,7 @@
 class_name RootStretchView
 extends Node2D
 ## Un tramo de raíz: levanta la tierra al salir, corre medio enterrado, se abre en raicitas y se vuelve a meter.
-## La savia corre hacia la raíz madre.
+## La savia corre hacia la raíz madre. Lo quieto se pinta una vez, cuando la cámara se acerca, y después es una sola imagen.
 
 const TEXTURE: Texture2D = preload("res://modules/journey/view/guide_root.png")
 const SHADER: Shader = preload("res://modules/journey/view/buried_root.gdshader")
@@ -15,7 +15,10 @@ const STONES: Array[Texture2D] = [preload("res://modules/world/view/things/rock_
 const STONE := Vector2(13, 20)       # píxeles de ancho
 const SPROUT := Color("6fb648")
 const SKIN := Color(0.5, 0.72, 0.58)   # el verde oscuro de la raíz madre
+const DETAIL := 2.7                 # puntos de la imagen por píxel: los que tiene la pantalla de un celular
 const DOT := 2.0                    # píxeles de cada terrón
+
+static var _premultiplied: CanvasItemMaterial
 
 var stretch: RootStretch
 var soil: RootSoil
@@ -23,8 +26,12 @@ var soil: RootSoil
 var _line: PackedVector2Array   # píxeles, desde su principio
 var _forks: Array[PackedVector2Array] = []
 var _random := RandomNumberGenerator.new()
+var _luck := 0         # para que al volver a pintarse salga igual
 var _time := 0.0
-var _sap: Node2D
+var _thick := 0.0
+var _area: Rect2       # píxeles, desde su principio
+var _easel: SubViewport
+var _view: Sprite2D
 
 
 func _ready() -> void:
@@ -33,30 +40,79 @@ func _ready() -> void:
 	var first := IsoProjection.to_screen(stretch.points[0])
 	for point in stretch.points:
 		_line.append(IsoProjection.to_screen(point) - first)
-	var thick := lerpf(THICK.x, THICK.y, stretch.strength)
+	_thick = lerpf(THICK.x, THICK.y, stretch.strength)
 	var meters := stretch.points.size() * SpreadRootsHandler.STEP
 	for i in floori(meters / FORK_EVERY):
 		_fork(clampf((i + _random.randf_range(0.3, 0.9)) * FORK_EVERY / meters, 0.15, 0.8), 1 if i % 2 == 0 else -1)
+	_luck = _random.state
+	_area = Rect2(_line[0], Vector2.ZERO)
+	for line: PackedVector2Array in [_line] + _forks:
+		for point in line:
+			_area = _area.expand(point)
+	_area = _area.grow(_thick * 1.5 + 8 + STONE.y)
+
+
+## Dónde está, en píxeles del mapa.
+func area() -> Rect2:
+	return Rect2(position + _area.position, _area.size)
+
+
+func is_painted() -> bool:
+	return _view != null
+
+
+## Se pinta al acercarse la cámara, y se olvida cuando ya quedó lejos.
+func come_near(is_near: bool, is_kept: bool) -> void:
+	if is_near and _view == null:
+		_paint()
+	elif not is_kept and _view != null:
+		_view.queue_free()
+		_easel.queue_free()
+		_view = null
+
+
+func _paint() -> void:
+	_random.state = _luck
+	_easel = SubViewport.new()
+	_easel.size = Vector2i((_area.size * DETAIL).ceil())
+	_easel.disable_3d = true
+	_easel.transparent_bg = true
+	_easel.gui_disable_input = true
+	_easel.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var ground := Node2D.new()
-	ground.draw.connect(_draw_ground.bind(ground, thick))
-	add_child(ground)
+	ground.draw.connect(_draw_ground.bind(ground, _thick))
+	_easel.add_child(ground)
 	for fork in _forks:
-		_add_line(fork, thick * 0.6, true)
-	_add_line(_line, thick, stretch.is_born)
-	_sap = Node2D.new()
-	_sap.draw.connect(_draw_sap.bind(thick))
-	add_child(_sap)
+		_add_line(fork, _thick * 0.6, true)
+	_add_line(_line, _thick, stretch.is_born)
 	if soil.is_fenced and not stretch.is_born:
-		_fence(thick)
+		_fence(_thick)
 	if soil.has_sprouts:
 		var marks := Node2D.new()
-		marks.draw.connect(_draw_marks.bind(marks, thick))
-		add_child(marks)
+		marks.draw.connect(_draw_marks.bind(marks, _thick))
+		_easel.add_child(marks)
+	add_child(_easel)
+	_easel.canvas_transform = Transform2D(0, Vector2.ONE * DETAIL, 0, -_area.position * DETAIL)
+	_view = Sprite2D.new()
+	_view.texture = _easel.get_texture()
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_view.centered = false
+	_view.scale = Vector2.ONE / DETAIL
+	_view.position = _area.position
+	_view.material = _soaked()
+	add_child(_view)
+
+
+# Lo pintado sobre transparente ya trae el color multiplicado por lo que tapa
+static func _soaked() -> CanvasItemMaterial:
+	if _premultiplied == null:
+		_premultiplied = CanvasItemMaterial.new()
+		_premultiplied.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	return _premultiplied
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_sap.queue_redraw()
 
 
 # Sale para el lado contrario a la raíz madre, como se abre cualquier raíz
@@ -91,7 +147,7 @@ func _add_line(points: PackedVector2Array, thick: float, is_joined: bool) -> voi
 	line.texture_mode = Line2D.LINE_TEXTURE_STRETCH
 	line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	line.joint_mode = Line2D.LINE_JOINT_ROUND
-	add_child(line)
+	_easel.add_child(line)
 
 
 # La tierra levantada: mucha donde sale y donde se mete, y un poco a los costados
@@ -113,7 +169,8 @@ func _earth(on: Node2D, at: Vector2, size: Vector2, count: int) -> void:
 		on.draw_rect(Rect2((place / DOT).floor() * DOT, Vector2(DOT * _random.randi_range(1, 2), DOT)), EARTH[_random.randi() % EARTH.size()])
 
 
-func _draw_sap(thick: float) -> void:
+## `drop` es un círculo blanco.
+func draw_sap(on: Node2D, drop: Texture2D) -> void:
 	var trip := _line.size() * SpreadRootsHandler.STEP / soil.pace
 	var along := fmod(_time, trip + REST) / trip
 	if along >= 1:
@@ -123,7 +180,8 @@ func _draw_sap(thick: float) -> void:
 	for tail in 4:
 		var place := clampf(along - tail * 0.05, 0, 0.999) * (_line.size() - 1)
 		var at := _line[floori(place)].lerp(_line[floori(place) + 1], fmod(place, 1.0))
-		_sap.draw_circle(at, thick * (0.14 - tail * 0.02), Color(soil.sap, soil.sap.a * glow * (0.55 - tail * 0.12)))
+		var wide := Vector2.ONE * _thick * (0.14 - tail * 0.02) * 2
+		on.draw_texture_rect(drop, Rect2(position + at - wide / 2, wide), false, Color(soil.sap, soil.sap.a * glow * (0.55 - tail * 0.12)))
 
 
 # Piedras arrimadas alrededor, donde sale y donde se mete: alguien las puso
@@ -139,7 +197,7 @@ func _fence(thick: float) -> void:
 			var way := Vector2.from_angle(out + (i - 2) * 0.62 + _random.randf_range(-0.12, 0.12))
 			view.position = tip + way * Vector2(thick * 1.5 + 8, thick * 0.8 + 6)
 			view.material = StillSprite.ground_material(false)
-			add_child(view)
+			_easel.add_child(view)
 
 
 func _draw_marks(on: Node2D, thick: float) -> void:

@@ -21,7 +21,7 @@ static func register() -> void:
 	_shut_hollow = ShutHollowHandler.new(hazards)
 	EventBus.subscribe(MapGeneratedEvent, func(event: MapGeneratedEvent) -> void:
 		hazards.map = event.map
-		for id: int in hazards.held.keys():
+		for id: int in hazards.held.keys() + hazards.falling.keys() + hazards.beaten.keys():
 			EventBus.publish(ActorFreedEvent.new(id))
 		hazards.clear())
 	EventBus.subscribe(ExplorerJoinedEvent,
@@ -36,6 +36,7 @@ static func register() -> void:
 		hazards.others.erase(event.animal_id)
 		hazards.fierce.erase(event.animal_id)
 		hazards.held.erase(event.animal_id)
+		hazards.falling.erase(event.animal_id)
 		hazards.climbing.erase(event.animal_id))
 	EventBus.subscribe(TrapSetEvent, func(event: TrapSetEvent) -> void:
 		if event.type.speed > 0:

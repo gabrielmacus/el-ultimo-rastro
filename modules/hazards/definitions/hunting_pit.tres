@@ -6,10 +6,11 @@
 script = ExtResource("t")
 display_name = "Pozo de pinchos"
 told = "¡Un pozo con pinchos!"
-damage = 10
+damage = 11
 damage_others = 30
+is_deadly = true
 radius = 0.62
 motive = 1
 sign_shown = 1
-holds_explorer = 1.8
+holds_explorer = 2.9
 holds_others = 25.0

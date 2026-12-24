@@ -132,7 +132,7 @@ func _decide(id: int, delta: float) -> Vector2:
 	animal.mood = mood
 	if animal.type.fears_fire and _is_by_the_fire(position):
 		return _steering.run_from(animal, position, [_get_camp.handle().position]) * animal.type.chase_speed
-	if animal.would_fight_explorers() and mood != Mood.Kind.LEAVING and position.distance_to(explorer) <= CATCH \
+	if animal.would_fight_explorers() and mood != Mood.Kind.LEAVING and position.distance_to(explorer) <= CATCH and _get_pace.handle(explorer_id) > 0 \
 			and not _is_safe(animal, explorer) and _get_day.handle().minutes >= animal.leaves_until:
 		var pack := _pack(id, explorer)
 		var ally := _company.ally_against(pack.keys(), explorer_id)

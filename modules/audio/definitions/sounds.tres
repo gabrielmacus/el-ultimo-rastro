@@ -120,14 +120,16 @@ ExtResource("g_shore"): ExtResource("s_fill")
 gathered = ExtResource("s_gathered")
 hazard_starts = Dictionary[ExtResource("6_hazard"), ExtResource("2_type")]({
 ExtResource("h_rock"): ExtResource("s_tremor"),
-ExtResource("h_walls"): ExtResource("s_tremor")
+ExtResource("h_walls"): ExtResource("s_tremor"),
+ExtResource("h_pit"): ExtResource("s_pit_leaves"),
+ExtResource("h_hollow"): ExtResource("s_pit_leaves")
 })
 hazard_strikes = Dictionary[ExtResource("6_hazard"), ExtResource("2_type")]({
 ExtResource("h_rock"): ExtResource("s_thud"),
 ExtResource("h_walls"): ExtResource("s_thud"),
 ExtResource("h_hollow"): ExtResource("s_thud"),
 ExtResource("h_loose"): ExtResource("s_thud"),
-ExtResource("h_pit"): ExtResource("s_pit_leaves")
+ExtResource("h_pit"): ExtResource("s_thud")
 })
 rock_stops = ExtResource("s_thud")
 ruin = ExtResource("ruin")

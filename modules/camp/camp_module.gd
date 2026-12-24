@@ -36,5 +36,6 @@ static func register() -> void:
 	_wake_up = WakeUpHandler.new(camp)
 	EventBus.subscribe(DayStartedEvent, _put_out_fire.handle)
 	EventBus.subscribe(EncounterEndedEvent, _wake_up.handle)
+	EventBus.subscribe(ExplorerBeatenEvent, _wake_up.after_falling)
 	EventBus.subscribe(MapGeneratedEvent,
 		func(event: MapGeneratedEvent) -> void: camp.leave_behind(event.map))

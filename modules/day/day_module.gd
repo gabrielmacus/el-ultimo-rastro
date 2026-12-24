@@ -22,6 +22,7 @@ static func register() -> void:
 	EventBus.subscribe(OptionChosenEvent,
 		func(event: OptionChosenEvent) -> void: advance_day.handle(event.option.minutes))
 	EventBus.subscribe(SleptEvent, func(_event: SleptEvent) -> void: _start_next_day.handle())
+	EventBus.subscribe(ExplorerBeatenEvent, func(_event: ExplorerBeatenEvent) -> void: _start_next_day.handle())
 	EventBus.subscribe(EncounterEndedEvent, func(event: EncounterEndedEvent) -> void:
 		if event.result == EncounterResult.Kind.LOST:
 			_start_next_day.handle()

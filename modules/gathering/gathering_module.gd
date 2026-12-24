@@ -37,6 +37,7 @@ static func register() -> void:
 		func(event: ExplorerJoinedEvent) -> void: _bring_resources.handle(event.kit.resources))
 	EventBus.subscribe(AnimalFellEvent,
 		func(event: AnimalFellEvent) -> void: _bring_resources.handle(event.type.loot))
+	EventBus.subscribe(ExplorerBeatenEvent, func(_event: ExplorerBeatenEvent) -> void: _lose_half.handle())
 	EventBus.subscribe(EncounterEndedEvent, func(event: EncounterEndedEvent) -> void:
 		if event.result == EncounterResult.Kind.LOST:
 			_lose_half.handle())

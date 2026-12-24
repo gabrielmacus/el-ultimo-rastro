@@ -58,6 +58,7 @@ Gabriel aprobó hacer una sola ruina chica. Al jugarla la encontró prometedora 
 - Lo que se saca se pierde si se sale a la rastra.
 - La máscara de piedra, una carta que no se consigue en otro lado.
 - Dos pozos: el de pinchos y el que da a las catacumbas.
+- La caída en los pinchos tiene que pesar, como en Prince of Persia: seca, rápida y cara, sin sangre. Quien llega lastimado pierde como en una pelea.
 
 - Las tribus son los Nairuma, los Varkai y los Odrakai, en lugar de las de antes. Provisorio hasta que opine Rocío: los Odrakai mantienen dormida a la planta, los Nairuma la combaten y los Varkai se apartan; Yara es odrakai y Tupa se fue con los Nairuma.
 - La infección aprieta: se empieza con una marca, sube en cada zona, y ningún remedio la saca del todo. Qué pasa en el máximo no está decidido.

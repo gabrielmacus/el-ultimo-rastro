@@ -5,10 +5,12 @@ extends Resource
 @export var display_name: String
 ## Lo que se le dice al explorador cuando le toca.
 @export var told: String
-## Vida que saca. Al explorador nunca lo tumba: eso es de las peleas.
+## Vida que saca. Al explorador lo deja con 1, salvo que sea mortal.
 @export var damage := 4
 ## Lo mismo para los demás, que son más grandes. 0 = igual que al explorador.
 @export var damage_others := 0
+## Si puede tumbar al explorador, con las mismas consecuencias que perder una pelea.
+@export var is_deadly := false
 ## Si deja rengo: más despacio hasta curarse en el campamento.
 @export var leaves_lame := true
 ## Metros desde el centro hasta donde alcanza.

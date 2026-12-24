@@ -27,6 +27,7 @@ const ON_PURPOSE: Dictionary[String, Array] = {
 	"glyph_view.gd": [1, "los signos de las tribus, a tinta"],
 	"old_drawing.gd": [14, "el dibujo antiguo, a tinta: se aclara por partes"],
 	"battle_transition.gd": [1, "la pantalla que se tapa"],
+	"hazards_view.gd": [1, "la pantalla que se oscurece si el explorador no aguanta la caída"],
 	"ink_brush.gd": [3, "el pincel de las formas provisorias de la pelea, que se ven solo si alguien no tiene dibujo"],
 	"sign_stone.gd": [1, "el signo tallado, que cambia según la palabra"],
 	"ruin_view.gd": [7, "los muros y el piso, con sus imágenes, la línea del borde y lo oscuro donde se tocan"],

@@ -9,13 +9,23 @@ func _init(actors: ActorRepository) -> void:
 	_actors = actors
 
 
+func fall(event: ActorFellEvent) -> void:
+	var actor := _actors.get_actor(event.actor_id)
+	actor.is_held = true
+	actor.held_at = event.hazard.position
+	actor.held_wide = event.hazard.hole()
+	actor.climbs_to = Vector2.INF
+
+
+## Cayó a otro lado: queda aturdido ahí.
+func land_elsewhere(event: ActorSentEvent) -> void:
+	var actor := _actors.get_actor(event.actor_id)
+	actor.held_at = event.position
+	actor.held_wide = 0
+
+
 func handle(event: ActorStruckEvent) -> void:
 	var actor := _actors.get_actor(event.actor_id)
-	if event.held_for > 0:
-		actor.is_held = true
-		actor.held_at = event.hazard.position
-		actor.held_wide = event.hazard.hole()
-		actor.climbs_to = Vector2.INF
 	actor.is_lame = actor.is_lame or event.hazard.type.leaves_lame
 
 

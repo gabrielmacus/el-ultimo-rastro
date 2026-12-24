@@ -24,6 +24,7 @@ var _fighters: Dictionary[int, AnimalType] = {}   # quién es cada uno en esta p
 var _call_rests: Dictionary[SoundType, float] = {}   # segundos que faltan para que cada grito se pueda repetir
 var _next_calls: Dictionary[AnimalType, ExplorerNoticedEvent] = {}   # lo que cada grupo grita cuando termine el anterior
 var _struck := -1   # a quién ya le sonó el golpe, hasta que se cuente su daño. 0 = al explorador
+var _kinds: Dictionary[int, AnimalType] = {}   # qué es cada uno de los que andan por el mapa
 var _day := 0   # el último que se vio; 0 = recién empieza
 
 @onready var _music: BackgroundSound = $Music
@@ -43,7 +44,10 @@ func _ready() -> void:
 	EventBus.subscribe(ResourceGatheredEvent, _on_gathered)
 	EventBus.subscribe(RockSetOffEvent, _on_rock_set_off)
 	EventBus.subscribe(RockStoppedEvent, _on_rock_stopped)
+	EventBus.subscribe(ActorFellEvent, _on_actor_fell)
 	EventBus.subscribe(ActorStruckEvent, _on_struck)
+	EventBus.subscribe(AnimalAppearedEvent, _on_animal_appeared)
+	EventBus.subscribe(TribesmanAppearedEvent, _on_tribesman_appeared)
 	EventBus.subscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.subscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.subscribe(AnimalGreetedEvent, _on_greeted)
@@ -55,7 +59,10 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(ResourceGatheredEvent, _on_gathered)
 	EventBus.unsubscribe(RockSetOffEvent, _on_rock_set_off)
 	EventBus.unsubscribe(RockStoppedEvent, _on_rock_stopped)
+	EventBus.unsubscribe(ActorFellEvent, _on_actor_fell)
 	EventBus.unsubscribe(ActorStruckEvent, _on_struck)
+	EventBus.unsubscribe(AnimalAppearedEvent, _on_animal_appeared)
+	EventBus.unsubscribe(TribesmanAppearedEvent, _on_tribesman_appeared)
 	EventBus.unsubscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.unsubscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.unsubscribe(AnimalGreetedEvent, _on_greeted)
@@ -151,6 +158,22 @@ func _on_rock_stopped(event: RockStoppedEvent) -> void:
 
 func _on_struck(event: ActorStruckEvent) -> void:
 	play_at(sounds.hazard_strikes.get(event.hazard.type), event.hazard.position)
+	if event.held_for > 0:
+		play_at(sounds.hurt, event.hazard.position)
+		play_at(sounds.groans.get(_kinds.get(event.actor_id)), event.hazard.position)
+
+
+func _on_actor_fell(event: ActorFellEvent) -> void:
+	if not event.was_open:
+		play_at(sounds.hazard_starts.get(event.hazard.type), event.hazard.position)
+
+
+func _on_animal_appeared(event: AnimalAppearedEvent) -> void:
+	_kinds[event.animal_id] = event.type
+
+
+func _on_tribesman_appeared(event: TribesmanAppearedEvent) -> void:
+	_kinds[event.id] = event.tribe.fighter
 
 
 func _on_lurked(event: AnimalLurkedEvent) -> void:

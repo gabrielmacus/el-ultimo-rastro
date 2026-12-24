@@ -37,6 +37,7 @@ func _physics_process(_delta: float) -> void:
 	# "Arriba" es arriba de la pantalla, que en el mundo es una diagonal
 	var direction := pressed.rotated(-PI / 4)
 	_shape.feel(explorer_id)
+	_shape.is_out = HealthModule.get_health.handle(explorer_id) <= 0
 	var is_quiet := Input.is_action_pressed("walk_softly") or pressed.length() < softly_below
 	velocity = IsoProjection.to_screen(
 		ActorsModule.move_actor.handle(explorer_id, direction, is_quiet) + ActorsModule.get_condition.slips(explorer_id))

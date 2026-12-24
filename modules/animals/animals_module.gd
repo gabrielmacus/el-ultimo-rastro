@@ -14,6 +14,7 @@ static var _populate: PopulateHandler
 static var _finish_encounter: FinishEncounterHandler
 static var _ambush: AmbushHandler
 static var _be_crushed: BeCrushedHandler
+static var _limp_away: LimpAwayHandler
 static var _adopt: AdoptTribesmanHandler
 static var _adopt_dweller: AdoptDwellerHandler
 
@@ -57,4 +58,6 @@ static func register() -> void:
 		EventBus.publish(AnimalLeftEvent.new(event.ally_id)))
 	_be_crushed = BeCrushedHandler.new(animals, HealthModule.get_health, ActorsModule.get_position)
 	EventBus.subscribe(ActorStruckEvent, _be_crushed.handle)
+	_limp_away = LimpAwayHandler.new(animals, DayModule.get_day)
+	EventBus.subscribe(ActorFreedEvent, _limp_away.handle)
 	EventBus.subscribe(EncounterEndedEvent, _finish_encounter.handle)

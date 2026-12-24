@@ -479,7 +479,9 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 | `AnimalFellEvent` | `gathering` suma lo que deja; `animals` lo saca del mapa; `tribes` cambia la confianza |
 | `EncounterEndedEvent` | `encounters` ofrece cartas; `animals` los aleja; `gathering`, `day` y `camp` aplican la derrota o la huida |
 | `ResourceGatheredEvent` | `energy` y `day` cobran lo suyo; `hazards` suelta la piedra si lo que se sacó tenía una trampa (`Sets Off`) |
-| `ActorStruckEvent` | `actors` lo deja atrapado o rengo; `health` le saca vida; `animals` saca del mapa al que no aguantó |
+| `ActorFellEvent` | `actors` lo deja atrapado mientras cae; `hazards` y `audio` muestran la caída |
+| `ExplorerBeatenEvent` | Lo mismo que perder una pelea: `day`, `gathering` y `camp` |
+| `ActorStruckEvent` | `actors` lo deja rengo; `health` le saca vida; `animals` saca del mapa al que no aguantó |
 | `RestedEvent`, `SleptEvent`, `WokeUpEvent` | `actors` cura la pierna; al despertar en el campamento, `ruins` saca al explorador de la ruina |
 | `DwellerAppearedEvent`, `DwellerStirredEvent` | `animals` suma al que vive en la ruina, lo despierta o lo vuelve a dormir |
 | `TargetUsedEvent` | `gathering` empieza a juntar; `places` abre el lugar; `ruins` saca lo que hay o baja una palanca |
@@ -549,14 +551,18 @@ Le pasa lo mismo al explorador, a los animales y a la gente.
 
 | Peligro | Cómo avisa | Qué hace |
 |---|---|---|
-| Pozo de pinchos | Hojas juntas, con huesos y moscas | Saca 10 de vida (30 a los demás), deja rengo y atrapa: 1,8 s al explorador, 25 s a los otros. Queda abierto, y sigue siendo un pozo |
-| Pasadizo a las catacumbas | Hojas que se mueven con el aire que sale de abajo | Saca 2 y el explorador cae en una sala de la ruina. Queda abierto: se puede bajar a propósito. Si la ruina se derrumba, se llena de piedras y ya no es un pozo |
+| Pozo de pinchos | Hojas juntas, con huesos y moscas | Saca 11 de vida (30 a los demás), deja rengo y atrapa: 2,9 s al explorador, 25 s a los otros. Queda abierto, y sigue siendo un pozo |
+| Pasadizo a las catacumbas | Hojas que se mueven con el aire que sale de abajo | Saca 2 y el explorador cae, aturdido 0,7 s, en una sala de la ruina. Queda abierto: se puede bajar a propósito. Si la ruina se derrumba, se llena de piedras y ya no es un pozo |
 | Piedra que rueda | El piso tiembla y se la oye 1,6 s antes | Saca 7 y deja rengo. No persigue: alcanza con correrse. Solo adentro de las ruinas |
 | Paredes que se cierran | Se traban las puertas y tiembla 1,5 s antes | Dejan al explorador con 1 de vida, afuera; al resto lo aplastan. Solo adentro |
 | Techo que se cae | Tiembla todo 2,5 s antes y caen piedras detrás | Persigue hacia la salida al que sacó la máscara. Saca 5 cada vez que lo alcanza, y le vuelve a dar ventaja. Solo adentro |
 | Piso flojo | Una losa rajada, que tiembla y se raja más con alguien encima | Aguanta 0,6 s sumando las pasadas. Saca 2 y se cae a la sala de abajo. Solo adentro |
 
-- **Al explorador un peligro nunca lo tumba:** queda con 1 de vida. Un animal sí puede caer, y deja lo mismo que si lo vencían.
+- **Al explorador un peligro lo deja con 1 de vida, salvo los pinchos** (`Is Deadly`). Si llega lastimado no los aguanta: queda tendido, se oscurece y es la misma derrota que en una pelea
+  (`ExplorerBeatenEvent`). Con la vida completa nunca lo tumban, ni con la marca en el máximo. Un animal también puede caer, y deja lo mismo que si lo vencían.
+- **La caída pesa**, igual para todos: 0,32 s cayendo cada vez más rápido (`ActorFellEvent`), golpe seco con tierra, sonido y sacudida, más suave cuanto más lejos, y recién ahí se pierde la vida.
+  Queda tendido 0,8 s sin moverse, forcejea, trepa y sale rengo. El animal que sale se va y por un rato no busca a nadie (`LimpAwayHandler`). Con 30 de daño mueren el puma, el ocelote
+  y la gente; el jaguar sale con 6. Quien baja a propósito a un pasadizo abierto no se golpea.
 - **Un pozo abierto agarra siempre,** a cualquiera que pise el hueco, las veces que sea y lo haya abierto quien lo haya abierto. El que sale trepa por donde vino y queda parado
   afuera del borde. El que muere queda adentro, y lo que deja, en el borde. Los animales y la gente rodean el que ya se ve, salvo que persigan o escapen de alguien a menos de 3 m.
   Mientras está adentro nadie pelea, acecha ni conversa.

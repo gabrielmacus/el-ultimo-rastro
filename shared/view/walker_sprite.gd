@@ -13,7 +13,10 @@ const STRUGGLES := 9.0     # qué tan rápido forcejea
 const LYING := Color(0.5, 0.47, 0.47)   # abajo hay poca luz
 const HOLE: Shader = preload("res://shared/view/hole.gdshader")
 const INNER := Vector2(43.2, 21.0)   # píxeles por metro del hueco, sin el borde de tierra
-const SINKS := 7.0   # qué tan rápido cae y sale
+const LAYS_FOR := 0.8      # segundos tendido antes de reaccionar
+const RISES := 0.95        # segundos que tarda en trepar, de dos tirones
+const HURT := Color(1.8, 0.45, 0.35)
+const HURTS := 0.4         # segundos
 const LIMP := 5.0        # píxeles que se hunde al pisar con la pierna lastimada
 const LEANS := 0.07      # y cuánto se inclina
 const LUNGE := 14.0   # píxeles
@@ -35,6 +38,8 @@ var speed := 0.0   # a cuánto se movió recién, en metros por segundo; 0 = qui
 var is_fighting := false
 ## Si está metido en un pozo: se lo ve más abajo, y solo por el hueco.
 var is_sunk := false
+## Si está tendido y no se va a levantar solo.
+var is_out := false
 ## Si renguea.
 var is_lame := false
 ## Lo que se tumba al caer.
@@ -52,7 +57,13 @@ var _last_place: Vector2
 var _is_acting := false   # se ve otra hoja, por ejemplo trabajando
 var _lift := 0.0   # cuánto más arriba del piso está, por ejemplo sobre una plataforma
 var _depth := 0.0
+var _down_for := 0.0    # segundos desde que cayó
+var _up_for := 0.0      # y desde que trepa
+var _is_dazed := false  # cayó a otro lado: tendido en el piso
+var _lies := 0.0        # de 0 a 1: cuánto está tendido
+var _hurt := 0.0        # segundos que le queda el destello
 var _hole := Vector2.ZERO   # el medio del pozo, en pantalla
+var _hole_half := 0.0   # del medio al borde de adelante, en píxeles
 var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 
 
@@ -85,7 +96,7 @@ func _physics_process(delta: float) -> void:
 	var moved := IsoProjection.to_world(global_position - _last_place)
 	var meters := moved.length()
 	_last_place = global_position
-	_depth = lerpf(_depth, maxf(_height() - PEEKS, 0) if is_sunk else 0.0, 1 - exp(-SINKS * delta))
+	_sink(delta)
 	_lift = RaisedFloor.height_at(get_tree(), global_position) - _depth
 	if is_instance_valid(_shadow):
 		_shadow.move_to(global_position + Vector2.UP * _lift)
@@ -122,13 +133,57 @@ func _process(delta: float) -> void:
 	var limp := maxf(0, sin(_turns * TAU)) if is_lame and speed > 0 else 0.0
 	picture.position.y += limp * LIMP
 	picture.rotation = limp * LEANS * (-1 if _is_mirrored else 1)
-	if is_sunk:
+	if is_sunk and _down_for > RunHazardsHandler.LANDS + LAYS_FOR:
 		var pull := sin(_time * STRUGGLES) * maxf(0, sin(_time * 1.7) + 0.4)
 		picture.position.x += pull * 2
 		picture.rotation = pull * 0.05
 	var breath := sin(_time * BREATHS) * BREATH if speed == 0 and not is_fighting else 0.0
 	picture.scale.y = _gait.size * (1 + breath)
 	_show_frame()
+	_lay_down(delta)
+
+
+# Cae cada vez más rápido y se frena de golpe. Sale de a tirones
+func _sink(delta: float) -> void:
+	var deep := maxf(_height() - PEEKS, 0)
+	if is_sunk:
+		var was := _down_for
+		_down_for += delta
+		_up_for = 0
+		_depth = deep * minf(1, pow(_down_for / RunHazardsHandler.LANDS, 2))
+		if was < RunHazardsHandler.LANDS and _down_for >= RunHazardsHandler.LANDS:
+			_hurt = HURTS
+		return
+	_down_for = 0
+	if _depth > 0:
+		_up_for += delta
+		var part := minf(1, _up_for / RISES)
+		_depth = deep * (1 - part + sin(part * TAU * 2) / (TAU * 2))
+
+
+# Tendido: el golpe lo deja así, quieto, y recién después reacciona
+func _lay_down(delta: float) -> void:
+	var is_lying := is_out or _is_dazed or (is_sunk and _down_for >= RunHazardsHandler.LANDS and _down_for < RunHazardsHandler.LANDS + LAYS_FOR)
+	_lies = move_toward(_lies, 1.0 if is_lying else 0.0, delta / (0.07 if is_lying else 0.35))
+	_hurt = maxf(0, _hurt - delta)
+	picture.modulate = Color.WHITE.lerp(LYING, _lies * (1.0 if _is_clipped() else 0.2)).lerp(HURT, _hurt / HURTS)
+	if _lies > 0:
+		picture.position = picture.position.lerp(_lying_at(), _lies)
+		picture.rotation = lerpf(picture.rotation, _lying_turn(), _lies)
+
+
+# Los que andan en cuatro patas quedan echados; los demás, acostados
+func _lying_turn() -> float:
+	return 0.25 if sheet.is_long else -PI / 2
+
+
+# En un pozo, en el fondo; si no, en el piso donde está. El de cuatro patas, con las patas tapadas por el borde de adelante
+func _lying_at() -> Vector2:
+	if not _is_clipped():
+		return Vector2.UP * _lift + Vector2.DOWN.rotated(_lying_turn()) * _height() * 0.42
+	if sheet.is_long:
+		return _hole - global_position + Vector2.DOWN * (_hole_half + _height() * 0.15)
+	return _hole - global_position + Vector2(0, 7) + Vector2.DOWN.rotated(_lying_turn()) * _height() * 0.42
 
 
 ## Si algo lo tiene atrapado, o renguea.
@@ -136,6 +191,13 @@ func feel(id: int) -> void:
 	var condition := ActorsModule.get_condition
 	is_sunk = condition.is_down(id)
 	is_lame = condition.is_lame(id)
+	if condition.is_dazed(id) and not _is_dazed:
+		_depth = 0   # cayó a otro lado
+		_hurt = HURTS
+		_lies = 1
+	_is_dazed = condition.is_dazed(id)
+	if is_sunk:
+		stop_acting()
 	if is_sunk and not _is_clipped():
 		_open_hole(condition.held_at(id), condition.held_wide(id))
 
@@ -151,13 +213,11 @@ func lie_in(place: Vector2, wide: float) -> void:
 	_use(sheet)
 	picture.frame_coords = Vector2i(0, _row)
 	picture.scale = Vector2(-sheet.size if _is_mirrored else sheet.size, sheet.size) * 0.85
-	# El de cuatro patas queda echado, con las patas tapadas por el borde de adelante
-	var turn := 0.25 if sheet.is_long else -PI / 2
-	var middle := Vector2.UP * (INNER.y * wide + _height() * 0.15) if sheet.is_long else Vector2.UP.rotated(turn) * _height() * 0.42
 	var tween := create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(picture, "position", _hole - global_position + (Vector2.ZERO if sheet.is_long else Vector2(0, 7)) - middle, 0.25)
-	tween.tween_property(picture, "rotation", turn, 0.25)
-	tween.tween_property(picture, "modulate", LYING, 0.25)
+	picture.modulate = HURT
+	tween.tween_property(picture, "position", _lying_at(), 0.08)
+	tween.tween_property(picture, "rotation", _lying_turn(), 0.08)
+	tween.tween_property(picture, "modulate", LYING, HURTS)
 
 
 func _height() -> float:
@@ -171,6 +231,7 @@ func _is_clipped() -> bool:
 
 func _open_hole(place: Vector2, wide: float) -> void:
 	_hole = IsoProjection.to_screen(place)
+	_hole_half = INNER.y * wide
 	if picture.material == null:
 		picture.material = ShaderMaterial.new()
 		(picture.material as ShaderMaterial).shader = HOLE

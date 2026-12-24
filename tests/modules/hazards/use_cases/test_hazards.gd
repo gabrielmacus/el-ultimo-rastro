@@ -31,7 +31,10 @@ func before_each() -> void:
 	var suffer := SufferHazardHandler.new(_actors)
 	var change := ChangeHealthHandler.new(_health)
 	_listening = [suffer, change]
+	EventBus.subscribe(ActorFellEvent, suffer.fall)
 	EventBus.subscribe(ActorStruckEvent, suffer.handle)
+	EventBus.subscribe(ActorSentEvent, func(event: ActorSentEvent) -> void: _actors.get_actor(event.actor_id).position = event.position)
+	EventBus.subscribe(ActorSentEvent, suffer.land_elsewhere)
 	EventBus.subscribe(ActorStruckEvent, func(event: ActorStruckEvent) -> void:
 		_struck.append(event)
 		change.handle(event.actor_id, -event.damage))
@@ -53,7 +56,7 @@ func test_a_pit_holds_whoever_steps_on_it_for_a_while() -> void:
 	for id: int in [_me, _animal]:
 		var place := _actors.get_actor(id).position
 		var pit := _hazards.add(_pit, place)
-		_run.handle(0.1)
+		_fall()
 
 		assert_eq(_struck.back().actor_id, id)
 		assert_true(_condition.is_held(id))
@@ -73,7 +76,7 @@ func test_an_open_pit_catches_you_every_time() -> void:
 	for time in 3:
 		var before := _health.health_of(_me)
 		_actors.get_actor(_me).position = HERE + Vector2(pit.hole() - 0.05, 0) * (0.5 if time == 0 else 1.0)
-		_run.handle(0.1)
+		_fall()
 		assert_eq(_struck.size(), time + 1, "vez %d" % (time + 1))
 		assert_eq(_health.health_of(_me), before - _pit.damage, "siempre lastima lo mismo")
 		assert_true(_condition.is_down(_me))
@@ -85,16 +88,16 @@ func test_the_pit_an_animal_opened_catches_the_explorer() -> void:
 	var pit := _hazards.add(_pit, HERE + Vector2(10, 0))
 	pit.side = &"wild"
 	_hazards.others[_animal] = &"other"
-	_run.handle(0.1)
+	_fall()
 	assert_true(pit.is_open)
 	assert_eq(_struck.back().actor_id, _animal)
 	_actors.get_actor(_me).position = pit.position
-	_run.handle(0.1)
+	_fall()
 	assert_eq(_struck.back().actor_id, _me)
 	var neighbor := _actors.add(ActorData.new(pit.position, 4))
 	_health.add(neighbor, 40)
 	_hazards.others[neighbor] = &"wild"
-	_run.handle(0.1)
+	_fall()
 	assert_eq(_struck.back().actor_id, neighbor, "abierto, también los que lo cavaron")
 
 
@@ -102,6 +105,7 @@ func test_you_climb_out_on_the_side_you_came_from_and_stay_out() -> void:
 	var pit := _hazards.add(_pit, HERE)
 	for way: Vector2 in [Vector2.RIGHT, Vector2.UP, Vector2(-1, 1).normalized()] as Array[Vector2]:
 		_actors.get_actor(_me).position = HERE + way * 0.5
+		_health.change(_me, EXPLORER_HEALTH)
 		_struck.clear()
 		_climb_out(_me, _pit.holds_explorer)
 		assert_false(_condition.is_held(_me))
@@ -114,11 +118,11 @@ func test_you_climb_out_on_the_side_you_came_from_and_stay_out() -> void:
 func test_those_who_dug_the_pit_know_where_it_is() -> void:
 	var pit := _hazards.add(_pit, HERE + Vector2(10, 0))
 	pit.side = &"wild"
-	_run.handle(0.1)
+	_fall()
 
 	assert_eq(_struck.size(), 0)
 	_hazards.others[_animal] = &"other"
-	_run.handle(0.1)
+	_fall()
 	assert_eq(_struck.size(), 1)
 
 
@@ -143,16 +147,49 @@ func test_stepping_aside_is_enough() -> void:
 	assert_eq(_struck.size(), 0)
 
 
-func test_a_hazard_never_kills_the_explorer() -> void:
+func test_a_rock_never_kills_the_explorer() -> void:
 	_health.change(_me, 2 - EXPLORER_HEALTH)
 	_roll(HERE - Vector2(3, 0), HERE + Vector2(3, 0))
 	_run_for(5)
 	assert_eq(_health.health_of(_me), 1)
 
+
+func test_the_spikes_beat_an_explorer_who_was_already_hurt() -> void:
+	var beaten: Array[ExplorerBeatenEvent] = []
+	EventBus.subscribe(ExplorerBeatenEvent, func(event: ExplorerBeatenEvent) -> void: 
+		beaten.append(event)
+		_actors.get_actor(event.explorer_id).position = Vector2(40, 40))   # despierta en otro lado
+	_health.change(_me, _pit.damage - EXPLORER_HEALTH)
 	_hazards.add(_pit, HERE)
-	_run.handle(0.1)
-	assert_eq(_health.health_of(_me), 1)
-	assert_true(_condition.is_held(_me))
+	_fall()
+	assert_eq(_health.health_of(_me), 0)
+	assert_eq(beaten.size(), 0, "primero se lo ve tendido")
+	assert_eq(_pace.handle(_me), 0.0)
+	_run_for(RunHazardsHandler.LIES + 0.2)
+	assert_eq(beaten.size(), 1, "y es la misma derrota que en una pelea")
+	assert_false(_condition.is_held(_me))
+
+
+func test_the_spikes_never_beat_an_explorer_with_all_the_health() -> void:
+	var worst := EXPLORER_HEALTH - 2 * 4   # de la primera a la última marca
+	assert_lt(_pit.damage, worst)
+	assert_gt(_pit.damage, EXPLORER_HEALTH / 2, "pero cuesta caro")
+
+
+func test_nobody_falls_and_leaves_as_if_nothing() -> void:
+	_health.change_maximum(_animal, 100)
+	_health.change(_animal, 100)
+	for id: int in [_me, _animal]:
+		var before := _health.health_of(id)
+		var pit := _hazards.add(_pit, _actors.get_actor(id).position)
+		_run.handle(0.1)
+		assert_eq(_health.health_of(id), before, "todavía está cayendo")
+		assert_eq(_pace.handle(id), 0.0)
+		_climb_out(id, _pit.holds_explorer if id == _me else _pit.holds_others)
+		assert_false(_condition.is_held(id))
+		assert_lt(_health.health_of(id), before, "sale lastimado")
+		assert_lt(_pace.handle(id), 1.0, "y más lento")
+		_hazards.hazards.erase(pit)
 
 
 func test_a_rock_that_kills_an_animal_leaves_what_it_drops() -> void:
@@ -164,7 +201,7 @@ func test_a_rock_that_kills_an_animal_leaves_what_it_drops() -> void:
 	var crush := BeCrushedHandler.new(animals, GetHealthHandler.new(_health), GetPositionHandler.new(_actors))
 	EventBus.subscribe(ActorStruckEvent, crush.handle)
 	_hazards.add(_pit, HERE + Vector2(10, 0))
-	_run.handle(0.1)
+	_fall()
 
 	assert_eq(crushed.size(), 1)
 	assert_not_null(crushed[0].dropped)
@@ -179,10 +216,10 @@ func test_the_spikes_can_kill_a_jaguar_but_not_the_explorer() -> void:
 	var jaguar: AnimalType = load("res://modules/animals/definitions/jaguar.tres")
 	assert_gt(_pit.damage_others, jaguar.health / 2, "conviene llevarlo hasta ahí")
 	_hazards.add(_pit, HERE + Vector2(10, 0))
-	_run.handle(0.1)
+	_fall()
 	assert_eq(_health.health_of(_animal), 0)
 	_hazards.add(_pit, HERE)
-	_run.handle(0.1)
+	_fall()
 	assert_eq(_health.health_of(_me), EXPLORER_HEALTH - _pit.damage)
 
 
@@ -192,16 +229,22 @@ func test_a_hollow_pit_sends_the_explorer_down_and_stays_open() -> void:
 	EventBus.subscribe(ActorSentEvent, func(event: ActorSentEvent) -> void: sent.append(event))
 	var pit := _hazards.add(hollow, HERE)
 	pit.leads_to = Vector2(300, 300)
-	_run.handle(0.1)
+	_fall()
 	assert_eq(sent.size(), 1)
 	assert_eq(sent[0].position, pit.leads_to)
+	assert_true(_condition.is_dazed(_me), "queda aturdido un momento")
+	assert_lt(_health.health_of(_me), EXPLORER_HEALTH)
+	_run_for(RunHazardsHandler.DAZED + 0.1)
 	assert_false(_condition.is_held(_me))
 	var before := _health.health_of(_me)
-	_run.handle(0.1)
+	_actors.get_actor(_me).position = HERE
+	_fall()
 	assert_eq(sent.size(), 2, "abierto, se baja a propósito")
 	assert_eq(_health.health_of(_me), before, "y sin golpe")
+	_run_for(RunHazardsHandler.DAZED + 0.1)
+	_actors.get_actor(_me).position = HERE
 	ShutHollowHandler.new(_hazards).handle(Rect2(290, 290, 40, 40))
-	_run.handle(0.1)
+	_fall()
 	assert_eq(sent.size(), 2, "derrumbada, ya no se baja")
 	assert_true(pit.is_filled, "y se ve tapado")
 
@@ -216,6 +259,7 @@ func test_a_loose_slab_bears_you_a_moment() -> void:
 	assert_eq(creaks.size(), 1, "avisa")
 	assert_eq(_struck.size(), 0)
 	_run.handle(slab_type.bears)
+	_fall()
 	assert_eq(_struck.size(), 1)
 
 
@@ -231,9 +275,14 @@ func test_the_limp_goes_away_in_the_camp() -> void:
 		assert_eq(ActorsModule.get_pace.handle(id), 1.0)
 
 
+# Lo que tarda en llegar al fondo
+func _fall() -> void:
+	_run_for(RunHazardsHandler.LANDS + 0.1)
+
+
 # Hasta que sale, moviéndose como en el juego
 func _climb_out(id: int, seconds: float) -> void:
-	for i in roundi((seconds + 0.1) / 0.02):
+	for i in roundi((RunHazardsHandler.LANDS + seconds + 0.1) / 0.02):
 		_run.handle(0.02)
 		_actors.get_actor(id).position += _condition.slips(id) * 0.02
 

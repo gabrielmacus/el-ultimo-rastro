@@ -25,7 +25,9 @@ static func register() -> void:
 	var suffer := SufferHazardHandler.new(actors)
 	var explorers: Array[int] = []
 	EventBus.subscribe(ExplorerJoinedEvent, func(event: ExplorerJoinedEvent) -> void: explorers.append(event.explorer_id))
+	EventBus.subscribe(ActorFellEvent, suffer.fall)
 	EventBus.subscribe(ActorStruckEvent, suffer.handle)
+	EventBus.subscribe(ActorSentEvent, suffer.land_elsewhere)
 	EventBus.subscribe(ActorSentEvent,
 		func(event: ActorSentEvent) -> void: place_actor.handle(event.actor_id, event.position))
 	EventBus.subscribe(ActorClimbedEvent, suffer.climb)

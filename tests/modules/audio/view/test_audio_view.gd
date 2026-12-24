@@ -12,7 +12,7 @@ var _theme: SoundType   # la música de exploración, a toda hora
 
 func before_each() -> void:
 	EventBus.clear()
-	for module: Script in [ActorsModule, WorldModule, EnergyModule, DayModule, GatheringModule, CampModule, CardsModule,
+	for module: Script in [ActorsModule, TargetsModule, WorldModule, EnergyModule, DayModule, GatheringModule, CampModule, CardsModule,
 			HealthModule, AnimalsModule, EncountersModule]:
 		module.call("register")
 	# Sueltos: solo importan sus señales

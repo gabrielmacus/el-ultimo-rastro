@@ -9,7 +9,8 @@ import numpy as np
 from escuchar import SILENCIO, a_mp3, leer, lufs, niveles, reforzar
 
 DESTINO = Path(__file__).resolve().parents[2] / "modules/audio/files"
-# archivo: (original, volumen). En los largos el volumen es LUFS; en los cortes, el pico en dBFS
+# archivo: (original, volumen). En los largos el volumen es LUFS; en los cortes, el pico en dBFS, y si hace falta
+# solo un pedazo, desde y hasta qué segundo
 LARGOS = {"exploring_1": ("exploracion-201", -16), "night_1": ("exploracion_noche-402", -18),
           "day_ambience_1": ("ambiente_dia-201", -21),
           "night_ambience_1": ("ambiente_noche-201", -24), "fighting_1": ("pelea-501", -14)}
@@ -23,7 +24,13 @@ CORTOS = {"roar_jaguar_1": ("rugido-202", -3), "chop_1": ("machetazo-203", -6), 
           "card_1": ("carta-201", -8), "dawn_1": ("amanecer-202", -8), "gathered_1": ("juntar-201", -10),
           "encounter_1": ("comienzo_pelea-202", -4), "won_1": ("ganar-202", -6), "lost_1": ("perder-201", -6),
           "hurt_1": ("golpe-402", -2), "ocelot_1": ("rugido_ocelote-403", -4),
-          "puma_1": ("rugido_puma-601", -3)}
+          "puma_1": ("rugido_puma-601", -3),
+          "tender_cry_1": ("grito_cuidadores-701", -4), "burner_cry_1": ("grito_tribu-701", -4), "hidden_cry_1": ("grito_escondidos-702", -5, 0.36, 0.76),
+          "tender_groan_1": ("quejido_cuidadores-701", -7, 0, 1), "tender_groan_2": ("quejido_cuidadores-701", -7, 1, 2),
+          "burner_groan_1": ("quejido_quemadores-701", -7, 0, 1), "burner_groan_2": ("quejido_quemadores-701", -7, 1, 2),
+          "hidden_groan_1": ("quejido_escondidos-701", -7, 0, 1), "hidden_groan_2": ("quejido_escondidos-701", -7, 1, 2),
+          "tender_greeting_1": ("saludo_cuidadores-701", -9), "burner_greeting_1": ("saludo_quemadores-701", -9),
+          "hidden_greeting_1": ("saludo_escondidos-701", -9)}
 REFORZADOS = ("hurt_1",)
 PISADAS = ("pasos-203", (0.20, 1.14, 2.18, 3.21, 4.23), -13)   # dónde cae cada una, en segundos
 ESPERA = {"blade_1": 0.42}   # a cuántos segundos tiene que caer el golpe, para coincidir con el dibujo
@@ -78,8 +85,11 @@ def main():
         x = x * min(10 ** ((volumen - lufs(x, ritmo)) / 20), 0.89 / np.abs(x).max())   # deja 1 dB libre
         (DESTINO / f"{nombre}.mp3").write_bytes(a_mp3(x, ritmo, 128))
         print(f"{nombre}  {x.shape[1] / ritmo:.1f} s  {lufs(x, ritmo):.1f} LUFS")
-    for nombre, (original, pico) in CORTOS.items():
+    for nombre, (original, pico, *pedazo) in CORTOS.items():
         x, ritmo = leer(buscar(original))
+        if pedazo:
+            x = x[:, int(pedazo[0] * ritmo):int(pedazo[1] * ritmo)].copy()
+            x[:, -(ritmo // 8):] *= np.linspace(1, 0, ritmo // 8)   # que no se corte de golpe
         x = recortar(x, ritmo)
         x = a_volumen(reforzar(x, ritmo) if nombre in REFORZADOS else x, pico)
         if nombre in ESPERA:

@@ -23,6 +23,18 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/puma.tres" id="s_puma"]
 [ext_resource type="Resource" path="res://modules/animals/definitions/ocelot.tres" id="a_ocelot"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/ocelot.tres" id="s_ocelot"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/tender_fighter.tres" id="a_tender"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tender_cry.tres" id="s_tender_cry"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tender_groan.tres" id="s_tender_groan"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tender_greeting.tres" id="s_tender_greeting"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/burner_fighter.tres" id="a_burner"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/burner_cry.tres" id="s_burner_cry"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/burner_groan.tres" id="s_burner_groan"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/burner_greeting.tres" id="s_burner_greeting"]
+[ext_resource type="Resource" path="res://modules/tribes/definitions/hidden_fighter.tres" id="a_hidden"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_cry.tres" id="s_hidden_cry"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_groan.tres" id="s_hidden_groan"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_greeting.tres" id="s_hidden_greeting"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hurt.tres" id="s_hurt"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/won.tres" id="s_won"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/lost.tres" id="s_lost"]
@@ -48,6 +60,11 @@ strokes = Dictionary[ExtResource("3_source"), ExtResource("2_type")]({
 ExtResource("4_tree"): ExtResource("s_chop")
 })
 gathered = ExtResource("s_gathered")
+greetings = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_tender"): ExtResource("s_tender_greeting"),
+ExtResource("a_burner"): ExtResource("s_burner_greeting"),
+ExtResource("a_hidden"): ExtResource("s_hidden_greeting")
+})
 encounter = ExtResource("s_encounter")
 card = ExtResource("s_card")
 card_acts = Dictionary[StringName, ExtResource("2_type")]({
@@ -56,9 +73,17 @@ card_acts = Dictionary[StringName, ExtResource("2_type")]({
 voices = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
 ExtResource("a_jaguar"): ExtResource("s_jaguar"),
 ExtResource("a_puma"): ExtResource("s_puma"),
-ExtResource("a_ocelot"): ExtResource("s_ocelot")
+ExtResource("a_ocelot"): ExtResource("s_ocelot"),
+ExtResource("a_tender"): ExtResource("s_tender_cry"),
+ExtResource("a_burner"): ExtResource("s_burner_cry"),
+ExtResource("a_hidden"): ExtResource("s_hidden_cry")
 })
 hurt = ExtResource("s_hurt")
+groans = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_tender"): ExtResource("s_tender_groan"),
+ExtResource("a_burner"): ExtResource("s_burner_groan"),
+ExtResource("a_hidden"): ExtResource("s_hidden_groan")
+})
 endings = Dictionary[int, ExtResource("2_type")]({
 0: ExtResource("s_won"),
 2: ExtResource("s_lost")

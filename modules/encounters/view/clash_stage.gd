@@ -10,7 +10,7 @@ static var _current: ClashStage
 ## Empieza a atacar uno de estos: para que suene.
 signal attacked(type: AnimalType)
 ## A alguien le llegó un golpe.
-signal landed
+signal landed(on: AnimalType)
 
 ## Con qué escena pelea cada uno.
 var scenes: Dictionary[AnimalType, PackedScene] = {}
@@ -131,7 +131,7 @@ func _go_on(pair: ClashPair, blow: ClashBlow, delta: float) -> void:
 		return
 	blow.has_landed = true
 	pair.blows.erase(blow)
-	landed.emit()
+	landed.emit(blow.target.type)
 	blow.target.feel(blow)
 
 

@@ -412,7 +412,7 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 
 ## 18. Sonido
 
-*Módulo `audio`.* Los archivos están en `modules/audio/files`. Todavía no tienen: las tribus.
+*Módulo `audio`.* Los archivos están en `modules/audio/files`.
 
 - `AudioView` escucha lo que pasa y busca en la ficha general (`SoundSet`, `sounds.tres`) qué suena. No cambia nada del juego.
 - Un sonido (`SoundType`) puede tener varios archivos: suena uno al azar, sin repetir el anterior y con el tono apenas cambiado.
@@ -423,6 +423,8 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.
 - **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve.
 - **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
+- **Las tribus no hablan: gritan, se quejan y saludan sin palabras**, porque su idioma se aprende con símbolos. El quejido (`Groans`) suena junto con el golpe, y el
+  saludo (`Greetings`) cuando uno que confía en el explorador empieza a arrimarse (`AnimalGreetedEvent`). Vale para cualquiera que esté en esas listas.
 - **Al juntar** suena un golpe cada 45 minutos del juego, como mucho: un árbol son dos (`GatheringView.struck`). Si el trabajo está dibujado, suena en el cuadro en que pega.
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
 - **Al empezar una pelea** la música del mapa se corta enseguida y el ambiente se apaga: la de pelea entra de golpe y llega a lo más intenso en 5 segundos.

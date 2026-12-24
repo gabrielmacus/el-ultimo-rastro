@@ -64,7 +64,11 @@ func test_a_blow_is_told_when_it_is_seen() -> void:
 	await _wait_in_battle(3)
 	EncountersModule.play_card.handle(EncountersModule.get_encounter.handle().hand[0], 999)
 	assert_does_not_have(told, "ActorHurtEvent", "ya se resolvió, pero todavía no se ve")
-	await _wait_in_battle(3)
+	# Cada carta tarda lo suyo en pegar
+	for i in 12:
+		if told.has("ActorHurtEvent"):
+			break
+		await _wait_in_battle(1)
 	assert_eq(told, ["carta", "CardPlayedEvent", "ActorHurtEvent"] as Array[String])
 
 

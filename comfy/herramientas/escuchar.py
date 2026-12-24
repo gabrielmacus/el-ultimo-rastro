@@ -13,16 +13,29 @@ from PIL import Image
 from scipy.signal import butter, find_peaks, lfilter, resample_poly, sosfilt, stft
 
 MODELOS = {"open-1.0": "Stable Audio Open 1.0", "3-medium": "Stable Audio 3 Medium",
-           "nuevos": "Nuevos, con Stable Audio 3 Medium"}
+           "nuevos": "Nuevos, con Stable Audio 3 Medium", "planta": "Nueva: la voz de la planta, con Qwen3-TTS"}
 TITULOS = {"exploracion": "Música de exploración", "exploracion_noche": "Música de noche", "pelea": "Música de pelea", "pelea_tribal": "Música de pelea, más tribal", "pasos": "Pasos",
-           "machetazo": "Machetazo", "rugido": "Rugido", "rugido_puma": "Puma", "rugido_ocelote": "Ocelote", "carta": "Carta", "ambiente_dia": "Ambiente de día",
+           "machetazo": "Machetazo", "rugido": "Rugido", "rugido_puma": "Puma", "rugido_ocelote": "Ocelote", "grito_tribu": "Grito de guerra de una tribu",
+           "planta_limpia": "La planta, limpia", "planta_efecto": "La planta, con un efecto leve",
+           "grito_cuidadores": "Cuidadores: grito de ataque",
+           "quejido_cuidadores": "Cuidadores: al recibir un golpe",
+           "saludo_cuidadores": "Cuidadores: saludo",
+           "grito_quemadores": "Quemadores: grito de ataque",
+           "quejido_quemadores": "Quemadores: al recibir un golpe",
+           "saludo_quemadores": "Quemadores: saludo",
+           "grito_escondidos": "Escondidos: grito de ataque",
+           "quejido_escondidos": "Escondidos: al recibir un golpe",
+           "saludo_escondidos": "Escondidos: saludo", "carta": "Carta", "ambiente_dia": "Ambiente de día",
            "ambiente_noche": "Ambiente de noche", "amanecer": "Amanecer", "juntar": "Juntar algo",
            "comienzo_pelea": "Comienzo de la pelea", "golpe": "Golpe recibido", "ganar": "Ganar", "perder": "Perder"}
-GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1)}   # cuántos se esperan
+GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1), "grito_tribu": (1, 1), "grito_cuidadores": (1, 1), "quejido_cuidadores": (1, 1), "grito_quemadores": (1, 1), "quejido_quemadores": (1, 1), "grito_escondidos": (1, 1), "quejido_escondidos": (1, 1)}   # cuántos se esperan
 MUSICA = ("exploracion", "exploracion_noche", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
-EN_JUEGO = {"exploring": "Música de exploración", "night": "Música de noche", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
+EN_JUEGO = {"tender_cry": "Cuidadores: ataque", "tender_groan": "Cuidadores: golpe recibido", "tender_greeting": "Cuidadores: saludo", 
+            "burner_cry": "Quemadores: ataque", "burner_groan": "Quemadores: golpe recibido", "burner_greeting": "Quemadores: saludo", 
+            "hidden_cry": "Escondidos: ataque", "hidden_groan": "Escondidos: golpe recibido", "hidden_greeting": "Escondidos: saludo", 
+            "exploring": "Música de exploración", "night": "Música de noche", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
             "fighting": "Música de pelea", "step": "Pasos", "blade": "Machetazo en la pelea", "chop": "Talar",
-            "roar_jaguar": "Jaguar", "ocelot": "Ocelote", "card": "Carta", "dawn": "Amanecer", "gathered": "Juntar algo",
+            "roar_jaguar": "Jaguar", "puma": "Puma", "ocelot": "Ocelote", "card": "Carta", "dawn": "Amanecer", "gathered": "Juntar algo",
             "encounter": "Comienzo de la pelea", "hurt": "Golpe recibido", "won": "Ganar", "lost": "Perder"}
 ARCHIVOS = Path(__file__).resolve().parents[2] / "modules/audio/files"
 SILENCIO = -50.0   # dBFS
@@ -260,7 +273,7 @@ def main():
             prompts = dict.fromkeys(fichas[a]["prompt"] for a in versiones)
             partes.append("</div><details><summary>Texto usado</summary>"
                           + "".join(f"<p lang=en>{html.escape(p)}</p>" for p in prompts) + "</details>")
-    partes.append("<h2>Ya elegidos, como suenan en el juego</h2><div class=v>")
+    partes.append("<h2>Como suenan en el juego</h2><p>Arriba, los nuevos de las tribus. Después, los que ya elegiste.</p><div class=v>")
     for clave, titulo in EN_JUEGO.items():
         archivos = sorted(a for a in ARCHIVOS.glob("*.*") if a.suffix in (".wav", ".mp3") and a.stem.rsplit("_", 1)[0] == clave)
         if archivos:
@@ -275,7 +288,7 @@ def main():
 <meta name="claude:search" content="Página para escuchar y elegir música y efectos de prueba de un juego en la jungla. Cada sonido tiene varias versiones con reproductor, espectrograma y mediciones, agrupadas por modelo y por sonido.">
 <meta name=viewport content="width=device-width"><style>{ESTILO}</style></head><body><main>
 <h1>Sonidos de prueba</h1>
-<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "puma sí" o "puma no, más agresivo". Los nuevos están arriba; abajo, los que ya elegiste, como suenan en el juego.</p>
+<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "sí" o "no, más agresivo". Los nuevos están arriba; abajo, todo como suena en el juego.</p>
 <p>Las mediciones solo muestran si hay algo roto. No dicen si suena bien ni si se parece a lo pedido.</p>
 {''.join(partes)}</main></body></html>""", "utf-8")
 

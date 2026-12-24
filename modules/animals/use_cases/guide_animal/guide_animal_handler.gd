@@ -67,6 +67,8 @@ func _decide(id: int, delta: float) -> Vector2:
 	if mood != animal.mood:
 		animal.looks_in = 0
 		animal.busy_for = 0
+		if mood == Mood.Kind.GREETING and _comes_to_talk(animal):
+			EventBus.publish(AnimalGreetedEvent.new(id, animal.type))
 	animal.looks_in -= delta
 	animal.busy_for += delta
 	animal.mood = mood
@@ -178,8 +180,13 @@ func _towards_other(id: int, animal: AnimalData, other_id: int, distance: float,
 func _welcome(animal: AnimalData, distance: float) -> Mood.Kind:
 	if animal.would_fight_explorers():
 		return Mood.Kind.ROAMING
-	var comes := animal.feeling_for_explorers() == Feeling.Kind.GREETS and not _is_calm(animal)
-	return Mood.Kind.GREETING if distance <= TALKS_AT or (comes and distance <= _sight(animal)) else Mood.Kind.ROAMING
+	var is_near := distance <= TALKS_AT or (_comes_to_talk(animal) and distance <= _sight(animal))
+	return Mood.Kind.GREETING if is_near else Mood.Kind.ROAMING
+
+
+# Si se arrima por su cuenta. A los demás apenas les importa que uno pase cerca
+func _comes_to_talk(animal: AnimalData) -> bool:
+	return animal.feeling_for_explorers() == Feeling.Kind.GREETS and not _is_calm(animal)
 
 
 func _chase(id: int, animal: AnimalData, position: Vector2) -> Vector2:

@@ -37,6 +37,16 @@ func test_a_blow_sounds_and_the_poison_does_not() -> void:
 	assert_null(_set.in_battle(ActorHurtEvent.new(1, 3, true)))
 
 
+func test_each_one_groans_with_its_own_voice_or_none() -> void:
+	var man := AnimalType.new()
+	var fighters: Dictionary[int, AnimalType] = {1: man, 2: AnimalType.new()}
+	_set.groans = {man: _sound}
+	assert_eq(_set.groan_in(ActorHurtEvent.new(1, 3), fighters), _sound)
+	assert_null(_set.groan_in(ActorHurtEvent.new(1, 3, true), fighters), "fue el veneno")
+	assert_null(_set.groan_in(ActorHurtEvent.new(2, 3), fighters), "no tiene quejido")
+	assert_null(_set.groan_in(ActorHurtEvent.new(9, 3), fighters), "el explorador")
+
+
 func test_each_ending_has_its_own_sound() -> void:
 	_set.endings = {EncounterResult.Kind.WON: _sound}
 	assert_eq(_set.in_battle(_ended(EncounterResult.Kind.WON)), _sound)
@@ -52,10 +62,11 @@ func test_the_sounds_of_the_game_can_be_opened() -> void:
 	assert_eq(real.ambience.size(), DayPhase.Kind.size())
 	assert_not_null(real.in_battle(_played(&"strike", &"", false)))
 	assert_eq(real.step.ready_files().size(), 5)
-	var voices: Array[SoundType] = []
-	for voice: SoundType in real.voices.values():
-		assert_does_not_have(voices, voice, "cada animal tiene la suya")
-		voices.append(voice)
+	var heard: Array[SoundType] = []
+	for own: SoundType in real.voices.values() + real.groans.values() + real.greetings.values():
+		assert_does_not_have(heard, own, "cada uno tiene la suya")
+		assert_false(own.ready_files().is_empty(), "se puede abrir")
+		heard.append(own)
 
 
 func _played(animation: StringName, at_its_moment: StringName, is_counter: bool) -> CardPlayedEvent:

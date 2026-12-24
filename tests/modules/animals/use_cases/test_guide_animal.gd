@@ -443,6 +443,20 @@ func test_a_friendly_one_comes_to_talk_and_then_goes_on() -> void:
 	assert_gt(_animals.get_animal(man).calm_until, 0.0)
 
 
+func test_it_greets_once_and_only_if_it_trusts_you() -> void:
+	_put(30)
+	var greeted: Array[int] = []
+	EventBus.subscribe(AnimalGreetedEvent, func(event: AnimalGreetedEvent) -> void: greeted.append(event.animal_id))
+	var friend := _add_man(Vector2(5, 0), Temper.Kind.DEFENDS)
+	var stranger := _add_man(Vector2(0, 2), Temper.Kind.DEFENDS)
+	_animals.get_animal(friend).welcome = Feeling.Kind.GREETS
+	_animals.get_animal(stranger).welcome = Feeling.Kind.IGNORES
+
+	_walk_all([friend, stranger], 10)
+
+	assert_eq(greeted, [friend] as Array[int])
+
+
 func test_those_who_walk_together_stay_together() -> void:
 	_put(30)
 	var one := _add_man(Vector2(12, 0), Temper.Kind.DEFENDS)

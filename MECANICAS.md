@@ -171,7 +171,8 @@ Un golpe frenado entero no deja su estado.
 anima de a uno. Todo `await` tiene que terminar siempre, o la pelea se traba: no esperes nada entre crear un `Tween` y su `finished`.
 
 **Quien pelea dibujado** (`DrawnFighter`): el pie que apoya no se mueve. El cuerpo avanza solo en los cuadros de aire, o corriendo con
-su tranco si el otro está más lejos que un salto creíble; así le llega justo, esté donde esté. El golpe se siente en el cuadro que dice
+su tranco si el otro está más lejos que un salto creíble; así le llega justo, esté donde esté: en el cuadro del golpe, la garra o la
+punta queda encima del cuerpo del otro (`strikes_from`, `reach` y `fronts` de su `ActionSheet`, que los mide `contacto.py`). Una prueba lo mira en todos los pares. El golpe se siente en el cuadro que dice
 su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
 El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear va y vuelve caminando una vez, sin salir de su círculo, y espera agazapado (`Circles` en su
 `FighterClip`), o se mece en guardia (`Sways`); quien lo ataca le llega donde esté. **Nadie se traslada para donde no camina el dibujo**: ni en la pelea ni en el mapa. Ir de costado o para atrás pide una hoja hecha para eso. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
@@ -198,10 +199,11 @@ lo que ese otro le provoca (`Feeling`):
 
 - El bando es `Side` y los enemigos son `Enemies`, en la ficha. Los del mismo bando no se pelean.
 - Hoy: jaguar persigue; puma, cuidadores y quemadores se defienden; ocelote y escondidos escapan. Cuidadores y quemadores son enemigos.
-- **Pelea entre ellos** (`Clash`): al acercarse a 3 m se plantan frente a frente y pelean 5 s. Gana al azar, con más chance el que tiene más vida en ese momento, y queda con la
+- **Pelea entre ellos** (`Clash`): al acercarse a 3 m se plantan frente a frente y pelean 8 s. Gana al azar, con más chance el que tiene más vida en ese momento, y queda con la
   mitad. El otro cae: el cuerpo se ve un rato y deja algo para juntar. A la mañana aparece otro. Pasa solo a menos de 13 m del explorador, y después hay 4 h del juego sin otra.
-- **Se ve con los dibujos de la pelea** (`ClashStage`, en `encounters.tscn`): por turnos, uno avisa y ataca y el otro lo recibe. Las reglas deciden quién cae casi 2 s
-  antes del final (`ClashDecidedEvent`), así cae por un golpe y no solo. En 5 s entran uno o dos ataques y el golpe final. Vale para cualquier par que esté en `Drawn Fighters`.
+- **Se ve con los dibujos de la pelea** (`ClashStage`, en `encounters.tscn`): se miden, chocan y se pegan de cerca dos o tres veces, se
+  separan de un salto, a veces cambian de lado caminando (`CIRCLES`), y vuelven a chocar. Los tiempos nunca son iguales. Las reglas deciden quién cae casi 3 s antes del
+  final (`ClashDecidedEvent`): desde ahí espera agachado, contesta poco, y cae siempre por el último golpe. Vale para cualquier par que esté en `Drawn Fighters`.
 
 - **El que escapa mira a todos los que lo asustan**, no solo al más cercano, y no cambia de rumbo por poco: si no, entre dos iba y
   venía sin parar. Si está acorralado, lo alcanzan.

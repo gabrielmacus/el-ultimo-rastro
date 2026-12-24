@@ -54,6 +54,15 @@ func test_every_card_and_resource_has_its_picture() -> void:
 
 
 ## Lo que se hace en el mapa sin juntar nada también se ve en el cuerpo.
+func test_what_is_thrown_is_drawn() -> void:
+	var encounters: EncountersView = _open("res://modules/encounters/view/encounters.tscn")
+	var explorer: DrawnFighter = autofree(encounters.drawn_explorer.instantiate())
+	for file in DirAccess.get_files_at(CARDS):
+		var card: CardType = load(CARDS + file.trim_suffix(".remap"))
+		if card.animation in [&"shoot", &"entangle"]:
+			assert_true(explorer.thrown.has(card.held), "%s: falta en Thrown lo que lanza" % file)
+
+
 func test_every_act_on_the_map_has_its_gesture() -> void:
 	var works := _works()
 	for gesture: StringName in [CampView.GESTURE, PlacesView.REACH, PlacesView.TALK]:

@@ -109,6 +109,14 @@ func _picture_of(sheet: ActionSheet) -> Image:
 	return _pictures[sheet]
 
 
+# "thrust_spear" es "thrust" con la lanza en la mano
+func _act(fighter: DrawnFighter, clip: StringName) -> void:
+	var parts := clip.split("_")
+	if not fighter._player.has_animation(clip) and parts.size() == 2:
+		fighter.holding = parts[1]
+	fighter.act(clip if fighter.holding == &"" else StringName(parts[0]))
+
+
 func test_nobody_moves_where_the_picture_does_not_walk() -> void:
 	for scene in SCENES:
 		var fighter := _add(scene, Vector2.ZERO)
@@ -117,9 +125,10 @@ func test_nobody_moves_where_the_picture_does_not_walk() -> void:
 		for animation: StringName in fighter.clips:
 			if not fighter.clips[animation].moves():
 				continue
-			fighter.act(animation)
+			_act(fighter, animation)
 			await _watch(fighter, func() -> bool: return not fighter._is_busy, "%s: %s" % [scene, animation])
 			await fighter.settle()
+			fighter.holding = &""
 		if fighter.clips.values().any(func(clip: FighterClip) -> bool: return clip.circles):
 			await fighter.take_pose(&"circle_ready")
 			fighter._lurks_for = 0

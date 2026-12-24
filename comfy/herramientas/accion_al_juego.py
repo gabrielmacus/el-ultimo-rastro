@@ -10,6 +10,7 @@
 --paleta <dibujo> [<dibujo>…]: los dibujos aprobados; todo cuadro queda con sus colores. El primero es el diseño.
 --en-mano hacha: lo que lleva. Una prueba controla que sea lo que dice la ficha de la carta o del trabajo.
 Las fases salen de `accion.py`; si en <video>.json hay "fases" corregidas a mano con "a_mano": true, usa esas.
+--amagues: los cuadros del video en que amaga sin tocar. --en-el-lugar: da un paso y vuelve, sin ir hasta el otro.
 """
 import argparse
 import json
@@ -128,6 +129,7 @@ def main():
     p.add_argument("--escala", type=float, default=.795), p.add_argument("--golpe", action="store_true"), p.add_argument("--mirar"), p.add_argument("--teñir", action="store_true")
     p.add_argument("--desde", type=int, default=0), p.add_argument("--hasta", type=int, default=-1)
     p.add_argument("--cuadros"), p.add_argument("--golpe-en", type=int, default=-1), p.add_argument("--en-mano", default=""), p.add_argument("--paleta", nargs="+")
+    p.add_argument("--amagues", type=int, nargs="+", default=[]), p.add_argument("--en-el-lugar", action="store_true")
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     cuadros, tocados = limpiar(hoja.leer_video(a.video))
@@ -140,7 +142,7 @@ def main():
     if anotado.exists() and (d := json.loads(anotado.read_text(encoding="utf-8"))).get("a_mano"):
         fs = d["fases"]
     n = len(cuadros)
-    if not a.golpe and abs(m["centro"][n - 1] - m["centro"][0]) < .15 * m["largo"]:   # levanta una pata, pero no va a ningún lado
+    if a.en_el_lugar or not a.golpe and abs(m["centro"][n - 1] - m["centro"][0]) < .15 * m["largo"]:   # levanta una pata, pero no va a ningún lado
         fs = ["quieto"] * n
     se_mueve = "aire" in fs
     # Dónde está parado: el medio del dibujo quieto, antes de saltar y después de caer
@@ -203,6 +205,7 @@ def main():
     recurso = f'[ext_resource type="Texture2D" path="res://{en_el_juego}/{a.nombre}_mask.png" id="3_mask"]\n' if a.teñir else ""
     usa_mascara = 'mask = ExtResource("3_mask")\n' if a.teñir else ""
     sostiene = f'holds = &"{a.en_mano}"\n' if a.en_mano else ""
+    amaga = f'feints = PackedInt32Array({", ".join(str(usa.index(i)) for i in a.amagues)})\n' if a.amagues else ""
     (destino / f"{a.nombre}_action.tres").write_text(f"""[gd_resource type="Resource" script_class="ActionSheet" format=3]
 
 [ext_resource type="Script" path="res://modules/encounters/view/action_sheet.gd" id="1_sheet"]
@@ -218,7 +221,7 @@ phases = Array[int]([{", ".join(str(FASES[f]) for f in fs)}])
 hit = {golpe}
 reach = {float(alcance)}
 distance = {round((llega - sale) * a.escala, 1)}
-{sostiene}""", encoding="utf-8", newline="\n")
+{sostiene}{amaga}""", encoding="utf-8", newline="\n")
     contacto.medir(destino / f"{a.nombre}_action.tres")
     print(f"{a.nombre}: {len(fs)} cuadros de {lado[0]}x{lado[1]}, avanza {signo * abs(llega - sale) * a.escala:.0f}, golpe {golpe}, alcance {alcance};",
           ", ".join(f"{f} {fs.count(f)}" for f in accion.FASES if f in fs))

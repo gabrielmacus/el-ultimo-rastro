@@ -18,6 +18,8 @@ const SLOWLY := 0.7            # metros por segundo
 const TURN := 0.07             # segundos en cada dirección al girar en el lugar
 const LURKS := 0.8             # segundos agazapado antes de dar la vuelta
 const FLINCHES := 7            # cuadros que tarda en reaccionar a un golpe del mapa
+const THROWN: Array[NodePath] = [^"Dart", ^"Roots"]   # lo que vuela y lo que atrapa
+const AIMED_AT := Vector2(585, -88)   # dónde está parado el otro en las animaciones
 const HOLDS := 2.0             # segundos quieto cuando le viene un golpe
 const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
 const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
@@ -30,6 +32,8 @@ const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
 @export var walks: WalkSheet
 ## Cuánto más grande que su cuadro se ve esa hoja acá.
 @export var run_size := 1.0
+## Cómo se ve lo que lanza o lo que atrapa al otro, según lo que tiene en la mano. Sin dibujo, la forma provisoria.
+@export var thrown: Dictionary[StringName, Texture2D] = {}
 
 var _clip: FighterClip
 var _frame := 0
@@ -113,8 +117,9 @@ func act(animation: StringName, color := Color.WHITE) -> void:
 	if _is_gone:
 		return
 	_do(animation)
-	_props.modulate = color
+	_props.modulate = Color.WHITE if thrown.has(holding) else color
 	_props.visible = not _clip_of(animation).is_whole
+	_draw_thrown()
 	if _clip_of(animation).stays and clips.has(StringName("%s_%s" % [animation, holding])):
 		_stance = holding
 	elif _clip_of(animation).stays and not clips.has(StringName("%s_%s" % [animation, _stance])):
@@ -297,8 +302,31 @@ func show_infection(level: int) -> void:
 		(_picture.material as ShaderMaterial).set_shader_parameter("level", float(level))
 
 
+# Las animaciones siguen moviendo las formas de siempre: el dibujo va adentro, en su lugar, y todo cae donde está el otro
+func _draw_thrown() -> void:
+	var picture: Texture2D = thrown.get(holding)
+	_props.position = to_local(rival.hold_still()) - AIMED_AT if picture != null and is_instance_valid(rival) else Vector2.ZERO
+	for path in THROWN:
+		var spot := _props.get_node_or_null(path) as Node2D
+		if spot == null:
+			continue
+		var drawn := spot.get_node_or_null(^"Drawn") as Sprite2D
+		if drawn == null:
+			drawn = Sprite2D.new()
+			drawn.name = "Drawn"
+			drawn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			spot.add_child(drawn)
+		drawn.texture = picture
+		for shape: Node2D in spot.get_children():
+			shape.visible = (shape == drawn) == (picture != null)
+		spot.self_modulate.a = 0.0 if picture != null else 1.0
+		if picture != null and path == ^"Roots":   # se apoya en el piso
+			drawn.offset.y = -picture.get_height() / 2.0
+
+
 func _accompany(animation: StringName) -> void:
-	_start(animation)
+	var held := StringName("%s_%s" % [animation, holding])
+	_start(held if _player.has_animation(held) else animation)
 	_player.queue(&"idle")
 
 

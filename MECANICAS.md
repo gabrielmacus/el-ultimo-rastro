@@ -181,6 +181,8 @@ punta queda encima del cuerpo del otro (`strikes_from`, `reach` y `fronts` de su
 su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
 El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear va y vuelve caminando una vez, sin salir de su círculo, y espera agazapado (`Circles` en su
 `FighterClip`), o se mece en guardia (`Sways`); quien lo ataca le llega donde esté. **Nadie se traslada para donde no camina el dibujo**: ni en la pelea ni en el mapa. Ir de costado o para atrás pide una hoja hecha para eso. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
+Cada carta se juega con su objeto en la mano (`Held`), y lo que se lanza o atrapa se ve llegar hasta el otro (`Thrown`): la red cae encima, las raíces brotan del piso.
+**Amagar** (`feints` de la `ActionSheet`): en esos cuadros el otro se echa atrás, sea quien sea. Hoy, la antorcha, dos veces. Es solo dibujo.
 
 **Aprendiendo las reglas**, sin saber ninguna al empezar (victorias en la 1.ª, 2.ª y 5.ª pelea; entre paréntesis, sabiendo todo desde el principio): jaguar 52, 64 y 76 % (83 %);
 puma 94, 96 y 99 % (100 %); dos cuidadores 75, 90 y 91 % (94 %); jaguar + puma 8, 15 y 22 % (26 %). Quien juega así elige por lo que ve, sin contar números.

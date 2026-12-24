@@ -89,9 +89,11 @@ De pie, un gesto mide lo mismo que su hoja de caminar: si no, falla una prueba. 
 
 **Acciones para la pelea:** `filmar_accion.py` filma la acción avanzando de verdad de un lado al otro del cuadro, y
 `accion.py` mide qué pies apoyan, propone las fases (aviso, impulso, aire, impacto, recuperación) y avisa si un pie apoyado se corre.
-Vale para cualquiera: el cuerpo solo avanza en el aire o dando pasos. `accion_al_juego.py <video> <nombre> [--golpe]` la pasa al juego. Con `--en-mano` se dice qué tiene en la mano, con `--cuadros 0-20,34-40` qué cuadros usar y con `--golpe-en` en cuál pega. Antes
+Vale para cualquiera: el cuerpo solo avanza en el aire o dando pasos. `accion_al_juego.py <video> <nombre> [--golpe]` la pasa al juego. Con `--en-mano` se dice qué tiene en la mano, con `--cuadros 0-20,34-40` qué cuadros usar con `--golpe-en` en cuál pega,
+con `--amagues` en cuáles amaga, y con `--en-el-lugar` da un paso y vuelve sin ir hasta el otro. Si lo que tiene en la mano es más ancho que él de alto, `--escala` cambia en la misma proporción. Antes
 saca solo lo que inventa el video: fondo que se cuela, estelas que se quedan, objetos ajenos (un guante de boxeo, en serio) y cuadros sucios. Mirar
 la lámina que deja `--mirar`. En `--quien` va quién es ("young explorer man…"); sin eso, un animal. Lo que no vuelve a la pose del principio, como caer, lleva `--libre`.
+Se filma con 8 pasos y la LoRA rápida: comparado cuadro por cuadro con 20 pasos, cara, manos y armas salen iguales y tarda casi la mitad (94 s contra 167). Si una toma sale mal, `--rapido no`.
 Para que no aparezca un segundo objeto, no pedir que algo le pegue: pedir que se encoja de dolor.
 
 ### Que la cara y las manos no se deformen

@@ -3,6 +3,13 @@
 [ext_resource type="PackedScene" path="res://modules/encounters/view/explorer_fighter.tscn" id="base"]
 [ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
 [ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_spear_action.tres" id="explorer_spear"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_bolas_action.tres" id="explorer_bolas"]
+[ext_resource type="Texture2D" path="res://modules/encounters/view/thrown/net.png" id="thrown_net"]
+[ext_resource type="Texture2D" path="res://modules/encounters/view/thrown/roots.png" id="thrown_roots"]
+[ext_resource type="Texture2D" path="res://modules/encounters/view/thrown/dart.png" id="thrown_dart"]
+[ext_resource type="Texture2D" path="res://modules/encounters/view/thrown/mud.png" id="thrown_mud"]
+[ext_resource type="Texture2D" path="res://modules/encounters/view/thrown/bolas.png" id="thrown_bolas"]
 [ext_resource type="Resource" path="res://modules/actors/view/explorer_run_sheet.tres" id="run"]
 [ext_resource type="Shader" path="res://modules/encounters/view/infected.gdshader" id="infected"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_strike_action.tres" id="explorer_strike"]
@@ -25,6 +32,12 @@
 script = ExtResource("clip")
 sheet = ExtResource("explorer_blow")
 first = 0
+last = -1
+
+[sub_resource type="Resource" id="bolas"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_bolas")
+first = 1
 last = -1
 
 [sub_resource type="Resource" id="mud"]
@@ -105,8 +118,7 @@ last = 10
 [sub_resource type="Resource" id="torch"]
 script = ExtResource("clip")
 sheet = ExtResource("explorer_torch")
-first = 2
-last = 38
+last = 52
 is_whole = true
 
 [sub_resource type="Resource" id="back"]
@@ -115,6 +127,14 @@ sheet = ExtResource("explorer_return")
 first = 8
 last = -1
 loops = false
+
+[sub_resource type="Resource" id="spear"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_spear")
+last = 16
+loops = false
+then = SubResource("back")
+is_whole = true
 
 [sub_resource type="Resource" id="strike"]
 script = ExtResource("clip")
@@ -203,10 +223,12 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"idle_cover": SubResource("uncover"),
 &"fall": SubResource("fall"),
 &"shoot_blowgun": SubResource("blow"),
+&"shoot_bolas": SubResource("bolas"),
 &"shoot_mud": SubResource("mud"),
 &"entangle_net": SubResource("net"),
 &"entangle_roots": SubResource("roots"),
 &"heal": SubResource("bandage"),
+&"thrust_spear": SubResource("spear"),
 &"guard_shield": SubResource("shield"),
 &"brace_shield": SubResource("shield"),
 &"guarding_shield": SubResource("shielding"),
@@ -215,6 +237,13 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 })
 runs = ExtResource("run")
 run_size = 1.2
+thrown = Dictionary[StringName, Texture2D]({
+&"net": ExtResource("thrown_net"),
+&"roots": ExtResource("thrown_roots"),
+&"blowgun": ExtResource("thrown_dart"),
+&"mud": ExtResource("thrown_mud"),
+&"bolas": ExtResource("thrown_bolas")
+})
 
 [node name="Drawing" type="Node2D" parent="." index="2"]
 scale = Vector2(1, 1)

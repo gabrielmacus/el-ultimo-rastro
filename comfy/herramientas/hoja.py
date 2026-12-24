@@ -126,7 +126,9 @@ def filmar(vista, parado, accion, bucle, semilla, largo, pasos, lado, arma):
     if arma:
         texto += con_arma(vista, arma) + f" The {arma} stays close to the body, keeps its length and never changes hands; that arm barely swings."
     def armar(n):
-        return {"u": nodo("UNETLoader", unet_name="minimax_h3_fl2va_pruned_int8_convrot.safetensors", weight_dtype="default"),
+        return {"u0": nodo("UNETLoader", unet_name="minimax_h3_fl2va_pruned_int8_convrot.safetensors", weight_dtype="default"),
+                # con su LoRA, 8 pasos se ven igual que 20
+                "u": nodo("LoraLoaderModelOnly", lora_name="minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", strength_model=1 if pasos < 20 else 0, model=["u0", 0]),
                 "c": nodo("CLIPLoader", clip_name="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", type="minimax", device="default"), "v": nodo("VAELoader", vae_name="minimax_h3_video_vae_int8_convrot.safetensors"),
                 "b": nodo("LoadBackgroundRemovalModel", bg_removal_name="birefnet.safetensors"), "i": nodo("LoadImage", image=n["x"]),
                 "h": nodo("MiniMaxH3ImageToVideo", clip=["c", 0], vae=["v", 0], prompt=texto, width=lado, height=lado, length=largo, first_frame=["i", 0]),
@@ -286,7 +288,7 @@ def main():
     p.add_argument("--intentos", type=int, default=INTENTOS, help="cuántas veces filmar cada dirección si no pasa el control")
     p.add_argument("--semilla", type=int, default=7)
     p.add_argument("--largo", type=int, default=73, help="cuadros del video (17k+5)")
-    p.add_argument("--pasos", type=int, default=20)
+    p.add_argument("--pasos", type=int, default=8)
     p.add_argument("--lado", type=int, default=768)
     a = p.parse_args()
     tramo.ALTO = a.alto

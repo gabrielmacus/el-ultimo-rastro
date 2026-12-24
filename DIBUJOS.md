@@ -73,5 +73,3 @@ Un renglón por pedido, con los ocho datos de arriba. Se borra al entregarlo.
 Provisorios, hechos con formas de colores en la prueba de la ruina (faltan los ocho datos):
 
 - El Guardián, en el mapa y en la pelea (`stone_figure.gd`, `guardian_fighter.tscn`), y los tomados, que usan el dibujo de los Cuidadores teñido (`taken_sprite.gd`, `taken_drawn.tscn`).
-- El fondo de una pelea adentro de la ruina (`ruin_backdrop.gd`).
-- La ofrenda: hoy es el dibujo de un atado.

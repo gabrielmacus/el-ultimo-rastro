@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://modules/encounters/view/clearing.png" id="60_clearing"]
+[ext_resource type="Texture2D" path="res://modules/encounters/view/ruin_hall.png" id="61_hall"]
 [ext_resource type="Script" path="res://modules/encounters/view/battle_view.gd" id="1_battle"]
 [ext_resource type="Script" path="res://modules/encounters/view/battle_backdrop.gd" id="2_back"]
 [ext_resource type="Script" path="res://modules/encounters/view/hand_view.gd" id="3_hand"]
@@ -19,6 +20,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_battle")
+underground_picture = ExtResource("61_hall")
 gift = ExtResource("7_roots")
 panel_scene = ExtResource("10_panel")
 poison = ExtResource("9_poison")

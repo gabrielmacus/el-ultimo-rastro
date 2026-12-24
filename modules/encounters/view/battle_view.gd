@@ -33,6 +33,7 @@ const LEARNING_TIME := 2.2   # para leer entera una regla recién descubierta
 const SOUND_AHEAD := 0.45   # cuánto antes del golpe empieza a sonar la jugada
 
 ## Lo que da la planta.
+@export var underground_picture: Texture2D   # el fondo de una pelea adentro de una ruina
 @export var gift: CardType
 @export var panel_scene: PackedScene
 ## Con cuál se pinta lo que hace el veneno.
@@ -164,11 +165,9 @@ func begin() -> void:
 
 
 func _go_underground() -> void:
-	_drawn_backdrop.hide()
+	_drawn_backdrop.texture = underground_picture
+	_drawn_backdrop.show()
 	_backdrop.hide()
-	var ruin := RuinBackdrop.new()
-	_scenery.add_child(ruin)
-	_scenery.move_child(ruin, _backdrop.get_index())
 
 
 func _draw_if_everyone_is_drawn(encounter: EncounterData) -> void:

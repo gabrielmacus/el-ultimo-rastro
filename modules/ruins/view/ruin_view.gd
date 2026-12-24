@@ -9,7 +9,6 @@ const TOP := Color("3a352d")
 const RIM := Color("6a604f")
 const CRACK := Color("17130f")
 const CHUNK := 8          # celdas de cada pedazo que se dibuja junto: así cada luz pesa solo donde llega
-const ALTAR := 0.56       # metros del medio a cada borde
 const ALTAR_SINK := 18.5  # píxeles que asoma su esquina de adelante
 
 var ruin: RuinData
@@ -90,6 +89,8 @@ func show_taken(treasure: TreasureData) -> void:
 		shape.pictures = [StoneWork.picture("altar" if treasure.is_taken else "altar_mask")]
 	else:
 		shape.visible = not treasure.is_taken
+		if treasure.type.base > 0:
+			(_treasures[treasure.id].get_node("Body/Base") as CollisionPolygon2D).set_deferred(&"disabled", treasure.is_taken)
 	(_treasures[treasure.id].get_node("Light") as Node2D).visible = not treasure.is_taken
 
 
@@ -100,6 +101,7 @@ func _show_treasure(treasure: TreasureData) -> void:
 	shape.name = "Shape"
 	shape.pictures = [pictures[treasure.type]]
 	shape.has_shadow = false
+	shape.material = StoneWork.plain()
 	spot.add_child(shape)
 	var light := glow(Vector2.ZERO, 0.55, Color(0.75, 0.85, 1.0), 0.7)
 	light.name = "Light"
@@ -109,11 +111,13 @@ func _show_treasure(treasure: TreasureData) -> void:
 		shape.pictures = [StoneWork.picture("altar_mask")]
 		shape.look = 0
 		shape.sink = ALTAR_SINK
-		shape.material = StoneWork.plain()
+	if treasure.type.base > 0:
 		var body := StaticBody2D.new()
+		body.name = "Body"
 		var base := CollisionPolygon2D.new()
+		base.name = "Base"
 		base.polygon = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(
-			func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner * ALTAR)))
+			func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner * treasure.type.base)))
 		body.add_child(base)
 		spot.add_child(body)
 	add_child(spot)

@@ -11,6 +11,7 @@ display_name = "la ofrenda"
 verb = "Llevarte la ofrenda"
 gesture = &"pick_up"
 held = &"hands"
+base = 0.2
 resources = Dictionary[ExtResource("r"), int]({
 ExtResource("herb"): 2,
 ExtResource("stone"): 1

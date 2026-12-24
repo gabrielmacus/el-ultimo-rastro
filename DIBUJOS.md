@@ -1,0 +1,69 @@
+# Dibujos y sonidos
+
+Cuándo pedirlos, cómo seguir mientras no están y qué mandar en el pedido. Cómo se hacen está en
+[comfy/herramientas/LEEME.md](comfy/herramientas/LEEME.md).
+
+## Cuándo hace falta
+
+**Sí:** un personaje, un animal, un objeto o un lugar del mapa, algo nuevo que hace el explorador, una carta, un recurso, un estado, un
+símbolo o una pantalla.
+**No:** si solo cambian números, textos o reglas, o si sirve un dibujo que ya está. Otra tribu, por ejemplo, se tiñe: no se dibuja.
+
+## No esperes al dibujo
+
+Se construye con un provisorio y el definitivo entra después, sin tocar las reglas:
+
+| Qué | Provisorio | Definitivo |
+|---|---|---|
+| Animal en el mapa | copiar `modules/animals/view/feline.tscn`, con sus colores | un `WalkerSprite` llamado `Shape` en su escena |
+| Animal o persona en la pelea | su escena en `Fighters` de `encounters.tscn`, como `puma_fighter.tscn` | sumar la dibujada a `Drawn Fighters` |
+| Cosa del mapa | una escena con un `Shape` de formas simples (`rock_shape.gd`) | un `StillSprite` llamado `Shape` |
+| Lugar | nada: usa `Usual Picture` de `places.tscn` | su dibujo en `Pictures` |
+| Carta | en `Animation` de su ficha, el movimiento que más se le parezca | su movimiento en `Clips` de `explorer_drawn.tscn` |
+| Recurso, carta o estado | `Color` de su ficha | todavía no llevan dibujo |
+| Sonido | una ficha `SoundType` sin archivos: queda mudo | sus archivos en `Files` |
+
+**Lo que avisa solo.** Fallan las pruebas si una cosa del mapa no tiene `Contact`, si una hoja de caminar no mide lo mismo en todas las
+direcciones o no tiene sombra con cuerpo, y si una acción no tiene una fase por cuadro.
+La lista de todo lo que sigue con provisorio sale al correr las pruebas, sin hacerlas fallar. Para verla sola:
+`godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/architecture/test_pending_drawings.gd -gexit`
+
+## Qué mandar en el pedido
+
+1. Nombre, y para qué sirve en el juego.
+2. Dónde se ve: mapa, pelea, lugar o pantalla.
+3. Tamaño real, en metros.
+4. Qué movimientos hace. En la pelea, uno por jugada, más quieto, golpe recibido y caída.
+5. Cómo responde a quien la pisa: frena, se sube, se aparta o queda debajo.
+6. Qué lleva en la mano.
+7. En qué se distingue de lo que ya hay.
+8. La rama y la ruta de su ficha.
+
+**A quién:** los dibujos, al hilo del proyecto "Generar sprites con ComfyUI"; los sonidos, al de audio. Si no tenés acceso a los hilos, dejalo en
+**Pendientes**, abajo.
+
+## Estilo ya decidido
+
+- Pixel art, a 256 píxeles por cuadro. Se camina en 8 direcciones.
+- El pie que apoya no se mueve.
+- Nadie se traslada hacia donde no camina su dibujo.
+- Mide lo mismo en todas las direcciones.
+- Nada flota ni parece una calcomanía: todo apoya, tiene sombra y responde a quien lo pisa. La sombra sale sola: no se pinta.
+- El objeto en la mano es el de la carta o el trabajo.
+- Pantallas: "Cuaderno de explorador", papel gastado y tinta. Todavía no está hecho.
+- Los símbolos se distinguen por la forma, no solo por el color.
+
+## Cuánto tarda la placa
+
+Medido en una RTX 3090, sin contar los intentos que salen mal:
+
+| Qué | Tiempo |
+|---|---|
+| Alguien que camina en 8 direcciones | unos 25 min |
+| Una acción de pelea, de 1,5 a 3 s | unos 3 min, más 2 si lleva otro objeto en la mano |
+| Pelea completa de un animal | de 15 a 20 min |
+| Volver a teñir una tribu | nada |
+
+## Pendientes
+
+Un renglón por pedido, con los ocho datos de arriba. Se borra al entregarlo.

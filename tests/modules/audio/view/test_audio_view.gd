@@ -18,6 +18,7 @@ func before_each() -> void:
 	# Sueltos: solo importan sus señales
 	_gathering = autofree(GatheringView.new())
 	_encounters = autofree(EncountersView.new())
+	_encounters.clashes = autofree(ClashStage.new())
 	_battle = autofree(BattleView.new())
 	_view = (load("res://modules/audio/view/audio.tscn") as PackedScene).instantiate()
 	_view.sounds = SoundSet.new()
@@ -59,6 +60,16 @@ func test_each_stroke_sounds_like_what_is_being_gathered() -> void:
 	_gathering.struck.emit(ResourceSourceType.new())
 	assert_eq(_heard(_view), 0)
 	_gathering.struck.emit(tree)
+	assert_eq(_heard(_view), 1)
+
+
+func test_who_fights_on_the_map_sounds_with_its_own_voice() -> void:
+	var loud := AnimalType.new()
+	_view.sounds.voices = {loud: _sound()}
+	add_child_autofree(_view)
+	_encounters.clashes.attacked.emit(AnimalType.new())
+	assert_eq(_heard(_view), 0)
+	_encounters.clashes.attacked.emit(loud)
 	assert_eq(_heard(_view), 1)
 
 

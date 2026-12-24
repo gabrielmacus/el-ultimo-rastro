@@ -51,6 +51,7 @@ var _step := 1                # al mecerse va y viene
 var _lurks_for := LURKS
 var _last_position: Vector2
 var _time := randf() * TAU
+var _is_on_map := false
 
 @onready var _drawing: Node2D = $Drawing
 @onready var _picture: Sprite2D = $Drawing/Picture
@@ -106,7 +107,7 @@ func act(animation: StringName, color := Color.WHITE) -> void:
 		return
 	_do(animation)
 	_props.modulate = color
-	z_index = 1
+	z_index = 0 if _is_on_map else 1
 	var hit := time_to_hit(animation)
 	# Los colores y lo que lanza, a tiempo con el golpe dibujado
 	var ahead := hit - super.time_to_hit(animation) if _player.has_animation(animation) else 0.0
@@ -170,11 +171,45 @@ func holds_with(animation: StringName) -> bool:
 func hold_still() -> Vector2:
 	_is_circling = false
 	_lurks_for = HOLDS
-	return position + _on_round() * scale
+	return global_position + _on_round() * scale
 
 
 func body_position() -> Vector2:
 	return _drawing.global_position
+
+
+## En el mapa: del tamaño de quien camina, mirando para el mismo lado y con la sombra y la luz de ahí.
+func stand_on_map(walker: WalkerSprite, minutes_since_dawn: float) -> void:
+	_is_on_map = true
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	position = walker.floor_lift()
+	_last_position = position
+	scale = Vector2.ONE * _size_beside(walker)
+	if walker.faces_right() != (_forward() > 0):
+		scale.x = -scale.x
+	light_from(minutes_since_dawn)
+	_cast.modulate = Color(ShadowLayer.COLOR, ShadowLayer.strength_at(minutes_since_dawn))
+	_cast.z_as_relative = false
+	_cast.z_index = -2
+
+
+# Un cuerpo largo mide de costado lo mismo que en su hoja de caminar. Una persona no se puede medir así: cambia de postura
+func _size_beside(walker: WalkerSprite) -> float:
+	var walking := Footing.of(walker.sheet.texture, WalkSheet.STEPS + 1, walker.sheet.rows)
+	var idle := _clip_of(&"idle").sheet
+	var standing := Footing.of(idle.texture, idle.columns, idle.rows)
+	if not walker.sheet.is_long or walking.lengths.is_empty() or standing.lengths.is_empty():
+		return runs.size / run_size
+	return walking.lengths[FORWARD] * walker.sheet.size / standing.lengths[0]
+
+
+## Si no está haciendo nada: ni atacando ni recibiendo un golpe.
+func is_still() -> bool:
+	return not _is_busy
+
+
+func act_length(animation: StringName) -> float:
+	return _clip_of(animation).length()
 
 
 ## La sombra cae según la hora, como en el mapa.
@@ -387,7 +422,7 @@ func _draw_frame(texture: Texture2D, columns: int, rows: int, frame: int, foot: 
 func _way_to_rival(sheet: ActionSheet) -> Vector2:
 	if rival == null:
 		return Vector2(sheet.distance * _forward(), 0)
-	var apart := (rival.hold_still() - position) / scale
+	var apart := (rival.hold_still() - global_position) / scale
 	return Vector2(apart.x - _forward() * (sheet.reach + rival.front() / absf(scale.x)), apart.y)
 
 

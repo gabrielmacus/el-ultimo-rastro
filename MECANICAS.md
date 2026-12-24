@@ -143,7 +143,7 @@ contra el explorador.
 | Final | Qué pasa |
 |---|---|
 | Ganar | Lo que deja cada uno (`Loot`) y elegir 1 de 3 cartas, o ninguna (`Rewards`) |
-| Huir | Te alcanza solo el más fuerte de los que iban contra vos, y pasa 1 h. Si quedan dos bandos, siguen peleando en el mapa hasta que uno cae |
+| Huir | Te alcanza solo el más fuerte de los que iban contra vos, y pasa 1 h. Si quedan dos bandos, siguen peleando en el mapa, con la vida que les queda, hasta que uno cae |
 | Perder | Despertás a la mañana siguiente en el campamento, sin la mitad de los recursos. No termina la partida |
 
 **Estados** (`StatusType`): valen igual para los dos lados.
@@ -189,8 +189,10 @@ lo que ese otro le provoca (`Feeling`):
 
 - El bando es `Side` y los enemigos son `Enemies`, en la ficha. Los del mismo bando no se pelean.
 - Hoy: jaguar persigue; puma, cuidadores y quemadores se defienden; ocelote y escondidos escapan. Cuidadores y quemadores son enemigos.
-- **Pelea entre ellos** (`Clash`): al tocarse pelean 5 s. Gana al azar, con más chance el de más vida, y queda con la
+- **Pelea entre ellos** (`Clash`): al acercarse a 3 m se plantan frente a frente y pelean 5 s. Gana al azar, con más chance el que tiene más vida en ese momento, y queda con la
   mitad. El otro cae: el cuerpo se ve un rato y deja algo para juntar. A la mañana aparece otro. Pasa solo a menos de 13 m del explorador, y después hay 4 h del juego sin otra.
+- **Se ve con los dibujos de la pelea** (`ClashStage`, en `encounters.tscn`): por turnos, uno avisa y ataca y el otro lo recibe. Las reglas deciden quién cae casi 2 s
+  antes del final (`ClashDecidedEvent`), así cae por un golpe y no solo. En 5 s entran uno o dos ataques y el golpe final. Vale para cualquier par que esté en `Drawn Fighters`.
 
 - **El que escapa mira a todos los que lo asustan**, no solo al más cercano, y no cambia de rumbo por poco: si no, entre dos iba y
   venía sin parar. Si está acorralado, lo alcanzan.
@@ -204,6 +206,7 @@ lo que ese otro le provoca (`Feeling`):
 | A uno lo están peleando | Los suyos a menos de 9 m van a ayudarlo (`Walks Together`), salvo los que escapan de todos |
 | Algo persigue al explorador | El que confía en él y está a menos de 9 m se cruza y lo pelea. Si igual lo alcanza, entra a la pelea de su lado |
 | El otro lado suma más de 1,5 veces su aguante | No se le planta. Si ya estaba peleando, abandona y escapa |
+| El explorador huye o cae y deja a su compañero (`fights_on`) | Él y los que quedan en pie siguen peleando, y ninguno abandona. El explorador puede volver a entrar. Si ganó, no sigue nadie |
 | Cae el que ayudaban | El que ganó sigue contra los demás |
 | Un animal gana (`Eats Prey`) | Se queda comiendo 45 min del juego y después no busca al explorador por un rato, salvo que lo toque |
 | El explorador pelea con uno de una tribu | Entran los suyos que estén a menos de 7 m, hasta 3 en total |
@@ -399,7 +402,7 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - **Ambiente:** según la parte del día. Si amanece durante una pelea, se oye recién al volver al mapa.
 - Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.
 - **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve.
-- **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro.
+- **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
 - **Al juntar** suena un golpe cada 30 minutos del juego: un árbol son tres (`GatheringView.struck`).
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
 - Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos.

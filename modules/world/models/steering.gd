@@ -29,6 +29,11 @@ func go_to(state: WalkState, position: Vector2, target: Vector2) -> Vector2:
 	return position.direction_to(state.goes_to)
 
 
+## Si se puede ir derecho.
+func is_open(from: Vector2, to: Vector2) -> bool:
+	return _find_way.is_clear(from, to)
+
+
 ## Compara rumbos y toma el que más lejos lo deja de todos los que lo asustan. Derecho antes que dando un rodeo, y derecho
 ## para atrás si da igual. No cambia de rumbo por poco: si no, entre dos iría y vendría.
 func run_from(state: WalkState, position: Vector2, threats: Array[Vector2]) -> Vector2:

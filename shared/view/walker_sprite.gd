@@ -122,6 +122,16 @@ func face(direction: Vector2) -> void:
 	_is_mirrored = sheet.is_mirrored_toward(direction, _is_mirrored)
 
 
+## Si se lo ve de cara a la derecha de la pantalla.
+func faces_right() -> bool:
+	return IsoProjection.to_screen(_direction).x > 0
+
+
+## Lo que lo sube el piso donde está parado, si es elevado.
+func floor_lift() -> Vector2:
+	return Vector2.UP * _lift
+
+
 ## La velocidad que lleva en pantalla, para mirar hacia ahí. Quieto, sigue mirando para el mismo lado.
 func walk(velocity: Vector2) -> void:
 	if velocity.length() > 1:

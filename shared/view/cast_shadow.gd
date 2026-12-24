@@ -6,6 +6,7 @@ const SHAPE: Shader = preload("res://shared/view/silhouette.gdshader")
 
 const SIDES := 10
 const THICK := 0.2    # cuánto queda, por lo menos, de la sombra que se aplasta cuando el sol viene a lo largo del cuerpo
+const BACK := 0.7    # a qué parte de su alto un cuerpo tiene ya todo su ancho
 const FAR := 100.0   # píxeles: más que esto no lo caminó, apareció ahí
 
 static var _flat: ShaderMaterial   # la misma para todas
@@ -17,6 +18,7 @@ var _size := 1.0
 var _slope := 0.0
 var _base := Vector2.ZERO
 var _across := Vector2.ZERO
+var _tall := 1.0   # píxeles de la imagen
 
 
 func _init() -> void:
@@ -42,6 +44,7 @@ func show_picture(picture: Texture2D, foot: Vector2, picture_size: float, is_mir
 ## El cuadro que se está viendo de alguien que camina. `slope` es cuánto baja la línea donde pisa, hacia la derecha: un
 ## cuerpo largo visto en diagonal apoya las patas de adelante y las de atrás a distinta altura. `across` va de un costado del
 ## cuerpo al otro, en el piso: si el sol viene de adelante o de atrás, la sombra tiene ese ancho y no queda una raya.
+## Se abre desde el pie: las patas no lo tienen, el lomo sí.
 func follow(picture: Sprite2D, is_mirrored: bool, slope: float, across := Vector2.ZERO) -> void:
 	_silhouette.texture = picture.texture
 	_silhouette.hframes = picture.hframes
@@ -55,6 +58,7 @@ func follow(picture: Sprite2D, is_mirrored: bool, slope: float, across := Vector
 	_slope = slope
 	_base = (foot + picture.offset + Vector2(0, footing.gap(picture.frame))) * _size
 	_across = across
+	_tall = maxf(footing.height, 1)
 	_lay()
 
 
@@ -87,4 +91,5 @@ func _lay() -> void:
 		side.frame = _silhouette.frame
 		side.flip_h = _silhouette.flip_h
 		side.offset = _silhouette.offset
-		side.transform = _silhouette.transform.translated(_across * (i if i < SIDES / 2 else i + 1) / SIDES - _across / 2)
+		side.transform = _silhouette.transform
+		side.transform.y -= (_across * (i if i < SIDES / 2 else i + 1) / SIDES - _across / 2) / (_tall * BACK)

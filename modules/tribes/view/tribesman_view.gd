@@ -43,7 +43,7 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _has_fallen:
+	if _has_fallen or ClashStage.holds(tribesman_id):
 		return
 	velocity = IsoProjection.to_screen(AnimalsModule.guide_animal.handle(tribesman_id, delta))
 	# Pudo caer recién
@@ -57,6 +57,10 @@ func _physics_process(delta: float) -> void:
 	if velocity.is_zero_approx() and mood != Mood.Kind.CLASHING:
 		_look_at_explorer(position_now)
 	_shape.is_fighting = mood == Mood.Kind.CLASHING and _shape.speed == 0
+	var rival := AnimalsModule.get_rival.handle(tribesman_id)
+	if mood == Mood.Kind.CLASHING and rival != 0 and velocity.is_zero_approx():
+		_shape.face(position_now.direction_to(ActorsModule.get_position.handle(rival)))
+	ClashStage.follow(self, _shape, tribesman_id, tribe.fighter, mood)
 	_open_to_talk(mood, position_now)
 	_show_sign(mood)
 
@@ -80,7 +84,7 @@ func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:
 
 func _show_sign(mood: Mood.Kind) -> void:
 	var is_greeting := mood == Mood.Kind.GREETING and not _has_met
-	_alert.visible = SIGNS.has(mood) or is_greeting
+	_alert.visible = is_greeting or (SIGNS.has(mood) and (mood != Mood.Kind.CLASHING or ClashStage.is_alerting(tribesman_id)))
 	if _alert.visible:
 		_alert.text = "?" if is_greeting else SIGNS[mood]
 		_alert.modulate = FRIEND if is_greeting else FOE
@@ -104,5 +108,7 @@ func _on_left(event: AnimalLeftEvent) -> void:
 func _on_clash_ended(event: ClashEndedEvent) -> void:
 	if event.loser_id == tribesman_id:
 		_has_fallen = true
+		if ClashStage.lay(tribesman_id):
+			return
 		_shape.stop()
 		FallenBody.lay(self, _shape.picture)

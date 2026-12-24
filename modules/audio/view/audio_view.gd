@@ -30,6 +30,8 @@ func _ready() -> void:
 		gathering.struck.connect(func(type: ResourceSourceType) -> void: play(sounds.strokes.get(type)))
 	if encounters != null:
 		encounters.battle_opened.connect(_on_battle_opened)
+		encounters.clashes.attacked.connect(func(type: AnimalType) -> void: play(sounds.voices.get(type)))
+		encounters.clashes.landed.connect(func() -> void: play(sounds.hurt))
 	EventBus.subscribe(ResourceGatheredEvent, _on_gathered)
 
 

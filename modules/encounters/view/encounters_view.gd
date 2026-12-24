@@ -14,10 +14,14 @@ signal battle_opened(battle: BattleView)
 ## De noche la pelea también se ve de noche.
 @export var daylight: DaylightView
 
+## Las que se ven en el mapa, sin el explorador.
+@onready var clashes: ClashStage = $Clashes
+
 @onready var _transition: BattleTransition = $Transition
 
 
 func _ready() -> void:
+	clashes.scenes = drawn_fighters
 	EventBus.subscribe(EncounterStartedEvent, _on_started)
 
 

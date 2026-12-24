@@ -81,9 +81,9 @@ func step_time(_distance: float) -> float:
 	return STEP_TIME
 
 
-## Dónde está parado, para ir hasta él. Lo que venga lo espera ahí.
+## Dónde está parado en la pantalla, para ir hasta él. Lo que venga lo espera ahí.
 func hold_still() -> Vector2:
-	return position
+	return global_position
 
 
 ## Si con esto espera firme en su lugar.

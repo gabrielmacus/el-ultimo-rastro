@@ -12,6 +12,8 @@ cambio modifica una mecánica o suma otra, actualizalo en la misma entrega.
 **Antes de proponer algo, leé [DECISIONES.md](DECISIONES.md):** qué ya se decidió, qué se rechazó y qué sigue abierto. Si se decide
 algo nuevo, sumalo.
 
+**Si lo que sumás se ve o se oye y no tiene dibujo o sonido, leé [DIBUJOS.md](DIBUJOS.md).**
+
 ## Trabajar de a dos
 
 - No se trabaja directo en `main`. Todo lo de Gabriel va en su rama, `gabriel`; lo demás, en una rama por tarea salida de `main` actualizada.

@@ -12,6 +12,7 @@ const SIGNS: Dictionary[Mood.Kind, String] = {
 @export var body_radius := 0.35   # metros
 
 var animal_id: int
+var type: AnimalType
 
 var _has_fallen := false
 
@@ -32,7 +33,7 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _has_fallen:
+	if _has_fallen or ClashStage.holds(animal_id):
 		return
 	velocity = IsoProjection.to_screen(AnimalsModule.guide_animal.handle(animal_id, delta))
 	# Pudo caer recién
@@ -43,10 +44,18 @@ func _physics_process(delta: float) -> void:
 	var mood := AnimalsModule.get_mood.handle(animal_id)
 	if _walker != null:
 		_walker.walk(velocity)
+		_face_rival(mood)
 		_walker.is_fighting = mood == Mood.Kind.CLASHING
+		ClashStage.follow(self, _walker, animal_id, type, mood)
 	else:
 		_move_shape(mood)
 	_show_mood(mood)
+
+
+func _face_rival(mood: Mood.Kind) -> void:
+	var rival := AnimalsModule.get_rival.handle(animal_id)
+	if mood == Mood.Kind.CLASHING and rival != 0 and velocity.is_zero_approx():
+		_walker.face(ActorsModule.get_position.handle(animal_id).direction_to(ActorsModule.get_position.handle(rival)))
 
 
 func _move_shape(mood: Mood.Kind) -> void:
@@ -59,8 +68,8 @@ func _move_shape(mood: Mood.Kind) -> void:
 
 
 func _show_mood(mood: Mood.Kind) -> void:
-	_alert.visible = SIGNS.has(mood)
-	SeeThrough.keep_seen(self, _alert.visible)   # que un árbol no esconda a quien ataca
+	SeeThrough.keep_seen(self, SIGNS.has(mood))   # que un árbol no esconda a quien ataca
+	_alert.visible = SIGNS.has(mood) and (mood != Mood.Kind.CLASHING or ClashStage.is_alerting(animal_id))
 	if _alert.visible:
 		_alert.text = SIGNS[mood]
 
@@ -74,6 +83,8 @@ func _on_left(event: AnimalLeftEvent) -> void:
 func _on_clash_ended(event: ClashEndedEvent) -> void:
 	if event.loser_id == animal_id:
 		_has_fallen = true
+		if ClashStage.lay(animal_id):
+			return
 		if _walker != null:
 			_walker.stop()
 			FallenBody.lay(self, _walker.picture, _walker.sheet.falls_on_back)

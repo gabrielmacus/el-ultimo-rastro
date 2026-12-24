@@ -1,7 +1,7 @@
 class_name FinishEncounterHandler
 extends RefCounted
 ## Después de un encuentro, los que quedaron en pie se van lejos y por un rato no molestan. Si entre ellos hay dos de
-## bandos distintos, siguen peleando. Quien ayudaba al explorador, también.
+## bandos distintos, siguen peleando hasta el final. Quien ayudaba al explorador, también: todos contra él.
 
 const LEAVES_MINUTES := 20.0   # lo más que tarda en irse, por si se traba
 
@@ -26,9 +26,15 @@ func handle(event: EncounterEndedEvent) -> void:
 		animal.leaves_until = now + LEAVES_MINUTES
 	if event.ally_id != 0 and not event.standing.is_empty():
 		_clash.start(event.ally_id, event.standing[0], now)
+		_animals.get_animal(event.ally_id).fights_on = true
+		for id in event.standing:
+			_animals.get_animal(id).rival = event.ally_id
+			_animals.get_animal(id).fights_on = true
 	for one in event.standing:
 		for other in event.standing:
 			var first := _animals.get_animal(one)
 			var second := _animals.get_animal(other)
 			if first.rival == 0 and second.rival == 0 and first.type.side != second.type.side:
 				_clash.start(one, other, now)
+				first.fights_on = true
+				second.fights_on = true

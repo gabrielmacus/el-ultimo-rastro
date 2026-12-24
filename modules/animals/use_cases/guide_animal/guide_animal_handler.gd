@@ -16,6 +16,7 @@ const TOGETHER := 4.0   # metros: con uno de los suyos a esta distancia, caminan
 const CATCHES_UP := 1.4   # cuánto más rápido camina el que se quedó atrás
 const HOME_REACH := 8.0   # metros
 const SEEN_FROM := 13.0   # metros: entre ellos se buscan solo si hay un explorador para verlo
+const FACE_TO_FACE := Vector2(0.7071, -0.7071)   # de izquierda a derecha para quien mira
 const GIVES_UP := 12.0   # segundos persiguiendo a otro sin alcanzarlo
 const RESTS_MINUTES := 60.0   # hasta buscar a otro, si no lo alcanzó
 const LEAVES_MINUTES := 20.0   # lo más que tarda en irse el que abandona una pelea
@@ -33,7 +34,7 @@ var _random: RandomNumberGenerator
 
 func _init(
 		animals: AnimalRepository, get_position: GetPositionHandler, get_pace: GetPaceHandler, get_day: GetDayHandler,
-		get_camp: GetCampHandler, steering: Steering, random: RandomNumberGenerator,
+		get_camp: GetCampHandler, steering: Steering, get_health: GetHealthHandler, random: RandomNumberGenerator,
 ) -> void:
 	_animals = animals
 	_get_position = get_position
@@ -42,7 +43,7 @@ func _init(
 	_get_camp = get_camp
 	_steering = steering
 	_random = random
-	_clash = Clash.new(animals, random)
+	_clash = Clash.new(animals, get_health, random)
 	_company = Company.new(animals, get_position)
 
 
@@ -58,6 +59,10 @@ func _decide(id: int, delta: float) -> Vector2:
 	_clash.forget_if_gone(animal)
 	if animal.rival == 0 and _is_free(animal):
 		animal.rival = _company.whom_to_fight(id)
+	if animal.rival == 0:
+		animal.fights_on = false
+	elif position.distance_to(explorer) > CATCH * 2:
+		animal.leaves_until = 0   # el explorador ya se apartó: si vuelve a meterse, entra
 	var mood := Mood.Kind.CLASHING if animal.rival != 0 else _look_around(id, animal, position, explorer_id)
 	if mood != animal.mood:
 		animal.looks_in = 0
@@ -180,7 +185,7 @@ func _welcome(animal: AnimalData, distance: float) -> Mood.Kind:
 func _chase(id: int, animal: AnimalData, position: Vector2) -> Vector2:
 	var target := _get_position.handle(animal.target)
 	if _animals.has_animal(animal.target):
-		if position.distance_to(target) <= Clash.REACH:
+		if position.distance_to(target) <= Clash.APART and _steering.is_open(position, target):
 			_clash.start(id, animal.target, _get_day.handle().minutes)
 			return Vector2.ZERO
 		if animal.busy_for >= GIVES_UP:
@@ -194,14 +199,26 @@ func _fight(id: int, animal: AnimalData, position: Vector2) -> Vector2:
 	if rival.rival != id and rival.mood not in [Mood.Kind.CHASING, Mood.Kind.CLASHING]:
 		animal.rival = 0   # ya no hace falta
 		return Vector2.ZERO
-	if position.distance_to(place) > Clash.REACH:
+	if position.distance_to(place) > Clash.APART + Clash.IN_PLACE or not _steering.is_open(position, place):
 		return _steering.go_to(animal, position, place) * animal.type.chase_speed
 	if rival.rival == 0:
 		_clash.start(id, animal.rival, _get_day.handle().minutes)
-	elif rival.rival == id and _company.is_outmatched(id, animal.rival):
+	elif rival.rival == id and not animal.is_beaten and not rival.is_beaten and not animal.fights_on and _company.is_outmatched(id, animal.rival):
 		return _give_up(id, animal, position)
 	_clash.finish_if_over(id, animal, (position + place) / 2, _get_day.handle().minutes)
-	return Vector2.ZERO
+	if animal.rival == 0 or not _animals.has_animal(id) or rival.rival != id:
+		return Vector2.ZERO
+	return _take_place(position, place) * animal.type.chase_speed
+
+
+# Se plantan frente a frente, a un salto, y de costado a quien mira. Si ahí no hay lugar, pelean donde están
+func _take_place(position: Vector2, rival_place: Vector2) -> Vector2:
+	var middle := (position + rival_place) / 2
+	var side := FACE_TO_FACE * signf((position - middle).dot(FACE_TO_FACE)) * Clash.APART / 2
+	var spot := middle + side
+	if position.distance_to(spot) <= Clash.IN_PLACE or not _steering.is_open(middle, spot) or not _steering.is_open(middle, middle - side):
+		return Vector2.ZERO
+	return position.direction_to(spot)
 
 
 # Les cayeron encima los amigos del otro

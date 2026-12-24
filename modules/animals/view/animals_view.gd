@@ -32,6 +32,7 @@ func _on_map_generated(event: MapGeneratedEvent) -> void:
 func _on_appeared(event: AnimalAppearedEvent) -> void:
 	var view: AnimalView = animals[event.type].instantiate()
 	view.animal_id = event.animal_id
+	view.type = event.type
 	view.position = IsoProjection.to_screen(event.position)
 	add_child(view)
 

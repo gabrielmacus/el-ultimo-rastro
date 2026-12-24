@@ -8,6 +8,10 @@ static var _known: Dictionary[Texture2D, Footing] = {}
 
 ## Lo que mide el primer cuadro de lado a lado, en píxeles de la hoja: visto de frente, su ancho.
 var width := 0.0
+## Lo que mide de alto ese cuadro.
+var height := 0.0
+## Lo que mide de lado a lado el primer cuadro de cada fila.
+var lengths := PackedFloat32Array()
 
 var _points := PackedVector2Array()   # por cuadro, en píxeles de su celda
 var _grounds := PackedFloat32Array()  # por fila, lo más bajo que llega
@@ -23,8 +27,12 @@ func _init(image: Image, columns: int, rows: int) -> void:
 	if image == null or image.is_empty():
 		return   # sin pantalla no hay imagen
 	var cell := Vector2i(image.get_width() / columns, image.get_height() / rows)
-	width = image.get_region(Rect2i(Vector2i.ZERO, cell)).get_used_rect().size.x
 	for row in rows:
+		var first := image.get_region(Rect2i(Vector2i(0, row) * cell, cell)).get_used_rect().size
+		lengths.append(first.x)
+		if row == 0:
+			width = first.x
+			height = first.y
 		var ground := 0.0
 		for column in columns:
 			var used := image.get_region(Rect2i(Vector2i(column, row) * cell, cell)).get_used_rect()

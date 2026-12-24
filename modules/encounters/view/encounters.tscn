@@ -24,6 +24,8 @@
 [ext_resource type="Resource" path="res://modules/tribes/definitions/hidden_fighter.tres" id="32_type"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/hidden_fighter.tscn" id="42_scene"]
 
+[ext_resource type="Script" path="res://modules/encounters/view/clash_stage.gd" id="60_clashes"]
+
 [node name="Encounters" type="CanvasLayer"]
 process_mode = 3
 layer = 10
@@ -46,6 +48,10 @@ ExtResource("32_type"): ExtResource("55_hidden"),
 ExtResource("11_ocelot"): ExtResource("56_ocelot")
 })
 drawn_explorer = ExtResource("51_explorer")
+
+[node name="Clashes" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("60_clashes")
 
 [node name="Transition" type="Control" parent="."]
 layout_mode = 3

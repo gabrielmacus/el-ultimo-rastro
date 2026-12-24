@@ -1,5 +1,19 @@
 extends GutTest
 
+## Todos con la vida entera, salvo que la prueba diga otra cosa.
+class FullHealth:
+	extends GetHealthHandler
+
+	var left: Dictionary[int, int] = {}
+	var _animals: AnimalRepository
+
+	func _init(animals: AnimalRepository) -> void:
+		_animals = animals
+
+	func handle(actor_id: int) -> int:
+		return left.get(actor_id, _animals.get_animal(actor_id).type.health)
+
+
 const HERE := Vector2(20, 20)
 
 var _actors: ActorRepository
@@ -12,6 +26,7 @@ var _me: int
 var _animal: int
 var _random: RandomNumberGenerator
 var _luck_to_walk: RandomNumberGenerator
+var _health: GetHealthHandler
 var _caught: Array[ExplorerCaughtEvent] = []
 
 
@@ -28,10 +43,11 @@ func before_each() -> void:
 	_grid = WalkGrid.new()
 	_random = RandomNumberGenerator.new()
 	_luck_to_walk = RandomNumberGenerator.new()
+	_health = FullHealth.new(_animals)
 	_guide = GuideAnimalHandler.new(
 		_animals, GetPositionHandler.new(_actors), GetPaceHandler.new(_actors), GetDayHandler.new(_day), GetCampHandler.new(_camp),
 		Steering.new(FindWayHandler.new(_grid), _luck_to_walk),
-		_random)
+		_health, _random)
 	_animal = _actors.add(ActorData.new(HERE, 4))
 	_animals.add(_animal, AnimalData.new(AnimalType.new()))
 
@@ -142,7 +158,7 @@ func test_the_fire_keeps_it_away() -> void:
 
 func test_after_a_fight_it_leaves_and_then_ignores_you_unless_you_touch_it() -> void:
 	var finish := FinishEncounterHandler.new(
-		_animals, GetDayHandler.new(_day), Clash.new(_animals, RandomNumberGenerator.new()))
+		_animals, GetDayHandler.new(_day), Clash.new(_animals, _health, RandomNumberGenerator.new()))
 	var encounter := EncounterData.new(_me, [FoeData.new(_animal, AnimalType.new())], [], RandomNumberGenerator.new())
 	finish.handle(EncounterEndedEvent.new(encounter, EncounterResult.Kind.FLED))
 	_put(0.8)
@@ -268,12 +284,12 @@ func test_those_who_walk_together_help_each_other() -> void:
 	var one := _add_man(Vector2(13, 0), Temper.Kind.DEFENDS)
 	var friend := _add_man(Vector2(18, 0), Temper.Kind.DEFENDS)
 	var shy := _add_man(Vector2(13, 4), Temper.Kind.FLEES)
-	Clash.new(_animals, RandomNumberGenerator.new()).start(_animal, one, 0)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, one, 0)
 
 	_walk_all([_animal, one, friend, shy], 3)
 
 	assert_eq(_animals.get_animal(friend).rival, _animal)
-	assert_lt(_place(friend).distance_to(_where()), 1.5)
+	assert_lt(_place(friend).distance_to(_where()), Clash.APART + 0.5)
 	assert_eq(_animals.get_animal(shy).rival, 0, "el que escapa, escapa")
 
 
@@ -282,7 +298,7 @@ func test_outnumbered_it_runs_and_nobody_falls() -> void:
 	_put(12)
 	var one := _add_man(Vector2(13, 0), Temper.Kind.DEFENDS)
 	var friend := _add_man(Vector2(18, 0), Temper.Kind.DEFENDS)
-	Clash.new(_animals, RandomNumberGenerator.new()).start(_animal, one, 0)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, one, 0)
 
 	_walk_all([_animal, one, friend], 1)
 
@@ -318,7 +334,7 @@ func test_the_one_that_hunted_eats_and_leaves_you_alone_unless_you_touch_it() ->
 	_animals.get_animal(_animal).type.eats_prey = true
 	_put(5)
 	var man := _add_man(Vector2(6, 0), Temper.Kind.DEFENDS)
-	Clash.new(_animals, RandomNumberGenerator.new()).start(_animal, man, 0)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
 
 	_walk_all([_animal, man], 6)
 	assert_eq(_mood(), Mood.Kind.EATING)
@@ -348,7 +364,7 @@ func test_if_one_falls_the_others_go_on_until_a_side_is_left() -> void:
 	_put(12)
 	var one := _add_man(Vector2(13, 0), Temper.Kind.DEFENDS)
 	var friend := _add_man(Vector2(14, 0), Temper.Kind.DEFENDS)
-	Clash.new(_animals, RandomNumberGenerator.new()).start(_animal, one, 0)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, one, 0)
 
 	_walk_all([_animal, one, friend], 7)
 	assert_false(_animals.has_animal(one))
@@ -382,7 +398,7 @@ func test_nobody_fights_if_there_is_no_one_to_see_it() -> void:
 func test_touching_one_of_two_that_fight_brings_both() -> void:
 	_put(0.8)
 	var man := _add_man(Vector2(1.8, 0), Temper.Kind.DEFENDS)
-	Clash.new(_animals, RandomNumberGenerator.new()).start(_animal, man, 0)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
 
 	_guide.handle(_animal, 0.1)
 
@@ -394,7 +410,7 @@ func test_a_friendly_one_takes_your_side_and_is_saved() -> void:
 	_put(0.8)
 	var man := _add_man(Vector2(1.8, 0), Temper.Kind.DEFENDS)
 	_animals.get_animal(man).welcome = Feeling.Kind.GREETS
-	Clash.new(_animals, RandomNumberGenerator.new()).start(_animal, man, 0)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
 
 	_guide.handle(_animal, 0.1)
 
@@ -539,3 +555,112 @@ func test_one_that_gets_nowhere_tries_another_way() -> void:
 	for i in 20:
 		_walk(0.05)
 	assert_eq(_mood(), Mood.Kind.CHASING)
+
+
+func test_they_stand_face_to_face_a_jump_apart() -> void:
+	_animals.get_animal(_animal).calm_until = 999
+	_put(12)
+	var man := _add_man(Vector2(12, 2), Temper.Kind.DEFENDS)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
+
+	_walk_all([_animal, man], 2)
+
+	assert_almost_eq(_place(man).distance_to(_where()), Clash.APART, 0.5)
+	var apart := IsoProjection.to_screen(_place(man) - _where())
+	assert_lt(absf(apart.y), 15.0, "a la misma altura de la pantalla")
+
+
+func test_the_last_blow_is_told_before_the_fall() -> void:
+	var decided: Array[ClashDecidedEvent] = []
+	var ended: Array[ClashEndedEvent] = []
+	EventBus.subscribe(ClashDecidedEvent, func(event: ClashDecidedEvent) -> void: decided.append(event))
+	EventBus.subscribe(ClashEndedEvent, func(event: ClashEndedEvent) -> void: ended.append(event))
+	_animals.get_animal(_animal).calm_until = 999
+	_put(12)
+	var man := _add_man(Vector2(14, 0), Temper.Kind.DEFENDS)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
+
+	_walk_all([_animal, man], Clash.SECONDS - Clash.LAST_BLOW + 0.3)
+	assert_eq(decided.size(), 1)
+	assert_eq(ended.size(), 0)
+	_walk_all([_animal, man], Clash.LAST_BLOW)
+
+	assert_eq(decided.size(), 1)
+	assert_eq(ended[0].loser_id, decided[0].loser_id)
+
+
+func test_with_less_life_left_it_falls_more_often() -> void:
+	var falls := 0
+	for i in 60:
+		before_each()
+		_random.seed = i
+		_animals.get_animal(_animal).calm_until = 999
+		_put(12)
+		var man := _add_man(Vector2(14, 0), Temper.Kind.DEFENDS)
+		(_health as FullHealth).left = {_animal: 3}
+		Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
+		_walk_all([_animal, man], Clash.SECONDS + 0.3)
+		falls += 0 if _animals.has_animal(_animal) else 1
+
+	assert_gt(falls, 45)
+
+
+## Termina como termine la pelea del explorador, los que quedan y son enemigos la siguen: nadie se va.
+func test_who_stays_with_your_friend_goes_on_fighting() -> void:
+	for result: EncounterResult.Kind in [EncounterResult.Kind.FLED, EncounterResult.Kind.LOST]:
+		before_each()
+		_animals.get_animal(_animal).type.health = 14   # poco para el otro: por su cuenta no se le plantaría
+		_put(1)
+		var other := _actors.add(ActorData.new(HERE + Vector2(1, 1), 4))
+		_animals.add(other, AnimalData.new(AnimalType.new()))
+		var friend := _add_man(Vector2(-1, 0), Temper.Kind.DEFENDS)
+		var pal := _add_man(Vector2(-2, 0), Temper.Kind.DEFENDS)
+		_animals.get_animal(friend).welcome = Feeling.Kind.GREETS
+		_finish([_animal, other], result, friend)
+		_actors.get_actor(_me).position = HERE + Vector2(30, 0)
+
+		_walk_all([_animal, other, friend, pal], 2)
+
+		assert_eq(_mood(), Mood.Kind.CLASHING)
+		assert_eq(_animals.get_animal(_animal).rival, friend)
+		assert_eq(_animals.get_animal(other).rival, friend)
+		_walk_all([_animal, other, friend, pal], 14)
+		assert_true(not _animals.has_animal(friend) or not (_animals.has_animal(_animal) or _animals.has_animal(other)),
+			"hasta que queda un solo lado")
+
+
+func test_you_can_go_back_into_that_fight() -> void:
+	_put(1)
+	var friend := _add_man(Vector2(-1, 0), Temper.Kind.DEFENDS)
+	_animals.get_animal(friend).welcome = Feeling.Kind.GREETS
+	_finish([_animal], EncounterResult.Kind.FLED, friend)
+
+	_walk_all([_animal, friend], 0.2)
+	assert_eq(_caught.size(), 0, "recién saliste: no te agarra de nuevo")
+	_actors.get_actor(_me).position = HERE + Vector2(6, 0)
+	_walk_all([_animal, friend], 0.2)
+	_actors.get_actor(_me).position = _where()
+	_walk_all([_animal, friend], 0.1)
+
+	assert_gt(_caught.size(), 0)
+	assert_eq(_caught[0].ally_id, friend)
+
+
+func test_if_you_win_nobody_goes_on() -> void:
+	_put(1)
+	var friend := _add_man(Vector2(-1, 0), Temper.Kind.DEFENDS)
+	_finish([], EncounterResult.Kind.WON, friend)
+
+	_walk_all([friend], 0.5)
+
+	assert_eq(_animals.get_animal(friend).rival, 0)
+
+
+func _finish(standing: Array[int], result: EncounterResult.Kind, friend: int) -> void:
+	var foes: Array[FoeData] = []
+	for id in standing:
+		foes.append(FoeData.new(id, _animals.get_animal(id).type))
+	var encounter := EncounterData.new(
+		_me, foes, [], RandomNumberGenerator.new(), FoeData.new(friend, _animals.get_animal(friend).type))
+	FinishEncounterHandler.new(_animals, GetDayHandler.new(_day), Clash.new(_animals, _health, RandomNumberGenerator.new())) \
+		.handle(EncounterEndedEvent.new(encounter, result))

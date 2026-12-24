@@ -1,7 +1,7 @@
 """Prepara una frase hablada para escuchar. La planta sale limpia y con un efecto leve (otra voz más grave atrás y algo de
-eco); la gente de las tribus, al aire libre (ronca y con un rebote lejano).
+eco); la gente de las tribus, sin efectos: tapan las consonantes.
 
-    <entorno de qwen3-tts>/python.exe voces.py <frase.wav> <carpeta de salida> <texto> [<nombre, si es de una tribu>]
+    <entorno de qwen3-tts>/python.exe voces.py <frase.wav> <carpeta de salida> <texto> [<nombre, si es de una tribu> [<hasta qué segundo>]]
 
 Usa librosa, que está en ese entorno y no en el de ComfyUI."""
 import json, sys
@@ -27,16 +27,6 @@ def con_efecto(voz, ritmo):
     return np.array(lados)
 
 
-def al_aire(voz, ritmo):
-    voz = np.tanh(2.2 * np.pad(voz, (0, ritmo // 2)) / np.abs(voz).max())   # más áspera
-    lados = []
-    for demora in (0.085, 0.112):   # el rebote en los árboles, más apagado y distinto en cada oído
-        lejos = np.convolve(np.roll(voz, int(demora * ritmo)), np.hanning(40) / 20, "same")
-        lejos += 0.5 * np.roll(lejos, int(demora * 1.7 * ritmo))
-        lados.append(voz + 0.16 * lejos)
-    return np.array(lados)
-
-
 def guardar(nombre, x, carpeta, texto):
     with av.open(str(carpeta / f"{nombre}-1.flac"), "w") as f:
         s = f.add_stream("flac", rate=RITMO, layout="stereo")
@@ -52,10 +42,12 @@ def guardar(nombre, x, carpeta, texto):
 carpeta = Path(sys.argv[2])
 carpeta.mkdir(parents=True, exist_ok=True)
 x, ritmo = leer(sys.argv[1])
+if len(sys.argv) > 5:
+    x = x[:, :int(float(sys.argv[5]) * ritmo)]
 voz = librosa.resample(x.mean(axis=0), orig_sr=ritmo, target_sr=RITMO)
 limpia = recortar(np.array([voz, voz]), RITMO)
 if len(sys.argv) > 4:
-    guardar(sys.argv[4], a_volumen(al_aire(limpia[0], RITMO), PICO - 5), carpeta, sys.argv[3])
+    guardar(sys.argv[4], a_volumen(limpia, PICO - 3), carpeta, sys.argv[3])
 else:
     guardar("planta_limpia", a_volumen(limpia, PICO), carpeta, sys.argv[3])
     guardar("planta_efecto", a_volumen(con_efecto(limpia[0], RITMO), PICO), carpeta, sys.argv[3])

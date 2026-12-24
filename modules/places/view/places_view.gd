@@ -13,6 +13,9 @@ const TALK := &"talk"
 @export var pictures: Dictionary[PlaceType, PackedScene] = {}
 ## Para los que no tienen uno propio.
 @export var usual_picture: PackedScene
+## Lo que se ve detrás de cada lugar. Es la ruta: se carga al entrar y se suelta al salir.
+@export var backdrops: Dictionary[PlaceType, String] = {}
+@export_file("*.png") var usual_backdrop: String
 
 @onready var _transition: BattleTransition = $Transition
 
@@ -45,6 +48,7 @@ func _on_entered(event: PlaceEnteredEvent) -> void:
 	view.explorer_id = event.explorer_id
 	view.place = event.place
 	view.picture = pictures.get(event.place.type, usual_picture)
+	view.backdrop = load(backdrops.get(event.place.type, usual_backdrop))
 	view.light = daylight.color
 	add_child(view)
 	move_child(view, 0)

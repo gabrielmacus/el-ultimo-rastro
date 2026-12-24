@@ -44,12 +44,14 @@ func moves() -> bool:
 	return Phase.AIR in phases
 
 
-## Qué parte del camino lleva hecha en ese cuadro: solo avanza en el aire.
+## Qué parte del camino lleva hecha en ese cuadro: solo avanza en el aire. Si no salta, ya está donde pega.
 func way_done(frame: int) -> float:
+	if not moves():
+		return 1.0
 	var flown := 0
 	for i in frame + 1:
 		flown += 1 if phases[i] == Phase.AIR else 0
-	return float(flown) / maxi(phases.count(Phase.AIR), 1)
+	return float(flown) / phases.count(Phase.AIR)
 
 
 ## Lo mismo para la profundidad: se pone a la altura del otro para cuando le pega.

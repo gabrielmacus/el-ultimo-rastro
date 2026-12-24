@@ -14,8 +14,12 @@ extends Resource
 @export var circles := false
 ## Si, mientras espera así, se mece: va y viene despacio entre esos cuadros, sin levantar los pies.
 @export var sways := false
+## Si se acerca caminando hasta donde llega el golpe, y pega plantado. Quien salta se acerca igual.
+@export var walks_up := false
 ## Si el dibujo ya muestra todo: no se le suman las formas provisorias.
 @export var is_whole := false
+## Lo que sale del piso, donde está el otro, en el cuadro del golpe: unas raíces, por ejemplo.
+@export var sprouts: Texture2D
 ## Con qué le pega, en cambio, a quien está más abajo que esto: agazapado, o más bajo.
 @export var low: FighterClip
 ## Lo que hace enseguida después, por ejemplo volver a su lugar.
@@ -26,9 +30,9 @@ func end() -> int:
 	return last if last >= 0 else sheet.phases.size() - 1
 
 
-## Si en este pedazo salta: ahí avanza.
+## Si va hasta el otro: caminando antes, o en un salto.
 func moves() -> bool:
-	return range(first, end() + 1).any(func(frame: int) -> bool: return sheet.phases[frame] == ActionSheet.Phase.AIR)
+	return walks_up or range(first, end() + 1).any(func(frame: int) -> bool: return sheet.phases[frame] == ActionSheet.Phase.AIR)
 
 
 ## Cuánto dura un cuadro al mecerse. En las puntas se demora.

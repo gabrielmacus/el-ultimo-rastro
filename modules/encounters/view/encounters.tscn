@@ -46,7 +46,8 @@ ExtResource("30_type"): "res://modules/encounters/view/tender_drawn.tscn",
 ExtResource("31_type"): "res://modules/encounters/view/burner_drawn.tscn",
 ExtResource("32_type"): "res://modules/encounters/view/hidden_drawn.tscn",
 ExtResource("11_ocelot"): "res://modules/encounters/view/ocelot_drawn.tscn",
-ExtResource("34_type"): "res://modules/encounters/view/taken_drawn.tscn"
+ExtResource("34_type"): "res://modules/encounters/view/taken_drawn.tscn",
+ExtResource("33_type"): "res://modules/encounters/view/guardian_drawn.tscn"
 })
 drawn_explorer = "res://modules/encounters/view/explorer_drawn.tscn"
 

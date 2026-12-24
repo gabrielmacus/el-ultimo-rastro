@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ActionSheet" format=3]
+
+[ext_resource type="Script" path="res://modules/encounters/view/action_sheet.gd" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://modules/encounters/view/sheets/guardian_guard.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_sheet")
+texture = ExtResource("2_texture")
+columns = 6
+rows = 1
+foot = Vector2(63, 282)
+phases = Array[int]([0, 0, 0, 0, 0])
+hit = -1
+reach = 0.0
+distance = 0.0
+levels = 24
+fronts = PackedInt32Array(13, 13, 12, 12, 12, 14, 18, 18, 18, 18, 18, 18, 16, 16, 16, 16, 18, 18, 18, 18, 18, 15, 15, -999, 12, 12, 12, 14, 15, 16, 18, 20, 30, 30, 30, 20, 17, 18, 18, 18, 20, 20, 20, 19, 19, 17, 16, -999, 14, 14, 15, 16, 16, 17, 19, 20, 20, 45, 45, 45, 20, 20, 20, 20, 21, 21, 21, 21, 21, 20, 20, -999, 28, 28, 28, 29, 29, 29, 29, 26, 26, 20, 36, 60, 60, 60, 28, 26, 28, 28, 28, 28, 28, 28, 28, -999, 34, 34, 34, 34, 34, 34, 32, 28, 27, 20, 42, 62, 62, 62, 29, 28, 29, 31, 31, 31, 30, 30, -999, -999)

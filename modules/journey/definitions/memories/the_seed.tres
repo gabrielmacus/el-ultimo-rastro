@@ -6,5 +6,4 @@
 script = ExtResource("1_memory")
 text = "Yo era una semilla, sola, en la oscuridad.
 Alguien me encontró y me trajo agua."
-growth = 0.1
-people = 1
+picture = "res://modules/journey/view/memories/the_seed.png"

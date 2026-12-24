@@ -311,6 +311,8 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 	# Algo muy malo les hizo
 	TribesModule.get_opinion.handle(tender).trust = -OpinionData.LIMIT
 	EventBus.publish(InfectionSpreadEvent.new(_player.explorer_id, 1, 0, null))
+	await _frames(2)
+	await _until(func() -> bool: return not get_tree().paused)   # mientras lo siente, el juego se frena
 	var place := _clear_place()
 	_player.global_position = IsoProjection.to_screen(place)
 	# Con un enemigo cerca, el amigo no charla: lo defiende

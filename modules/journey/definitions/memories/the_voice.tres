@@ -6,5 +6,4 @@
 script = ExtResource("1_memory")
 text = "Me trajeron fruta, y aprendí a hablar.
 Dije sus nombres. Se pusieron a bailar."
-growth = 0.4
-people = 6
+picture = "res://modules/journey/view/memories/the_voice.png"

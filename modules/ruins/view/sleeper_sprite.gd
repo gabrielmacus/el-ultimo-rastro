@@ -53,13 +53,18 @@ func _rest(delta: float) -> void:
 	if left <= 0:
 		stop_acting()
 		return
-	var pose := rest.stunned(id)
+	var pose := rest.stunned(_bed())
 	if is_asleep:
 		_has_slept = true
-		pose = rest.stirring(id) if is_stirring else rest.asleep(id)
+		pose = rest.stirring(_bed()) if is_stirring else rest.asleep(_bed())
 	elif _has_slept:
-		pose = rest.rising(id, left / AnimalData.GETS_UP)
+		pose = rest.rising(_bed(), left / AnimalData.GETS_UP)
 	act_out(rest.texture, rest.columns, 1, rest.foot, pose, false)
+
+
+# De qué forma duerme: cada uno, la suya
+func _bed() -> int:
+	return _holder.animal_id
 
 
 func stop_acting() -> void:

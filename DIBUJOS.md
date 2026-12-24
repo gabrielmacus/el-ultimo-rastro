@@ -75,11 +75,6 @@ archivo y con las tres columnas; la prueba lee esta misma tabla. Se borra al ent
 
 | Archivo | Qué es | Quién lo pidió |
 |---|---|---|
-| `stone_figure.gd` | El Guardián, en el mapa | hilo del mapa y la ruina |
-| `guardian_fighter.tscn` | El Guardián, en la pelea | hilo del mapa y la ruina |
-| `statue_fighter_shape.gd` | La forma del Guardián en la pelea | hilo del mapa y la ruina |
-| `taken_drawn.tscn` | Los enraizados en la pelea: usan el dibujo de los Odrakai, teñido | hilo del mapa y la ruina |
-| `battle_backdrop.gd` | El fondo de los lugares donde se elige: una selva pintada con formas. En la pelea ya tiene su dibujo | hilo de los dibujos |
 | `mark_glyph.gd` | La marca de la infección: crece un brote por paso, de 1 a 5. Quieta, con un latido. Al lado de la vida (74 × 74 píxeles), sobre el antebrazo del explorador (unos 14 de largo) y arriba de quien se la mira | hilo del mapa y la ruina |
 | `infection_view.gd` | Gestos prestados del explorador, animados. Despertar en el piso y levantarse: el dibujo parado, acostado; en una dirección. Mirarse el brazo: el de estirar la mano. Doblarse agarrándose el brazo: el de juntar del piso. En dos direcciones, con los pies en el mismo punto que al caminar | hilo del mapa y la ruina |
 | `edge_roots.gd` | Las raíces que entran desde los bordes de la pantalla con la infección avanzada. Tres imágenes, una por paso (3, 4 y 5), transparentes en el medio, que se estiren a cualquier pantalla. Se achican y agrandan un instante con el espasmo. El espasmo usa el gesto prestado de doblarse | hilo del mapa y la ruina |
@@ -89,4 +84,3 @@ archivo y con las tres columnas; la prueba lee esta misma tabla. Se borra al ent
 | `pit_view.gd` | El pasadizo tapado para siempre cuando se derrumba la ruina: hojas y cinco piedras prestadas del mapa. Quieto, un dibujo solo. 88 × 44 píxeles del juego (1,7 m de ancho). Queda debajo de los pies | hilo del mapa y la ruina |
 | `walker_sprite.gd` | Estar en un pozo: se usa el dibujo de caminar, hundido y recortado por el hueco. Vale para el explorador, la gente y los animales. Faltan: caer, golpearse, levantarse dolorido, forcejear y trepar, animados en 4 direcciones; y tendido, quieto, en una. Hoy el golpe es el mismo dibujo acostado y teñido de rojo. El hueco mide 75 × 38 píxeles del juego. Pisa el fondo, no el borde | hilo del mapa y la ruina |
 | `ruin_track.gd` | El rastro que muestran los varkai: ramitas quebradas en el piso | hilo del mapa y la ruina |
-| `memory_shape.gd` | Los recuerdos de la planta | hilo de los dibujos |

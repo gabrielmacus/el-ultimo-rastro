@@ -38,6 +38,12 @@ ExtResource("30_type"): ExtResource("33_shape"),
 ExtResource("31_type"): ExtResource("33_shape"),
 ExtResource("32_type"): ExtResource("33_shape")
 })
+usual_backdrop = "res://modules/encounters/view/clearing.png"
+backdrops = Dictionary[ExtResource("4_type"), String]({
+ExtResource("12_type"): "res://modules/places/view/backdrops/sealed_ruin.png",
+ExtResource("14_type"): "res://modules/places/view/backdrops/abandoned_camp.png",
+ExtResource("16_type"): "res://modules/places/view/backdrops/shrine.png"
+})
 
 [node name="Transition" type="Control" parent="."]
 layout_mode = 3

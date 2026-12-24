@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/encounters/view/guardian_fighter.tscn" id="base"]
+[ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
+[ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
+[ext_resource type="Resource" path="res://modules/ruins/view/guardian_sheet.tres" id="walk"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/guardian_punch_action.tres" id="punch"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/guardian_slam_action.tres" id="slam"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/guardian_stomp_action.tres" id="stomp"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/guardian_guard_action.tres" id="guard"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/guardian_hurt_action.tres" id="hurt"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/guardian_fall_action.tres" id="fall"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("clip")
+sheet = ExtResource("guard")
+first = 0
+last = 0
+
+[sub_resource type="Resource" id="tense"]
+script = ExtResource("clip")
+sheet = ExtResource("guard")
+first = 4
+last = 4
+
+[sub_resource type="Resource" id="punch"]
+script = ExtResource("clip")
+sheet = ExtResource("punch")
+first = 5
+last = -1
+walks_up = true
+
+[sub_resource type="Resource" id="punch_ready"]
+script = ExtResource("clip")
+sheet = ExtResource("punch")
+first = 1
+last = 7
+
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("clip")
+sheet = ExtResource("slam")
+first = 8
+last = -1
+
+[sub_resource type="Resource" id="slam_ready"]
+script = ExtResource("clip")
+sheet = ExtResource("slam")
+first = 1
+last = 8
+
+[sub_resource type="Resource" id="stomp"]
+script = ExtResource("clip")
+sheet = ExtResource("stomp")
+first = 6
+last = -1
+is_whole = true
+
+[sub_resource type="Resource" id="stomp_ready"]
+script = ExtResource("clip")
+sheet = ExtResource("stomp")
+first = 1
+last = 6
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("clip")
+sheet = ExtResource("hurt")
+first = 1
+last = -1
+
+[sub_resource type="Resource" id="low"]
+script = ExtResource("clip")
+sheet = ExtResource("hurt")
+first = 5
+last = 5
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("clip")
+sheet = ExtResource("fall")
+first = 1
+last = -1
+
+[node name="Fighter" instance=ExtResource("base")]
+script = ExtResource("view")
+clips = Dictionary[StringName, ExtResource("clip")]({
+&"idle": SubResource("idle"),
+&"tense": SubResource("tense"),
+&"claw": SubResource("punch"),
+&"leap": SubResource("slam"),
+&"circle": SubResource("punch"),
+&"roar": SubResource("stomp"),
+&"claw_ready": SubResource("punch_ready"),
+&"leap_ready": SubResource("slam_ready"),
+&"circle_ready": SubResource("tense"),
+&"roar_ready": SubResource("stomp_ready"),
+&"hurt": SubResource("hurt"),
+&"flinch": SubResource("hurt"),
+&"scared": SubResource("low"),
+&"stunned": SubResource("low"),
+&"fall": SubResource("fall")
+})
+runs = ExtResource("walk")
+run_size = 1.43
+run_speed = 260.0
+breathes = false
+
+[node name="Drawing" type="Node2D" parent="." index="2"]
+scale = Vector2(-1, 1)
+
+[node name="Cast" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Underfoot" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Picture" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false

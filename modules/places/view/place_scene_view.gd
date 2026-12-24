@@ -12,6 +12,7 @@ var type: PlaceType:
 	get:
 		return place.type
 var picture: PackedScene
+var backdrop: Texture2D
 var light := Color.WHITE
 
 var _clue: ClueType   # lo que se descubrió acá
@@ -30,6 +31,7 @@ var _clue: ClueType   # lo que se descubrió acá
 
 func _ready() -> void:
 	_scenery.modulate = light.lerp(Color.WHITE, 0.35)
+	($Scenery/Backdrop as TextureRect).texture = backdrop
 	($Scenery/Stage/Spot as Node2D).add_child(picture.instantiate())
 	_title.text = type.display_name
 	var is_watched := PlacesModule.can_choose.is_watched()

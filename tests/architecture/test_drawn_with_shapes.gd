@@ -21,7 +21,6 @@ const ON_PURPOSE: Dictionary[String, Array] = {
 	"rolling_rock.gd": [1, "la piedra que gira, con su sombreador"],
 	"collapse_view.gd": [1, "el rayo de luz"],
 	"flooded_floor.gd": [1, "los círculos en el agua"],
-	"stone_figure.gd": [2, "el brillo de los ojos"],
 	"closed_roots.gd": [3, "las raíces de la raíz madre, con su imagen"],
 	"root_stretch_view.gd": [6, "las raíces del piso, con su imagen: sombra, tierra y brotes, de a un punto"],
 	"glyph_view.gd": [1, "los signos de las tribus, a tinta"],
@@ -34,6 +33,8 @@ const ON_PURPOSE: Dictionary[String, Array] = {
 	"chamber_view.gd": [2, "los muros que se cierran, con sus imágenes, y la línea del borde"],
 	"jaguar_fighter.tscn": [5, "las ondas del rugido, y las formas de cuando falta el dibujo"],
 	"explorer_fighter.tscn": [21, "el brillo de curarse, y las formas de cuando falta el dibujo"],
+	"statue_fighter_shape.gd": [9, "las formas de cuando falta el dibujo"],
+	"battle_backdrop.gd": [7, "las formas de cuando falta el dibujo"],
 	"explorer_fighter_shape.gd": [7, "las formas de cuando falta el dibujo"],
 	"animal_shape.gd": [10, "la forma para probar un animal que no tiene dibujo"],
 }

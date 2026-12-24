@@ -3,7 +3,9 @@ extends FighterView
 ## Alguien dibujado, en la escena de pelea. La regla es una sola para todos: el pie que apoya no se mueve. Avanza en el aire, o
 ## corriendo con su tranco. Las animaciones de siempre siguen poniendo lo que lanza y los colores; el cuerpo sale de las hojas.
 
-const RUN_SPEED := 620.0       # píxeles por segundo
+const SPROUTS_IN := 0.16   # segundos que tarda en salir del piso
+const SPROUTS_FOR := 0.7   # y lo que se queda
+const SPROUTS_AHEAD := 8.0  # píxeles: delante de los pies, no detrás
 const TOO_FAR := 1.4           # veces lo que saltó en el video
 const SHADOW_FILLS := 70.0     # píxeles: los huecos más angostos que esto no se ven en la sombra
 const SINKS := 20.0            # píxeles que la garra o el arma entra en el otro: así se ve que toca
@@ -32,6 +34,10 @@ const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
 @export var walks: WalkSheet
 ## Cuánto más grande que su cuadro se ve esa hoja acá.
 @export var run_size := 1.0
+## A cuánto va de un lado a otro, en píxeles por segundo.
+@export var run_speed := 620.0
+## Si respira mientras espera. Una estatua, no.
+@export var breathes := true
 ## Cómo se ve lo que lanza o lo que atrapa al otro, según lo que tiene en la mano. Sin dibujo, la forma provisoria.
 @export var thrown: Dictionary[StringName, Texture2D] = {}
 
@@ -43,6 +49,7 @@ var _from := Vector2.ZERO     # de dónde salió este pedazo
 var _way := Vector2.ZERO      # cuánto tiene que avanzar
 var _run_to := Vector2.ZERO
 var _is_running := false
+var _is_going_back := false   # ya pegó, y vuelve a su lugar mirando hacia donde va
 var _is_busy := false
 var _is_gone := false         # terminó con algo que no se deshace: caer, irse
 var _run_turns := 0.0
@@ -84,6 +91,8 @@ func _process(delta: float) -> void:
 	_last_position = position
 	if _is_running:
 		_run(delta)
+	elif _is_going_back:
+		_go_back(delta)
 	elif not _is_busy and moved.length() > CLOSE:
 		_show_run(moved)
 	elif not _is_busy and not _is_gone and _circle(delta):
@@ -93,7 +102,7 @@ func _process(delta: float) -> void:
 	_drawing.position = _place
 	_time += delta
 	# Esperando, respira
-	_drawing.scale.y = 1.0 if _is_busy or _is_gone else 1 + sin(_time * WalkerSprite.BREATHS) * WalkerSprite.BREATH
+	_drawing.scale.y = 1.0 if _is_busy or _is_gone or not breathes else 1 + sin(_time * WalkerSprite.BREATHS) * WalkerSprite.BREATH
 
 
 func take_pose(pose: StringName) -> void:
@@ -126,6 +135,8 @@ func act(animation: StringName, color := Color.WHITE) -> void:
 		_stance = animation
 	z_index = 0 if _is_on_map else 1
 	var hit := time_to_hit(animation)
+	if _clip_of(animation).sprouts != null and is_instance_valid(rival):
+		_sprout(_clip_of(animation).sprouts, hit)
 	# Los colores y lo que lanza, a tiempo con el golpe dibujado
 	var ahead := hit - super.time_to_hit(animation) if _player.has_animation(animation) else 0.0
 	if ahead > 0:
@@ -143,6 +154,8 @@ func act_last(color := Color.WHITE) -> void:
 	if _is_gone:
 		return
 	_is_gone = true
+	_is_going_back = false
+	_row = FORWARD
 	_props.modulate = color
 	_do(&"fall")
 	_start(&"hurt")
@@ -159,7 +172,7 @@ func leave(animation: StringName) -> void:
 	else:
 		_is_busy = true
 		_is_running = true
-		_run_to = _place + Vector2(-_forward() * RUN_SPEED * 1.2, 0)
+		_run_to = _place + Vector2(-_forward() * run_speed * 1.2, 0)
 	await settle()
 
 
@@ -170,7 +183,7 @@ func time_to_hit(animation: StringName) -> float:
 		return super(animation) if _player.has_animation(animation) else clip.length()
 	if not clip.moves():
 		return own
-	return own + maxf(_way_to_rival(clip.sheet).length() - clip.sheet.distance * TOO_FAR, 0) / RUN_SPEED
+	return own + maxf(_way_to_rival(clip.sheet).length() - clip.sheet.distance * TOO_FAR, 0) / run_speed
 
 
 func settle() -> void:
@@ -180,7 +193,7 @@ func settle() -> void:
 
 
 func step_time(distance: float) -> float:
-	return maxf(distance / RUN_SPEED, super(distance))
+	return maxf(distance / run_speed, super(distance))
 
 
 func holds_with(animation: StringName) -> bool:
@@ -324,6 +337,23 @@ func _draw_thrown() -> void:
 			drawn.offset.y = -picture.get_height() / 2.0
 
 
+# Sale del piso, a los pies del otro, y se vuelve a meter
+func _sprout(picture: Texture2D, hit: float) -> void:
+	var drawn := Sprite2D.new()
+	drawn.texture = picture
+	drawn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	drawn.offset.y = -picture.get_height() / 2.0
+	drawn.scale.y = 0
+	drawn.position = to_local(rival.hold_still()) + Vector2(0, SPROUTS_AHEAD)
+	add_child(drawn)
+	var grows := drawn.create_tween()
+	grows.tween_interval(maxf(hit - SPROUTS_IN, 0))
+	grows.tween_property(drawn, "scale:y", 1.0, SPROUTS_IN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	grows.tween_interval(SPROUTS_FOR)
+	grows.tween_property(drawn, "scale:y", 0.0, SPROUTS_IN * 2)
+	grows.tween_callback(drawn.queue_free)
+
+
 func _accompany(animation: StringName) -> void:
 	var held := StringName("%s_%s" % [animation, holding])
 	_start(held if _player.has_animation(held) else animation)
@@ -384,6 +414,9 @@ func _advance(delta: float) -> void:
 		elif _is_busy and _clip.then != null:
 			_begin(_clip.then)
 			return
+		elif _is_busy and not _is_gone and _clip.moves() and _clip.sheet.hit >= 0:
+			_is_going_back = true
+			return
 		elif _is_busy and not _is_gone:
 			_is_busy = false
 			_place = _on_round()
@@ -405,7 +438,7 @@ func _advance(delta: float) -> void:
 
 func _run(delta: float) -> void:
 	var before := _place
-	_place = _place.move_toward(_run_to, RUN_SPEED * delta)
+	_place = _place.move_toward(_run_to, run_speed * delta)
 	_show_run(_place - before)
 	if _place != _run_to:
 		return
@@ -417,18 +450,35 @@ func _run(delta: float) -> void:
 		_begin(_clip)
 
 
+# Si lo que hizo no trae su propia vuelta: gira, camina hasta su lugar y vuelve a mirar al otro
+func _go_back(delta: float) -> void:
+	var way := _on_round() - _place
+	if way.length() > CLOSE:
+		var row := runs.row_toward(IsoProjection.to_world(way * Vector2(_forward(), 1)), _row)
+		if _turns_to(row, delta, runs, run_size):
+			return
+		_run_turns += run_speed * delta / (_toward(row) * runs.stride_of(row) / runs.size * run_size).length()
+		_place = _place.move_toward(_on_round(), run_speed * delta)
+		_draw_step(runs, run_size)
+	elif not _turns_to(FORWARD, delta, runs, run_size):
+		_is_going_back = false
+		_is_busy = false
+		_place = _on_round()
+		_begin(_clip_of(_pose))
+
+
 ## Rodea: va y vuelve caminando una vez, y espera agazapado de cara al otro. Falso si está quieto: ahí se ve su pose.
 func _circle(delta: float) -> bool:
 	if walks == null:
 		return false
 	if not _is_circling:
 		_is_walking = false
-		if _turns_to(FORWARD, delta):
+		if _turns_to(FORWARD, delta, walks, _walk_size()):
 			return true
 		_lurks_for -= delta
 		_is_circling = _lurks_for <= 0 and (_walked > 0 or (_clip.circles and not _has_circled))
 		return false
-	if not _is_walking and _turns_to(_row_at(_walked), delta):
+	if not _is_walking and _turns_to(_row_at(_walked), delta, walks, _walk_size()):
 		return true
 	_is_walking = true
 	_row = _row_at(_walked)
@@ -446,15 +496,15 @@ func _circle(delta: float) -> bool:
 
 
 ## Gira en el lugar, pasando por las direcciones del medio. Falso si ya mira para ahí.
-func _turns_to(row: int, delta: float) -> bool:
+func _turns_to(row: int, delta: float, sheet: WalkSheet, size: float) -> bool:
 	if _row == row:
 		return false
 	_turn_left -= delta
 	if _turn_left <= 0:
 		_turn_left = TURN
-		_row = posmod(_row + (1 if posmod(row - _row, walks.rows) <= walks.rows / 2 else -1), walks.rows)
-	_dye_with(walks.mask)
-	_draw_frame(walks.texture, WalkSheet.STEPS + 1, walks.rows, _row * (WalkSheet.STEPS + 1), walks.feet, _walk_size())
+		_row = posmod(_row + (1 if posmod(row - _row, sheet.rows) <= sheet.rows / 2 else -1), sheet.rows)
+	_dye_with(sheet.mask)
+	_draw_frame(sheet.texture, WalkSheet.STEPS + 1, sheet.rows, _row * (WalkSheet.STEPS + 1), sheet.feet, size)
 	return _row != row
 
 

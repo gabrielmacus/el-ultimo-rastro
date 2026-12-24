@@ -1,7 +1,11 @@
 extends GutTest
 ## Los que pelean dibujados: el pie que apoya no se mueve, sea quien sea.
 
-const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/tender_drawn.tscn", "res://modules/encounters/view/ocelot_drawn.tscn"]
+const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/tender_drawn.tscn", "res://modules/encounters/view/ocelot_drawn.tscn", "res://modules/encounters/view/taken_drawn.tscn", "res://modules/encounters/view/guardian_drawn.tscn"]
+
+# Los de la ruina pelean con personas: por encima de un gato agazapado les pasa el brazo
+const DWELLERS: Array[String] = ["res://modules/encounters/view/taken_drawn.tscn", "res://modules/encounters/view/guardian_drawn.tscn"]
+const BEASTS: Array[String] = ["res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/ocelot_drawn.tscn"]
 
 const ROOM := Vector2(170, 50)   # del medio del círculo a donde todavía entra parado
 const HALF_SECTOR := 37.0   # grados en pantalla: lo más que hay entre una dirección dibujada y la mitad hacia la que sigue
@@ -38,9 +42,9 @@ func test_an_attack_never_slides_and_reaches_the_other() -> void:
 					break
 				var frame := fighter._frame
 				var clip := fighter._clip
-				var ran := fighter._is_running
+				var ran := fighter._is_running or fighter._is_going_back
 				await get_tree().process_frame
-				var is_same_clip := not ran and not fighter._is_running and fighter._clip == clip
+				var is_same_clip := not ran and not fighter._is_running and not fighter._is_going_back and fighter._clip == clip
 				if is_same_clip and (fighter._frame == frame or ActionSheet.Phase.AIR not in clip.sheet.phases.slice(frame, fighter._frame + 1)):
 					assert_almost_eq(fighter._place, before, Vector2.ONE * 0.01, "%s, cuadro %d" % [attacker, frame])
 				before = fighter._place
@@ -50,11 +54,33 @@ func test_an_attack_never_slides_and_reaches_the_other() -> void:
 			assert_gt(farthest, apart - 330, "se le acercó")
 
 
+## Quien no trae su propia vuelta gira y vuelve caminando para donde mira: nunca de espaldas ni de costado
+func test_without_a_way_back_it_walks_home_facing_where_it_goes() -> void:
+	var fighter := _add("res://modules/encounters/view/taken_drawn.tscn", Vector2.ZERO)
+	var side := signf((fighter.get_node("Drawing") as Node2D).scale.x)
+	fighter.rival = _add(SCENES[0], Vector2(540 * side, 80 * side))
+	fighter.act(&"claw")
+	var walked := 0
+	for i in 900:
+		var before := fighter._place
+		await get_tree().process_frame
+		if fighter._is_going_back and fighter._place != before:
+			walked += 1
+			var way := IsoProjection.to_world((fighter._place - before) * Vector2(fighter._forward(), 1))
+			assert_eq(fighter._row, fighter.runs.row_toward(way, fighter._row), "mira hacia donde camina")
+		if not fighter._is_busy:
+			break
+	assert_gt(walked, 20)
+	assert_eq(fighter._place, Vector2.ZERO)
+
+
 ## En el cuadro del golpe, lo que pega está encima del cuerpo del otro y a la misma altura del piso: para todos los pares, de los
 ## dos lados y como sea que esté esperando el otro. Se mide en los dibujos, no en las fichas.
 func test_every_blow_lands_on_the_other() -> void:
 	for attacker in SCENES:
 		for target in SCENES:
+			if attacker in DWELLERS and target in BEASTS:
+				continue
 			for side: float in [-1.0, 1.0]:
 				var one := _add(attacker, Vector2.ZERO)
 				var other := _add(target, Vector2(480 * side, 40))

@@ -189,7 +189,7 @@ su tranco si el otro está más lejos que un salto creíble; así le llega justo
 punta queda encima del cuerpo del otro (`strikes_from`, `reach` y `fronts` de su `ActionSheet`, que los mide `contacto.py`). Una prueba lo mira en todos los pares. El golpe se siente en el cuadro que dice
 su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
 El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear va y vuelve caminando una vez, sin salir de su círculo, y espera agazapado (`Circles` en su
-`FighterClip`), o se mece en guardia (`Sways`); quien lo ataca le llega donde esté. **Nadie se traslada para donde no camina el dibujo**: ni en la pelea ni en el mapa. Ir de costado o para atrás pide una hoja hecha para eso. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
+`FighterClip`), o se mece en guardia (`Sways`); quien lo ataca le llega donde esté. Quien no salta se acerca caminando y pega plantado (`Walks Up`), y el que no trae su propia vuelta gira y vuelve a su lugar caminando. Lo que sale del piso a los pies del otro es `Sprouts`. **Nadie se traslada para donde no camina el dibujo**: ni en la pelea ni en el mapa. Ir de costado o para atrás pide una hoja hecha para eso. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
 
 **Sumar un peleador dibujado:** en `encounters.tscn`, su escena de formas en `Fighters` y la **ruta** de la dibujada en `Drawn Fighters`. Nada más: qué imágenes usa se lee de esa escena,
 y se cargan y se sueltan solas (`DrawnCast`, sección 23). Ninguna otra escena ni ficha del juego tiene que nombrar sus hojas, o quedan cargadas siempre: lo mira una prueba.
@@ -296,7 +296,7 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 - Se elige **una sola vez**. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
 - `places` no aplica nada: publica `OptionChosenEvent` y **cada módulo aplica lo suyo**.
 
-**Ampliar:** una ficha `PlaceType`. Un efecto nuevo es un dato en `PlaceOutcome`, un módulo que lo aplique al escuchar
+**Ampliar:** una ficha `PlaceType`; lo que se ve detrás va en `Backdrops` de `places.tscn` (sin uno propio, el claro de la selva). Un efecto nuevo es un dato en `PlaceOutcome`, un módulo que lo aplique al escuchar
 `OptionChosenEvent`, y su texto en `PlaceText`.
 **Límite:** `Ambush` acepta solo animales que estén en `Animals` de `animals.tscn`. Con gente de una tribu, falla.
 
@@ -452,7 +452,7 @@ La ropa sale de la tribu: no hay un dibujo propio por persona.
 - Al abrirla se ve un recuerdo de la planta, y se pasa a otra zona.
 - **No se vuelve atrás.** El explorador conserva lo que lleva, su mazo, sus raíces, la confianza, las palabras y las historias.
   El campamento queda atrás.
-- Los recuerdos (`MemoryType`) salen en orden; después se repite el último. Todavía no hay una última zona.
+- Los recuerdos (`MemoryType`, cada uno con su lámina en `Picture`) salen en orden; después se repite el último. Todavía no hay una última zona.
 
 **Ampliar:** otra tierra es una ficha `RootSoil`, sumada a `Soils` en `root_signs.tscn`.
 
@@ -634,12 +634,12 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 
 **Los que viven adentro** (`DwellerData`, `KeepWatchHandler`). Son fichas `AnimalType` comunes, del bando `ruin`: pelean y se mueven con las reglas de la sección 8. Al salir el explorador, cada uno vuelve a su lugar a dormir.
 
-- **El Guardián.** Parece una estatua más de la entrada. Apenas nadie la ve (a más de 13 m de su lugar y del que elige) aparece en la sala del fondo, y nunca se la ve moverse: quedan su pedestal vacío y marcas de arrastre. Al sacar la máscara
-  despierta y persigue a 3,6 m/s: quien corre siempre escapa (se probó en 40 ruinas; lo más cerca que llega es 4,3 m). El derrumbe no lo frena.
+- **El Guardián.** Parece una estatua más de la entrada. Apenas nadie la ve (a más de 13 m de su lugar y del que elige) aparece en la sala del fondo, y nunca se la ve moverse: quedan su pedestal vacío y marcas de arrastre. Dormido no respira; al fondo se lo ve agarrado por las raíces. Al sacar la máscara
+  se le encienden los ojos, despierta y persigue a 3,6 m/s: quien corre siempre escapa (se probó en 40 ruinas; lo más cerca que llega es 4,3 m). El derrumbe no lo frena.
 - **Los enraizados.** Dos, dormidos en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) durante 0,9 s o los toca; antes levantan la cabeza, y si vuelve el silencio se calman. Despacio no oyen. Tardan 1,8 s en
   levantarse, van lento (1,6 m/s) y no se rinden: después de una pelea que no terminó quedan aturdidos 4 s y siguen.
 - A ninguno se lo asusta (`Fearless`): la carta se gasta y se lee "No le da miedo". Los enraizados se **afirman** (`rooted.tres`): cada golpe pega más fuerte que el anterior, así que conviene terminar rápido.
-- La pelea se ve adentro de la ruina (`Underground Picture` de `battle.tscn`). El Guardián y los enraizados tienen dibujos provisorios.
+- La pelea se ve adentro de la ruina (`Underground Picture` de `battle.tscn`).
 
 Simulado, 400 peleas por caso, con el mazo inicial y con uno mejorado (lanza, escudo y máscara de más): un enraizado, 100 y 100 % de victorias; dos, 75 y 91 %; el Guardián, 49 y 74 %; Guardián y un enraizado, 9 y 27 %.
 Al Guardián conviene escaparle, y es a propósito.

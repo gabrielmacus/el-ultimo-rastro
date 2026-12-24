@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://modules/journey/view/journey_view.gd" id="1_view"]
-[ext_resource type="Script" path="res://modules/journey/view/memory_shape.gd" id="2_shape"]
 [ext_resource type="Script" path="res://modules/journey/models/memory_type.gd" id="3_type"]
 [ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_seed.tres" id="10_memory"]
 [ext_resource type="Resource" path="res://modules/journey/definitions/memories/the_voice.tres" id="11_memory"]
@@ -28,15 +27,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Picture" type="Control" parent="Veil/Memory"]
+[node name="Picture" type="TextureRect" parent="Veil/Memory"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 40.0
-offset_bottom = -250.0
+offset_top = 24.0
+offset_bottom = -244.0
 mouse_filter = 2
-script = ExtResource("2_shape")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Text" type="Label" parent="Veil/Memory"]
 theme_type_variation = &"Voice"

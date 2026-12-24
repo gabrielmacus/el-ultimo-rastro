@@ -12,7 +12,7 @@ const FADE := 0.6
 
 @onready var _veil: Control = $Veil
 @onready var _memory: Control = $Veil/Memory
-@onready var _picture: MemoryShape = $Veil/Memory/Picture
+@onready var _picture: TextureRect = $Veil/Memory/Picture
 @onready var _text: Label = $Veil/Memory/Text
 @onready var _continue: Button = $Veil/Memory/Continue
 @onready var _title: Label = $Veil/Title
@@ -30,7 +30,7 @@ func _exit_tree() -> void:
 func _on_zone_reached(event: ZoneReachedEvent) -> void:
 	get_tree().paused = true
 	var memory := memories[mini(event.zone - 2, memories.size() - 1)]
-	_picture.memory = memory
+	_picture.texture = load(memory.picture)
 	_text.text = memory.text
 	_title.hide()
 	_continue.disabled = false
@@ -44,6 +44,7 @@ func _on_zone_reached(event: ZoneReachedEvent) -> void:
 	_continue.disabled = true
 	await _fade(_memory, 0)
 	_memory.hide()
+	_picture.texture = null
 	crossing.emit()
 	_title.text = "Zona %d\nTierra de %s" % [event.zone, _owners()]
 	_title.show()

@@ -131,9 +131,11 @@ La ruina por dentro va en este orden, y lo elegido se copia a `modules/ruins/vie
     objetos.py --lista herramientas\ruina.json --salida ruina
     muros.py
     ruina.py
+    muros.py --pisos
+    ruina_detalles.py
 
 `muros.py` pide las paredes, puertas y relieves de frente, y los inclina para las dos caras que se ven (`_left` y `_right`): así los tramos y la esquina
-empalman solos. `ruina.py` deja al ras los pozos y las losas, y saca del mismo dibujo lo que tiene dos estados, como la palanca. El diseño del Tomado
+empalman solos; con `--pisos` hace los pisos, la tapa de los muros y las huellas de botas. `ruina_detalles.py` saca de los dibujos que ya están los signos tallados, las rajaduras, los arrastres y lo chiquito. `ruina.py` deja al ras los pozos y las losas, y saca del mismo dibujo lo que tiene dos estados, como la palanca. El diseño del Tomado
 está en `tomado.json`.
 
 `raiz_guia.py` hace la raíz que lleva a la raíz madre, sin usar la placa.

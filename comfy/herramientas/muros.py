@@ -35,6 +35,29 @@ PISO = ("ancient worn stone floor texture: medium irregular fitted flagstones of
 
 AGUA = ("shallow still dark greenish water flooding an ancient stone floor: the flagstones and joints are visible underneath, a few thin light ripples and small floating leaves, very even, seen straight from above")
 
+CIMA = ("top of a thick ancient ruined wall seen straight from above: rough broken rubble of small jagged stones packed in dark earth, uneven and bumpy, dry moss clumps and a few thin dark roots, "
+        "very even, no flagstones, no paving, no regular joints")
+# lo que se repite por todo el lugar, visto desde arriba: hacia qué color va y con cuánto contraste
+PISOS = {"ruin_floor": (PISO, PIEDRA, .8), "flooded_floor": (AGUA, (52, 66, 60), .8), "wall_top": (CIMA, (58, 53, 45), .75)}
+HUELLA = ("One single boot sole print seen straight from above, the toe pointing up, exactly vertical and centered: a worn explorer leather boot, rounded toe, separate heel, a few simple tread bars. "
+          "Solid black ink stamp on a plain white background, crisp chunky pixels. Only one print, no shoe, no shadow, no text.")
+LARGO_HUELLA, METRO_PISO = .3, 133   # metros; y píxeles de la imagen del piso por metro
+
+
+def huella(foto):
+    """La pisada, del polvo corrido: mira a la derecha, al tamaño del piso. La derecha es la izquierda espejada."""
+    a = np.asarray(foto.convert("L"), float) < 110
+    ys, xs = np.nonzero(a)
+    n = round(LARGO_HUELLA * METRO_PISO)
+    a = Image.fromarray((a[ys.min():ys.max() + 1, xs.min():xs.max() + 1] * 255).astype(np.uint8))
+    a = a.resize((round(a.width * n / a.height), n), Image.BOX).rotate(-90, expand=True)
+    sale = Image.new("L", (64, 64))
+    sale.paste(a, ((64 - a.width) // 2, (64 - a.height) // 2))
+    dibujo = np.asarray(sale) > 110
+    pie = ndimage.binary_fill_holes(ndimage.binary_closing(dibujo, iterations=2))
+    # la suela apretó todo el polvo; lo que tiene relieve, más
+    return Image.fromarray(np.dstack([np.full((64, 64, 3), (34, 29, 22), np.uint8), np.where(dibujo, 150, np.where(pie, 85, 0)).astype(np.uint8)]))
+
 
 def cara(plana, derecha, sombra=.78):
     """Inclina el dibujo de frente: la cara izquierda baja hacia la derecha, y la derecha sube y va en sombra."""
@@ -147,10 +170,21 @@ def seguido(a):
     return np.where((x[None] + ruido[:, None] < .1)[..., None], otra, a)
 
 
+def pisos(salida, crudo):
+    for nombre, (que, color, fuerza) in PISOS.items():
+        piso = np.asarray(crudo(nombre, ESTILO.format(que=que)).resize((512, 512), Image.BOX), float)
+        piso -= ndimage.gaussian_filter(piso, (60, 60, 0), mode="reflect")
+        Image.fromarray(pocos(sin_costura((piso * fuerza + color).clip(0, 255).astype(np.uint8)), 24)).save(salida / f"{nombre}.png", optimize=True)
+    pisada = huella(crudo("boot_print", HUELLA))
+    pisada.save(salida / "boot_print_left.png", optimize=True)
+    pisada.transpose(Image.FLIP_TOP_BOTTOM).save(salida / "boot_print_right.png", optimize=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--salida", type=Path, default=R / "ruina")
     p.add_argument("--semilla", type=int, default=7)
+    p.add_argument("--pisos", action="store_true", help="solo lo que se ve desde arriba: piso, agua, lo alto de los muros y las pisadas")
     a = p.parse_args()
     grandes = a.salida / "grandes"
     grandes.mkdir(parents=True, exist_ok=True)
@@ -163,6 +197,8 @@ def main():
             hoja.dibujar(texto, {"x": origen}, a.semilla, recorta=False).save(ruta)
         return Image.open(ruta).convert("RGB")
 
+    if a.pisos:
+        return pisos(a.salida, crudo)
     for nombre, (que, (largo, alto), de) in MUROS.items():
         texto = que if de else ESTILO.format(que=que)
         foto = crudo(nombre, texto, Image.open(grandes / f"{de}.png").convert("RGBA") if de else estilo)
@@ -188,15 +224,7 @@ def main():
             pared.save(a.salida / f"{nombre}_{lado}.png", optimize=True)
             if nombre == "wall":
                 con_pinchos(pared, derecha, largo, alto).save(a.salida / f"spike_wall_{lado}.png", optimize=True)
-    foto = crudo("ruin_floor", ESTILO.format(que=PISO)).resize((512, 512), Image.BOX)
-    piso = np.asarray(foto, float)
-    piso -= ndimage.gaussian_filter(piso, (60, 60, 0), mode="reflect")
-    Image.fromarray(pocos(sin_costura((piso * .8 + PIEDRA).clip(0, 255).astype(np.uint8)), 24)).save(a.salida / "ruin_floor.png", optimize=True)
-    foto = crudo("flooded_floor", ESTILO.format(que=AGUA)).resize((512, 512), Image.BOX)
-    agua = np.asarray(foto, float)
-    agua -= ndimage.gaussian_filter(agua, (60, 60, 0), mode="reflect")
-    agua = pocos(sin_costura((agua * .8 + (52, 66, 60)).clip(0, 255).astype(np.uint8)), 24)
-    Image.fromarray(agua).save(a.salida / "flooded_floor.png", optimize=True)
+    pisos(a.salida, crudo)
     print("Listo", a.salida)
 
 

@@ -13,14 +13,14 @@ from PIL import Image
 from scipy.signal import butter, find_peaks, lfilter, resample_poly, sosfilt, stft
 
 MODELOS = {"open-1.0": "Stable Audio Open 1.0", "3-medium": "Stable Audio 3 Medium",
-           "nuevos": "Nuevos, con Stable Audio 3 Medium", "planta": "Nueva: la voz de la planta, con Qwen3-TTS"}
+           "nuevos": "Nuevos, con Stable Audio 3 Medium", "planta": "La voz de la planta, con Qwen3-TTS", "tribus_hablan": "Nueva: las tribus hablan"}
 TITULOS = {"exploracion": "Música de exploración", "exploracion_noche": "Música de noche", "pelea": "Música de pelea", "pelea_tribal": "Música de pelea, más tribal", "pasos": "Pasos",
            "machetazo": "Machetazo", "rugido": "Rugido", "rugido_puma": "Puma", "rugido_ocelote": "Ocelote", "grito_tribu": "Grito de guerra de una tribu",
+           "forastero": "Quemadores: «¡Forastero!», con Qwen3-TTS", "grito_quemadores": "Quemadores: el grito de ataque, para comparar",
            "planta_limpia": "La planta, limpia", "planta_efecto": "La planta, con un efecto leve",
            "grito_cuidadores": "Cuidadores: grito de ataque",
            "quejido_cuidadores": "Cuidadores: al recibir un golpe",
            "saludo_cuidadores": "Cuidadores: saludo",
-           "grito_quemadores": "Quemadores: grito de ataque",
            "quejido_quemadores": "Quemadores: al recibir un golpe",
            "saludo_quemadores": "Quemadores: saludo",
            "grito_escondidos": "Escondidos: grito de ataque",

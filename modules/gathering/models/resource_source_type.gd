@@ -5,6 +5,9 @@ extends Resource
 @export var resource: ResourceType
 ## Cuánto da cada vez.
 @export var amount := 1
+## Cuánto da si se sabe qué cortar, y lo que hay que haber aprendido. 0 = da igual.
+@export var amount_when_known := 0
+@export var known_by := Lore.Kind.NONE
 ## Cuántas veces se puede usar (0 = no se agota).
 @export var uses := 1
 ## Cuánta energía cuesta cada vez (la barra entera es 100).

@@ -12,6 +12,7 @@ static var enter_camp: EnterCampHandler
 static var leave_camp: LeaveCampHandler
 static var light_fire: LightFireHandler
 static var cook: CookHandler
+static var brew: BrewHandler
 static var rest: RestHandler
 static var can_sleep: CanSleepHandler
 static var sleep: SleepHandler
@@ -31,6 +32,7 @@ static func register() -> void:
 	leave_camp = LeaveCampHandler.new(camp)
 	light_fire = LightFireHandler.new(camp, GatheringModule.has_resources)
 	cook = CookHandler.new(camp, GatheringModule.has_resources)
+	brew = BrewHandler.new(camp, GatheringModule.has_resources, LoreModule.knows)
 	rest = RestHandler.new(camp)
 	can_sleep = CanSleepHandler.new(DayModule.get_day)
 	sleep = SleepHandler.new(camp, can_sleep)

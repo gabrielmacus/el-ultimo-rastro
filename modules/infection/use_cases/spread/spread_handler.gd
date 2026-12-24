@@ -1,7 +1,7 @@
 class_name SpreadHandler
 extends RefCounted
 ## La infección avanza un paso al aceptar en un lugar lo que da la planta, igual que al escucharla en una pelea, y con cada zona
-## nueva. Nunca por el tiempo que pasa.
+## nueva. Nunca por el tiempo que pasa. Las caídas, en `TakeRootHandler`.
 
 var _infections: InfectionRepository
 

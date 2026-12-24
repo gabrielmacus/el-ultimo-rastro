@@ -21,10 +21,12 @@ extends Node2D
 
 func _ready() -> void:
 	EventBus.subscribe(MapGeneratedEvent, _on_generated)
+	EventBus.subscribe(LoreLearnedEvent, _on_lore_learned)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(MapGeneratedEvent, _on_generated)
+	EventBus.unsubscribe(LoreLearnedEvent, _on_lore_learned)
 
 
 func generate(map_seed: int) -> void:
@@ -40,6 +42,11 @@ func ground_material() -> Material:
 ## Saca las plantas de adorno de donde alguien cavó.
 func clear_plants(place: Vector2, reach: float) -> void:
 	($Undergrowth as UndergrowthView).clear_around(place, reach)
+
+
+func _on_lore_learned(event: LoreLearnedEvent) -> void:
+	if event.lore == Lore.Kind.TRAIL:
+		_stepped.is_read = true
 
 
 func _on_generated(event: MapGeneratedEvent) -> void:

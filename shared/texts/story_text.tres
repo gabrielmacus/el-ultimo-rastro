@@ -71,7 +71,7 @@ lines = Dictionary[StringName, String]({
 &"odrakai_sit": "Sentarte con ellos, en silencio",
 &"odrakai_sit_done": "Nadie dice nada. Cuando te querés acordar, la marca late más despacio, al ritmo de los que están sentados.",
 &"odrakai_water": "Llevar agua a las plantas",
-&"odrakai_water_done": "Riegan una por una, y dejan para el final una que no se mueve con el viento, sino sola. Te dan un atado de hierbas.",
+&"odrakai_water_done": "Riegan una por una, y dejan para el final una que no se mueve con el viento, sino sola. Te muestran qué hoja se corta y cuál se deja, y qué se muele con qué.",
 &"odrakai_cover": "Mostrarles la marca",
 &"odrakai_cover_done": "Una mujer machaca tu hierba, la prueba y la escupe. Machaca más. Te tapa un cuenco para el camino.",
 &"odrakai_heal": "Pedir que te curen",
@@ -100,9 +100,17 @@ lines = Dictionary[StringName, String]({
 &"varkai_leave_done": "Apoyás la fruta en una piedra y te vas unos pasos. Atrás se mueve una hoja. Cuando mirás, no hay nadie.",
 &"varkai_eat": "Comer con ellos",
 &"varkai_eat_done": "Comen parados, mirando cada uno para un lado. Antes de irte te dan una cerbatana, y una ramita quebrada que apunta a la ruina.",
-&"varkai_learn": "Aprender a atar una red",
-&"varkai_learn_done": "Te desatan el nudo cuatro veces. A la quinta, te dejan llevártela.",
+&"varkai_learn": "Salir a poner trampas con ellos",
+&"varkai_learn_done": "Te desatan el nudo cuatro veces. Al volver señalan el piso: ramitas quebradas, pasto aplastado. Pasaste por ahí al venir y no viste nada.",
 &"varkai_huts": "Revisar las chozas",
 &"varkai_huts_well": "Unas boleadoras colgadas de la puerta. No hay nada más: lo que importa se lo llevaron.",
-&"varkai_huts_badly": "El piso de la choza no era el piso. Cuando salís, tenés sangre en la pierna y ellos ya lo saben."
+&"varkai_huts_badly": "El piso de la choza no era el piso. Cuando salís, tenés sangre en la pierna y ellos ya lo saben.",
+&"difficulty_normal": "Si la marca te gana, repetís la zona sin perder lo aprendido.",
+&"difficulty_hard": "Si la marca te gana, empezás de cero.",
+&"fall": "Despertás a la mañana siguiente, sin la mitad de lo que llevabas. La marca avanzó.",
+&"last_fall": "Esta vez no te levantás. Algo tibio te sube por las piernas.",
+&"plant_first": "Ya estoy en vos.\nDejame crecer, y salimos de esta.",
+&"plant_offer": "Dejarla crecer",
+&"plant_price": "-%d de vida máxima
+La marca avanza"
 })

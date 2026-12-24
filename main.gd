@@ -8,6 +8,8 @@ extends Node2D
 @onready var _map: MapView = $Map
 @onready var _help: Label = $Screen/Help
 @onready var _journey: JourneyView = $Journey
+@onready var _infection: InfectionView = $Infection
+@onready var _difficulty: DifficultyView = $Difficulty
 
 var _seed: int
 
@@ -19,6 +21,7 @@ func _enter_tree() -> void:
 	WorldModule.register()
 	EnergyModule.register()
 	DayModule.register()
+	LoreModule.register()
 	GatheringModule.register()
 	CampModule.register()
 	CardsModule.register()
@@ -45,9 +48,21 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	_help.visible = not TouchControls.is_used()
 	_journey.crossing.connect(func() -> void: _open_map(_seed + 1))
+	_infection.rooted.connect(_on_rooted)
+	_difficulty.chosen.connect(_infection.wake_up)
 	_open_map(map_seed if map_seed != 0 else randi_range(1, 999_999))
 	if map_seed == 0:   # al repetir un mapa se va derecho a jugar
-		($Infection as InfectionView).wake_up()
+		_difficulty.ask()
+
+
+# Está todo oscuro: o despierta en otro mapa de la misma zona, o se termina la partida
+func _on_rooted() -> void:
+	if JourneyModule.repeat_zone.handle():
+		_open_map(_seed + 1)
+		_infection.wake_up()
+	else:
+		get_tree().paused = false
+		get_tree().reload_current_scene()
 
 
 func _open_map(chosen: int) -> void:

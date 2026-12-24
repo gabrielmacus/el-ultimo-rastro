@@ -14,6 +14,17 @@ func before_each() -> void:
 	_map.add_child(_floor)
 
 
+func test_who_reads_tracks_sees_them_longer_and_on_the_grass_too() -> void:
+	_floor.is_read = true
+	SteppedFloor.step(get_tree(), Vector2.ZERO)
+	_kind = FloorKind.Kind.GRASS
+	SteppedFloor.step(get_tree(), Vector2(200, 200))
+	_floor._process(SteppedFloor.FADES + 1)
+	assert_eq(_floor.count_prints(), 2)
+	_floor._process(SteppedFloor.READ_FADES)
+	assert_eq(_floor.count_prints(), 0)
+
+
 func test_only_dirt_keeps_the_footprints() -> void:
 	_floor.add_litter(Rect2(100, 100, 40, 20))
 	SteppedFloor.step(get_tree(), Vector2.ZERO)

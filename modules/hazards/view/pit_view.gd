@@ -13,6 +13,7 @@ const RIM := 1.13          # el borde de tierra, por fuera del hueco
 const FLY: Texture2D = preload("res://modules/ruins/view/pictures/fly.png")   # con las alas arriba, y abajo
 const FLAPS := 14.0        # veces por segundo
 const FLIES := 4
+const MARKS := 6
 const BLOWN: Array[Texture2D] = [
 	preload("res://modules/ruins/view/pictures/loose_leaf_1.png"), preload("res://modules/ruins/view/pictures/loose_leaf_2.png"),
 	preload("res://modules/ruins/view/pictures/loose_leaf_3.png")]
@@ -25,9 +26,17 @@ static var _front_spikes: Array[PackedVector2Array] = [
 	PackedVector2Array([Vector2(200, 83), Vector2(204, 91), Vector2(203, 128), Vector2(194, 128), Vector2(196, 92)]),
 ]
 
+const MARKED_FROM := 3.4   # metros del borde a las ramitas que lo señalan
+
 var hazard: HazardData
+## Si quien juega sabe leer las señas que dejaron alrededor.
+var is_read := false:
+	set(value):
+		is_read = value
+		_marks.queue_redraw()
 
 var _front := Node2D.new()
+var _marks := Node2D.new()
 var _moving := Node2D.new()   # lo que delata qué hay abajo
 var _seconds := 0.0
 var _was_open := false
@@ -42,6 +51,8 @@ func _ready() -> void:
 	_front.position.y = 2
 	_front.draw.connect(_draw_front)
 	add_child(_front)
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
 	_moving.draw.connect(_draw_moving)
 	add_child(_moving)
 
@@ -52,8 +63,20 @@ func _process(delta: float) -> void:
 		_was_filled = hazard.is_filled
 		queue_redraw()
 		_front.queue_redraw()
+		_marks.queue_redraw()
 	_seconds += delta
 	_moving.queue_redraw()
+
+
+# Ya estaban ahí, pero solo las ve quien aprendió: están más lejos que las hojas y se notan antes
+func _draw_marks() -> void:
+	if not is_read or hazard.is_filled:
+		return
+	var twigs := Mosaic.new()
+	for i in MARKS:
+		var away := Vector2.from_angle(TAU * i / MARKS) * (hazard.hole() + MARKED_FROM)
+		Twigs.add(twigs, away, -away.normalized())
+	twigs.draw(_marks)
 
 
 func _half() -> Vector2:

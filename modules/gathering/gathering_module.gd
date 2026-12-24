@@ -1,8 +1,8 @@
 class_name GatheringModule
 extends RefCounted
 ## Registro del módulo: crea los datos, los casos de uso y lo que reacciona a otros módulos. Va después de
-## TargetsModule, donde ofrece lo que hay para juntar, y de EnergyModule y DayModule: les pregunta cuánta energía queda y si es
-## de noche.
+## TargetsModule, donde ofrece lo que hay para juntar, y de EnergyModule, DayModule y LoreModule: les pregunta cuánta energía
+## queda, si es de noche y si quien junta conoce las plantas.
 
 static var add_source: AddSourceHandler
 static var find_source: FindSourceHandler
@@ -24,7 +24,7 @@ static func register() -> void:
 	add_source = AddSourceHandler.new(sources)
 	find_source = FindSourceHandler.new(sources, inventory, effort)
 	check_source = CheckSourceHandler.new(sources, inventory, effort)
-	gather_resource = GatherResourceHandler.new(sources, inventory, effort)
+	gather_resource = GatherResourceHandler.new(sources, inventory, effort, LoreModule.knows)
 	has_resources = HasResourcesHandler.new(inventory)
 	count_resource = CountResourceHandler.new(inventory)
 	_spend_resources = SpendResourcesHandler.new(inventory)
@@ -60,5 +60,8 @@ static func register() -> void:
 			_bring_resources.handle(event.trade.resources))
 	EventBus.subscribe(ItemCookedEvent,
 		func(event: ItemCookedEvent) -> void: _spend_resources.handle({event.item: 1}))
+	EventBus.subscribe(ItemBrewedEvent, func(event: ItemBrewedEvent) -> void:
+		_spend_resources.handle(event.brew.ingredients)
+		_bring_resources.handle({event.brew.gives: 1}))
 	EventBus.subscribe(ItemUsedEvent,
 		func(event: ItemUsedEvent) -> void: _spend_resources.handle({event.item: 1}))

@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://modules/infection/view/infection_view.gd" id="34_infection"]
 [ext_resource type="Script" path="res://modules/cards/view/worn_tool_view.gd" id="35_worn"]
 [ext_resource type="Script" path="res://modules/ruins/view/ruin_track.gd" id="33_track"]
+[ext_resource type="PackedScene" path="res://modules/journey/view/difficulty.tscn" id="36_difficulty"]
 
 [node name="Main" type="Node2D" unique_id=9408244]
 physics_interpolation_mode = 2
@@ -239,6 +240,8 @@ daylight = NodePath("../Daylight")
 [node name="Sketch" parent="." instance=ExtResource("31_sketch")]
 
 [node name="Journey" parent="." instance=ExtResource("19_journey")]
+
+[node name="Difficulty" parent="." instance=ExtResource("36_difficulty")]
 
 [node name="Audio" parent="." node_paths=PackedStringArray("walker", "infection", "gathering", "encounters") instance=ExtResource("24_audio")]
 walker = NodePath("../Player/Shape")

@@ -161,10 +161,10 @@ focus_mode = 0
 
 [node name="Listen" type="Button" parent="Actions"]
 layout_mode = 1
-offset_left = 28.0
-offset_top = -66.0
-offset_right = 238.0
-offset_bottom = 18.0
+offset_left = 6.0
+offset_top = -122.0
+offset_right = 216.0
+offset_bottom = 22.0
 focus_mode = 0
 
 [node name="Message" type="Panel" parent="."]

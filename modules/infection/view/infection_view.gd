@@ -6,6 +6,8 @@ extends CanvasLayer
 ## Un latido.
 signal beat
 signal eased
+## Quedó enraizado, y ya está todo oscuro.
+signal rooted
 
 const DARK := Color(0.05, 0.0, 0.02)
 const PAIN := Color(0.95, 0.15, 0.3)
@@ -16,6 +18,10 @@ const ARM_OUT := Vector2(26, -112)
 const ARM_DOWN := Vector2(10, -34)
 const LOOKING := 0.3   # en qué parte del gesto se queda
 const BENT := 0.4
+const BODY: Texture2D = preload("res://modules/world/view/things/rooted_body_1.png")   # como los del camino
+const COVERS := 2.6      # segundos que tardan las raíces en taparlo
+const GRABS := 0.12      # y cuánto crecen por segundo a sus pies, si se queda quieto
+const BREAKS := 1.6      # al caminar se cortan enseguida
 
 @export var explorer: PlayerView
 @export var mark: MarkView
@@ -24,6 +30,10 @@ const BENT := 0.4
 var _waiting: Array[int] = []   # pasos que todavía no se vieron
 var _seen := 0
 var _playing: Tween
+var _is_rooted := false
+var _stood_at := Vector2.INF
+var _body_roots := BodyRoots.new()
+var _body := Sprite2D.new()
 var _veil := ColorRect.new()
 var _roots := EdgeRoots.new()
 var _arm := MarkGlyph.new()
@@ -42,22 +52,37 @@ func _ready() -> void:
 	_arm.z_index = 1
 	_arm.scale = Vector2.ONE * 0.45
 	_shape.add_child(_arm)
+	_body.texture = BODY
+	_body.scale = Vector2.ONE * StillSprite.SIZE
+	_body.modulate.a = 0
+	explorer.add_child(_body)
+	explorer.add_child(_body_roots)
 	_seen = InfectionModule.get_infection.handle(explorer.explorer_id)
 	_roots.show_level(_seen)
 	EventBus.subscribe(SpasmEvent, _on_spasm)
 	EventBus.subscribe(InfectionSpreadEvent, _on_spread)
 	EventBus.subscribe(InfectionRecededEvent, _on_receded)
+	EventBus.subscribe(RootedEvent, _on_rooted)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(SpasmEvent, _on_spasm)
 	EventBus.unsubscribe(InfectionSpreadEvent, _on_spread)
 	EventBus.unsubscribe(InfectionRecededEvent, _on_receded)
+	EventBus.unsubscribe(RootedEvent, _on_rooted)
 
 
 # Espera a estar de vuelta en el mapa, y entero
-func _process(_delta: float) -> void:
-	if _waiting.is_empty() or _playing != null or get_tree().paused or ActorsModule.get_condition.is_held(explorer.explorer_id):
+func _process(delta: float) -> void:
+	if _playing != null or get_tree().paused:
+		return
+	_grab_feet(delta)
+	if ActorsModule.get_condition.is_held(explorer.explorer_id):
+		return
+	if _is_rooted:
+		_take_root()
+		return
+	if _waiting.is_empty():
 		return
 	var level: int = _waiting.pop_front()
 	if level > _seen:
@@ -74,9 +99,45 @@ func _physics_process(delta: float) -> void:
 
 # Cualquier tecla o toque lo saltea
 func _input(event: InputEvent) -> void:
-	if _playing != null and event.is_pressed() and not event.is_echo():
+	if _playing != null and not _is_rooted and event.is_pressed() and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		_playing.custom_step(60)
+
+
+# Con la marca al máximo, la próxima caída es la última: apenas se queda quieto, las raíces le buscan los pies
+func _grab_feet(delta: float) -> void:
+	var is_still := explorer.global_position.is_equal_approx(_stood_at)
+	_stood_at = explorer.global_position
+	if _seen == InfectionRepository.MAXIMUM and is_still:
+		_body_roots.grown = minf(_body_roots.grown + GRABS * delta, BodyRoots.FEET)
+	else:
+		_body_roots.grown = maxf(_body_roots.grown - BREAKS * delta, 0)
+
+
+# Le ganó: tendido, las raíces lo tapan y queda como los del camino. No se saltea: es corto, y es el final
+func _take_root() -> void:
+	_begin()
+	screen.hide()
+	_shape.is_out = true
+	var usual := _camera.zoom
+	_playing.tween_property(_camera, "zoom", usual * CLOSER, 0.8)
+	_playing.parallel().tween_property(_body_roots, "grown", 1.0, COVERS)
+	for i in 2:
+		_throb(_seen, 0.4)
+	_playing.tween_property(_body, "modulate:a", 1.0, 0.8)
+	_playing.parallel().tween_property(_shape, "modulate:a", 0.0, 0.8)
+	_playing.parallel().tween_property(_body_roots, "modulate:a", 0.0, 1.2)   # ese dibujo ya trae las suyas
+	_playing.tween_interval(1.4)
+	_playing.tween_property(_veil, "color:a", 1.0, 1.2)
+	_playing.tween_callback(func() -> void:
+		_playing = null
+		_is_rooted = false
+		_camera.zoom = usual
+		_shape.modulate.a = 1
+		_body.modulate.a = 0
+		_body_roots.grown = 0
+		_body_roots.modulate.a = 1
+		rooted.emit())
 
 
 ## Al empezar: tendido en el piso, se levanta y se encuentra la marca.
@@ -204,8 +265,17 @@ func _on_receded(event: InfectionRecededEvent) -> void:
 	_heed(event.explorer_id, event.level)
 
 
+func _on_rooted(event: RootedEvent) -> void:
+	_is_rooted = event.explorer_id == explorer.explorer_id
+
+
 func _heed(explorer_id: int, level: int) -> void:
 	if explorer_id != explorer.explorer_id:
+		return
+	if _veil.color.a == 1:   # está todo oscuro: lo ve al despertar
+		_waiting.clear()
+		_seen = level
+		_show_level(level)
 		return
 	if EncountersModule.get_encounter.handle() != null:
 		_seen = level

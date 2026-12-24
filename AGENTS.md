@@ -54,11 +54,12 @@ addons/gut/               GUT 9.7.1 (de terceros, no se toca)
 | `animals` | Todos los que andan por el mapa, animales y gente, con las mismas reglas: cada uno mira a quién tiene cerca y reacciona según lo que le provoca (`Feeling`, que sale de su carácter, su bando y sus enemigos). También sus peleas entre ellos (`Clash`) |
 | `encounters` | La pelea, contra uno o varios (`FoeData`), que si son de distinto bando también se pegan entre ellos, y a veces con un compañero al lado (`ally`): turnos, mano de cartas, y ganar, huir o perder. Se ve en su propia escena, `battle.tscn` |
 | `infection` | La infección del explorador: la planta le habla, escucharla en una pelea da una carta y cuesta vida máxima, y la flor de luna la hace retroceder |
+| `lore` | Lo que las tribus le enseñan al explorador, que no se pierde: leer rastros y trampas, conocer las plantas |
 | `places` | Los lugares del mapa donde se elige qué hacer. Lo que pasa lo aplica cada módulo al escuchar `OptionChosenEvent` |
 | `clues` | Las pistas sobre el origen de la plaga: cuál se encuentra en cada lugar, qué preguntas responden y lo que el explorador va entendiendo |
 | `language` | El idioma de las tribus: palabras que se aprenden, el cuaderno y los intercambios |
 | `tribes` | Las tribus: dos por zona, una con aldea y otra de paso. Cada una recibe al explorador según lo que piensa de él (`OpinionData`): la primera impresión sale de su vínculo con la planta (`Bond`) y de si él lleva raíces, y después suma o resta lo que él hace (`Deed`). Cómo camina y pelea su gente está en `animals` |
-| `journey` | El viaje de zona en zona: las raíces del piso, que son señales de la planta, la raíz madre y los recuerdos de la planta. Un mapa nuevo limpia lo del anterior: cada módulo escucha `MapGeneratedEvent` |
+| `journey` | La dificultad, y el viaje de zona en zona: las raíces del piso, que son señales de la planta, la raíz madre y los recuerdos de la planta. Un mapa nuevo limpia lo del anterior: cada módulo escucha `MapGeneratedEvent` |
 | `stories` | Las historias (misiones secundarias): personas con nombre que siguen de una zona a otra. Cada encuentro es un lugar de `places`, y lo que se elige decide el paso siguiente |
 | `backpack` | La mochila: qué se lleva, para qué sirve y usarlo |
 | `audio` | Música, ambiente y efectos. Solo escucha: los demás módulos no saben que hay sonido. No tiene reglas, así que no se registra |
@@ -121,6 +122,9 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | cómo se fabrica una carta | una ficha `RecipeType`, y sumarla a `Recipes` en `camp.tscn` | `modules/cards/definitions/recipes/` |
 | algo con lo que se empieza | sumarlo a `starting_kit.tres` | `modules/actors/definitions/` |
 | algo que se cocina en la fogata | `Health When Cooked` en su ficha, y sumarla a `Cooks` en `camp.tres` | `modules/gathering/definitions/resources/` |
+| algo que se prepara en la fogata y se guarda | una ficha `BrewType` con lo que lleva y lo que hay que saber (`Lore`), y sumarla a `Brews` en `camp.tres` | `modules/camp/definitions/brews/` |
+| algo que enseña una tribu | sumarlo a `Lore`, ponerlo en `Lore` de lo que pasa en un lugar (`PlaceOutcome`) y su texto en `PlaceText`; quien lo usa pregunta `LoreModule.knows` | `modules/lore/` y el módulo que lo usa |
+| algo que cambie con la dificultad | un dato en `DifficultyType`; quien lo usa pregunta `JourneyModule.get_difficulty` | `modules/journey/definitions/difficulties/` |
 | algo que se usa desde la mochila (comida, remedio) | lo que da, en el grupo `Usarlo desde la mochila` de su ficha. Un efecto nuevo es un dato más, sumado a `CanUseHandler` e `ItemText`, y un módulo que escucha `ItemUsedEvent` | `modules/gathering/definitions/resources/` |
 | algo que aparece en el mapa | una ficha `ThingKind`, con su `Contact` (cómo responde a quien la pisa; si falta, falla una prueba), su escena, y sumarlas a `Things` en `map.tscn` | `modules/world/definitions/` y `view/` |
 | que esa escena se pueda juntar | un nodo `GatherableView` adentro, con su ficha | la escena |

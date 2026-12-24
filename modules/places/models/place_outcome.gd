@@ -15,6 +15,8 @@ extends Resource
 @export var gift: CardType
 ## Cuántas palabras de las tribus se aprenden.
 @export var teaches := 0
+## Lo que le enseña esa gente. Se aprende una vez y no se pierde.
+@export var lore := Lore.Kind.NONE
 ## Copia en el cuaderno lo que está escrito ahí.
 @export var shows_writing := false
 ## Pistas que se pueden encontrar. Aparece una sola: la que haga más falta de las que no se tienen.

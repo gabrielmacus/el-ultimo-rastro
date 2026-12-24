@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BrewType" format=3]
+
+[ext_resource type="Script" path="res://modules/camp/models/brew_type.gd" id="type"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="res"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/remedy.tres" id="remedy"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/healing_herb.tres" id="healing"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/poison_herb.tres" id="poison"]
+
+[resource]
+script = ExtResource("type")
+gives = ExtResource("remedy")
+ingredients = Dictionary[ExtResource("res"), int]({
+ExtResource("healing"): 2,
+ExtResource("poison"): 1
+})
+lore = 2

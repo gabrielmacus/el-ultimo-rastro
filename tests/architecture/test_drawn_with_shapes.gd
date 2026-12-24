@@ -3,7 +3,7 @@ extends GutTest
 ## provisorio y está en la tabla de Pendientes de DIBUJOS.md. Mira el código y no las escenas, así no se escapa lo que una vista pinta por su cuenta.
 
 const PENDING := "res://DIBUJOS.md"
-const STROKES := "\\bdraw_(line|polyline|polygon|colored_polygon|circle|rect|arc|multiline)\\(|\\.(polygon|line)\\(|\\b(Polygon2D|Line2D|ColorRect)\\.new\\("
+const STROKES := "\\bdraw_(line|polyline|polygon|colored_polygon|circle|rect|arc|multiline)\\(|(?<!StoryText)\\.(polygon|line)\\(|\\b(Polygon2D|Line2D|ColorRect)\\.new\\("
 const HOW_TO_DECLARE := "%s pinta %d formas y hay %d declaradas. Si es provisorio, sumá este renglón a la tabla de Pendientes de DIBUJOS.md: | `%s` | qué es | quién lo pidió |. Si es a propósito, sumalo a ON_PURPOSE de esta prueba"
 const SHAPES := "type=\"(Polygon2D|Line2D)\""
 

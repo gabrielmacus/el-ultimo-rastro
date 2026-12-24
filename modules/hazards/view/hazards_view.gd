@@ -36,6 +36,7 @@ func _ready() -> void:
 	EventBus.subscribe(ActorFellEvent, _on_fell)
 	EventBus.subscribe(ActorStruckEvent, _on_struck)
 	EventBus.subscribe(ExplorerBeatenEvent, _on_beaten)
+	EventBus.subscribe(LoreLearnedEvent, _on_lore_learned)
 	_veil.color = Color(0, 0, 0, 0)
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -50,6 +51,7 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(ActorFellEvent, _on_fell)
 	EventBus.unsubscribe(ActorStruckEvent, _on_struck)
 	EventBus.unsubscribe(ExplorerBeatenEvent, _on_beaten)
+	EventBus.unsubscribe(LoreLearnedEvent, _on_lore_learned)
 
 
 func _physics_process(delta: float) -> void:
@@ -89,9 +91,16 @@ func _on_laid(event: HazardLaidEvent) -> void:
 		return
 	var view := PitView.new()
 	view.hazard = event.hazard
+	view.is_read = LoreModule.knows.handle(explorer.explorer_id, Lore.Kind.TRAIL)
 	_show(event.hazard, view)
 	map.clear_plants(event.hazard.position, event.hazard.hole() + BARE)
 	map.clear_plants(event.hazard.position + IN_FRONT, event.hazard.hole() + BARE)
+
+
+func _on_lore_learned(event: LoreLearnedEvent) -> void:
+	for view: Node2D in _views.values():
+		if view is PitView and event.explorer_id == explorer.explorer_id:
+			(view as PitView).is_read = LoreModule.knows.handle(event.explorer_id, Lore.Kind.TRAIL)
 
 
 func _on_rock_set_off(event: RockSetOffEvent) -> void:
@@ -146,4 +155,5 @@ func _on_struck(event: ActorStruckEvent) -> void:
 # La misma derrota que en una pelea, pero sin salir del mapa: ya despertó en otro lado
 func _on_beaten(_event: ExplorerBeatenEvent) -> void:
 	create_tween().tween_property(_veil, "color:a", 0.0, DARKENS)
-	notice.warn("No aguantaste la caída", "Despertás a la mañana siguiente, sin la mitad de lo que llevabas", Ink.RED)
+	if not InfectionModule.is_rooted.handle(explorer.explorer_id):
+		notice.warn("No aguantaste la caída", StoryText.line(&"fall"), Ink.RED)

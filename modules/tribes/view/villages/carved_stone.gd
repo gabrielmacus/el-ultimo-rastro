@@ -22,9 +22,13 @@ func _carve() -> void:
 	if word == null:
 		return
 	_carving.draw_set_transform(-foot_now() * SIZE, 0, Vector2.ONE * SIZE)
+	var carved := Mosaic.new()   # todo junto: es un solo dibujo
 	for shade: Array in [[LIT, 3.0], [CARVED, 0.0]]:
 		for stroke in word.strokes:
-			var line := PackedVector2Array()
-			for point in stroke:
-				line.append(FACE.position + point * FACE.size + Vector2.ONE * (shade[1] as float))
-			_carving.draw_polyline(line, shade[0] as Color, 6.0)
+			for i in range(1, stroke.size()):
+				carved.line(_on_face(stroke[i - 1], shade[1] as float), _on_face(stroke[i], shade[1] as float), shade[0] as Color, 6.0)
+	carved.draw(_carving)
+
+
+func _on_face(point: Vector2, moved: float) -> Vector2:
+	return FACE.position + point * FACE.size + Vector2.ONE * moved

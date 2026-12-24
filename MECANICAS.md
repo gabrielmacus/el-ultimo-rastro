@@ -109,6 +109,7 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 - Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, pero **no da vida**: para eso hacen falta remedios, o cazar y cocinar. Descansar 1 h: 10 o 5 de energía.
 - **Cocinar** (`Cooks` en `camp.tres`): con fuego, la carne se come cocinada ahí mismo. Da su energía y además vida (`Health When Cooked`). Cruda, solo energía. No toca la marca: eso es de los remedios.
 - **Cura la pierna** (sección 20): descansar o dormir saca la renguera.
+- **Preparar** (`Brews` en `camp.tres`): con fuego, y si se aprendió cómo, se hace algo que se guarda. Hoy, el remedio: 2 hierbas curativas y 1 venenosa (sección 11).
 - Ahí se fabrican cartas (`RecipeType`) y se arreglan las que tienen `Repair Cost`. Si a algo le queda un cuarto de sus usos o menos (`needs_repair`), arreglarlo es lo primero de la lista.
 
 **Ampliar:** los números en `camp.tres`; las recetas, en `Recipes` de `camp.tscn`.
@@ -170,7 +171,7 @@ contra el explorador.
 |---|---|
 | Ganar | Lo que deja cada uno (`Loot`) y elegir 1 de 3 cartas, o ninguna (`Rewards`) |
 | Huir | Te alcanza solo el más fuerte de los que iban contra vos, y pasa 1 h. Si quedan dos bandos, siguen peleando en el mapa, con la vida que les queda, hasta que uno cae |
-| Perder | Despertás a la mañana siguiente en el campamento, sin la mitad de los recursos. No termina la partida |
+| Perder | Despertás a la mañana siguiente en el campamento, sin la mitad de los recursos, y la marca avanza un paso. Con la marca al máximo, es la última caída (sección 9) |
 
 **Estados** (`StatusType`): valen igual para los dos lados.
 
@@ -270,7 +271,13 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 *Módulo `infection`. Modelo: los tratos de Slay the Spire y The Binding of Isaac.*
 
 - **El explorador empieza infectado** (`Infection` en `starting_kit.tres`, 2 hoy) y no sabe qué es la marca que tiene. Va de 1 a 5, y cada paso más allá del que trae le saca 2 de vida máxima.
-- **Sube con cada zona nueva y al dejar crecer a la planta. Nunca por el tiempo que pasa.** Un remedio la baja un paso, pero nunca del todo. Qué pasa en el máximo está sin definir.
+- **Sube con cada zona nueva, con cada caída y al dejar crecer a la planta. Nunca por el tiempo que pasa.** Un remedio la baja un paso, pero nunca del todo.
+- **Con la marca en el máximo, la próxima caída es la última** (`TakeRootHandler`): las raíces lo tapan y queda como los cuerpos del camino. Se nota antes: la marca no deja de latir y,
+  apenas se queda quieto, unas raíces le buscan los pies (`BodyRoots`). Qué pasa después lo dice la dificultad (`DifficultyType`), que se elige al empezar y por ahora solo cambia esto:
+  - **Normal:** repite la zona en otro mapa, con todo lo aprendido y lo que lleva encima, y la marca un paso más abajo: siempre hay una caída que avisa.
+  - **Difícil:** se empieza de cero.
+  - Al repetir un mapa con `Map Seed` no se pregunta: es normal.
+- El explorador ya está infectado, así que la planta nunca le ofrece infectarse: le pide que la **deje crecer** (`plant_first`, `plant_offer` y `plant_price` en los textos).
 - Se ve en la marca de arriba (`MarkView`), que crece un brote por paso.
 - **Se siente, sin una palabra** (`InfectionView`): al empezar despierta en el piso y se encuentra la marca en el brazo (5 s; al repetir un mapa con `Map Seed` no sale). Cuando empeora se dobla, late dos
   veces y se oscurece; cuando afloja se mira el brazo y la marca se achica. El juego se frena un momento y cualquier tecla lo saltea. En una pelea no pasa: ahí ya se ve.
@@ -333,6 +340,14 @@ Las fichas conservan el nombre de antes: `tender` son los Odrakai, `burner` los 
 | Nairuma | Abierta: fuego grande, humo y piedras con signos | Te llaman ellos. Contar algo al fuego enseña una palabra y abre copiar las piedras; quemar raíces da una antorcha y enoja a los Odrakai |
 | Varkai | Chozas tapadas de hojas, redes, cenizas, y ojos que miran hasta que uno se arrima. El papelito se ve recién a 5 m | No hay nadie hasta que se deja algo y uno se aleja. Después se come con ellos (cerbatana y el rastro) o se aprende a atar una red |
 | Odrakai | Hileras de plantas, cuencos y raíces. Sin fuego | Nadie habla. Sentarse en silencio da un poco de vida y abre mostrarles la marca (remedio); llevar agua da hierbas; de noche se puede robar |
+
+- **Además de dar, enseñan** (módulo `lore`). Lo aprendido no se pierde, aunque después se enojen, y se nota en el mundo, no en un cartel. Nadie está obligado: sin eso se puede todo, pero cuesta más.
+
+| Quién | Cómo se aprende | Qué cambia |
+|---|---|---|
+| Varkai (`TRAIL`) | Salir a poner trampas con ellos, en su aldea | Las ramitas que rodean cada pozo se ven desde lejos, y las huellas de todos duran 40 s en lugar de 5, también en el pasto |
+| Odrakai (`PLANTS`) | Llevarles agua a las plantas | Cada hierba da 2 en lugar de 1, y se puede preparar el remedio en el campamento |
+| Nairuma | Contar algo al fuego, copiar las piedras | Los signos (sección 13) |
 
 - Robar en una aldea cierra puertas: si te ven, la próxima vez, también en otra zona, se lee distinto y la confianza baja 3.
 - Las tres andan por cada zona: una dueña, con aldea y 3 personas, y las otras de paso, con 2 cada una. Cada mañana se repone la gente que falta.
@@ -516,7 +531,9 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 | `EncounterEndedEvent` | `encounters` ofrece cartas; `animals` los aleja; `gathering`, `day` y `camp` aplican la derrota o la huida |
 | `ResourceGatheredEvent` | `energy` y `day` cobran lo suyo; `hazards` suelta la piedra si lo que se sacó tenía una trampa (`Sets Off`) |
 | `ActorFellEvent` | `actors` lo deja atrapado mientras cae; `hazards` y `audio` muestran la caída |
-| `ExplorerBeatenEvent` | Lo mismo que perder una pelea: `day`, `gathering` y `camp` |
+| `ExplorerBeatenEvent` | Lo mismo que perder una pelea: `day`, `gathering`, `camp` e `infection` |
+| `RootedEvent`, `ZoneRepeatedEvent` | El explorador queda enraizado; si la zona se repite, `infection` lo suelta |
+| `LoreLearnedEvent` | `world` muestra las huellas y `hazards` las señas de los pozos |
 | `ActorStruckEvent` | `actors` lo deja rengo; `health` le saca vida; `animals` saca del mapa al que no aguantó |
 | `RestedEvent`, `SleptEvent`, `WokeUpEvent` | `actors` cura la pierna; al despertar en el campamento, `ruins` saca al explorador de la ruina |
 | `DwellerAppearedEvent`, `DwellerStirredEvent` | `animals` suma al que vive en la ruina, lo despierta o lo vuelve a dormir |
@@ -595,7 +612,7 @@ Le pasa lo mismo al explorador, a los animales y a la gente.
 | Piso flojo | Una losa rajada, que tiembla y se raja más con alguien encima | Aguanta 0,6 s sumando las pasadas. Saca 2 y se cae a la sala de abajo. Solo adentro |
 
 - **Al explorador un peligro lo deja con 1 de vida, salvo los pinchos** (`Is Deadly`). Si llega lastimado no los aguanta: queda tendido, se oscurece y es la misma derrota que en una pelea
-  (`ExplorerBeatenEvent`). Con la vida completa nunca lo tumban, ni con la marca en el máximo. Un animal también puede caer, y deja lo mismo que si lo vencían.
+  (`ExplorerBeatenEvent`), marca incluida. Con la vida completa nunca lo tumban, ni con la marca en el máximo. Un animal también puede caer, y deja lo mismo que si lo vencían.
 - **La caída pesa**, igual para todos: 0,32 s cayendo cada vez más rápido (`ActorFellEvent`), golpe seco con tierra, sonido y sacudida, más suave cuanto más lejos, y recién ahí se pierde la vida.
   Queda tendido 0,8 s sin moverse, forcejea, trepa y sale rengo. El animal que sale se va y por un rato no busca a nadie (`LimpAwayHandler`). Con 30 de daño mueren el puma, el ocelote
   y la gente; el jaguar sale con 6. Quien baja a propósito a un pasadizo abierto no se golpea.
@@ -683,6 +700,7 @@ Todo esto es solo dibujo: se ve igual y ninguna regla cambia.
 - **Lo que se pregunta en cada paso no recorre todo el mapa.** Lo hace cada uno que anda por ahí, y a veces por cada uno de los otros: 15 por 15 veces. Se guarda aparte lo poco que importa
   (`GetPaceHandler` guarda solo lo que se sube), o se pregunta algo más simple (`is_stuck`). Si un paso tarda más de 16 ms, Godot repite varios por cuadro y el juego cae a 4 por segundo.
   Lo cuida `test_step_time.gd`, en la primera zona y en la de cada tribu.
+- **Los dibujos por cuadro los cuida `test_draw_calls.gd`:** no más de 150 al empezar y en cada aldea, sin contar a quienes caminan. Necesita una ventana: con `--headless` pasa sin medir. Se corre sin esa opción.
 
 - **Lo que no cambia se pinta una sola vez.** El piso, de a pedazos, cuando se acerca la cámara (`PaintedGround`); el agua se mueve y va
   aparte, en bloques y solo donde hay (`WaterView`). Las plantas y las cosas quietas, ya apoyadas, en una sola imagen (`PaintedThings`).

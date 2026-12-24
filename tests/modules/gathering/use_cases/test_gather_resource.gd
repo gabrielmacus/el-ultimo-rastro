@@ -8,6 +8,7 @@ var _gather: GatherResourceHandler
 var _find: FindSourceHandler
 var _energy: EnergyRepository
 var _day: DayData
+var _lores: LoreRepository
 var _add: AddSourceHandler
 var _gathered: Array[ResourceGatheredEvent] = []
 var _depleted: Array[SourceDepletedEvent] = []
@@ -24,14 +25,28 @@ func before_each() -> void:
 	_energy = EnergyRepository.new()
 	_energy.add(ME)
 	_day = DayData.new()
+	_lores = LoreRepository.new()
 	var effort := Effort.new(GetEnergyHandler.new(_energy), GetDayHandler.new(_day))
-	_gather = GatherResourceHandler.new(_sources, _inventory, effort)
+	_gather = GatherResourceHandler.new(_sources, _inventory, effort, KnowsLoreHandler.new(_lores))
 	_find = FindSourceHandler.new(_sources, _inventory, effort)
 	_add = AddSourceHandler.new(_sources)
 
 
 func after_all() -> void:
 	EventBus.clear()
+
+
+func test_who_knows_the_plants_gets_more_from_the_same_one() -> void:
+	var herb := _resource(&"herb")
+	var plant := _source(herb, 1, 0)
+	plant.amount_when_known = 2
+	plant.known_by = Lore.Kind.PLANTS
+	var id := _add.handle(plant, Vector2.ZERO)
+	_gather.handle(ME, id)
+	assert_eq(_inventory.amount_of(herb), 1)
+	_lores.add(ME, Lore.Kind.PLANTS)
+	_gather.handle(ME, id)
+	assert_eq(_inventory.amount_of(herb), 3)
 
 
 func test_gathering_adds_what_the_source_gives() -> void:

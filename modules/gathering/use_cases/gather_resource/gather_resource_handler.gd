@@ -5,12 +5,14 @@ extends RefCounted
 var _sources: SourceRepository
 var _inventory: Inventory
 var _effort: Effort
+var _knows: KnowsLoreHandler
 
 
-func _init(sources: SourceRepository, inventory: Inventory, effort: Effort) -> void:
+func _init(sources: SourceRepository, inventory: Inventory, effort: Effort, knows: KnowsLoreHandler) -> void:
 	_sources = sources
 	_inventory = inventory
 	_effort = effort
+	_knows = knows
 
 
 func handle(explorer_id: int, source_id: int) -> void:
@@ -18,7 +20,8 @@ func handle(explorer_id: int, source_id: int) -> void:
 		return
 	var source := _sources.get_source(source_id)
 	var resource := source.type.resource
-	var amount := _inventory.room_for(resource, source.type.amount)
+	var is_known := source.type.amount_when_known > 0 and _knows.handle(explorer_id, source.type.known_by)
+	var amount := _inventory.room_for(resource, source.type.amount_when_known if is_known else source.type.amount)
 	if amount <= 0 or not _effort.can_afford(explorer_id, source.type):
 		return
 

@@ -6,6 +6,8 @@
 [resource]
 script = ExtResource("2_t0dex")
 resource = ExtResource("1_foku0")
+amount_when_known = 2
+known_by = 2
 energy_cost = 2
 verb = "Juntar hierba curativa"
 gesture = &"pick_up"

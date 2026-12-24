@@ -8,6 +8,7 @@ const HEALTH_COST := 2   # vida máxima que se lleva cada paso
 
 var _gifts: Dictionary[int, Array] = {}
 var _tempted: Dictionary[int, bool] = {}
+var _rooted: Dictionary[int, bool] = {}
 var _began: Dictionary[int, int] = {}   # con cuánta llegó cada uno: hasta ahí no le costó vida
 
 
@@ -42,6 +43,19 @@ func grow(explorer_id: int, gift: CardType) -> void:
 ## Devuelve lo que había dado la planta en ese paso.
 func recede(explorer_id: int) -> CardType:
 	return _gifts[explorer_id].pop_back()
+
+
+## Le ganó: quedó enraizado.
+func root(explorer_id: int) -> void:
+	_rooted[explorer_id] = true
+
+
+func unroot(explorer_id: int) -> void:
+	_rooted.erase(explorer_id)
+
+
+func is_rooted(explorer_id: int) -> bool:
+	return _rooted.has(explorer_id)
 
 
 func was_tempted(explorer_id: int) -> bool:

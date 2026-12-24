@@ -141,6 +141,7 @@ func _show_options() -> void:
 		option.queue_free()
 	_show_repairs(true)
 	_show_meals()
+	_show_brews()
 	for recipe in recipes:
 		_add_option(
 			"%s: %s  (%s)" % [
@@ -164,6 +165,17 @@ func _show_meals() -> void:
 			"",
 			CampModule.cook.can(item),
 			CampModule.cook.handle.bind(explorer.explorer_id, item))
+
+
+# Solo lo que sabe preparar
+func _show_brews() -> void:
+	for brew in CampModule.get_camp.handle().type.brews:
+		if LoreModule.knows.handle(explorer.explorer_id, brew.lore):
+			_add_option(
+				"Preparar %s  (%s)" % [brew.gives.display_name.to_lower(), _list(brew.ingredients)],
+				"" if CampModule.get_camp.handle().has_fire else "Hace falta el fuego",
+				CampModule.brew.can(explorer.explorer_id, brew),
+				CampModule.brew.handle.bind(explorer.explorer_id, brew))
 
 
 # Una por objeto, aunque dé varias cartas. Lo que hace falta arreglar va primero que nada

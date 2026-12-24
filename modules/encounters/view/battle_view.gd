@@ -451,7 +451,7 @@ func _on_ended(event: EncounterEndedEvent) -> void:
 
 
 func _on_plant_spoke(_event: PlantSpokeEvent) -> void:
-	_add(_show_voice.bind(PlantVoice.TEMPTATION))
+	_add(_show_voice.bind(PlantVoice.temptation()))
 
 
 func _on_infection_spread(event: InfectionSpreadEvent) -> void:
@@ -651,7 +651,7 @@ func _show_infection(event: InfectionSpreadEvent, health: int, maximum: int) -> 
 	_explorer.show_infection(_infection)
 	_explorer_box.show_maximum(maximum)
 	_explorer_box.show_health(health)
-	_pop("-%d para siempre" % event.health_cost, _explorer, INFECTION)
+	_pop("-%d de vida máxima" % event.health_cost, _explorer, INFECTION)
 	await _explorer.act(&"hurt", INFECTION)
 	await _wait(READING_TIME)
 	await _show_voice(PlantVoice.whisper(_infection))
@@ -761,7 +761,7 @@ func _show_ending(event: EncounterEndedEvent) -> void:
 				_say("Escapaste. Ellos siguen peleando." if event.are_rivals else "Escapaste. Por un rato no te van a buscar.")
 			await _explorer.leave(&"run_away")
 		EncounterResult.Kind.LOST:
-			_say("Caíste. Despertás a la mañana siguiente, sin la mitad de lo que llevabas.")
+			_say(StoryText.line(&"last_fall") if InfectionModule.is_rooted.handle(_explorer_id) else "Caíste. " + StoryText.line(&"fall"))
 			await _explorer.leave(&"fall")
 	_continue.show()
 
@@ -802,9 +802,7 @@ func _let_choose(encounter: EncounterData) -> void:
 		_plays.text = "Podés jugar %d %s" % [encounter.plays_left, "carta" if encounter.plays_left == 1 else "cartas"]
 	_listen.disabled = not InfectionModule.can_listen.handle(_explorer_id, gift)
 	_listen.visible = InfectionModule.has_spoken.handle(_explorer_id)
-	_listen.text = "«%s»" % PlantVoice.offer(_infection)
-	if _infection < InfectionRepository.MAXIMUM:
-		_listen.text += "\nTe da la carta %s\n-%d de vida, para siempre" % [gift.display_name, InfectionRepository.HEALTH_COST]
+	_listen.text = PlantVoice.offer(_infection, gift)
 	_actions.show()
 	_set_swapping(false)
 

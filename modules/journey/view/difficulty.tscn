@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/journey/view/difficulty_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/journey/models/difficulty_type.gd" id="2_type"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/difficulties/normal.tres" id="3_normal"]
+[ext_resource type="Resource" path="res://modules/journey/definitions/difficulties/hard.tres" id="4_hard"]
+
+[node name="Difficulty" type="CanvasLayer"]
+process_mode = 3
+layer = 11
+script = ExtResource("1_view")
+difficulties = Array[ExtResource("2_type")]([ExtResource("3_normal"), ExtResource("4_hard")])
+
+[node name="Veil" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.06, 0.04, 1)
+
+[node name="Rows" type="VBoxContainer" parent="Veil"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_right = 320.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 34
+
+[node name="Title" type="Label" parent="Veil/Rows"]
+theme_type_variation = &"Banner"
+layout_mode = 2
+text = "El último rastro"
+horizontal_alignment = 1
+
+[node name="Options" type="VBoxContainer" parent="Veil/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12

@@ -2,6 +2,11 @@ class_name PlaceText
 extends RefCounted
 ## Escribe lo que cuesta una opción y lo que dejó, a partir de su ficha.
 
+const LORES: Dictionary[Lore.Kind, String] = {
+	Lore.Kind.TRAIL: "Aprendés a leer rastros y trampas",
+	Lore.Kind.PLANTS: "Aprendés a conocer las plantas",
+}
+
 
 ## Vacío si es gratis.
 static func cost(option: PlaceOption) -> String:
@@ -19,7 +24,7 @@ static func cost(option: PlaceOption) -> String:
 	if not option.is_risky() and option.outcomes[0].health < 0:
 		parts.append("%d de vida" % option.outcomes[0].health)
 	if not option.is_risky() and option.outcomes[0].gift != null:
-		parts.append(_gift_price())
+		parts.append(PlantVoice.price())
 	return "\n".join(parts)
 
 
@@ -38,7 +43,7 @@ static func promise(option: PlaceOption) -> String:
 static func gains(outcome: PlaceOutcome) -> String:
 	var parts := _given(outcome)
 	if outcome.gift != null:
-		parts.append(_gift_price())
+		parts.append(PlantVoice.price())
 	return "\n".join(parts)
 
 
@@ -54,6 +59,8 @@ static func _given(outcome: PlaceOutcome, tells_harm := true) -> Array[String]:
 		parts.append("Carta: %s" % outcome.gift.display_name)
 	if outcome.teaches > 0:
 		parts.append("+1 palabra" if outcome.teaches == 1 else "+%d palabras" % outcome.teaches)
+	if outcome.lore != Lore.Kind.NONE:
+		parts.append(LORES[outcome.lore])
 	if outcome.trust != 0:
 		parts.append("Confían más en vos" if outcome.trust > 0 else "Confían menos en vos")
 	if outcome.angers and not tells_harm:
@@ -61,10 +68,6 @@ static func _given(outcome: PlaceOutcome, tells_harm := true) -> Array[String]:
 	if outcome.opens_way:
 		parts.append("Pasás a otra zona.\nNo se vuelve")
 	return parts
-
-
-static func _gift_price() -> String:
-	return "-%d de vida, para siempre" % InfectionRepository.HEALTH_COST
 
 
 static func _amounts(resources: Dictionary[ResourceType, int], pattern: String) -> Array[String]:

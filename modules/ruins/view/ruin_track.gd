@@ -3,8 +3,6 @@ extends Node2D
 ## El rastro que muestran los varkai: ramitas quebradas en el piso, que apuntan hacia la ruina. Provisorio.
 
 const EVERY := 2.4        # metros
-const LONG := 0.55        # metros
-const BARK := Color("e0c48a")
 
 var _signs := PackedVector2Array()   # metros: dónde está cada una, y hacia dónde apunta
 
@@ -20,10 +18,10 @@ func _exit_tree() -> void:
 
 
 func _draw() -> void:
+	var twigs := Mosaic.new()
 	for i in range(0, _signs.size(), 2):
-		var tip := _signs[i] + _signs[i + 1] * LONG
-		for side: float in [-2.5, 2.5]:
-			draw_line(IsoProjection.to_screen(tip), IsoProjection.to_screen(tip + _signs[i + 1].rotated(side) * LONG), BARK, 3)
+		Twigs.add(twigs, _signs[i], _signs[i + 1])
+	twigs.draw(self)
 
 
 func _on_map_generated(_event: MapGeneratedEvent) -> void:

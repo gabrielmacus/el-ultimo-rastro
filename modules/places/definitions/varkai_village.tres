@@ -52,6 +52,7 @@ outcomes = Array[ExtResource("out")]([SubResource("varkai_eat_0")])
 script = ExtResource("out")
 text = "@varkai_learn_done"
 cards = Array[ExtResource("card")]([ExtResource("c_net")])
+lore = 1
 
 [sub_resource type="Resource" id="varkai_learn"]
 script = ExtResource("opt")

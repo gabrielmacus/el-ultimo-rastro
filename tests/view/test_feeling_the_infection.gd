@@ -79,6 +79,46 @@ func test_the_key_that_skips_it_still_does_its_thing() -> void:
 	assert_eq(used.size(), 1)
 
 
+## Con la marca al máximo las raíces le buscan los pies; la caída siguiente lo tapa, y en normal despierta en otro mapa de la misma zona.
+func test_the_last_fall_covers_you_with_roots_and_the_zone_starts_again() -> void:
+	var roots := _view._body_roots
+	assert_eq(roots.grown, 0.0)
+	for i in 3:
+		EventBus.publish(ExplorerBeatenEvent.new(_player.explorer_id))
+	_view._waiting.clear()
+	_view._seen = InfectionRepository.MAXIMUM
+	await wait_process_frames(20)
+	assert_gt(roots.grown, 0.0, "se nota antes")
+	var maps: Array[MapGeneratedEvent] = []
+	EventBus.subscribe(MapGeneratedEvent, func(event: MapGeneratedEvent) -> void: maps.append(event))
+	EventBus.publish(ExplorerBeatenEvent.new(_player.explorer_id))
+	await wait_process_frames(3)
+	assert_true(get_tree().paused)
+	assert_true((_player.get_node("Shape") as PlayerSprite).is_out)
+	_view._playing.custom_step(60)
+	await wait_process_frames(3)
+	assert_eq(maps.size(), 1)
+	assert_eq(JourneyModule.get_zone.handle(), 1)
+	assert_eq(_view._seen, InfectionRepository.MAXIMUM - 1)
+	_view._playing.custom_step(60)
+	await wait_process_frames(3)
+	assert_false(get_tree().paused)
+	assert_false((_player.get_node("Shape") as PlayerSprite).is_out)
+	assert_eq((_player.get_node("Shape") as PlayerSprite).modulate.a, 1.0)
+
+
+func test_a_new_game_asks_how_hard_and_then_you_wake_up() -> void:
+	var difficulty: DifficultyView = _main.get_node("Difficulty")
+	assert_false(difficulty.visible, "al repetir un mapa no pregunta")
+	difficulty.ask()
+	assert_true(get_tree().paused)
+	assert_true((difficulty._options.get_child(0) as Button).has_focus(), "normal ya viene elegida")
+	(difficulty._options.get_child(2) as Button).pressed.emit()
+	assert_true(JourneyModule.get_difficulty.handle().starts_over)
+	assert_false(difficulty.visible)
+	assert_not_null(_view._playing, "despierta")
+
+
 ## Las raíces entran desde los bordes con la infección avanzada, y no antes.
 func test_the_roots_close_in_only_when_it_is_advanced() -> void:
 	var roots := _view._roots

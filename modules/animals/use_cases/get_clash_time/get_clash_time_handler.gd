@@ -19,3 +19,8 @@ func handle(id: int) -> float:
 ## Si a mitad de esa pelea van a cambiar de lado.
 func circles(id: int) -> bool:
 	return _animals.has_animal(id) and _animals.get_animal(id).circles
+
+
+## Si ya se sabe que es el que cae.
+func is_beaten(id: int) -> bool:
+	return _animals.has_animal(id) and _animals.get_animal(id).is_beaten

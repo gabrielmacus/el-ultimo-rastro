@@ -29,6 +29,12 @@ func is_busy() -> bool:
 	return not blows.is_empty() or _parts_in >= 0 or not one.drawing.is_still() or not other.drawing.is_still()
 
 
+## Si ya no queda nada por verse: el que ganó también terminó su golpe.
+func is_over() -> bool:
+	return blows.is_empty() and [one, other].all(func(fighter: ClashFighter) -> bool:
+		return fighter.is_gone() or fighter.has_fallen or fighter.drawing.is_still())
+
+
 ## `left` es cuánto falta para que tengan que estar separados; si ya se sabe quién cae, cuánto falta para que caiga.
 func go_on(delta: float, left: float) -> void:
 	if one.is_gone() or other.is_gone():

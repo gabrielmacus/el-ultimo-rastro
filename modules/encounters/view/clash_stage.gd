@@ -38,7 +38,9 @@ static func follow(view: Node2D, walker: WalkerSprite, id: int, type: AnimalType
 	var is_fighting := mood == Mood.Kind.CLASHING and walker.speed == 0
 	if is_fighting and not _current._fighters.has(id) and _current.scenes.has(type):
 		_current._fighters[id] = ClashFighter.new(view, walker, type, _current.scenes[type])
-	elif not is_fighting and _current._fighters.has(id):
+		if AnimalsModule.get_clash_time.is_beaten(id):   # se decidió mientras cambiaban de lado
+			_current._fighters[id].weaken()
+	elif not is_fighting and _current._fighters.has(id) and not holds(id):   # si ganó, primero termina el golpe
 		_current._leave(id)
 
 
@@ -87,7 +89,7 @@ func _process(delta: float) -> void:
 		for blow: ClashBlow in pair.blows.duplicate():
 			_go_on(pair, blow, delta)
 		pair.go_on(delta, _time_left(pair))
-		if pair.blows.is_empty() and not (pair.one in _fighters.values() and pair.other in _fighters.values()):
+		if pair.is_over() and not (pair.one in _fighters.values() and pair.other in _fighters.values()):
 			_pairs.erase(pair)
 
 

@@ -488,7 +488,9 @@ func _draw_frame(texture: Texture2D, columns: int, rows: int, frame: int, foot: 
 func _way_to_rival(sheet: ActionSheet) -> Vector2:
 	if rival == null:
 		return Vector2(sheet.distance * _forward(), 0)
-	var apart := (rival.hold_still() - global_position) / scale
+	# En el mapa se contestan de cerca: el otro puede no estar en su lugar
+	var there_is := rival.body_position() if _is_on_map else rival.hold_still()
+	var apart := (there_is - global_position) / scale
 	var size := absf(scale.y)
 	var front := rival.front_at(sheet.strikes_from * size, sheet.strikes_to * size) / size
 	# En el cuadro del golpe tiene que estar tocándolo; si todavía está en el aire, sigue un poco más

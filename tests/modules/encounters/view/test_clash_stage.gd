@@ -4,13 +4,16 @@ extends GutTest
 const JAGUAR: AnimalType = preload("res://modules/animals/definitions/jaguar.tres")
 
 var _stage: ClashStage
+var _animals: AnimalRepository
 var _view: Node2D
 var _walker: WalkerSprite
 
 
 func before_each() -> void:
-	AnimalsModule.get_rival = GetRivalHandler.new(AnimalRepository.new())
-	AnimalsModule.get_clash_time = GetClashTimeHandler.new(AnimalRepository.new())
+	DayModule.register()
+	_animals = AnimalRepository.new()
+	AnimalsModule.get_rival = GetRivalHandler.new(_animals)
+	AnimalsModule.get_clash_time = GetClashTimeHandler.new(_animals)
 	_stage = autofree(ClashStage.new())
 	_stage.scenes = {JAGUAR: load("res://modules/encounters/view/jaguar_drawn.tscn")}
 	add_child(_stage)
@@ -46,3 +49,10 @@ func test_the_one_who_falls_waits_for_the_blow() -> void:
 	assert_true(ClashStage.lay(1))
 	assert_false(one.has_fallen, "todavía no le llegó")
 	assert_false(ClashStage.lay(2), "a ese no se lo veía pelear")
+
+
+func test_the_one_decided_while_they_circled_still_loses() -> void:
+	_animals.add(1, AnimalData.new(JAGUAR))
+	_animals.get_animal(1).is_beaten = true
+	ClashStage.follow(_view, _walker, 1, JAGUAR, Mood.Kind.CLASHING)
+	assert_true(_stage._fighters[1].is_beaten)

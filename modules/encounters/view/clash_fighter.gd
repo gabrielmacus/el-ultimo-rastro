@@ -70,5 +70,6 @@ func leave() -> void:
 	if is_gone():
 		return
 	_view.global_position = drawing.body_position() - _walker.floor_lift()   # sigue desde donde quedó
+	_view.reset_physics_interpolation()
 	drawing.queue_free()
 	_walker.show()

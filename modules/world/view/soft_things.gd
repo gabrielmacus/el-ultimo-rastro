@@ -36,6 +36,20 @@ static func add(near: Node, thing: SoftThing) -> void:
 	all._cells[cell].append(thing)
 
 
+## Un golpe sacude lo que está al lado. `side` es para dónde: -1 izquierda, 1 derecha.
+static func shake(near: Node, place: Vector2, side: float) -> void:
+	var all: SoftThings = near.get_tree().get_first_node_in_group(ALL)
+	if all == null:
+		return
+	var cell := _cell_of(place)
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			for thing: SoftThing in all._cells.get(cell + Vector2i(x, y), []):
+				if not thing.is_gone() and thing.touches(place):
+					thing.push(side * all.strength)
+					all._moving[thing] = true
+
+
 func _process(delta: float) -> void:
 	var inside: Dictionary[SoftThing, Array] = {}
 	for walker: WalkerSprite in get_tree().get_nodes_in_group(WalkerSprite.ALL):

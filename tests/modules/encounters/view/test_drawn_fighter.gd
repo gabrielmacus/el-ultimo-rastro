@@ -47,7 +47,66 @@ func test_an_attack_never_slides_and_reaches_the_other() -> void:
 				farthest = maxf(farthest, fighter._place.x * side)
 			assert_false(fighter._is_busy, "termina")
 			assert_eq(fighter._place, Vector2.ZERO, "vuelve a su lugar")
-			assert_almost_eq((farthest + _reach_of(fighter)) * fighter.scale.x, apart - fighter.rival.front(), 0.5, "le llega justo")
+			assert_gt(farthest, apart - 330, "se le acercó")
+
+
+## En el cuadro del golpe, lo que pega está encima del cuerpo del otro y a la misma altura del piso: para todos los pares, de los
+## dos lados y como sea que esté esperando el otro. Se mide en los dibujos, no en las fichas.
+func test_every_blow_lands_on_the_other() -> void:
+	for attacker in SCENES:
+		for target in SCENES:
+			for side: float in [-1.0, 1.0]:
+				var one := _add(attacker, Vector2.ZERO)
+				var other := _add(target, Vector2(480 * side, 40))
+				_look(one, side)
+				_look(other, -side)
+				one.rival = other
+				for pose: StringName in [&"idle", &"leap_ready", &"claw_ready", &"hurt", &"scared", &"guarding_cover"]:
+					if not other.clips.has(pose):
+						continue
+					other._begin(other.clips[pose])
+					other._frame = other.clips[pose].end()
+					var clip := one._clip_of(&"leap" if one.clips.has(&"leap") else &"strike")
+					one._place = Vector2.ZERO
+					one._is_busy = true
+					one._begin(clip)
+					one._frame = clip.sheet.hit
+					one._frame_left = 1
+					one._advance(0)
+					assert_gt(_touches(one, other), 0, "%s a %s (%s)" % [attacker.get_file(), target.get_file(), pose])
+					assert_almost_eq(one._place.y * one.scale.y, 40.0, 0.5, "a la misma profundidad")
+				one.free()
+				other.free()
+
+
+func _look(fighter: DrawnFighter, side: float) -> void:
+	if fighter._forward() * signf(fighter.scale.x) != side:
+		fighter.scale.x = -fighter.scale.x
+
+
+# Cuántos puntos de lo que pega caen encima del dibujo del otro
+func _touches(one: DrawnFighter, other: DrawnFighter) -> int:
+	var sheet := one._clip.sheet
+	var body := _picture_of(other._clip.sheet)
+	var cell := Vector2i(body.get_width() / other._clip.sheet.columns, body.get_height() / other._clip.sheet.rows)
+	var corner := Vector2i(other._frame % other._clip.sheet.columns, other._frame / other._clip.sheet.columns) * cell
+	var facing := one._forward() * signf(one.scale.x)
+	var found := 0
+	for x in range(int(sheet.reach) - 11, int(sheet.reach) + 1):
+		for y in range(int(sheet.strikes_from), int(sheet.strikes_to), 3):
+			var at := one.position + Vector2(one._place.x * one.scale.x + x * facing * absf(one.scale.x), 40 - y * one.scale.y)
+			var there := (at - other.position) / Vector2(-facing * absf(other.scale.x), other.scale.y) + other._clip.sheet.foot
+			if Rect2(Vector2.ZERO, cell).has_point(there) and body.get_pixelv(corner + Vector2i(there)).a > 0.3:
+				found += 1
+	return found
+
+
+static var _pictures: Dictionary[ActionSheet, Image] = {}
+
+func _picture_of(sheet: ActionSheet) -> Image:
+	if not _pictures.has(sheet):
+		_pictures[sheet] = Image.load_from_file(ProjectSettings.globalize_path(sheet.texture.resource_path))
+	return _pictures[sheet]
 
 
 func test_nobody_moves_where_the_picture_does_not_walk() -> void:
@@ -176,13 +235,6 @@ func _height_of(sheet: ActionSheet) -> float:
 		var corner := Vector2i(frame % sheet.columns, frame / sheet.columns) * size
 		tallest = maxi(tallest, picture.get_region(Rect2i(corner, size)).get_used_rect().size.y)
 	return tallest
-
-
-func _reach_of(fighter: DrawnFighter) -> float:
-	for clip: FighterClip in fighter.clips.values():
-		if clip.sheet.hit >= 0:
-			return clip.sheet.reach
-	return 0
 
 
 func _add(scene: String, place: Vector2) -> DrawnFighter:

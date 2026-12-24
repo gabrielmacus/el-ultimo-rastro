@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_hurt_action.tres" id="tribe_hurt"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_shout_action.tres" id="tribe_shout"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_fall_action.tres" id="tribe_fall"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_thrust_low_action.tres" id="tribe_thrust_low"]
 
 [sub_resource type="Resource" id="prowl"]
 script = ExtResource("clip")
@@ -26,12 +27,18 @@ first = 14
 last = -1
 loops = false
 
+[sub_resource type="Resource" id="thrust_low"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_thrust_low")
+then = SubResource("back")
+
 [sub_resource type="Resource" id="thrust"]
 script = ExtResource("clip")
 sheet = ExtResource("tribe_thrust")
 first = 4
 last = 31
 loops = false
+low = SubResource("thrust_low")
 then = SubResource("back")
 
 [sub_resource type="Resource" id="idle"]
@@ -100,6 +107,7 @@ shader_parameter/feathers = Color(0.71, 1, 0.48, 1)
 script = ExtResource("view")
 clips = Dictionary[StringName, ExtResource("clip")]({
 &"idle": SubResource("idle"),
+&"tense": SubResource("prowl"),
 &"leap": SubResource("thrust"),
 &"claw": SubResource("thrust"),
 &"circle_ready": SubResource("prowl"),
@@ -116,7 +124,6 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 })
 runs = ExtResource("run")
 run_size = 1.35
-chest = 30.0
 
 [node name="Drawing" type="Node2D" parent="." index="2"]
 scale = Vector2(-1, 1)

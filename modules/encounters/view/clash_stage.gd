@@ -1,10 +1,9 @@
 class_name ClashStage
 extends Node
-## Las peleas del mapa entre los que no son exploradores, con los mismos dibujos que la escena de pelea: por turnos, uno
-## avisa y ataca y el otro lo recibe. Quién gana y cuánto dura lo deciden las reglas; acá solo se ve.
+## Las peleas del mapa entre los que no son exploradores, con los mismos dibujos que la escena de pelea. Quién gana y cuánto
+## dura lo deciden las reglas; cómo se ve lo arma `ClashPair`.
 
 const ALERT_FOR := 0.8   # segundos que se ve el aviso al empezar
-const WARNS_FOR := 0.35   # segundos que se lo ve venir
 
 static var _current: ClashStage
 
@@ -17,7 +16,7 @@ signal landed
 var scenes: Dictionary[AnimalType, PackedScene] = {}
 
 var _fighters: Dictionary[int, ClashFighter] = {}
-var _blows: Array[ClashBlow] = []
+var _pairs: Array[ClashPair] = []
 
 
 func _enter_tree() -> void:
@@ -43,15 +42,26 @@ static func follow(view: Node2D, walker: WalkerSprite, id: int, type: AnimalType
 		_current._leave(id)
 
 
-## Si la pelea ya terminó pero todavía está dando el último golpe: hasta que vuelva a su lugar no se mueve.
+## Si todavía no se puede mover: está dando el último golpe, o les toca cambiar de lado y no terminaron de separarse.
 static func holds(id: int) -> bool:
-	return _current != null and _current._blows.any(
-		func(blow: ClashBlow) -> bool: return blow.is_over and blow.attacker == _current._fighters.get(id))
+	if _current == null or not _current._fighters.has(id):
+		return false
+	var fighter := _current._fighters[id]
+	for pair in _current._pairs:
+		if fighter not in [pair.one, pair.other]:
+			continue
+		if pair.one.has_fallen or pair.other.has_fallen or pair.blows.any(func(blow: ClashBlow) -> bool: return blow.is_last):
+			return AnimalsModule.get_clash_time.handle(id) < 0 and not fighter.drawing.is_still()
+		return pair.is_busy() and AnimalsModule.get_clash_time.circles(id) \
+			and AnimalsModule.get_clash_time.handle(id) >= Clash.CIRCLES_AT \
+			and AnimalsModule.get_clash_time.handle(id) < Clash.CIRCLES_AT + Clash.CIRCLES_FOR
+	return false
 
 
 ## Si todavía hay que mostrarle el aviso: al empezar, nada más.
 static func is_alerting(id: int) -> bool:
-	return _current == null or not _current._fighters.has(id) or _current._fighters[id].seconds < ALERT_FOR
+	return _current == null or not _current._fighters.has(id) \
+		or (_current._fighters[id].seconds < ALERT_FOR and AnimalsModule.get_clash_time.handle(id) < Clash.CIRCLES_AT)
 
 
 ## Cae en el golpe que está por llegar, y queda tirado. Falso si no se lo estaba viendo pelear.
@@ -61,10 +71,10 @@ static func lay(id: int) -> bool:
 	var fallen := _current._fighters[id]
 	_current._fighters.erase(id)
 	fallen.rest()
-	for blow in _current._blows:
-		if blow.is_last and blow.target == fallen:
-			blow.is_over = true
-			return true
+	for pair in _current._pairs:
+		for blow in pair.blows:
+			if blow.is_last and blow.target == fallen:
+				return true
 	fallen.fall()
 	return true
 
@@ -72,51 +82,55 @@ static func lay(id: int) -> bool:
 func _process(delta: float) -> void:
 	for fighter: ClashFighter in _fighters.values():
 		fighter.seconds += delta
-		fighter.waited += delta
-	for blow: ClashBlow in _blows.duplicate():
-		_go_on(blow, delta)
+	_match_up()
+	for pair: ClashPair in _pairs.duplicate():
+		for blow: ClashBlow in pair.blows.duplicate():
+			_go_on(pair, blow, delta)
+		pair.go_on(delta, _time_left(pair))
+		if pair.blows.is_empty() and not (pair.one in _fighters.values() and pair.other in _fighters.values()):
+			_pairs.erase(pair)
+
+
+# Los que se pelean entre ellos y todavía no están en una pareja
+func _match_up() -> void:
 	for id in _fighters:
-		_take_turn(id)
+		var rival := AnimalsModule.get_rival.handle(id)
+		if id < rival and _fighters.has(rival) and AnimalsModule.get_rival.handle(rival) == id \
+				and not _pairs.any(func(pair: ClashPair) -> bool: return _fighters[id] in [pair.one, pair.other]):
+			_pairs.append(ClashPair.new(_fighters[id], _fighters[rival]))
 
 
-# Por turnos: ataca el que lleva más tiempo sin hacerlo, si ninguno de los dos está en otra cosa
-func _take_turn(id: int) -> void:
-	var one := _fighters[id]
-	var other: ClashFighter = _fighters.get(AnimalsModule.get_rival.handle(id))
-	if other == null or one.has_fallen or other.has_fallen or _is_busy(one) or _is_busy(other):
-		return
-	if one.is_beaten != other.is_beaten:
-		_blows.append(ClashBlow.new(other if one.is_beaten else one, one if one.is_beaten else other, true))
-	elif one.waited >= other.waited:
-		var left := Clash.SECONDS - Clash.LAST_BLOW - minf(one.seconds, other.seconds)
-		var move := one.pick_move(left)
-		if move != null:
-			_blows.append(ClashBlow.new(one, other, false, move))
-		else:
-			one.waited = 0   # que pruebe el otro
+# Cuánto falta para que cambien de lado o, si no, para que se decida o termine
+func _time_left(pair: ClashPair) -> float:
+	var id: int = _fighters.find_key(pair.one) if pair.one in _fighters.values() else 0
+	var time := AnimalsModule.get_clash_time.handle(id)
+	if time < 0:
+		return 0
+	if pair.one.is_beaten or pair.other.is_beaten:
+		return Clash.SECONDS - time
+	if time < Clash.CIRCLES_AT and AnimalsModule.get_clash_time.circles(id):
+		return Clash.CIRCLES_AT - time
+	return Clash.SECONDS - Clash.LAST_BLOW - time
 
 
-func _go_on(blow: ClashBlow, delta: float) -> void:
+func _go_on(pair: ClashPair, blow: ClashBlow, delta: float) -> void:
 	if blow.attacker.is_gone() or blow.target.is_gone():
-		_blows.erase(blow)
+		pair.blows.erase(blow)
 		return
-	blow.time += delta
-	if blow.hits_at < 0 and blow.time >= WARNS_FOR:
+	blow.wait -= delta
+	if blow.wait > 0:
+		return
+	if not blow.is_launched:
 		blow.launch()
 		attacked.emit(blow.attacker.type)
-	elif blow.hits_at >= 0 and not blow.has_landed and blow.time >= blow.hits_at:
-		blow.has_landed = true
-		landed.emit()
-		if blow.is_last:
-			blow.target.fall()
-		else:
-			blow.target.drawing.act(&"hurt")
-	elif blow.has_landed and blow.attacker.drawing.is_still():
-		_blows.erase(blow)
-
-
-func _is_busy(fighter: ClashFighter) -> bool:
-	return _blows.any(func(blow: ClashBlow) -> bool: return blow.attacker == fighter or blow.target == fighter)
+		return
+	blow.hits_in -= delta
+	if blow.hits_in > 0 or blow.has_landed:
+		return
+	blow.has_landed = true
+	pair.blows.erase(blow)
+	landed.emit()
+	blow.target.feel(blow)
 
 
 func _leave(id: int) -> void:
@@ -126,4 +140,4 @@ func _leave(id: int) -> void:
 
 func _on_decided(event: ClashDecidedEvent) -> void:
 	if _fighters.has(event.loser_id):
-		_fighters[event.loser_id].is_beaten = true
+		_fighters[event.loser_id].weaken()

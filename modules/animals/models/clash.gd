@@ -6,8 +6,11 @@ extends RefCounted
 const REACH := 1.3   # metros
 const APART := 3.0   # metros: se plantan a un salto uno del otro
 const IN_PLACE := 0.2   # metros
-const LAST_BLOW := 1.9   # segundos antes del final: desde ahí ya se sabe quién cae
-const SECONDS := 5.0
+const LAST_BLOW := 2.8   # segundos antes del final: desde ahí ya se sabe quién cae
+const SECONDS := 8.0
+const CIRCLES_AT := 4.0   # segundos: entre un choque y otro, a veces cambian de lado caminando alrededor
+const CIRCLES_FOR := 1.3
+const CIRCLES := 0.6   # qué tan seguido pasa
 const EATS_MINUTES := 45.0   # del juego
 const FULL_MINUTES := 180.0   # sin buscar a un explorador, después de comer
 const QUIET_MINUTES := 240.0   # entre una y la siguiente
@@ -24,13 +27,21 @@ func _init(animals: AnimalRepository, get_health: GetHealthHandler, random: Rand
 
 
 func start(one: int, other: int, now: float) -> void:
+	var circles := _random.randf() < CIRCLES
 	for pair: Array in [[one, other], [other, one]]:
 		var animal := _animals.get_animal(pair[0] as int)
 		animal.rival = pair[1]
 		animal.mood = Mood.Kind.CLASHING
 		animal.busy_for = 0
 		animal.is_beaten = false
+		animal.stands = Vector2.ZERO
+		animal.circles = circles
 	_animals.quiet_until = now + QUIET_MINUTES
+
+
+## Los segundos que llevan peleando esos dos: los cuenta uno solo.
+func seconds(id: int, animal: AnimalData) -> float:
+	return _animals.get_animal(mini(id, animal.rival)).busy_for
 
 
 func stop(id: int) -> void:

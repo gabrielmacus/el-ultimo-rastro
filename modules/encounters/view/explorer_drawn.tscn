@@ -145,7 +145,6 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 })
 runs = ExtResource("run")
 run_size = 1.2
-chest = 35.0
 
 [node name="Drawing" type="Node2D" parent="." index="2"]
 scale = Vector2(1, 1)

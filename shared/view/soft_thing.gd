@@ -7,6 +7,7 @@ const EASES := 14.0      # qué tan rápido siente a quien pasa: si no, arrancar
 const STIFF := 90.0      # el resorte que la trae de vuelta
 const LOOSE := 5.0       # con esto va y viene dos veces antes de quedarse quieta
 const MOST := 1.5        # cuántas veces lo de su ficha llega a inclinarse
+const PUSHED := 6.0      # con cuánta fuerza la mueve un golpe
 const RUNNING := 4.0     # metros por segundo: más despacio, la mueve menos
 const ANKLE := 8.0       # píxeles del juego que tapa, por lo menos
 const KNEE := 16.0       # y a lo sumo
@@ -53,6 +54,11 @@ func touches(feet: Vector2) -> bool:
 	var from := feet - place
 	var size := _picture.get_size() * StillSprite.SIZE
 	return absf(from.x) < size.x / 2 + NEAR and from.y > -minf(size.y * 0.5, 24) - NEAR and from.y < _cover() + 4
+
+
+## Un empujón de una vez.
+func push(force: float) -> void:
+	_swing += force * _bend * PUSHED
 
 
 ## Un cuadro. `inside` son los que la tocan. Devuelve si todavía hay algo que mover.

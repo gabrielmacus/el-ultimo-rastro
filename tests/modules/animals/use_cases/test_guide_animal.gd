@@ -336,7 +336,7 @@ func test_the_one_that_hunted_eats_and_leaves_you_alone_unless_you_touch_it() ->
 	var man := _add_man(Vector2(6, 0), Temper.Kind.DEFENDS)
 	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
 
-	_walk_all([_animal, man], 6)
+	_walk_all([_animal, man], Clash.SECONDS + 1)
 	assert_eq(_mood(), Mood.Kind.EATING)
 	_day.minutes = 60
 	_walk_all([_animal], 0.5)
@@ -366,10 +366,10 @@ func test_if_one_falls_the_others_go_on_until_a_side_is_left() -> void:
 	var friend := _add_man(Vector2(14, 0), Temper.Kind.DEFENDS)
 	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, one, 0)
 
-	_walk_all([_animal, one, friend], 7)
+	_walk_all([_animal, one, friend], Clash.SECONDS + 1.5)
 	assert_false(_animals.has_animal(one))
 	assert_eq(_animals.get_animal(_animal).rival, friend)
-	_walk_all([_animal, friend], 6)
+	_walk_all([_animal, friend], Clash.SECONDS + 1)
 
 	assert_false(_animals.has_animal(friend))
 	assert_eq(_animals.get_animal(_animal).rival, 0)
@@ -570,6 +570,25 @@ func test_they_stand_face_to_face_a_jump_apart() -> void:
 	assert_lt(absf(apart.y), 15.0, "a la misma altura de la pantalla")
 
 
+## A mitad de la pelea a veces cambian de lado, caminando alrededor: nunca se atraviesan.
+func test_they_may_circle_to_the_other_side() -> void:
+	_animals.get_animal(_animal).calm_until = 999
+	_put(12)
+	var man := _add_man(Vector2(14, 0), Temper.Kind.DEFENDS)
+	Clash.new(_animals, _health, RandomNumberGenerator.new()).start(_animal, man, 0)
+	for id: int in [_animal, man]:
+		_animals.get_animal(id).circles = true
+	_walk_all([_animal, man], Clash.CIRCLES_AT - 0.1)
+	var before := _place(man) - _where()
+	var nearest := 99.0
+	for i in 20:
+		_walk_all([_animal, man], (Clash.CIRCLES_FOR + 0.5) / 20)
+		nearest = minf(nearest, _place(man).distance_to(_where()))
+
+	assert_lt((_place(man) - _where()).normalized().dot(before.normalized()), -0.8)
+	assert_gt(nearest, 1.8)
+
+
 func test_the_last_blow_is_told_before_the_fall() -> void:
 	var decided: Array[ClashDecidedEvent] = []
 	var ended: Array[ClashEndedEvent] = []
@@ -624,7 +643,7 @@ func test_who_stays_with_your_friend_goes_on_fighting() -> void:
 		assert_eq(_mood(), Mood.Kind.CLASHING)
 		assert_eq(_animals.get_animal(_animal).rival, friend)
 		assert_eq(_animals.get_animal(other).rival, friend)
-		_walk_all([_animal, other, friend, pal], 14)
+		_walk_all([_animal, other, friend, pal], Clash.SECONDS * 2 + 4)
 		assert_true(not _animals.has_animal(friend) or not (_animals.has_animal(_animal) or _animals.has_animal(other)),
 			"hasta que queda un solo lado")
 

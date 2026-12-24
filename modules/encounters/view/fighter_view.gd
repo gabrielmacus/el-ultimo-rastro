@@ -92,8 +92,12 @@ func holds_with(_animation: StringName) -> bool:
 
 
 ## Del medio del cuerpo a su frente, en píxeles.
-func front() -> float:
+func front_at(_low: float, _high: float) -> float:
 	return 40
+
+
+func is_at(_low: float, _high: float) -> bool:
+	return true
 
 
 ## Hasta dónde le llegaron las raíces.

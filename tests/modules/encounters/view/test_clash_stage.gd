@@ -9,6 +9,8 @@ var _walker: WalkerSprite
 
 
 func before_each() -> void:
+	AnimalsModule.get_rival = GetRivalHandler.new(AnimalRepository.new())
+	AnimalsModule.get_clash_time = GetClashTimeHandler.new(AnimalRepository.new())
 	_stage = autofree(ClashStage.new())
 	_stage.scenes = {JAGUAR: load("res://modules/encounters/view/jaguar_drawn.tscn")}
 	add_child(_stage)
@@ -38,7 +40,9 @@ func test_the_warning_is_only_at_the_start() -> void:
 func test_the_one_who_falls_waits_for_the_blow() -> void:
 	ClashStage.follow(_view, _walker, 1, JAGUAR, Mood.Kind.CLASHING)
 	var one := _stage._fighters[1]
-	_stage._blows.append(ClashBlow.new(one, one, true))
+	var pair := ClashPair.new(one, one)
+	pair.blows.append(ClashBlow.new(one, one, true))
+	_stage._pairs.append(pair)
 	assert_true(ClashStage.lay(1))
 	assert_false(one.has_fallen, "todavía no le llegó")
 	assert_false(ClashStage.lay(2), "a ese no se lo veía pelear")

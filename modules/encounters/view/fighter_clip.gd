@@ -16,6 +16,8 @@ extends Resource
 @export var sways := false
 ## Si el dibujo ya muestra todo: no se le suman las formas provisorias.
 @export var is_whole := false
+## Con qué le pega, en cambio, a quien está más abajo que esto: agazapado, o más bajo.
+@export var low: FighterClip
 ## Lo que hace enseguida después, por ejemplo volver a su lugar.
 @export var then: FighterClip
 

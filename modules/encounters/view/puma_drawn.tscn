@@ -40,6 +40,13 @@ first = 0
 last = 0
 loops = false
 
+[sub_resource type="Resource" id="tense"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_pounce")
+first = 7
+last = 14
+sways = true
+
 [sub_resource type="Resource" id="crouched"]
 script = ExtResource("clip")
 sheet = ExtResource("puma_pounce")
@@ -78,6 +85,7 @@ loops = false
 [node name="Fighter" instance=ExtResource("base")]
 script = ExtResource("view")
 clips = Dictionary[StringName, ExtResource("clip")]({
+&"tense": SubResource("tense"),
 &"leap": SubResource("pounce"),
 &"claw": SubResource("pounce"),
 &"circle_ready": SubResource("prowl"),
@@ -94,7 +102,6 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 runs = ExtResource("run")
 walks = ExtResource("walk")
 run_size = 1.55
-chest = 150.0
 
 [node name="Drawing" type="Node2D" parent="." index="2"]
 scale = Vector2(-1, 1)

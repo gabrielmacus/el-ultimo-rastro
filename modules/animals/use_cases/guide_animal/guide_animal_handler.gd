@@ -208,13 +208,16 @@ func _fight(id: int, animal: AnimalData, position: Vector2) -> Vector2:
 	_clash.finish_if_over(id, animal, (position + place) / 2, _get_day.handle().minutes)
 	if animal.rival == 0 or not _animals.has_animal(id) or rival.rival != id:
 		return Vector2.ZERO
-	return _take_place(position, place) * animal.type.chase_speed
+	return _take_place(id, animal, position, place) * animal.type.chase_speed
 
 
 # Se plantan frente a frente, a un salto, y de costado a quien mira. Si ahí no hay lugar, pelean donde están
-func _take_place(position: Vector2, rival_place: Vector2) -> Vector2:
+func _take_place(id: int, animal: AnimalData, position: Vector2, rival_place: Vector2) -> Vector2:
 	var middle := (position + rival_place) / 2
-	var side := FACE_TO_FACE * signf((position - middle).dot(FACE_TO_FACE)) * Clash.APART / 2
+	if animal.stands == Vector2.ZERO:
+		animal.stands = FACE_TO_FACE * signf((position - middle).dot(FACE_TO_FACE))
+	var turned := clampf((_clash.seconds(id, animal) - Clash.CIRCLES_AT) / Clash.CIRCLES_FOR, 0, 1) if animal.circles else 0.0
+	var side := animal.stands.rotated(turned * PI) * Clash.APART / 2
 	var spot := middle + side
 	if position.distance_to(spot) <= Clash.IN_PLACE or not _steering.is_open(middle, spot) or not _steering.is_open(middle, middle - side):
 		return Vector2.ZERO

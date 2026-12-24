@@ -5,6 +5,7 @@ extends FighterView
 
 const RUN_SPEED := 620.0       # píxeles por segundo
 const TOO_FAR := 1.4           # veces lo que saltó en el video
+const SINKS := 20.0            # píxeles que la garra o el arma entra en el otro: así se ve que toca
 const CLOSE := 0.5             # píxeles: menos que esto no se movió
 const SHADOW_BY_DAY := 0.4
 const FORWARD := 2             # fila de la hoja de caminar o correr: de costado, hacia el otro
@@ -15,6 +16,7 @@ const BEND := 0.06             # metros que avanza en cada dirección al girar
 const SLOWLY := 0.7            # metros por segundo
 const TURN := 0.07             # segundos en cada dirección al girar en el lugar
 const LURKS := 0.8             # segundos agazapado antes de dar la vuelta
+const FLINCHES := 7            # cuadros que tarda en reaccionar a un golpe del mapa
 const HOLDS := 2.0             # segundos quieto cuando le viene un golpe
 const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
 const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
@@ -27,8 +29,6 @@ const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
 @export var walks: WalkSheet
 ## Cuánto más grande que su cuadro se ve esa hoja acá.
 @export var run_size := 1.0
-## Del medio del cuerpo a su frente: hasta ahí llega quien lo ataca.
-@export var chest := 30.0
 
 var _clip: FighterClip
 var _frame := 0
@@ -52,6 +52,7 @@ var _lurks_for := LURKS
 var _last_position: Vector2
 var _time := randf() * TAU
 var _is_on_map := false
+var _ends_at := -1             # en una pelea del mapa: hasta qué cuadro sigue, y se queda ahí. -1 = lo de siempre
 var _stance: StringName       # cómo se quedó: lo que sigue puede tener su versión, como "parry_cover"
 
 @onready var _drawing: Node2D = $Drawing
@@ -216,8 +217,60 @@ func is_still() -> bool:
 	return not _is_busy
 
 
-func act_length(animation: StringName) -> float:
-	return _clip_of(animation).length()
+## Si se alejó de su lugar como para volver de un salto.
+func is_away() -> bool:
+	return _place.x * _forward() > runs.size * 100
+
+
+## Cómo espera de acá en más, sin interrumpir lo que está haciendo.
+func set_guard(pose: StringName) -> void:
+	_pose = pose
+	if not _is_busy:
+		_begin(_clip_of(pose))
+
+
+## Pelea del mapa: ataca ya, esté en lo que esté, y se queda cuerpo a cuerpo. `is_quick` saltea el aviso. `share` es qué parte
+## del camino hace: menos de 1 si el otro también viene. Devuelve los segundos hasta el golpe.
+func strike(animation: StringName, is_quick: bool, share := 1.0) -> float:
+	var clip := _clip_of(animation)
+	_interrupt(clip, clip.end())
+	if is_quick:
+		_frame = maxi(clip.sheet.phases.find(ActionSheet.Phase.PUSH), clip.first)
+		_frame_left = clip.sheet.seconds_of(_frame)
+	_way.x *= share
+	return clip.sheet.seconds_between(_frame, clip.sheet.hit)
+
+
+func strike_time(animation: StringName, is_quick: bool) -> float:
+	var clip := _clip_of(animation)
+	var from := maxi(clip.sheet.phases.find(ActionSheet.Phase.PUSH), clip.first) if is_quick else clip.first
+	return clip.sheet.seconds_between(from, clip.sheet.hit)
+
+
+## Recibe el golpe en ese mismo cuadro, y queda listo para contestar.
+func flinch() -> void:
+	var clip := _clip_of(&"hurt")
+	_interrupt(clip, clip.first + FLINCHES)
+
+
+## Salta para atrás esa distancia, en píxeles suyos. Negativa: hasta su lugar.
+func spring_back(distance := -1.0) -> void:
+	var back := clips[&"leap"].then
+	_interrupt(back, back.end())
+	_frame = maxi(back.sheet.phases.find(ActionSheet.Phase.PUSH), back.first)
+	_frame_left = back.sheet.seconds_of(_frame)
+	_way = -_place if distance < 0 else Vector2(-_forward() * distance, 0)
+
+
+func _interrupt(clip: FighterClip, ends_at: int) -> void:
+	_is_busy = true
+	_is_running = false
+	_is_circling = false
+	_begin(clip)
+	# Sin volver a pararse derecho: del golpe pasa a estar en guardia
+	while clip.moves() and clip.sheet.phases[ends_at] == ActionSheet.Phase.STILL:
+		ends_at -= 1
+	_ends_at = ends_at
 
 
 ## La sombra cae según la hora, como en el mapa.
@@ -257,6 +310,7 @@ func _do(animation: StringName) -> void:
 
 func _begin(clip: FighterClip) -> void:
 	_clip = clip
+	_ends_at = -1
 	_frame = clip.first
 	_frame_left = clip.sheet.seconds_of(_frame)
 	_from = _place
@@ -280,6 +334,10 @@ func _advance(delta: float) -> void:
 			_frame += _step
 			_frame_left += _clip.sway_seconds(_frame)
 			continue
+		elif _ends_at >= 0 and _frame >= _ends_at:
+			_is_busy = false
+			_begin(_clip_of(_pose))
+			return
 		elif _frame < _clip.end():
 			_frame += 1
 		elif _is_busy and _clip.then != null:
@@ -300,7 +358,7 @@ func _advance(delta: float) -> void:
 			_frame_left = 0
 			break
 		_frame_left += _clip.sheet.seconds_of(_frame)
-	_place = _from + _way * _clip.sheet.way_done(_frame)
+	_place = _from + _way * Vector2(_clip.sheet.way_done(_frame), _clip.sheet.depth_done(_frame))
 	_show(_clip.sheet)
 
 
@@ -431,11 +489,27 @@ func _way_to_rival(sheet: ActionSheet) -> Vector2:
 	if rival == null:
 		return Vector2(sheet.distance * _forward(), 0)
 	var apart := (rival.hold_still() - global_position) / scale
-	return Vector2(apart.x - _forward() * (sheet.reach + rival.front() / absf(scale.x)), apart.y)
+	var size := absf(scale.y)
+	var front := rival.front_at(sheet.strikes_from * size, sheet.strikes_to * size) / size
+	# En el cuadro del golpe tiene que estar tocándolo; si todavía está en el aire, sigue un poco más
+	var there := apart.x - _forward() * (sheet.reach + front - SINKS)
+	return Vector2(_place.x + (there - _place.x) / sheet.way_done(sheet.hit), apart.y)
 
 
-func front() -> float:
-	return chest * absf(scale.x)
+## Hasta dónde llega su cuerpo a esas alturas, en píxeles. Si por ahí pasa por arriba, lo más alto que tenga.
+func front_at(low: float, high: float) -> float:
+	var size := absf(scale.y)
+	var front := _clip.sheet.front_at(_frame, low / size, high / size)
+	if front == ActionSheet.NOTHING:
+		var top := _clip.sheet.height_of(_frame)
+		front = _clip.sheet.front_at(_frame, top - ActionSheet.LEVEL * 2, top)
+	return front * size
+
+
+## Si un golpe entre esas alturas le da.
+func is_at(low: float, high: float) -> bool:
+	var size := absf(scale.y)
+	return _clip.sheet.front_at(_frame, low / size, high / size) > ActionSheet.NOTHING
 
 
 func _forward() -> float:
@@ -446,7 +520,11 @@ func _forward() -> float:
 func _clip_of(animation: StringName) -> FighterClip:
 	if animation.ends_with(COUNTERED):
 		return _clip_of(StringName(animation.trim_suffix(COUNTERED))) if is_awaited else clips[&"hurt"]
-	return clips.get(StringName("%s_%s" % [animation, _stance]), clips.get(animation, clips[&"idle"]))
+	var clip: FighterClip = clips.get(StringName("%s_%s" % [animation, _stance]), clips.get(animation, clips[&"idle"]))
+	var size := absf(scale.y)
+	if clip.low != null and rival != null and not rival.is_at(clip.sheet.strikes_from * size, clip.sheet.strikes_to * size):
+		return clip.low
+	return clip
 
 
 func _with(shader: Shader) -> ShaderMaterial:

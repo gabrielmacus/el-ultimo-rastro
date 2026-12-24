@@ -21,6 +21,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import accion
+import contacto
 import hoja
 from cuatro_patas import contornear
 
@@ -203,6 +204,7 @@ hit = {golpe}
 reach = {float(alcance)}
 distance = {round((llega - sale) * a.escala, 1)}
 {sostiene}""", encoding="utf-8", newline="\n")
+    contacto.medir(destino / f"{a.nombre}_action.tres")
     print(f"{a.nombre}: {len(fs)} cuadros de {lado[0]}x{lado[1]}, avanza {signo * abs(llega - sale) * a.escala:.0f}, golpe {golpe}, alcance {alcance};",
           ", ".join(f"{f} {fs.count(f)}" for f in accion.FASES if f in fs))
     print("  pies:", "; ".join(malos) or "ninguno patina", "| limpieza:", ", ".join(f"{k} en {len(v)} cuadros" for k, v in tocados.items()) or "nada")

@@ -32,6 +32,13 @@ first = 0
 last = 0
 loops = false
 
+[sub_resource type="Resource" id="tense"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hop")
+first = 7
+last = 11
+sways = true
+
 [sub_resource type="Resource" id="crouched"]
 script = ExtResource("clip")
 sheet = ExtResource("ocelot_hop")
@@ -78,6 +85,7 @@ loops = false
 script = ExtResource("view")
 clips = Dictionary[StringName, ExtResource("clip")]({
 &"idle": SubResource("idle"),
+&"tense": SubResource("tense"),
 &"leap": SubResource("hop"),
 &"claw": SubResource("hop"),
 &"circle": SubResource("hop"),
@@ -93,7 +101,6 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 })
 runs = ExtResource("run")
 run_size = 1.55
-chest = 150.0
 
 [node name="Drawing" type="Node2D" parent="." index="2"]
 scale = Vector2(-1, 1)

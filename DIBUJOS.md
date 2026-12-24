@@ -27,8 +27,8 @@ Se construye con un provisorio y el definitivo entra después, sin tocar las reg
 
 **Lo que avisa solo.** Fallan las pruebas si un trabajo del mapa no tiene su movimiento, si una carta o un recurso no tiene dibujo, si una cosa del mapa no tiene `Contact`, si una hoja de caminar no mide lo mismo en todas las
 direcciones o no tiene sombra con cuerpo, y si una acción no tiene una fase por cuadro.
-También falla si una vista pinta con formas de Godot algo que no está ni en **Pendientes** ni entre lo que se pinta a propósito
-(`tests/architecture/test_drawn_with_shapes.gd`): mira el código, así no se escapa lo que una vista pinta por su cuenta.
+También falla si una vista pinta con formas de Godot algo que no está declarado: ni en la tabla de **Pendientes** ni entre lo que se pinta a
+propósito (`tests/architecture/test_drawn_with_shapes.gd`). Probar una mecánica con formas simples está bien: alcanza con sumar su renglón a esa tabla.
 La lista de todo lo que sigue con provisorio sale al correr las pruebas, sin hacerlas fallar. Para verla sola:
 `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/architecture/test_pending_drawings.gd -gexit`
 
@@ -70,11 +70,15 @@ Medido en una RTX 3090, sin contar los intentos que salen mal:
 
 ## Pendientes
 
-Un renglón por pedido, con los ocho datos de arriba. Se borra al entregarlo.
+Lo que hoy se ve con formas simples, y está bien que sea así hasta que tenga su dibujo. **Lo provisorio se declara acá**, un renglón por
+archivo y con las tres columnas; la prueba lee esta misma tabla. Se borra al entregar el dibujo. Cuando se pida, van además los ocho datos de arriba.
 
-Provisorios, hechos con formas de colores en la prueba de la ruina (faltan los ocho datos):
-
-- El Guardián, en el mapa y en la pelea (`stone_figure.gd`, `guardian_fighter.tscn`), y los tomados, que usan el dibujo de los Cuidadores teñido (`taken_sprite.gd`, `taken_drawn.tscn`).
-- La forma del Guardián en la pelea (`statue_fighter_shape.gd`).
-- El fondo de los lugares donde se elige: una selva pintada con formas (`battle_backdrop.gd`, que en la pelea ya tiene su dibujo).
-- Los recuerdos de la planta (`memory_shape.gd`).
+| Archivo | Qué es | Quién lo pidió |
+|---|---|---|
+| `stone_figure.gd` | El Guardián, en el mapa | hilo del mapa y la ruina |
+| `guardian_fighter.tscn` | El Guardián, en la pelea | hilo del mapa y la ruina |
+| `statue_fighter_shape.gd` | La forma del Guardián en la pelea | hilo del mapa y la ruina |
+| `taken_sprite.gd` | Los tomados en el mapa: usan el dibujo de los Cuidadores, teñido | hilo del mapa y la ruina |
+| `taken_drawn.tscn` | Los tomados en la pelea: usan el dibujo de los Cuidadores, teñido | hilo del mapa y la ruina |
+| `battle_backdrop.gd` | El fondo de los lugares donde se elige: una selva pintada con formas. En la pelea ya tiene su dibujo | hilo de los dibujos |
+| `memory_shape.gd` | Los recuerdos de la planta | hilo de los dibujos |

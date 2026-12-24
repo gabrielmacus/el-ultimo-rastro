@@ -1,9 +1,10 @@
 extends GutTest
-## Todo lo que se pinta con formas de Godot en lugar de un dibujo tiene que estar anotado: o es a propósito, y acá dice por qué, o está
-## en Pendientes de DIBUJOS.md. Mira el código y no las escenas, así no se escapa lo que una vista pinta por su cuenta.
+## Todo lo que se pinta con formas de Godot en lugar de un dibujo tiene que estar declarado: o es a propósito, y acá dice por qué, o es
+## provisorio y está en la tabla de Pendientes de DIBUJOS.md. Mira el código y no las escenas, así no se escapa lo que una vista pinta por su cuenta.
 
 const PENDING := "res://DIBUJOS.md"
 const STROKES := "\\bdraw_(line|polyline|polygon|colored_polygon|circle|rect|arc|multiline)\\(|\\.(polygon|line)\\(|\\b(Polygon2D|Line2D|ColorRect)\\.new\\("
+const HOW_TO_DECLARE := "%s pinta %d formas y hay %d declaradas. Si es provisorio, sumá este renglón a la tabla de Pendientes de DIBUJOS.md: | `%s` | qué es | quién lo pidió |. Si es a propósito, sumalo a ON_PURPOSE de esta prueba"
 const SHAPES := "type=\"(Polygon2D|Line2D)\""
 
 ## Cuántos trazos tiene cada una y qué son. Si suma otro, hay que mirar si también es a propósito.
@@ -38,7 +39,7 @@ const ON_PURPOSE: Dictionary[String, Array] = {
 
 
 func test_everything_drawn_with_shapes_is_written_down() -> void:
-	var pending := FileAccess.get_file_as_string(PENDING).get_slice("## Pendientes", 1)
+	var provisional := _provisional(FileAccess.get_file_as_string(PENDING))
 	var waiting: Array[String] = []
 	var files := _files_in("res://modules") + _files_in("res://shared")
 	var all_text := ""
@@ -49,12 +50,29 @@ func test_everything_drawn_with_shapes_is_written_down() -> void:
 		var strokes := _count(path)
 		if strokes == 0 or not _is_used(path, all_text):
 			continue
-		if pending.contains(file):
+		if provisional.has(file):
 			waiting.append(file)
 			continue
 		var known: int = ON_PURPOSE[file][0] if ON_PURPOSE.has(file) else 0
-		assert_true(strokes <= known, "%s pinta %d formas y hay %d anotadas: pedí su dibujo en Pendientes de DIBUJOS.md o, si es a propósito, sumalo acá" % [file, strokes, known])
-	gut.p("Se ven con formas, y ya están pedidos (%d): %s" % [waiting.size(), ", ".join(waiting)])
+		assert_true(strokes <= known, HOW_TO_DECLARE % [file, strokes, known, file])
+	gut.p("Provisorios declarados que se ven con formas (%d):" % waiting.size())
+	for file in waiting:
+		gut.p("  - %s: %s" % [file, provisional[file]])
+
+
+func test_a_provisional_shape_says_what_it_is_and_who_asked() -> void:
+	var table := "x\n## Pendientes\n\n| Archivo | Qué es | Quién lo pidió |\n|---|---|---|\n| `a.gd` | Un pozo | Ana |\n| `b.gd` | Una choza | |\n"
+	assert_eq(_provisional(table), {"a.gd": "Un pozo, lo pidió Ana"} as Dictionary[String, String])
+
+
+# Los renglones completos de la tabla: archivo, qué es y quién lo pidió
+func _provisional(text: String) -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = {}
+	for line in text.get_slice("## Pendientes", 1).split("\n"):
+		var cells := line.strip_edges().trim_prefix("|").trim_suffix("|").split("|")
+		if cells.size() == 3 and cells[0].contains("`") and cells[1].strip_edges() != "" and cells[2].strip_edges() != "":
+			found[cells[0].strip_edges().trim_prefix("`").trim_suffix("`")] = "%s, lo pidió %s" % [cells[1].strip_edges(), cells[2].strip_edges()]
+	return found
 
 
 func _count(path: String) -> int:

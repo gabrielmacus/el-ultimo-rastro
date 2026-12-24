@@ -1,6 +1,6 @@
 class_name GetPaceHandler
 extends RefCounted
-## Consulta: qué parte de su velocidad lleva un actor. En una escalera, o rengo, va más despacio; atrapado, no se mueve.
+## Consulta: qué parte de su velocidad lleva un actor. En una escalera, o rengo, va más despacio; atrapado o con un espasmo, no se mueve.
 
 const ON_A_SLOPE := 0.5
 const LAME := 0.6
@@ -24,7 +24,7 @@ func is_heard(id: int) -> bool:
 
 func handle(id: int) -> float:
 	var actor := _actors.get_actor(id)
-	if actor.is_held:
+	if actor.is_held or actor.is_seized:
 		return 0.0
 	var pace := LAME if actor.is_lame else 1.0
 	return pace * (ON_A_SLOPE if _map != null and _map.is_slope(actor.position) else 1.0)

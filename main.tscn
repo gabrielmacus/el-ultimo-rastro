@@ -96,6 +96,7 @@ targets = NodePath("../Targets")
 
 [node name="Infection" type="CanvasLayer" parent="." node_paths=PackedStringArray("explorer", "mark", "screen")]
 process_mode = 3
+layer = 0
 script = ExtResource("34_infection")
 explorer = NodePath("../Player")
 mark = NodePath("../Screen/Mark")

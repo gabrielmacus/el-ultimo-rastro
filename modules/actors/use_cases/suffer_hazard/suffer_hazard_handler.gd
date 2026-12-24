@@ -37,6 +37,10 @@ func let_go(event: ActorFreedEvent) -> void:
 	_actors.get_actor(event.actor_id).is_held = false
 
 
+func seize(event: SpasmEvent) -> void:
+	_actors.get_actor(event.explorer_id).is_seized = event.is_starting
+
+
 func heal(ids: Array[int]) -> void:
 	for id in ids:
 		_actors.get_actor(id).is_lame = false

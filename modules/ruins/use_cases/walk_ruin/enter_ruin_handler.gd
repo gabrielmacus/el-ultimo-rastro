@@ -14,4 +14,4 @@ func handle(event: ActorSentEvent) -> void:
 		if event.actor_id in _ruins.explorers and ruin.bounds().has_point(event.position) and event.actor_id not in ruin.inside:
 			ruin.inside.append(event.actor_id)
 			ruin.rolls_in = ruin.type.rolls_every
-			EventBus.publish(RuinEnteredEvent.new(ruin))
+			EventBus.publish(RuinEnteredEvent.new(event.actor_id, ruin))

@@ -271,6 +271,8 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 - Se ve en la marca de arriba (`MarkView`), que crece un brote por paso.
 - **Se siente, sin una palabra** (`InfectionView`): al empezar despierta en el piso y se encuentra la marca en el brazo (5 s; al repetir un mapa con `Map Seed` no sale). Cuando empeora se dobla, late dos
   veces y se oscurece; cuando afloja se mira el brazo y la marca se achica. El juego se frena un momento y cualquier tecla lo saltea. En una pelea no pasa: ahí ya se ve.
+- **Desde el paso 3 le va ganando** (`EdgeRoots`, `RunSpasmsHandler`): unas raíces entran desde los bordes de la pantalla, más con cada paso, y cada tanto un espasmo lo dobla y lo frena 0,7 s. Sale cada 60 s de
+  caminar en el paso 3, 45 en el 4 y 32 en el 5, un cuarto más o menos. Nunca con alguien que le avisa, lo acecha o lo persigue, ni atrapado, ni adentro de una ruina, ni en una pelea.
 - La primera vez que el explorador está por perder (mitad de la vida, o un turno que lo puede tumbar), la planta le habla.
 - Desde ahí puede **escucharla** en una pelea: crece una raíz, pierde 2 de vida máxima y recibe la carta Raíces (2 usos).
   Hasta 5 veces. Por ahora no se ven en el cuerpo: esperan su dibujo.

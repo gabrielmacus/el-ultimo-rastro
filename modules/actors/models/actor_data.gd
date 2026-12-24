@@ -11,6 +11,7 @@ var is_held := false   # atrapado: no se puede mover
 var held_at := Vector2.ZERO   # dónde
 var held_wide := 0.0   # metros del medio al borde de lo que lo atrapó
 var climbs_to := Vector2.INF   # si ya está saliendo, adónde
+var is_seized := false   # un espasmo: no puede dar un paso
 var is_lame := false   # rengo: va más despacio
 
 

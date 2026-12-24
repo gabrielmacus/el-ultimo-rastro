@@ -202,7 +202,7 @@ func _dig(ruin_seed: int) -> RuinData:
 	DigRuinsHandler.new(_ruins).handle(map, [_type])
 	var ruin := _ruins.ruins[0]
 	ruin.inside = [_me]
-	EventBus.publish(RuinEnteredEvent.new(ruin))
+	EventBus.publish(RuinEnteredEvent.new(_me, ruin))
 	_stand(ruin.arrival)
 	return ruin
 

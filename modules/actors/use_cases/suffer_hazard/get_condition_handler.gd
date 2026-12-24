@@ -16,6 +16,10 @@ func is_held(id: int) -> bool:
 	return _actors.get_actor(id).is_held
 
 
+func is_walking(id: int) -> bool:
+	return _actors.get_actor(id).is_walking
+
+
 ## Si está en el fondo de lo que lo atrapó, y no saliendo.
 func is_down(id: int) -> bool:
 	return is_held(id) and _actors.get_actor(id).held_wide > 0 and _actors.get_actor(id).climbs_to == Vector2.INF

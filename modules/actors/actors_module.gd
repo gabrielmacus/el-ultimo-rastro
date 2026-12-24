@@ -32,6 +32,7 @@ static func register() -> void:
 		func(event: ActorSentEvent) -> void: place_actor.handle(event.actor_id, event.position))
 	EventBus.subscribe(ActorClimbedEvent, suffer.climb)
 	EventBus.subscribe(ActorFreedEvent, suffer.let_go)
+	EventBus.subscribe(SpasmEvent, suffer.seize)
 	EventBus.subscribe(RestedEvent, func(_event: RestedEvent) -> void: suffer.heal(explorers))
 	EventBus.subscribe(SleptEvent, func(_event: SleptEvent) -> void: suffer.heal(explorers))
 	EventBus.subscribe(WokeUpEvent, func(_event: WokeUpEvent) -> void: suffer.heal(explorers))

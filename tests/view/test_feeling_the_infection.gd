@@ -57,6 +57,24 @@ func test_getting_worse_and_better_stop_the_game_a_moment() -> void:
 	assert_signal_emit_count(_view, "eased", 1)
 
 
+## Las raíces entran desde los bordes con la infección avanzada, y no antes.
+func test_the_roots_close_in_only_when_it_is_advanced() -> void:
+	var roots := _view._roots
+	assert_eq(roots.size, _main.get_viewport().get_visible_rect().size, "toda la pantalla")
+	assert_eq(roots._reach, 0.0)
+	_view._show_level(5)
+	await _until(func() -> bool: return is_equal_approx(roots._reach, EdgeRoots.reach_at(5)))
+	assert_almost_eq(roots._reach, EdgeRoots.reach_at(5), 0.01)
+	assert_lt(_view.layer, (_main.get_node("Screen") as CanvasLayer).layer, "nunca tapan un cartel")
+
+
+func _until(is_done: Callable) -> void:
+	for i in 200:
+		if is_done.call():
+			return
+		await wait_process_frames(1)
+
+
 ## El que la conoce está en la primera zona, con el remedio a la vista, y reconoce la marca.
 func test_the_first_zone_has_someone_who_can_ease_it() -> void:
 	var host := TribesModule.get_host.handle(null)

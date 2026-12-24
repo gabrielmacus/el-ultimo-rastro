@@ -25,6 +25,7 @@ var _waiting: Array[int] = []   # pasos que todavía no se vieron
 var _seen := 0
 var _playing: Tween
 var _veil := ColorRect.new()
+var _roots := EdgeRoots.new()
 var _arm := MarkGlyph.new()
 
 @onready var _shape: PlayerSprite = explorer.get_node("Shape")
@@ -35,17 +36,21 @@ func _ready() -> void:
 	_veil.color = Color(DARK, 0)
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_roots)
 	add_child(_veil)
 	_arm.hide()
 	_arm.z_index = 1
 	_arm.scale = Vector2.ONE * 0.45
 	_shape.add_child(_arm)
 	_seen = InfectionModule.get_infection.handle(explorer.explorer_id)
+	_roots.show_level(_seen)
+	EventBus.subscribe(SpasmEvent, _on_spasm)
 	EventBus.subscribe(InfectionSpreadEvent, _on_spread)
 	EventBus.subscribe(InfectionRecededEvent, _on_receded)
 
 
 func _exit_tree() -> void:
+	EventBus.unsubscribe(SpasmEvent, _on_spasm)
 	EventBus.unsubscribe(InfectionSpreadEvent, _on_spread)
 	EventBus.unsubscribe(InfectionRecededEvent, _on_receded)
 
@@ -60,6 +65,11 @@ func _process(_delta: float) -> void:
 	elif level < _seen:
 		_ease(level)
 	_seen = level
+
+
+func _physics_process(delta: float) -> void:
+	if not get_tree().paused:
+		InfectionModule.run_spasms.handle(explorer.explorer_id, delta)
 
 
 # Cualquier tecla o toque lo saltea
@@ -98,7 +108,7 @@ func _worsen(level: int) -> void:
 	_playing.tween_callback(func() -> void: _hold(&"pick_up", BENT, ARM_DOWN))
 	_throb(_seen, 0.6)
 	_throb(level, 0.75)
-	_playing.tween_callback(mark.show_level.bind(level))
+	_playing.tween_callback(_show_level.bind(level))
 	_playing.tween_interval(0.5)
 	_playing.tween_callback(_straighten)
 	_finish()
@@ -114,12 +124,34 @@ func _ease(level: int) -> void:
 	_playing.tween_callback(func() -> void:
 		_arm.level = level
 		_arm.pulse()
-		mark.show_level(level)
+		_show_level(level)
 		eased.emit())
 	_playing.tween_property(_veil, "color:a", 0.22, 0.25)
 	_playing.tween_property(_veil, "color:a", 0.0, 0.7)
 	_playing.tween_callback(_straighten)
 	_finish()
+
+
+# Un espasmo: se dobla un instante, sin frenar el juego
+func _on_spasm(event: SpasmEvent) -> void:
+	if event.explorer_id != explorer.explorer_id or _playing != null:
+		return
+	if not event.is_starting:
+		_straighten()
+		return
+	_arm.level = _seen
+	_arm.glow = PAIN
+	_arm.pulse()
+	_hold(&"pick_up", BENT, ARM_DOWN)
+	_roots.clench()
+	beat.emit()
+	_veil.color = Color(DARK, 0.35)
+	create_tween().tween_property(_veil, "color:a", 0.0, RunSpasmsHandler.LASTS)
+
+
+func _show_level(level: int) -> void:
+	mark.show_level(level)
+	_roots.show_level(level)
 
 
 # Late, se oscurece y vuelve
@@ -177,6 +209,6 @@ func _heed(explorer_id: int, level: int) -> void:
 		return
 	if EncountersModule.get_encounter.handle() != null:
 		_seen = level
-		mark.show_level(level)
+		_show_level(level)
 	else:
 		_waiting.append(level)

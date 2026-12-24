@@ -8,6 +8,7 @@ static var start_populating: StartPopulatingHandler
 static var guide_animal: GuideAnimalHandler
 static var get_mood: GetMoodHandler
 static var get_rival: GetRivalHandler
+static var is_hunted: IsHuntedHandler
 static var get_clash_time: GetClashTimeHandler
 
 static var _populate: PopulateHandler
@@ -28,6 +29,7 @@ static func register() -> void:
 		Steering.new(WorldModule.find_way, random), HealthModule.get_health, random)
 	get_mood = GetMoodHandler.new(animals)
 	get_rival = GetRivalHandler.new(animals)
+	is_hunted = IsHuntedHandler.new(animals)
 	get_clash_time = GetClashTimeHandler.new(animals)
 	_populate = PopulateHandler.new(animals, ActorsModule.add_actor, ActorsModule.get_position, random)
 	_finish_encounter = FinishEncounterHandler.new(animals, DayModule.get_day, Clash.new(animals, HealthModule.get_health, random))

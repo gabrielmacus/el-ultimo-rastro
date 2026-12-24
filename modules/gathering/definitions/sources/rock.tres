@@ -10,3 +10,5 @@ uses = 2
 energy_cost = 12
 minutes = 60
 verb = "Picar"
+gesture = &"mine"
+held = &"pick"

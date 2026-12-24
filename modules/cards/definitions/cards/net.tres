@@ -11,6 +11,7 @@ display_name = "Red"
 uses = 3
 color = Color(0.8, 0.7, 0.45, 1)
 animation = &"entangle"
+held = &"net"
 statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_trapped"): 2
 })

@@ -11,6 +11,7 @@ display_name = "Dardo venenoso"
 uses = 1
 color = Color(0.65, 0.3, 0.8, 1)
 animation = &"shoot"
+held = &"blowgun"
 statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_poisoned"): 3
 })

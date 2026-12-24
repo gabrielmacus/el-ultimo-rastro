@@ -8,3 +8,5 @@ script = ExtResource("2_350of")
 resource = ExtResource("1_2gl00")
 energy_cost = 2
 verb = "Juntar hierba venenosa"
+gesture = &"pick_up"
+held = &"hands"

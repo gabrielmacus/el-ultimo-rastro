@@ -9,6 +9,7 @@ display_name = "Colmillo"
 uses = 6
 color = Color(0.95, 0.92, 0.8, 1)
 animation = &"strike"
+held = &"fang"
 damage = 7
 counters = 4
 counter_prevents = 50

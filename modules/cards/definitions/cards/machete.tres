@@ -12,6 +12,7 @@ uses = 12
 copies = 3
 color = Color(0.7, 0.72, 0.75, 1)
 animation = &"strike"
+held = &"machete"
 repair_cost = Dictionary[ExtResource("2_res"), int]({
 ExtResource("3_stone"): 1
 })

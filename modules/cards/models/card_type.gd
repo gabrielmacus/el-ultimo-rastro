@@ -15,6 +15,8 @@ const COUNTER_TIMES := 2   # cuánto rinde contra el gesto indicado
 @export var color := Color.WHITE
 ## Qué hace el explorador al jugarla: el nombre de una animación de `explorer_fighter.tscn`.
 @export var animation: StringName = &"strike"
+## Lo que tiene en la mano al jugarla. El dibujo de su movimiento tiene que mostrar eso.
+@export var held: StringName
 @export_group("Arreglarla")
 ## Con qué se deja como nueva en el campamento. Si tiene, gastada no se pierde: pega la mitad.
 @export var repair_cost: Dictionary[ResourceType, int] = {}

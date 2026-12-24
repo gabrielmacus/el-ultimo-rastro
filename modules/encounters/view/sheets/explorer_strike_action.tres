@@ -13,3 +13,4 @@ phases = Array[int]([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2,
 hit = 27
 reach = 162.0
 distance = 319.6
+holds = &"machete"

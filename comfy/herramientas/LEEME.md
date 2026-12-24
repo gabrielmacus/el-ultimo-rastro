@@ -83,7 +83,7 @@ diferencia salta casi siempre; con 5 %, menos de la mitad de las veces.
 
 **Acciones para la pelea:** `filmar_accion.py` filma la acción avanzando de verdad de un lado al otro del cuadro, y
 `accion.py` mide qué pies apoyan, propone las fases (aviso, impulso, aire, impacto, recuperación) y avisa si un pie apoyado se corre.
-Vale para cualquiera: el cuerpo solo avanza en el aire o dando pasos. `accion_al_juego.py <video> <nombre> [--golpe]` la pasa al juego. Antes
+Vale para cualquiera: el cuerpo solo avanza en el aire o dando pasos. `accion_al_juego.py <video> <nombre> [--golpe]` la pasa al juego. Con `--en-mano` se dice qué tiene en la mano, con `--cuadros 0-20,34-40` qué cuadros usar y con `--golpe-en` en cuál pega. Antes
 saca solo lo que inventa el video: fondo que se cuela, estelas que se quedan, objetos ajenos (un guante de boxeo, en serio) y cuadros sucios. Mirar
 la lámina que deja `--mirar`. En `--quien` va quién es ("young explorer man…"); sin eso, un animal. Lo que no vuelve a la pose del principio, como caer, lleva `--libre`.
 Para que no aparezca un segundo objeto, no pedir que algo le pegue: pedir que se encoja de dolor.

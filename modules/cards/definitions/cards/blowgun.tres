@@ -11,6 +11,7 @@ display_name = "Cerbatana"
 uses = 4
 color = Color(0.45, 0.7, 0.6, 1)
 animation = &"shoot"
+held = &"blowgun"
 statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_poisoned"): 3
 })

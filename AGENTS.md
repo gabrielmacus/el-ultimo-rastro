@@ -99,8 +99,9 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | algo que el jugador puede hacer | un handler y sus eventos | `modules/<módulo>/use_cases/<caso>/` |
 | una reacción a algo que pasó | un handler suscripto al evento | el módulo que reacciona |
 | un recurso | una ficha `ResourceType`, con su descripción, y sumarla a las listas de `inventory.tscn` y `backpack.tscn` | `modules/gathering/definitions/resources/` |
-| algo de donde sacarlo (y cuánta energía y tiempo cuesta) | una ficha `ResourceSourceType` | `modules/gathering/definitions/sources/` |
-| una carta (arma, cura, lo que sea) | una ficha `CardType` | `modules/cards/definitions/cards/` |
+| algo de donde sacarlo (y cuánta energía y tiempo cuesta) | una ficha `ResourceSourceType`, con su `Gesture` (el movimiento) y `Held` (lo que tiene en la mano) | `modules/gathering/definitions/sources/` |
+| cómo se ve un trabajo en el mapa | dos hojas, hacia abajo y hacia arriba, con `accion_al_juego.py --en-mano`; en un `WorkDrawing` sumado a `Works` de `player.tscn` con el nombre de su `Gesture`. Falla una prueba si muestra otra herramienta | `modules/actors/view/work/` |
+| una carta (arma, cura, lo que sea) | una ficha `CardType`, con su `Animation` (el movimiento) y `Held` (lo que tiene en la mano) | `modules/cards/definitions/cards/` |
 | otro animal | una ficha `AnimalType` con su carácter (`Temper`: persigue, se defiende o escapa, y vale contra cualquiera), su bando (`Side`), sus enemigos (`Enemies`) y sus jugadas (`AnimalMove`), su escena, y sumarlos a `Animals` en `animals.tscn`; y su escena de pelea, sumada a `Fighters` en `encounters.tscn` | `modules/animals/` y `modules/encounters/view/` |
 | algo nuevo que una carta puede hacer | un dato en `CardType`, aplicarlo en `PlayCardHandler` y escribirlo en `CardText` | `modules/cards/` y `modules/encounters/` |
 | un estado (envenenado, débil...) | una ficha `StatusType`, y sumarla a `Statuses` de una carta o a `On Itself` / `On Explorer` de la jugada de un animal. El texto se escribe solo (`StatusText`) | `modules/cards/definitions/statuses/` |

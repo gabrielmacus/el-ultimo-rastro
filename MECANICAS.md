@@ -67,6 +67,9 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - De noche, juntar cuesta el doble de energía.
 - Hay un solo inventario. Cada recurso puede tener un tope (`Max Carried`).
 
+- **Cada trabajo dice en su ficha con qué movimiento se hace y qué se tiene en la mano** (`Gesture` y `Held`), igual que cada carta (`Animation` y `Held`). Los movimientos se
+  comparten por familia. Dibujado hoy: talar. Con cada golpe, lo que se trabaja se sacude. El que no tiene dibujo se hace parado, y sale en la lista de pendientes.
+
 **Ampliar:** `ResourceType` (qué es) y `ResourceSourceType` (de dónde sale y cuánto cuesta).
 
 ## 4. Energía y tiempo
@@ -403,7 +406,7 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.
 - **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve.
 - **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
-- **Al juntar** suena un golpe cada 30 minutos del juego: un árbol son tres (`GatheringView.struck`).
+- **Al juntar** suena un golpe cada 45 minutos del juego, como mucho: un árbol son dos (`GatheringView.struck`). Si el trabajo está dibujado, suena en el cuadro en que pega.
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
 - Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos.
 

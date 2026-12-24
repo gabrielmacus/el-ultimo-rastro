@@ -37,6 +37,19 @@ func _physics_process(_delta: float) -> void:
 	ActorsModule.place_actor.handle(explorer_id, IsoProjection.to_world(global_position))
 
 
+## Lo que está haciendo con las manos, en algo que está para ese lado.
+func work(gesture: StringName, toward: Vector2, progress: float) -> void:
+	_shape.work(gesture, toward, progress)
+
+
+func stop_working() -> void:
+	_shape.stop_acting()
+
+
+func hit_at(gesture: StringName) -> float:
+	return _shape.hit_at(gesture)
+
+
 func _on_map_generated(event: MapGeneratedEvent) -> void:
 	_appear_at(event.map.start)
 

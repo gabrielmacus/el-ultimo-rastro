@@ -68,7 +68,7 @@ func test_a_blow_is_told_when_it_is_seen() -> void:
 	assert_eq(told, ["carta", "CardPlayedEvent", "ActorHurtEvent"] as Array[String])
 
 
-func test_a_tree_takes_three_strokes() -> void:
+func test_a_tree_takes_two_strokes() -> void:
 	var tree: ResourceSourceType = load("res://modules/gathering/definitions/sources/tree.tres")
 	var strokes: Array[ResourceSourceType] = []
 	(_game.get_node("Gathering") as GatheringView).struck.connect(
@@ -77,7 +77,7 @@ func test_a_tree_takes_three_strokes() -> void:
 	_explorer.global_position = IsoProjection.to_screen(_near(tree))
 	Input.action_press("gather")
 	await wait_seconds(3)
-	assert_eq(strokes, [tree, tree, tree] as Array[ResourceSourceType])
+	assert_eq(strokes, [tree, tree] as Array[ResourceSourceType])
 
 
 # La pelea pone el juego en pausa, y con él las esperas de GUT

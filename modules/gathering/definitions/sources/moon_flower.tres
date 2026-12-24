@@ -9,3 +9,5 @@ resource = ExtResource("1_flower")
 energy_cost = 5
 minutes = 30
 verb = "Cortar la flor de luna"
+gesture = &"cut"
+held = &"machete"

@@ -10,3 +10,5 @@ amount = 2
 energy_cost = 6
 minutes = 30
 verb = "Cortar lianas"
+gesture = &"cut"
+held = &"machete"

@@ -7,7 +7,7 @@ signal struck(type: ResourceSourceType)
 
 ## Cuántos minutos del juego se trabajan por segundo real: un árbol son dos segundos de barrita.
 const MINUTES_PER_SECOND := 45.0
-const MINUTES_PER_STROKE := 30.0   # un árbol son tres golpes
+const MINUTES_PER_STROKE := 45.0   # a lo sumo: un árbol son dos golpes, con su peso
 const FLOAT_HEIGHT := 40.0
 const FLOAT_SECONDS := 0.9
 
@@ -46,15 +46,22 @@ func _work(delta: float) -> void:
 	if not is_working or _nearby.id != _working_on:
 		_worked = 0
 	if not is_working:
+		gatherer.stop_working()
 		return
 	_working_on = _nearby.id
-	var strokes := ceili(_worked / MINUTES_PER_STROKE)
+	var stroke := _nearby.type.minutes / ceilf(_nearby.type.minutes / MINUTES_PER_STROKE)
+	var hit_at := gatherer.hit_at(_nearby.type.gesture)
+	var strokes := ceili(_worked / stroke - hit_at)
 	_worked += MINUTES_PER_SECOND * delta
-	if ceili(_worked / MINUTES_PER_STROKE) > strokes and _worked < _nearby.type.minutes:
+	var toward := _nearby.position - IsoProjection.to_world(gatherer.global_position)
+	gatherer.work(_nearby.type.gesture, toward, fmod(_worked / stroke, 1.0))
+	if ceili(_worked / stroke - hit_at) > maxi(strokes, 0) and _worked < _nearby.type.minutes:
 		struck.emit(_nearby.type)
+		get_tree().call_group(GatherableView.ALL, &"shake", _nearby.id, signf(IsoProjection.to_screen(toward).x))
 	if _worked >= _nearby.type.minutes:
 		_worked = 0
 		_needs_release = true
+		gatherer.stop_working()
 		GatheringModule.gather_resource.handle(gatherer.explorer_id, _nearby.id)
 		_nearby = _find()
 

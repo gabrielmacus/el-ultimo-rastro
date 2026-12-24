@@ -11,6 +11,7 @@ display_name = "Boleadoras"
 uses = 4
 color = Color(0.6, 0.5, 0.42, 1)
 animation = &"shoot"
+held = &"bolas"
 damage = 4
 counters = 3
 counter_prevents = 100

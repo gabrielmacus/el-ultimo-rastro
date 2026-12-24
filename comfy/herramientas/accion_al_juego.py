@@ -5,6 +5,9 @@
 --golpe: esta acción le pega a alguien (si no, es volver, caer, recibir…).
 --teñir: deja además su máscara: rojo la tela verde, verde las plumas claras.
 --escala: píxeles del juego por cada uno del video.
+--cuadros 0,4,7-12: usa justo esos, en ese orden, aunque se repitan. Para una acción que se repite, o que después se deshace.
+--golpe-en 22: el cuadro del video en que llega. Para lo que golpea sin saltar: antes es aviso, y después, recuperación.
+--en-mano hacha: lo que lleva. Una prueba controla que sea lo que dice la ficha de la carta o del trabajo.
 Las fases salen de `accion.py`; si en <video>.json hay "fases" corregidas a mano con "a_mano": true, usa esas.
 """
 import argparse
@@ -39,6 +42,9 @@ def limpiar(cuadros):
         if malo.any() and (m & ~malo).any():
             idx = ndimage.distance_transform_edt(~(m & ~malo), return_distances=False, return_indices=True)
             a[malo] = a[idx[0][malo], idx[1][malo]]
+        # el fondo también tiñe los bordes y las llamas: rojo con más azul que verde no es de nadie
+        teñido = m & ~malo & (r - g > 55) & (b > g + 12)
+        a[..., 2][teñido] = g[teñido]
         a[..., 3] = np.where(m, 255, 0)
         for que, cuanto, desde in (("fondo que se coló", magenta.sum(), 20), ("pedazo suelto", sueltos, 40)):
             if cuanto >= desde:
@@ -117,6 +123,7 @@ def main():
     p.add_argument("video"), p.add_argument("nombre"), p.add_argument("--a", default="modules/encounters/view/sheets")
     p.add_argument("--escala", type=float, default=.795), p.add_argument("--golpe", action="store_true"), p.add_argument("--mirar"), p.add_argument("--teñir", action="store_true")
     p.add_argument("--desde", type=int, default=0), p.add_argument("--hasta", type=int, default=-1)
+    p.add_argument("--cuadros"), p.add_argument("--golpe-en", type=int, default=-1), p.add_argument("--en-mano", default="")
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     cuadros, tocados = limpiar(hoja.leer_video(a.video))
@@ -134,10 +141,13 @@ def main():
     parado = sale + (llega - sale) * aire / max(1, aire[-1])
     malos = accion.controlar(m, fs)
     usa, estelas = elegir(cuadros, m, a.desde, a.hasta if a.hasta >= 0 else n - 1, a.golpe)
+    if a.cuadros:
+        tramos = [[int(x) for x in t.split("-")] for t in a.cuadros.split(",")]
+        usa, estelas = [i for t in tramos for i in range(t[0], t[-1] + 1)], 0
     if estelas:
         tocados["algo ajeno"] = [0] * estelas
     if not se_mueve:   # sin saltar, lo más bajo del cuerpo siempre toca el piso: también al caer
-        for i in usa:
+        for i in sorted(set(usa)):
             if m["alto"][i] > 2:
                 cuadros[i] = ImageChops.offset(cuadros[i], 0, int(m["alto"][i]))
     # cada cuadro, recortado alrededor de donde está parado; el corte cae en un píxel entero, para que el pie no tiemble
@@ -157,9 +167,14 @@ def main():
         todo.paste(c.crop((x - izq, piso - arriba, x + der, piso + abajo)), (k % COLUMNAS * lado[0], k // COLUMNAS * lado[1]))
     fs = [fs[i] for i in usa]
     golpe = fs.index("impacto") if a.golpe and "impacto" in fs else -1
+    if a.golpe_en >= 0:
+        k = usa.index(a.golpe_en)
+        fs = ["aviso"] * max(k - 2, 0) + ["impulso"] * min(k, 2) + ["impacto" if usa[i] - usa[k] < 6 else "recuperación" for i in range(k, len(usa))]
     llega_a = lambda k: int(np.nonzero(np.asarray(chicos[k])[..., 3].any(0))[0].max()) - pies[k]
     if golpe >= 0:   # al caer, el cuadro en que la garra o el arma está más adelante
         golpe = max((k for k in range(golpe, min(golpe + 3, len(fs))) if fs[k] == "impacto"), key=llega_a)
+    if a.golpe_en >= 0:
+        golpe = usa.index(a.golpe_en)
     signo = 1 if llega >= sale else -1
     alcance = 0
     if golpe >= 0:   # lo más adelante que llega desde que cae hasta que se vuelve a parar
@@ -171,6 +186,7 @@ def main():
         mascara(todo).save(destino / f"{a.nombre}_mask.png")
     recurso = f'[ext_resource type="Texture2D" path="res://{(destino / a.nombre).as_posix()}_mask.png" id="3_mask"]\n' if a.teñir else ""
     usa_mascara = 'mask = ExtResource("3_mask")\n' if a.teñir else ""
+    sostiene = f'holds = &"{a.en_mano}"\n' if a.en_mano else ""
     (destino / f"{a.nombre}_action.tres").write_text(f"""[gd_resource type="Resource" script_class="ActionSheet" format=3]
 
 [ext_resource type="Script" path="res://modules/encounters/view/action_sheet.gd" id="1_sheet"]
@@ -186,7 +202,7 @@ phases = Array[int]([{", ".join(str(FASES[f]) for f in fs)}])
 hit = {golpe}
 reach = {float(alcance)}
 distance = {round((llega - sale) * a.escala, 1)}
-""", encoding="utf-8", newline="\n")
+{sostiene}""", encoding="utf-8", newline="\n")
     print(f"{a.nombre}: {len(fs)} cuadros de {lado[0]}x{lado[1]}, avanza {signo * abs(llega - sale) * a.escala:.0f}, golpe {golpe}, alcance {alcance};",
           ", ".join(f"{f} {fs.count(f)}" for f in accion.FASES if f in fs))
     print("  pies:", "; ".join(malos) or "ninguno patina", "| limpieza:", ", ".join(f"{k} en {len(v)} cuadros" for k, v in tocados.items()) or "nada")

@@ -14,6 +14,8 @@ extends Resource
 @export var circles := false
 ## Si, mientras espera así, se mece: va y viene despacio entre esos cuadros, sin levantar los pies.
 @export var sways := false
+## Si el dibujo ya muestra todo: no se le suman las formas provisorias.
+@export var is_whole := false
 ## Lo que hace enseguida después, por ejemplo volver a su lugar.
 @export var then: FighterClip
 

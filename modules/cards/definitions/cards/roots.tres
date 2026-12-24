@@ -11,6 +11,7 @@ display_name = "Raíces"
 uses = 2
 color = Color(0.42, 0.85, 0.32, 1)
 animation = &"entangle"
+held = &"roots"
 damage = 6
 statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_trapped"): 1

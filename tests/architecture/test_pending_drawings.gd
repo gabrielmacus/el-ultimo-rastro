@@ -3,6 +3,7 @@ extends GutTest
 ## pruebas, así nadie tiene que acordarse. Qué hacer con cada una está en DIBUJOS.md.
 
 const CARDS := "res://modules/cards/definitions/cards/"
+const SOURCES := "res://modules/gathering/definitions/sources/"
 const SOUNDS := "res://modules/audio/definitions/sounds/"
 
 
@@ -19,11 +20,29 @@ func test_list_what_still_needs_a_drawing() -> void:
 		if not encounters.drawn_fighters.has(type):
 			missing.append("pelea: %s" % _name_of(type))
 	missing.append_array(_borrowed_acts(encounters.drawn_explorer))
+	missing.append_array(_undrawn_works())
 	missing.append_array(_mute(encounters.fighters.keys()))
 	gut.p("Falta dibujo o sonido (%d), ver DIBUJOS.md:" % missing.size())
 	for line in missing:
 		gut.p("  - " + line)
 	pass_test("Solo informa.")
+
+
+## Cada carta y cada trabajo dicen con qué movimiento se hacen y qué se tiene en la mano. Un trabajo nunca se ve con otra herramienta.
+func test_every_act_says_its_gesture_and_what_is_held() -> void:
+	for file in DirAccess.get_files_at(CARDS):
+		if file.ends_with(".tres"):
+			var card: CardType = load(CARDS + file)
+			assert_ne(card.animation, &"", file)
+			assert_ne(card.held, &"", file)
+	var works := _works()
+	for file in DirAccess.get_files_at(SOURCES):
+		var source: ResourceSourceType = load(SOURCES + file)
+		assert_ne(source.gesture, &"", file)
+		assert_ne(source.held, &"", file)
+		if works.has(source.gesture):
+			for sheet: ActionSheet in [works[source.gesture].down, works[source.gesture].up]:
+				assert_eq(sheet.holds, source.held, file)
 
 
 func _without_picture(where: String, scenes: Dictionary) -> Array[String]:
@@ -54,6 +73,28 @@ func _borrowed_acts(explorer: PackedScene) -> Array[String]:
 			missing.append("carta sin movimiento: %s (%s)" % [card.display_name, card.animation])
 		elif owners[drawing.clips[card.animation]] != card.animation:
 			missing.append("carta con el movimiento de otra: %s (%s usa %s)" % [card.display_name, card.animation, owners[drawing.clips[card.animation]]])
+		elif drawing.clips[card.animation].sheet.holds != card.held:
+			missing.append("carta con otra cosa en la mano: %s (%s, se ve %s)" % [card.display_name, card.held, drawing.clips[card.animation].sheet.holds])
+	return missing
+
+
+# Sin abrir la escena, que trae la cámara
+func _works() -> Dictionary[StringName, WorkDrawing]:
+	var scene := (load("res://modules/actors/view/player.tscn") as PackedScene).get_state()
+	for node in scene.get_node_count():
+		for i in scene.get_node_property_count(node):
+			if scene.get_node_property_name(node, i) == &"works":
+				return scene.get_node_property_value(node, i)
+	return {}
+
+
+func _undrawn_works() -> Array[String]:
+	var missing: Array[String] = []
+	var works := _works()
+	for file in DirAccess.get_files_at(SOURCES):
+		var source: ResourceSourceType = load(SOURCES + file)
+		if not works.has(source.gesture):
+			missing.append("trabajo sin movimiento: %s (%s con %s)" % [source.verb, source.gesture, source.held])
 	return missing
 
 

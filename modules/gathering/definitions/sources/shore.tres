@@ -9,3 +9,5 @@ resource = ExtResource("1_gwbd2")
 uses = 0
 energy_cost = 2
 verb = "Cargar agua"
+gesture = &"fill"
+held = &"canteen"

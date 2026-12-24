@@ -10,3 +10,5 @@ amount = 2
 energy_cost = 15
 minutes = 90
 verb = "Talar"
+gesture = &"chop"
+held = &"axe"

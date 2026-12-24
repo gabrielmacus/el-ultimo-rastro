@@ -26,6 +26,8 @@ const FREEZE := 0.1    # segundos que se clava en el cuadro del golpe
 @export var reach := 0.0
 ## Cuánto avanzó de verdad en el video; con menos, para atrás. Solo se traslada para ese lado. Bastante más lejos que esto no es un salto creíble: antes se acerca corriendo.
 @export var distance := 0.0
+## Lo que tiene en la mano en el dibujo, con el nombre que usan las fichas.
+@export var holds: StringName
 
 
 func moves() -> bool:

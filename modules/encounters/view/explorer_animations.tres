@@ -1529,6 +1529,7 @@ tracks/6/keys = {
 _data = {
 &"RESET": SubResource("Animation_vim6j"),
 &"brace": SubResource("Animation_aeaiy"),
+&"cover": SubResource("Animation_un56b"),
 &"fall": SubResource("Animation_frxld"),
 &"guard": SubResource("Animation_un56b"),
 &"guarding": SubResource("Animation_mwrct"),

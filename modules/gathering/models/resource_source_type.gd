@@ -13,5 +13,8 @@ extends Resource
 @export var minutes := 10
 ## Lo que hace el jugador: "Talar", "Picar".
 @export var verb: String
+## El movimiento con que se junta, y lo que tiene en la mano: `hands` si nada.
+@export var gesture: StringName
+@export var held: StringName
 ## Si era de alguien, de qué bando.
 @export var belongs_to: StringName

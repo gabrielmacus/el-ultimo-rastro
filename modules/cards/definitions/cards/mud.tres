@@ -11,6 +11,7 @@ display_name = "Barro"
 uses = 4
 color = Color(0.5, 0.36, 0.24, 1)
 animation = &"shoot"
+held = &"mud"
 statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_weak"): 2
 })

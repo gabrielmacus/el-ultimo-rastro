@@ -20,6 +20,7 @@ Se construye con un provisorio y el definitivo entra después, sin tocar las reg
 | Cosa del mapa | una escena con un `Shape` de formas simples (`rock_shape.gd`) | un `StillSprite` llamado `Shape` |
 | Lugar | nada: usa `Usual Picture` de `places.tscn` | su dibujo en `Pictures` |
 | Carta | en `Animation` de su ficha, el movimiento que más se le parezca | su movimiento en `Clips` de `explorer_drawn.tscn` |
+| Trabajo en el mapa | nada: se hace parado | un `WorkDrawing` en `Works` de `player.tscn` |
 | Recurso, carta o estado | `Color` de su ficha | todavía no llevan dibujo |
 | Sonido | una ficha `SoundType` sin archivos: queda mudo | sus archivos en `Files` |
 

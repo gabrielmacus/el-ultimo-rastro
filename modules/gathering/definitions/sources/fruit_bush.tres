@@ -8,3 +8,5 @@ script = ExtResource("2_r4fxg")
 resource = ExtResource("1_qch5h")
 energy_cost = 2
 verb = "Juntar fruta"
+gesture = &"pick_up"
+held = &"hands"

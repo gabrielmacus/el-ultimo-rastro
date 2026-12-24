@@ -11,6 +11,43 @@
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_guard_action.tres" id="explorer_guard"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_throw_action.tres" id="explorer_throw"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_fall_action.tres" id="explorer_fall"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_cover_action.tres" id="explorer_cover"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_torch_action.tres" id="explorer_torch"]
+
+[sub_resource type="Resource" id="cover"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_cover")
+first = 0
+last = 6
+stays = true
+is_whole = true
+
+[sub_resource type="Resource" id="covered"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_cover")
+first = 6
+last = 6
+
+[sub_resource type="Resource" id="held_covered"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_cover")
+first = 4
+last = 6
+stays = true
+is_whole = true
+
+[sub_resource type="Resource" id="uncover"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_cover")
+first = 6
+last = 10
+
+[sub_resource type="Resource" id="torch"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_torch")
+first = 2
+last = 38
+is_whole = true
 
 [sub_resource type="Resource" id="back"]
 script = ExtResource("clip")
@@ -26,6 +63,7 @@ first = 3
 last = 31
 loops = false
 then = SubResource("back")
+is_whole = true
 
 [sub_resource type="Resource" id="idle"]
 script = ExtResource("clip")
@@ -48,6 +86,7 @@ first = 6
 last = -1
 loops = false
 stays = true
+is_whole = true
 
 [sub_resource type="Resource" id="guarding"]
 script = ExtResource("clip")
@@ -63,6 +102,7 @@ first = 9
 last = -1
 loops = false
 stays = true
+is_whole = true
 
 [sub_resource type="Resource" id="throw"]
 script = ExtResource("clip")
@@ -95,7 +135,12 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"guarding": SubResource("guarding"),
 &"shoot": SubResource("throw"),
 &"entangle": SubResource("throw"),
-&"scare": SubResource("throw"),
+&"scare": SubResource("torch"),
+&"cover": SubResource("cover"),
+&"guarding_cover": SubResource("covered"),
+&"parry_cover": SubResource("held_covered"),
+&"hurt_cover": SubResource("held_covered"),
+&"idle_cover": SubResource("uncover"),
 &"fall": SubResource("fall")
 })
 runs = ExtResource("run")

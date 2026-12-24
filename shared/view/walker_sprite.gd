@@ -37,6 +37,7 @@ var _row := 0
 var _is_mirrored := false
 var _turns := 0.0   # vueltas de la animación, en cualquier dirección
 var _last_place: Vector2
+var _is_acting := false   # se ve otra hoja, por ejemplo trabajando
 var _lift := 0.0   # cuánto más arriba del piso está, por ejemplo sobre una plataforma
 var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 
@@ -90,6 +91,9 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _is_acting:
+		picture.position = Vector2.UP * _lift
+		return
 	# Al pelear con otro se le va encima y vuelve
 	var ahead := IsoProjection.to_screen(_direction).normalized()
 	picture.position = ahead * maxf(0, sin(_time * 12)) * LUNGE if is_fighting else Vector2.ZERO
@@ -150,6 +154,32 @@ func stop() -> void:
 	_blades.hide()
 
 
+## Muestra un cuadro de otra hoja en lugar de caminar, hasta `stop_acting`. `foot` es dónde está parado en ese cuadro.
+func act_out(texture: Texture2D, columns: int, rows: int, foot: Vector2, frame: int, is_mirrored: bool) -> void:
+	_is_acting = true
+	picture.texture = texture
+	picture.offset = -foot
+	picture.scale = Vector2(-sheet.size if is_mirrored else sheet.size, sheet.size)
+	for one: Sprite2D in [picture, _underfoot, _blades]:
+		one.texture = texture
+		one.hframes = columns
+		one.vframes = rows
+		one.offset = -foot
+	picture.frame = frame
+	_drop_shadow(foot, is_mirrored, 0)
+
+
+func stop_acting() -> void:
+	if not _is_acting:
+		return
+	_is_acting = false
+	for one: Sprite2D in [picture, _underfoot, _blades]:
+		one.frame = 0
+		one.hframes = WalkSheet.STEPS + 1
+	_use(_gait)
+	_show_frame()
+
+
 # Los pasos siguen por donde iban: todas las hojas arrancan con el mismo pie
 func _use(gait: WalkSheet) -> void:
 	_gait = gait
@@ -169,10 +199,14 @@ func _use(gait: WalkSheet) -> void:
 func _show_frame() -> void:
 	picture.scale.x = -_gait.size if _is_mirrored else _gait.size
 	picture.frame_coords = Vector2i(sheet.column_at(_turns) if speed > 0 else 0, _row)
+	_drop_shadow(_gait.feet, _is_mirrored, _gait.slope_of(_row), _across())
+
+
+func _drop_shadow(foot: Vector2, is_mirrored: bool, slope: float, across := Vector2.ZERO) -> void:
 	if is_instance_valid(_shadow):
 		_shadow.visible = is_visible_in_tree()
-		_shadow.follow(picture, _is_mirrored, _gait.slope_of(_row), _across())
-		_darken_underfoot()
+		_shadow.follow(picture, is_mirrored, slope, across)
+		_darken_underfoot(foot)
 	else:
 		_underfoot.hide()
 		_blades.hide()
@@ -187,15 +221,15 @@ func _across() -> Vector2:
 
 
 # Solo bajo el pie que pisa: en el aire, nada
-func _darken_underfoot() -> void:
+func _darken_underfoot(foot: Vector2) -> void:
 	var footing := Footing.of(picture.texture, picture.hframes, picture.vframes)
 	_underfoot.frame = picture.frame
 	_underfoot.visible = footing.gap(picture.frame) < LIFTED
-	var row_top := _row * picture.texture.get_height() / float(picture.vframes)
+	var row_top := picture.frame_coords.y * picture.texture.get_height() / float(picture.vframes)
 	_blades.frame = picture.frame
 	_blades.visible = _underfoot.visible and SteppedFloor.kind_at(get_tree(), global_position) == FloorKind.Kind.GRASS
 	for extra: Sprite2D in [_underfoot, _blades]:
-		(extra.material as ShaderMaterial).set_shader_parameter("floor_at", row_top + footing.point(picture.frame, _gait.feet).y)
+		(extra.material as ShaderMaterial).set_shader_parameter("floor_at", row_top + footing.point(picture.frame, foot).y)
 
 
 func _add_at_the_feet(extra: Sprite2D, shader: Shader) -> void:

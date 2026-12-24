@@ -52,6 +52,7 @@ var _lurks_for := LURKS
 var _last_position: Vector2
 var _time := randf() * TAU
 var _is_on_map := false
+var _stance: StringName       # cómo se quedó: lo que sigue puede tener su versión, como "parry_cover"
 
 @onready var _drawing: Node2D = $Drawing
 @onready var _picture: Sprite2D = $Drawing/Picture
@@ -98,6 +99,8 @@ func take_pose(pose: StringName) -> void:
 		_has_circled = false
 		_lurks_for = LURKS * randf_range(0.5, 1.5)   # no todos a la vez
 		_begin(_clip_of(pose))
+	if pose == &"idle":
+		_stance = &""
 
 
 func act(animation: StringName, color := Color.WHITE) -> void:
@@ -107,6 +110,9 @@ func act(animation: StringName, color := Color.WHITE) -> void:
 		return
 	_do(animation)
 	_props.modulate = color
+	_props.visible = not _clip_of(animation).is_whole
+	if _clip_of(animation).stays and not clips.has(StringName("%s_%s" % [animation, _stance])):
+		_stance = animation
 	z_index = 0 if _is_on_map else 1
 	var hit := time_to_hit(animation)
 	# Los colores y lo que lanza, a tiempo con el golpe dibujado
@@ -151,6 +157,8 @@ func time_to_hit(animation: StringName) -> float:
 	var own := clip.time_to_hit()
 	if own < 0:
 		return super(animation) if _player.has_animation(animation) else clip.length()
+	if not clip.moves():
+		return own
 	return own + maxf(_way_to_rival(clip.sheet).length() - clip.sheet.distance * TOO_FAR, 0) / RUN_SPEED
 
 
@@ -438,7 +446,7 @@ func _forward() -> float:
 func _clip_of(animation: StringName) -> FighterClip:
 	if animation.ends_with(COUNTERED):
 		return _clip_of(StringName(animation.trim_suffix(COUNTERED))) if is_awaited else clips[&"hurt"]
-	return clips.get(animation, clips[&"idle"])
+	return clips.get(StringName("%s_%s" % [animation, _stance]), clips.get(animation, clips[&"idle"]))
 
 
 func _with(shader: Shader) -> ShaderMaterial:

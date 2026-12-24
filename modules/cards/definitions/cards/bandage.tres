@@ -9,4 +9,5 @@ display_name = "Venda"
 uses = 1
 color = Color(0.92, 0.9, 0.82, 1)
 animation = &"heal"
+held = &"bandage"
 heal = 7

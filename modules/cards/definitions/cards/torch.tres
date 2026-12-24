@@ -11,6 +11,7 @@ display_name = "Antorcha"
 uses = 3
 color = Color(0.95, 0.5, 0.15, 1)
 animation = &"scare"
+held = &"torch"
 statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_scared"): 1
 })

@@ -9,6 +9,7 @@ display_name = "Escudo de cuero"
 uses = 5
 color = Color(0.6, 0.45, 0.3, 1)
 animation = &"guard"
+held = &"shield"
 block = 9
 counters = 2
 counter_prevents = 50

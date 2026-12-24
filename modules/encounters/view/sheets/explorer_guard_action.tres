@@ -13,3 +13,4 @@ phases = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 hit = -1
 reach = 0.0
 distance = 0.0
+holds = &"machete"

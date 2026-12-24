@@ -4,6 +4,15 @@
 [ext_resource type="Script" path="res://modules/actors/view/player_sprite.gd" id="2_byddx"]
 [ext_resource type="Resource" path="res://modules/actors/view/explorer_sheet.tres" id="3_sheet"]
 
+[ext_resource type="Script" path="res://modules/actors/view/work_drawing.gd" id="4_work"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_chop_down_action.tres" id="5_down"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_chop_up_action.tres" id="6_up"]
+
+[sub_resource type="Resource" id="Chop"]
+script = ExtResource("4_work")
+down = ExtResource("5_down")
+up = ExtResource("6_up")
+
 [node name="Player" type="CharacterBody2D" unique_id=723990914]
 motion_mode = 1
 wall_min_slide_angle = 0.0
@@ -15,6 +24,9 @@ polygon = PackedVector2Array(9.6, 4.8, 5.1954823, 6.2715025, 0, 6.788225, -5.195
 [node name="Shape" type="Node2D" parent="." unique_id=2077679459]
 script = ExtResource("2_byddx")
 sheet = ExtResource("3_sheet")
+works = Dictionary[StringName, ExtResource("4_work")]({
+&"chop": SubResource("Chop")
+})
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1306010755]
 position = Vector2(0, -24)

@@ -1,7 +1,7 @@
 extends GutTest
 ## Los que pelean dibujados: el pie que apoya no se mueve, sea quien sea.
 
-const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/tender_drawn.tscn"]
+const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/tender_drawn.tscn", "res://modules/encounters/view/ocelot_drawn.tscn"]
 
 
 func test_it_only_moves_forward_in_the_air() -> void:
@@ -44,7 +44,7 @@ func test_an_attack_never_slides_and_reaches_the_other() -> void:
 				farthest = maxf(farthest, fighter._place.x * side)
 			assert_false(fighter._is_busy, "termina")
 			assert_eq(fighter._place, Vector2.ZERO, "vuelve a su lugar")
-			assert_almost_eq(farthest + _reach_of(fighter), apart - fighter.rival.front(), 0.5, "le llega justo")
+			assert_almost_eq((farthest + _reach_of(fighter)) * fighter.scale.x, apart - fighter.rival.front(), 0.5, "le llega justo")
 
 
 func test_an_action_without_a_picture_still_ends() -> void:

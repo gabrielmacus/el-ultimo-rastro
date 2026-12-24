@@ -277,11 +277,11 @@ func _way_to_rival(sheet: ActionSheet) -> Vector2:
 	if rival == null:
 		return Vector2(sheet.distance * _forward(), 0)
 	var apart := (rival.position - position) / scale
-	return Vector2(apart.x - _forward() * (sheet.reach + rival.front()), apart.y)
+	return Vector2(apart.x - _forward() * (sheet.reach + rival.front() / absf(scale.x)), apart.y)
 
 
 func front() -> float:
-	return chest
+	return chest * absf(scale.x)
 
 
 func _forward() -> float:

@@ -2,7 +2,7 @@
 
 El último rastro: RPG isométrico 2D en la jungla, con combate por turnos. Godot 4.7, GDScript. Respondé en
 **español**. En el mapa ya tienen sprite el explorador, la gente de las tribus, el jaguar, el puma y el ocelote (`WalkerSprite`), y las cosas
-y los lugares (`StillSprite`). En la pelea están dibujados el explorador, el jaguar, el puma y la gente de las tribus (`DrawnFighter`); los demás, con formas de colores (greyboxing).
+y los lugares (`StillSprite`). En la pelea están dibujados todos (`DrawnFighter`); quien se sume sin dibujo se ve con formas de colores (greyboxing).
 
 La forma de organizar el código sale de otro proyecto, Catalyst; no hace falta tenerlo. Solo eso: sus físicas y su sistema de materiales no se copian.
 

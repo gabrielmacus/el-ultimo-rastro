@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://modules/encounters/view/tender_drawn.tscn" id="53_tender"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/burner_drawn.tscn" id="54_burner"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/hidden_drawn.tscn" id="55_hidden"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/ocelot_drawn.tscn" id="56_ocelot"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/explorer_drawn.tscn" id="51_explorer"]
 [ext_resource type="Script" path="res://modules/encounters/view/encounters_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://modules/encounters/view/battle_transition.gd" id="2_transition"]
@@ -41,7 +42,8 @@ ExtResource("6_jaguar"): ExtResource("50_jaguar"),
 ExtResource("10_puma"): ExtResource("52_puma"),
 ExtResource("30_type"): ExtResource("53_tender"),
 ExtResource("31_type"): ExtResource("54_burner"),
-ExtResource("32_type"): ExtResource("55_hidden")
+ExtResource("32_type"): ExtResource("55_hidden"),
+ExtResource("11_ocelot"): ExtResource("56_ocelot")
 })
 drawn_explorer = ExtResource("51_explorer")
 

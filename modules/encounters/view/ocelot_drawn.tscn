@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modules/encounters/view/ocelot_fighter.tscn" id="base"]
+[ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
+[ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
+[ext_resource type="Resource" path="res://modules/animals/view/ocelot_run_sheet.tres" id="run"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/ocelot_hop_action.tres" id="ocelot_hop"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/ocelot_return_action.tres" id="ocelot_return"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/ocelot_hurt_action.tres" id="ocelot_hurt"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/ocelot_hiss_action.tres" id="ocelot_hiss"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/ocelot_fall_action.tres" id="ocelot_fall"]
+
+[sub_resource type="Resource" id="back"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_return")
+first = 6
+last = 41
+loops = false
+
+[sub_resource type="Resource" id="hop"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hop")
+first = 9
+last = 41
+loops = false
+then = SubResource("back")
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hop")
+first = 0
+last = 0
+loops = false
+
+[sub_resource type="Resource" id="crouched"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hop")
+first = 4
+last = 11
+loops = false
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hurt")
+first = 4
+last = 30
+loops = false
+
+[sub_resource type="Resource" id="low"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hurt")
+first = 8
+last = 8
+loops = false
+
+[sub_resource type="Resource" id="hiss"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hiss")
+first = 4
+last = 30
+loops = false
+
+[sub_resource type="Resource" id="arched"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_hiss")
+first = 4
+last = 7
+loops = false
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("clip")
+sheet = ExtResource("ocelot_fall")
+first = 3
+last = -1
+loops = false
+
+[node name="Fighter" instance=ExtResource("base")]
+script = ExtResource("view")
+clips = Dictionary[StringName, ExtResource("clip")]({
+&"idle": SubResource("idle"),
+&"leap": SubResource("hop"),
+&"claw": SubResource("hop"),
+&"circle": SubResource("hop"),
+&"roar": SubResource("hiss"),
+&"leap_ready": SubResource("crouched"),
+&"claw_ready": SubResource("crouched"),
+&"roar_ready": SubResource("arched"),
+&"hurt": SubResource("hurt"),
+&"flinch": SubResource("hurt"),
+&"scared": SubResource("low"),
+&"stunned": SubResource("low"),
+&"fall": SubResource("fall")
+})
+runs = ExtResource("run")
+run_size = 1.55
+chest = 150.0
+
+[node name="Drawing" type="Node2D" parent="." index="2"]
+scale = Vector2(-1, 1)
+
+[node name="Cast" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Underfoot" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false
+
+[node name="Picture" type="Sprite2D" parent="Drawing"]
+texture_filter = 4
+centered = false

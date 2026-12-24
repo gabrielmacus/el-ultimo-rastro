@@ -1,0 +1,101 @@
+{
+ "push_column": {
+  "pide": "one short broken ancient stone column standing upright, snapped jagged at the top, carved ring bands with worn mesoamerican step-fret relief, chipped edges, thin dark roots gripping its base",
+  "alto": 58
+ },
+ "altar": {
+  "pide": "one ancient mesoamerican stone altar: a square waist-high block with a flat empty top slab, worn step-fret and jaguar relief on its two visible sides, cracks, dark roots climbing one corner",
+  "ancho": 77
+ },
+ "stone_mask": {
+  "pide": "one ancient mesoamerican carved gray stone face mask seen from the front, wide hollow eyes, square teeth, ear discs, cracked, with thin dark green roots growing out of its eyes and edges",
+  "alto": 26
+ },
+ "wall_torch": {
+  "pide": "one burning torch held in a small carved stone wall bracket, orange flame, bracket at the bottom",
+  "alto": 27
+ },
+ "bones_backpack": {
+  "pide": "old dry human bones and a skull lying on the floor next to a torn dusty brown leather explorer backpack, no blood",
+  "ancho": 52
+ },
+ "slab_whole": {
+  "pide": "one single square thin worn stone floor slab lying flat on the ground, seen from the isometric camera as a wide diamond rhombus shape twice as wide as tall, a thin hairline crack across it, slightly sunken edges, very low thickness",
+  "ancho": 74
+ },
+ "slab_broken": {
+  "pide": "a square hole in a stone floor seen from the isometric camera as a wide diamond rhombus shape twice as wide as tall: the floor slab has fallen, jagged broken stone edges all around, the inner back walls of the shaft visible going down, deep black bottom",
+  "ancho": 78
+ },
+ "spike_pit": {
+  "pide": "an open round hunting pit dug in jungle earth, seen from the isometric camera as a wide ellipse twice as wide as tall: irregular crumbling dirt rim with broken twigs and dry leaves, the inner far earth wall visible going down into darkness, several sharpened wooden stakes pointing up from the bottom",
+  "ancho": 100
+ },
+ "hollow_pit": {
+  "pide": "an open round sinkhole in jungle earth, seen from the isometric camera as a wide ellipse twice as wide as tall: irregular crumbling dirt rim with hanging thin roots, the inner far wall is old carved stone blocks going down into deep black darkness, no stakes",
+  "ancho": 100
+ },
+ "ruin_entrance": {
+  "pide": "the entrance of a buried mesoamerican stone ruin in the jungle: a massive stone doorway with a carved stepped lintel and worn jaguar relief, a black open doorway with two steps going down inside, big roots and hanging vines over the stones, a few loose stone blocks at both sides. The building stands alone: no earth, no dirt, no grass, no ground around it",
+  "alto": 117,
+  "semilla": 9
+ },
+ "guardian_stand": {
+  "pide": "a stone statue of an ancient mesoamerican warrior guardian standing upright, arms at its sides, heavy blocky carved body, feathered stone headdress, blank stone eyes, cracks, thick dark green roots wrapped around legs, chest and arms, empty hands, facing the lower right",
+  "alto": 86
+ },
+ "guardian_wake": {
+  "de": "guardian_stand",
+  "pide": "the statue has just woken: its head is raised looking forward, eyes with a faint pale green glow, knees slightly bent and both fists closed, roots tense. Same statue, same size",
+  "alto": 86
+ },
+ "guardian_strike": {
+  "de": "guardian_stand",
+  "pide": "the statue raises its right stone fist high above its head about to smash down, body leaning forward, left arm back. Same statue, same size",
+  "alto": 98
+ },
+ "sign_stone": {
+  "pide": "one worn upright carved stone stele with a rounded top, its broad flat front face turned exactly towards the viewer, a thin carved frame around a big completely smooth empty blank panel, a small dark vertical slot on its right edge, small rubble at its foot",
+  "alto": 43
+ },
+ "lying_column": {
+  "pide": "one very long ancient round stone column lying on its side perfectly horizontal, seen exactly from the side, about nine times longer than thick, carved ring bands, two cracks across it, broken jagged ends",
+  "ancho": 141
+ },
+ "brazier": {
+  "pide": "one ancient carved stone brazier: a wide round bowl on a short thick foot with step-fret relief, glowing embers and low orange flames",
+  "alto": 38
+ },
+ "entrance_statue_1": {
+  "pide": "one upright carved stone statue of a mesoamerican jaguar warrior on a low square base, weathered and mossy, one arm broken off, vines around the legs, blank stone eyes, empty hands",
+  "alto": 78
+ },
+ "entrance_statue_2": {
+  "pide": "one upright carved stone statue of a mesoamerican priest with a tall headdress and crossed arms on a low square base, weathered and mossy, cracked face, vines around the base, blank stone eyes",
+  "alto": 78
+ },
+ "bones_1": {
+  "pide": "one small pile of old dry human bones with one skull on top, no blood",
+  "ancho": 30
+ },
+ "bones_2": {
+  "pide": "one small scattered heap of old dry ribs and long bones half covered with dust and stone chips, no skull, no blood",
+  "ancho": 32
+ },
+ "bones_3": {
+  "pide": "one old dry skull and a broken rib cage wrapped by thin brown roots, no blood",
+  "ancho": 30
+ },
+ "wall_roots": {
+  "pide": "a flat network of thick and thin dark brown and green jungle roots climbing up a wall and branching upwards, seen exactly from the front, wider than tall, only the roots, no wall, no stones",
+  "ancho": 64
+ },
+ "floor_roots": {
+  "pide": "thick brown jungle roots spreading flat over the ground from one side to the other in a wide low shape, seen from the isometric camera, branching and thinning at the tips, only the roots",
+  "ancho": 96
+ },
+ "guardian": {
+  "pide": "a stone statue of an ancient mesoamerican warrior guardian standing upright facing the viewer from the front, arms at its sides, heavy blocky carved body, stone feather headdress, stern face with blank stone eyes, cracks, thick dark green roots wrapped around legs, chest and one arm, empty hands",
+  "alto": 86
+ }
+}

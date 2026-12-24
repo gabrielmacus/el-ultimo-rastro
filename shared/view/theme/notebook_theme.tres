@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://shared/view/theme/bar_empty.png" id="10"]
 [ext_resource type="Texture2D" path="res://shared/view/theme/bar_life.png" id="11"]
 [ext_resource type="Texture2D" path="res://shared/view/theme/bar_energy.png" id="12"]
+[ext_resource type="FontFile" path="res://shared/view/theme/fonts/alegreya.ttf" id="text"]
+[ext_resource type="FontFile" path="res://shared/view/theme/fonts/alegreya_sc_extrabold.ttf" id="titles"]
 
 [sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 18.0
@@ -145,6 +147,31 @@ texture_margin_top = 6.0
 texture_margin_right = 6.0
 texture_margin_bottom = 6.0
 
+[sub_resource type="FontVariation" id="font_text"]
+base_font = ExtResource("text")
+variation_opentype = {
+2003265652: 600
+}
+opentype_features = {
+1819178349: 1
+}
+
+[sub_resource type="FontVariation" id="font_titles"]
+base_font = ExtResource("titles")
+opentype_features = {
+1819178349: 1
+}
+
+[sub_resource type="FontVariation" id="font_slanted"]
+base_font = ExtResource("text")
+variation_opentype = {
+2003265652: 500
+}
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+opentype_features = {
+1819178349: 1
+}
+
 [sub_resource type="StyleBoxTexture" id="frame"]
 texture = ExtResource("6")
 draw_center = false
@@ -172,18 +199,20 @@ Banner/colors/font_color = Color(0.953, 0.769, 0.396, 1)
 Banner/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
 Banner/constants/outline_size = 16
 Banner/font_sizes/font_size = 56
+Banner/fonts/font = SubResource("font_titles")
 Bar/base_type = &"Label"
 Bar/colors/font_color = Color(0.953, 0.894, 0.741, 1)
 Bar/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
 Bar/constants/outline_size = 5
-Bar/font_sizes/font_size = 15
+Bar/font_sizes/font_size = 17
 Bare/base_type = &"PanelContainer"
 Bare/styles/panel = SubResource("none")
 BigSign/base_type = &"Label"
 BigSign/colors/font_color = Color(0.953, 0.894, 0.741, 1)
 BigSign/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
 BigSign/constants/outline_size = 8
-BigSign/font_sizes/font_size = 26
+BigSign/font_sizes/font_size = 28
+BigSign/fonts/font = SubResource("font_titles")
 Board/base_type = &"PanelContainer"
 Board/styles/panel = SubResource("panel")
 Button/colors/font_color = Color(0.227, 0.141, 0.075, 1)
@@ -192,7 +221,8 @@ Button/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
 Button/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
 Button/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
 Button/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
-Button/font_sizes/font_size = 20
+Button/font_sizes/font_size = 21
+Button/fonts/font = SubResource("font_titles")
 Button/styles/disabled = SubResource("slip_dark")
 Button/styles/focus = SubResource("none")
 Button/styles/hover = SubResource("slip_light")
@@ -206,7 +236,7 @@ CardButton/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
 CardButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
 CardButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
 CardButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
-CardButton/font_sizes/font_size = 18
+CardButton/font_sizes/font_size = 21
 CardButton/styles/disabled = SubResource("slip_dark")
 CardButton/styles/focus = SubResource("none")
 CardButton/styles/hover = SubResource("slip_light")
@@ -215,7 +245,8 @@ CardButton/styles/normal = SubResource("slip")
 CardButton/styles/pressed = SubResource("slip_light")
 CardTitle/base_type = &"Label"
 CardTitle/colors/font_color = Color(0.227, 0.141, 0.075, 1)
-CardTitle/font_sizes/font_size = 20
+CardTitle/font_sizes/font_size = 22
+CardTitle/fonts/font = SubResource("font_titles")
 ChosenButton/base_type = &"Button"
 ChosenButton/colors/font_color = Color(0.227, 0.141, 0.075, 1)
 ChosenButton/colors/font_disabled_color = Color(0.227, 0.141, 0.075, 0.5)
@@ -224,6 +255,7 @@ ChosenButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
 ChosenButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
 ChosenButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
 ChosenButton/font_sizes/font_size = 20
+ChosenButton/fonts/font = SubResource("font_titles")
 ChosenButton/styles/disabled = SubResource("slip_dark")
 ChosenButton/styles/focus = SubResource("none")
 ChosenButton/styles/hover = SubResource("chosen")
@@ -233,17 +265,19 @@ ChosenButton/styles/pressed = SubResource("chosen")
 Effect/base_type = &"Label"
 Effect/colors/font_color = Color(0.227, 0.141, 0.075, 1)
 Effect/constants/line_spacing = -3
-Effect/font_sizes/font_size = 18
+Effect/font_sizes/font_size = 21
 Hint/base_type = &"Label"
 Hint/colors/font_color = Color(0.427, 0.298, 0.173, 1)
 Hint/constants/line_spacing = -3
-Hint/font_sizes/font_size = 15
+Hint/font_sizes/font_size = 17
+Hint/fonts/font = SubResource("font_slanted")
 Label/colors/font_color = Color(0.227, 0.141, 0.075, 1)
-Label/font_sizes/font_size = 18
+Label/font_sizes/font_size = 21
 Learned/base_type = &"Label"
 Learned/colors/font_color = Color(0.612, 0.184, 0.106, 1)
 Learned/constants/line_spacing = -3
-Learned/font_sizes/font_size = 15
+Learned/font_sizes/font_size = 17
+Learned/fonts/font = SubResource("font_slanted")
 LifeBar/base_type = &"ProgressBar"
 LifeBar/styles/fill = SubResource("bar_life")
 MainButton/base_type = &"Button"
@@ -253,7 +287,8 @@ MainButton/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
 MainButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
 MainButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
 MainButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
-MainButton/font_sizes/font_size = 23
+MainButton/font_sizes/font_size = 24
+MainButton/fonts/font = SubResource("font_titles")
 MainButton/styles/disabled = SubResource("slip_dark")
 MainButton/styles/focus = SubResource("none")
 MainButton/styles/hover = SubResource("button_light")
@@ -262,12 +297,13 @@ MainButton/styles/normal = SubResource("button")
 MainButton/styles/pressed = SubResource("button_down")
 Notice/base_type = &"Label"
 Notice/colors/font_color = Color(0.612, 0.184, 0.106, 1)
-Notice/font_sizes/font_size = 18
+Notice/font_sizes/font_size = 20
 Number/base_type = &"Label"
 Number/colors/font_color = Color(1.000, 0.420, 0.341, 1)
 Number/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
 Number/constants/outline_size = 12
 Number/font_sizes/font_size = 44
+Number/fonts/font = SubResource("font_titles")
 Panel/styles/panel = SubResource("sheet")
 PanelContainer/styles/panel = SubResource("sheet")
 ProgressBar/styles/background = SubResource("bar_empty")
@@ -276,7 +312,7 @@ Sign/base_type = &"Label"
 Sign/colors/font_color = Color(0.953, 0.894, 0.741, 1)
 Sign/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
 Sign/constants/outline_size = 6
-Sign/font_sizes/font_size = 17
+Sign/font_sizes/font_size = 20
 Slip/base_type = &"PanelContainer"
 Slip/styles/panel = SubResource("slip")
 SlotButton/base_type = &"Button"
@@ -286,7 +322,7 @@ SlotButton/colors/font_focus_color = Color(0.227, 0.141, 0.075, 1)
 SlotButton/colors/font_hover_color = Color(0.227, 0.141, 0.075, 1)
 SlotButton/colors/font_hover_pressed_color = Color(0.227, 0.141, 0.075, 1)
 SlotButton/colors/font_pressed_color = Color(0.227, 0.141, 0.075, 1)
-SlotButton/font_sizes/font_size = 18
+SlotButton/font_sizes/font_size = 20
 SlotButton/styles/disabled = SubResource("slip_dark")
 SlotButton/styles/focus = SubResource("none")
 SlotButton/styles/hover = SubResource("slip_light")
@@ -296,7 +332,8 @@ SlotButton/styles/pressed = SubResource("chosen")
 TabContainer/colors/font_hovered_color = Color(0.227, 0.141, 0.075, 1)
 TabContainer/colors/font_selected_color = Color(0.227, 0.141, 0.075, 1)
 TabContainer/colors/font_unselected_color = Color(0.227, 0.141, 0.075, 1)
-TabContainer/font_sizes/font_size = 20
+TabContainer/font_sizes/font_size = 21
+TabContainer/fonts/font = SubResource("font_titles")
 TabContainer/styles/panel = SubResource("inside")
 TabContainer/styles/tab_focus = SubResource("none")
 TabContainer/styles/tab_hovered = SubResource("slip")
@@ -311,7 +348,8 @@ Threat/base_type = &"PanelContainer"
 Threat/styles/panel = SubResource("chosen")
 Title/base_type = &"Label"
 Title/colors/font_color = Color(0.227, 0.141, 0.075, 1)
-Title/font_sizes/font_size = 26
+Title/font_sizes/font_size = 29
+Title/fonts/font = SubResource("font_titles")
 TooltipLabel/colors/font_color = Color(0.227, 0.141, 0.075, 1)
 TooltipPanel/styles/panel = SubResource("slip")
 Voice/base_type = &"Label"
@@ -319,4 +357,6 @@ Voice/colors/font_color = Color(0.714, 0.878, 0.478, 1)
 Voice/colors/font_outline_color = Color(0.169, 0.098, 0.047, 1)
 Voice/constants/outline_size = 12
 Voice/font_sizes/font_size = 36
-default_font_size = 18
+Voice/fonts/font = SubResource("font_slanted")
+default_font = SubResource("font_text")
+default_font_size = 21

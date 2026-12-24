@@ -5,33 +5,25 @@ extends Control
 
 signal chosen
 
-## Dónde va todo: arriba de cada uno.
-const BOX_TOP := 54.0
-const NARROW := 200.0   # con menos, lo que está por hacer ocupa un renglón más
-const NARROW_BOX_TOP := 90.0
-const BUBBLE_TOP := 8.0
-const BUBBLE_WIDTH := 220.0
+## Bien arriba, para no tapar la cabeza de nadie. El que cae debajo de lo que se va contando, un poco más abajo.
+const BOX_TOP := 8.0
+const TOLD_UNTIL := 556.0
+const UNDER_TOLD := 90.0
 
 @onready var box: StatusBox = $Box
-@onready var _warning: Control = $Warning
-@onready var _label: Label = $Warning/Label
 @onready var _target: Button = $Target
 
 
 func _ready() -> void:
 	_target.pressed.connect(chosen.emit)
-	hide_warning()
 	set_choosable(false)
 
 
 ## Arriba del que se está parado ahí.
 func stand_over(center: float, width: float) -> void:
 	box.scale = Vector2.ONE * minf(1, width / box.size.x)
-	box.position = Vector2(center - box.size.x * box.scale.x / 2, BOX_TOP if width > NARROW else NARROW_BOX_TOP)
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.custom_minimum_size.x = minf(BUBBLE_WIDTH, width - 30)
-	_warning.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_warning.position = Vector2(center - _label.custom_minimum_size.x / 2 - 18, BUBBLE_TOP)
+	var left := center - box.size.x * box.scale.x / 2
+	box.position = Vector2(left, UNDER_TOLD if left < TOLD_UNTIL else BOX_TOP)
 	_target.position = Vector2(center - width / 2, box.position.y - 8)
 	_target.size = Vector2(width, 340 - box.position.y)
 
@@ -41,16 +33,6 @@ func stand_as_target(place: Rect2) -> void:
 	box.hide()
 	_target.position = place.position
 	_target.size = place.size
-
-
-func warn(text: String) -> void:
-	_label.text = text
-	_warning.reset_size()
-	_warning.visible = text != ""
-
-
-func hide_warning() -> void:
-	_warning.hide()
 
 
 func set_choosable(can_be: bool) -> void:

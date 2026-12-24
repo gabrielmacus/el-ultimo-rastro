@@ -6,7 +6,7 @@
 --teñir: deja además su máscara: rojo la tela verde, verde las plumas claras.
 --escala: píxeles del juego por cada uno del video.
 --cuadros 0,4,7-12: usa justo esos, en ese orden, aunque se repitan. Para una acción que se repite, o que después se deshace.
---golpe-en 22: el cuadro del video en que llega. Para lo que golpea sin saltar: antes es aviso, y después, recuperación.
+--golpe-en 22: el cuadro del video en que llega. Si golpea sin saltar, antes es aviso, y después, recuperación.
 --paleta <dibujo> [<dibujo>…]: los dibujos aprobados; todo cuadro queda con sus colores. El primero es el diseño.
 --en-mano hacha: lo que lleva. Una prueba controla que sea lo que dice la ficha de la carta o del trabajo.
 Las fases salen de `accion.py`; si en <video>.json hay "fases" corregidas a mano con "a_mano": true, usa esas.
@@ -179,7 +179,7 @@ def main():
         todo.paste(c.crop((x - izq, piso - arriba, x + der, piso + abajo)), (k % COLUMNAS * lado[0], k // COLUMNAS * lado[1]))
     fs = [fs[i] for i in usa]
     golpe = fs.index("impacto") if a.golpe and "impacto" in fs else -1
-    if a.golpe_en >= 0:
+    if a.golpe_en >= 0 and "aire" not in fs:
         k = usa.index(a.golpe_en)
         fs = ["aviso"] * max(k - 2, 0) + ["impulso"] * min(k, 2) + ["impacto" if usa[i] - usa[k] < 6 else "recuperación" for i in range(k, len(usa))]
     llega_a = lambda k: int(np.nonzero(np.asarray(chicos[k])[..., 3].any(0))[0].max()) - pies[k]
@@ -187,11 +187,9 @@ def main():
         de_pie = np.nonzero(np.asarray(chicos[0])[..., 3].any(1))[0]
         bajo = piso - round((de_pie[-1] - de_pie[0]) * EN_ALTO)
         en_alto = lambda k: int(np.nonzero(np.asarray(chicos[k])[:bajo, :, 3].any(0))[0].max()) - pies[k]
-        golpe = max(range(max(golpe - 4, 0), min(golpe + 3, len(fs))), key=en_alto)
+        golpe = max(range(max(golpe - 4, 0), min(golpe + 3, len(fs))), key=en_alto) if a.golpe_en < 0 else usa.index(a.golpe_en)
         for k in range(golpe, len(fs)):   # desde que pega ya no avanza
             fs[k] = "impacto" if fs[k] == "aire" else fs[k]
-    if a.golpe_en >= 0:
-        golpe = usa.index(a.golpe_en)
     signo = 1 if llega >= sale else -1
     alcance = 0
     if golpe >= 0:   # lo más adelante que llega desde que cae hasta que se vuelve a parar

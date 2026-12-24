@@ -15,7 +15,7 @@
 [sub_resource type="Resource" id="prowl"]
 script = ExtResource("clip")
 sheet = ExtResource("tribe_thrust")
-first = 5
+first = 12
 last = 12
 loops = false
 sways = true
@@ -36,7 +36,7 @@ then = SubResource("back")
 script = ExtResource("clip")
 sheet = ExtResource("tribe_thrust")
 first = 4
-last = 31
+last = 38
 loops = false
 low = SubResource("thrust_low")
 then = SubResource("back")

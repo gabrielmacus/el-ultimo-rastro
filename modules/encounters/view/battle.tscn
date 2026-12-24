@@ -171,7 +171,7 @@ anchors_preset = 0
 offset_left = 28.0
 offset_top = 10.0
 offset_right = 548.0
-offset_bottom = 72.0
+offset_bottom = 84.0
 mouse_filter = 2
 
 [node name="Label" type="Label" parent="Message"]

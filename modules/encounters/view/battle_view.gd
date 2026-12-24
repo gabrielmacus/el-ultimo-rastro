@@ -445,7 +445,6 @@ func _show_steps() -> void:
 	_is_showing = true
 	_actions.hide()
 	for panel: FoePanel in _panels.values():
-		panel.hide_warning()
 		panel.box.show_note("")
 	_set_choosable([])
 	while not _steps.is_empty():
@@ -733,8 +732,9 @@ func _let_choose(encounter: EncounterData) -> void:
 		_let_see_ally(encounter)
 	for foe in encounter.foes:
 		var panel := _panels[foe.id]
-		panel.warn(ThreatText.at_a_glance(encounter, foe, _health(_explorer_id)))
-		panel.box.show_note(ThreatText.against(encounter, foe), Ink.RED if foe.target_id == 0 else Ink.FAINT)
+		var warning := ThreatText.at_a_glance(encounter, foe, _health(_explorer_id))
+		panel.box.show_note(warning if warning != "" else ThreatText.against(encounter, foe),
+				Ink.RED if warning != "" or foe.target_id == 0 else Ink.FAINT)
 		panel.box.show_statuses(_describe(foe.statuses, StatusText.on_animal))
 		_gestures[foe.id] = foe.next_move.animation
 		_animals[foe.id].take_pose(
@@ -757,8 +757,8 @@ func _let_choose(encounter: EncounterData) -> void:
 func _let_see_ally(encounter: EncounterData) -> void:
 	var ally := encounter.ally
 	var panel := _panels[ally.id]
-	panel.warn("Perdió su oportunidad" if ally.lost_move else "")
-	panel.box.show_note(ThreatText.against(encounter, ally), Ink.FAINT)
+	var against := ThreatText.against(encounter, ally)
+	panel.box.show_note("Perdió su oportunidad" if ally.lost_move and against == "" else against, Ink.FAINT)
 	panel.box.show_statuses(_describe(ally.statuses, StatusText.on_animal))
 	_ally.take_pose(&"scared" if ally.lost_move else StringName(ally.next_move.animation + FighterView.READY))
 

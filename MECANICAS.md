@@ -431,7 +431,7 @@ elegidos pasan al juego con `al_juego.py`, en `comfy/herramientas/`.
 
 ## 19. La pantalla
 
-- **Todo se ve como un cuaderno de explorador:** hojas de papel en pixel art, tinta marrón, y en rojo lo que se aprendió o avisa algo. Sale de un solo tema (`shared/view/theme`).
+- **Todo se ve como un cuaderno de explorador:** hojas de papel en pixel art, tinta marrón, y en rojo lo que se aprendió o avisa algo. Sale de un solo tema (`shared/view/theme`), con letra Alegreya: versalitas en títulos y botones, inclinada en las pistas.
 - **En la pelea** cada uno tiene su vida encima, lo que pasa se escribe arriba a la izquierda y las cartas van abajo: nada las tapa. En el mapa, lo que se puede hacer con E va abajo al medio.
 - **Símbolos del mapa** (`MapSign`), uno por significado, para todos igual:
 

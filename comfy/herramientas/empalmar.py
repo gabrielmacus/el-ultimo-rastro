@@ -4,6 +4,7 @@
 
 El primer cuadro de cada pedazo es la misma pose que el último del anterior: se busca el corrimiento en que las dos siluetas
 coinciden, así el cuerpo no salta. Avisa si no se parecen. Con hasta menor que desde, el pedazo va al revés.
+Si el video agrandó o achicó el cuerpo, `video:desde-hasta@.83` lo lleva a la medida de los demás, sin moverlo del piso.
 """
 import sys
 from pathlib import Path
@@ -36,9 +37,13 @@ def main():
     van, x, y = [], 0, 0
     for pedazo in sys.argv[2:]:
         ruta, tramo = pedazo.rsplit(":", 1)
+        tramo, _, medida = tramo.partition("@")
         de, a = (int(v) for v in tramo.split("-"))
         cs = hoja.leer_video(ruta)
         cs = [cs[i].convert("RGBA") for i in (range(de, a + 1) if a >= de else range(de, a - 1, -1))]
+        if medida:
+            m, piso = float(medida), cs[-1].getbbox()[3]
+            cs = [c.transform(c.size, Image.AFFINE, (1 / m, 0, 0, 0, 1 / m, piso - piso / m), Image.BICUBIC) for c in cs]
         grandes = []
         for c in cs:
             g = Image.new("RGBA", (ANCHO, c.height))

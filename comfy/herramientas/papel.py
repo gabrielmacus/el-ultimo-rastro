@@ -69,6 +69,9 @@ def barra(lleno, luz, sombra, borde=None):
     return im
 
 
+LETRA = 21
+TITULOS = ("Title", "CardTitle", "Button", "MainButton", "ChosenButton", "BigSign", "Number", "Banner", "TabContainer")
+INCLINADA = ("Hint", "Learned", "Voice")
 PIEZAS = {   # nombre: (dibujo, margen del dibujo, aire adentro a los costados y arriba)
     "panel": (hoja(PAPEL, clavos=True), 8, 18, 14),
     "sheet": (hoja(PAPEL), 7, 14, 8),
@@ -95,7 +98,15 @@ def tema(carpeta):
                      f'content_margin_right = {x}.0\ncontent_margin_bottom = {y + (PUNTO if im.height > im.width else 0)}.0\ntexture = ExtResource("{i}")\n'
                      + "".join(f"texture_margin_{l} = {margen * PUNTO}.0\n" for l in ("left", "top", "right", "bottom")))
     caja = lambda n: f'SubResource("{n}")'
-    r = ["default_font_size = 18"]
+    # La letra: Alegreya para leer y Alegreya SC para títulos y botones. Son de uso libre (OFL), con su licencia al lado
+    for n, archivo in (("text", "alegreya"), ("titles", "alegreya_sc_extrabold")):
+        recursos.append(f'[ext_resource type="FontFile" path="res://shared/view/theme/fonts/{archivo}.ttf" id="{n}"]')
+        cajas.append(f'[sub_resource type="FontVariation" id="font_{n}"]\nbase_font = ExtResource("{n}")\n'
+                     + ("variation_opentype = {\n2003265652: 600\n}\n" if n == "text" else "") + "opentype_features = {\n1819178349: 1\n}\n")   # peso 600, y números altos
+    cajas.append('[sub_resource type="FontVariation" id="font_slanted"]\nbase_font = ExtResource("text")\nvariation_opentype = {\n2003265652: 500\n}\n'
+                 'variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)\nopentype_features = {\n1819178349: 1\n}\n')
+    r = [f"default_font_size = {LETRA}", "default_font = " + caja("font_text")]
+    fuente = lambda tipo, propiedad="font": r.append(f"{tipo}/fonts/{propiedad} = " + caja("font_titles" if tipo in TITULOS else "font_slanted"))
 
     def boton(tipo, normal, claro, hundido, apagado, tamano, base=None):
         if base:
@@ -104,6 +115,8 @@ def tema(carpeta):
             r.append(f"{tipo}/colors/{estado} = {gd(TINTA)}")
         r.append(f"{tipo}/colors/font_disabled_color = {gd(TINTA, .5)}")
         r.append(f"{tipo}/font_sizes/font_size = {tamano}")
+        if tipo in TITULOS:
+            fuente(tipo)
         for estado, n in (("normal", normal), ("hover", claro), ("pressed", hundido), ("hover_pressed", hundido), ("disabled", apagado)):
             r.append(f"{tipo}/styles/{estado} = {caja(n)}")
         r.append(f'{tipo}/styles/focus = SubResource("none")')
@@ -113,16 +126,18 @@ def tema(carpeta):
             r.append(f'{tipo}/base_type = &"{base}"')
         r.append(f"{tipo}/colors/font_color = {gd(color)}")
         r.append(f"{tipo}/font_sizes/font_size = {tamano}")
+        if tipo in TITULOS + INCLINADA:
+            fuente(tipo)
         if tipo in ("Effect", "Hint", "Learned"):
             r.append(f"{tipo}/constants/line_spacing = -3")
         if contorno:
             r.append(f"{tipo}/colors/font_outline_color = {gd(MARCO)}")
             r.append(f"{tipo}/constants/outline_size = {contorno}")
 
-    boton("Button", "slip", "slip_light", "slip_dark", "slip_dark", 20)
-    boton("MainButton", "button", "button_light", "button_down", "slip_dark", 23, "Button")
-    boton("CardButton", "slip", "slip_light", "slip_light", "slip_dark", 18, "Button")
-    boton("SlotButton", "slip", "slip_light", "chosen", "slip_dark", 18, "Button")
+    boton("Button", "slip", "slip_light", "slip_dark", "slip_dark", 21)
+    boton("MainButton", "button", "button_light", "button_down", "slip_dark", 24, "Button")
+    boton("CardButton", "slip", "slip_light", "slip_light", "slip_dark", 21, "Button")
+    boton("SlotButton", "slip", "slip_light", "chosen", "slip_dark", 20, "Button")
     boton("ChosenButton", "chosen", "chosen", "chosen", "slip_dark", 20, "Button")
     # Rodea a quien se puede elegir, sin taparlo
     r.append('TargetButton/base_type = &"Button"')
@@ -130,16 +145,16 @@ def tema(carpeta):
         r.append(f"TargetButton/styles/{estado} = {caja(n)}")
     r += ['Bare/base_type = &"PanelContainer"', "Bare/styles/panel = " + caja("none"),
           f"TooltipPanel/styles/panel = {caja('slip')}", f"TooltipLabel/colors/font_color = {gd(TINTA)}"]
-    letra("Label", 18, TINTA)
-    letra("Title", 26, TINTA)
-    letra("CardTitle", 20, TINTA)
-    letra("Effect", 18, TINTA)
-    letra("Hint", 15, SUAVE)
-    letra("Learned", 15, ROJO)
-    letra("Notice", 18, ROJO)
-    letra("Bar", 15, "f3e4bd", contorno=5)
-    letra("Sign", 17, "f3e4bd", contorno=6)          # lo que se escribe sobre el mundo
-    letra("BigSign", 26, "f3e4bd", contorno=8)
+    letra("Label", LETRA, TINTA)
+    letra("Title", 29, TINTA)
+    letra("CardTitle", 22, TINTA)
+    letra("Effect", 21, TINTA)
+    letra("Hint", 17, SUAVE)
+    letra("Learned", 17, ROJO)
+    letra("Notice", 20, ROJO)
+    letra("Bar", 17, "f3e4bd", contorno=5)
+    letra("Sign", 20, "f3e4bd", contorno=6)          # lo que se escribe sobre el mundo
+    letra("BigSign", 28, "f3e4bd", contorno=8)
     letra("Number", 44, "ff6b57", contorno=12)      # lo que saca o cura un golpe
     letra("Banner", 56, "f3c465", contorno=16)
     letra("Voice", 36, "b6e07a", contorno=12)       # lo que dice la planta
@@ -151,7 +166,8 @@ def tema(carpeta):
           'LifeBar/base_type = &"ProgressBar"', f"LifeBar/styles/fill = {caja('bar_life')}"]
     for estado, n in (("tab_selected", "slip_light"), ("tab_unselected", "slip_dark"), ("tab_hovered", "slip")):
         r.append(f"TabContainer/styles/{estado} = {caja(n)}")
-    r += ['TabContainer/styles/panel = SubResource("inside")', 'TabContainer/styles/tab_focus = SubResource("none")', "TabContainer/font_sizes/font_size = 20"]
+    r += ['TabContainer/styles/panel = SubResource("inside")', 'TabContainer/styles/tab_focus = SubResource("none")', "TabContainer/font_sizes/font_size = 21"]
+    fuente("TabContainer")
     for estado in ("selected", "unselected", "hovered"):
         r.append(f"TabContainer/colors/font_{estado}_color = {gd(TINTA)}")
     for n, de in (("frame", "chosen"), ("frame_light", "button_light")):

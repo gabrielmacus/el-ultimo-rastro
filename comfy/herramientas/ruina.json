@@ -106,5 +106,9 @@
  "hollow_pit_cover": {
   "pide": "a loose flat layer of fallen jungle leaves and hanging thin roots lying on the ground, in a wide irregular ellipse twice as wide as tall, seen from the isometric camera: slightly sagging in the middle with two small dark gaps between the leaves, the corner of an old carved stone block showing at the border, muted olive and brown colors, very flat, ragged uneven border",
   "ancho": 86
+ },
+ "offering": {
+  "pide": "one small tribal offering: a low carved dark stone bowl heaped with shiny polished green jade beads and a jade figurine, three long bright quetzal feathers in green, red and blue standing in it, a string of jade beads hanging over the rim, two small white flowers beside its foot; precious and tempting",
+  "ancho": 38
  }
 }

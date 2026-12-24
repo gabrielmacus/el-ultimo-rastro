@@ -514,11 +514,29 @@ func _show_card(event: CardPlayedEvent) -> void:
 		return
 	await _explorer.settle()
 	_explorer.holding = card.type.held
+	if card.type.reaches_all:
+		await _show_to_all(event)
+		return
 	_explorer.rival = _animals.get(event.target_id)
 	await _act_out(_explorer, card.type.act(false), card.type.color, event)
 	if not card.type.statuses.is_empty():
 		_lost_poses[event.target_id] = &"scared"
 		await _animals[event.target_id].act(&"flinch")
+
+
+## La carta que alcanza a todos: en el momento justo reculan a la vez, menos los que no le tienen miedo a nada.
+func _show_to_all(event: CardPlayedEvent) -> void:
+	var card := event.card.type
+	var act := card.act(false)
+	_act_out(_explorer, act, card.color, event)
+	await _wait(_explorer.time_to_hit(act))
+	var encounter := EncountersModule.get_encounter.handle()
+	if encounter != null and not card.statuses.is_empty():
+		for foe in encounter.foes:
+			if not foe.type.fearless and _animals.has(foe.id):
+				_lost_poses[foe.id] = &"scared"
+				_animals[foe.id].act(&"flinch")
+	await _settle()
 
 
 ## La carta contra el gesto indicado. Si lastima a uno, se mueven a la vez: el golpe llega en el mismo instante.

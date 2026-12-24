@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_fall_action.tres" id="explorer_fall"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_cover_action.tres" id="explorer_cover"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_torch_action.tres" id="explorer_torch"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_mask_action.tres" id="explorer_mask"]
 
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_blow_action.tres" id="explorer_blow"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_mud_action.tres" id="explorer_mud"]
@@ -115,6 +116,11 @@ script = ExtResource("clip")
 sheet = ExtResource("explorer_cover")
 first = 6
 last = 10
+
+[sub_resource type="Resource" id="mask"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_mask")
+is_whole = true
 
 [sub_resource type="Resource" id="torch"]
 script = ExtResource("clip")
@@ -226,6 +232,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"shoot": SubResource("throw"),
 &"entangle": SubResource("throw"),
 &"scare": SubResource("torch"),
+&"scare_mask": SubResource("mask"),
 &"cover": SubResource("cover"),
 &"guarding_cover": SubResource("covered"),
 &"parry_cover": SubResource("held_covered"),

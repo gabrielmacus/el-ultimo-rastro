@@ -511,6 +511,23 @@ func test_losing_takes_you_back_to_where_you_started() -> void:
 	assert_almost_eq(_where(), _map.start, Vector2(0.01, 0.01))
 
 
+## Lo que asusta a todos se ve en todos, y no solo en uno.
+func test_scaring_everyone_makes_all_of_them_recoil() -> void:
+	var battle := await _start_battle_against_two()
+	var card := CardData.new(load("res://modules/cards/definitions/cards/stone_mask.tres"))
+	EncountersModule.get_encounter.handle().hand.append(card)
+	EncountersModule.play_card.handle(card, 0)
+	var recoiled: Dictionary[int, bool] = {}
+	await _until(func() -> bool:
+		for id in battle._animals:
+			var foe: DrawnFighter = battle._animals[id]
+			if foe._is_busy and foe._clip == foe.clips[&"flinch"]:
+				recoiled[id] = true
+		return recoiled.size() == 2)
+	assert_eq(recoiled.size(), 2)
+	await _until((battle.get_node("Actions") as Control).is_visible_in_tree)
+
+
 func _start_battle() -> BattleView:
 	_bring_jaguar().global_position = _player.global_position + Vector2(30, 0)
 	await _until(func() -> bool: return EncountersModule.get_encounter.handle() != null)

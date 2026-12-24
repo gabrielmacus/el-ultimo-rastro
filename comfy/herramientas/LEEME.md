@@ -138,6 +138,9 @@ está en `tomado.json`.
 
 `raiz_guia.py` hace la raíz que lleva a la raíz madre, sin usar la placa.
 
+`fondo.py` hace un fondo de pelea. La guía dice dónde va el horizonte y los dos lugares donde paran; con `--gastar` esos lugares quedan aclarados
+de a poco, sin borde.
+
 ## Sonidos
 
 `sonidos.py` genera la música y los efectos de `sonidos.json` con Stable Audio 3 Medium (con `--modelo open-1.0`, el anterior), de a uno y al

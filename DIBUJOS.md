@@ -74,5 +74,4 @@ Provisorios, hechos con formas de colores en la prueba de la ruina (faltan los o
 
 - El Guardián, en el mapa y en la pelea (`stone_figure.gd`, `guardian_fighter.tscn`), y los tomados, que usan el dibujo de los Cuidadores teñido (`taken_sprite.gd`, `taken_drawn.tscn`).
 - El fondo de una pelea adentro de la ruina (`ruin_backdrop.gd`).
-- El explorador usando la máscara de piedra: hoy se ve el gesto de la antorcha.
 - La ofrenda: hoy es el dibujo de un atado.

@@ -108,6 +108,11 @@ Un video largo inventa la cara. Por eso primero se dibujan quietas las poses que
    en el cuadro en que la garra o el arma llega más adelante y en alto.
 5. `parecido.py <personaje> <hojas…>`: busca en cada cuadro la cabeza del diseño y dice si la hoja está bien. Las cabezas de cada uno están en `parecido.json`.
 
+**Nada de más ni de menos** (`ajeno.py`, lo llama solo `accion_al_juego.py`): no deja pasar un cuadro con algo que no está en las poses (una planta inventada), con el
+fondo colado en el rastro de un arma, o al que le falta algo en el golpe. Se arregla sacando esos cuadros (`--cuadros`) o filmando de nuevo. Si es a propósito, como algo que se lanza, `--igual`.
+`ajeno.py <fichas>` revisa hojas ya hechas. **En el pedido no se nombra lo que se golpea:** el modelo lo dibuja. Borrarlo después a mano puede llevarse el arma.
+No mira si las rodillas se doblan: en la silueta no se distingue, eso se ve en `revision.png`.
+
 `contacto.py` mide a qué altura y hasta dónde llega el golpe; lo llama solo `accion_al_juego.py`.
 
 ## Cosas quietas y pisos

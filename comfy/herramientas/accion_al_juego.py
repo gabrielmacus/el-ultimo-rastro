@@ -23,6 +23,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import accion
+import ajeno as inventos
 import contacto
 import hoja
 import paleta
@@ -129,10 +130,11 @@ def main():
     p.add_argument("--escala", type=float, default=.795), p.add_argument("--golpe", action="store_true"), p.add_argument("--mirar"), p.add_argument("--teñir", action="store_true")
     p.add_argument("--desde", type=int, default=0), p.add_argument("--hasta", type=int, default=-1)
     p.add_argument("--cuadros"), p.add_argument("--golpe-en", type=int, default=-1), p.add_argument("--en-mano", default=""), p.add_argument("--paleta", nargs="+")
-    p.add_argument("--amagues", type=int, nargs="+", default=[]), p.add_argument("--en-el-lugar", action="store_true")
+    p.add_argument("--amagues", type=int, nargs="+", default=[]), p.add_argument("--en-el-lugar", action="store_true"), p.add_argument("--igual", action="store_true")
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    cuadros, tocados = limpiar(hoja.leer_video(a.video))
+    crudos = list(hoja.leer_video(a.video))
+    cuadros, tocados = limpiar(crudos)
     if a.paleta:
         cuadros = paleta.sin_estela(cuadros)
         diseño = Image.open(a.paleta[0]).convert("RGBA")
@@ -155,6 +157,12 @@ def main():
     if a.cuadros:
         tramos = [[int(x) for x in t.split("-")] for t in a.cuadros.split(",")]
         usa, estelas = [i for t in tramos for i in range(t[0], t[-1] + 1)], 0
+    # Nada que no esté en las poses: el modelo a veces inventa una planta o una piedra
+    raros = {i: n for i, n in (inventos.fondo(crudos) | (inventos.colores(cuadros, a.paleta) if a.paleta else {})).items() if i in usa}
+    raros |= {usa[k]: n for k, n in inventos.bultos([cuadros[i] for i in usa]).items()}
+    if raros and not a.igual:
+        sys.exit(f"{a.nombre}: hay algo que no está en las poses, en los cuadros {raros}. Mirarlos y no usarlos (--cuadros), o filmar de nuevo sin nombrarlo. "
+                 "Si es a propósito, --igual")
     if estelas:
         tocados["algo ajeno"] = [0] * estelas
     if not se_mueve:   # sin saltar, lo más bajo del cuerpo siempre toca el piso: también al caer
@@ -226,6 +234,8 @@ distance = {round((llega - sale) * a.escala, 1)}
     print(f"{a.nombre}: {len(fs)} cuadros de {lado[0]}x{lado[1]}, avanza {signo * abs(llega - sale) * a.escala:.0f}, golpe {golpe}, alcance {alcance};",
           ", ".join(f"{f} {fs.count(f)}" for f in accion.FASES if f in fs))
     print("  pies:", "; ".join(malos) or "ninguno patina", "| limpieza:", ", ".join(f"{k} en {len(v)} cuadros" for k, v in tocados.items()) or "nada")
+    if inventos.faltas(inventos.de_la_hoja(str(destino / f"{a.nombre}_action.tres")), inventos.golpe_de(destino / f"{a.nombre}_action.tres")) and not a.igual:
+        sys.exit(f"{a.nombre}: en el golpe falta algo que tiene en los demás cuadros: no usarla así. Si lo lanza, --igual")
     if a.mirar:
         k = min(1.0, 2400 / todo.width)
         fondo = Image.new("RGBA", todo.size, (70, 95, 60, 255))

@@ -28,7 +28,7 @@ for r in range(8):
     def leg(c):
         a=cell(v,r,c)[...,3]>0; skin=a&(hsv[c][...,0]<28)&(hsv[c][...,2]>120); skin[:185]=0; xs=np.where(skin.any(0))[0]; return np.percentile(np.where(skin)[1],97)-np.percentile(np.where(skin)[1],3)
     s=[leg(c) for c in range(10)]; k=[4,3,3,3,8,8,8,8][r]; cols.append(k); print(r,k,np.round(s))
-out=np.concatenate([np.concatenate([cell(v,r,cols[r]) for r in range(8)],0),load('/aldeano-03/hoja.png' if os.path.exists(R+'/aldeano-03') else '/aldeano-02/hoja.png')],1)
+out=np.concatenate([np.concatenate([cell(v,r,cols[r]) for r in range(8)],0),load('/aldeano-04/hoja.png')],1)
 # de espalda, los del video quedaban a mitad de un paso: van dibujos con los dos pies apoyados
 import objetos
 def parado(v,ref):
@@ -40,12 +40,13 @@ out[5*256:6*256,:256]=out[3*256:4*256,:256][:,::-1]
 save(out,r'\modules\tribes\view\tribesman.png')
 # máscara: rojo = tela, verde = plumas
 def banda(g,baja):   # la primera fila con un tramo verde largo
-    for y in range(20,90+baja):
-        d=np.diff(np.r_[0,g[y].astype(int),0]); run=(np.where(d<0)[0]-np.where(d>0)[0])
-        if len(run) and run.max()>=(13 if baja else 17): return y
+    for largo in ((13,) if baja else (17,14,11)):   # si las plumas la tapan un poco, alcanza con menos
+        for y in range(20,90+baja):
+            d=np.diff(np.r_[0,g[y].astype(int),0]); run=(np.where(d<0)[0]-np.where(d>0)[0])
+            if len(run) and run.max()>=largo: return y
 def mascara(out,baja=0):   # baja: cuánto más abajo puede estar la cabeza, al correr
     hs=np.array(Image.fromarray(out[...,:3]).convert('HSV')).astype(int); H=hs[...,0]*360/255; S=hs[...,1]/255; V=hs[...,2]/255; A=out[...,3]>0
-    green=A&(H>62)&(H<170)&(S>.18)
+    green=A&(H>52)&(H<170)&(S>.18)
     cream=A&(H>=36)&(H<=75)&(S>.1)&(S<.62)&(V>.5)
     m=np.zeros(out.shape[:2]+(3,),np.uint8)
     for r in range(8):

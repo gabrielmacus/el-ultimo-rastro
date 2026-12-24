@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
 [ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_spear_action.tres" id="explorer_spear"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_fang_action.tres" id="explorer_fang"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_bolas_action.tres" id="explorer_bolas"]
 [ext_resource type="Texture2D" path="res://modules/encounters/view/thrown/net.png" id="thrown_net"]
 [ext_resource type="Texture2D" path="res://modules/encounters/view/thrown/roots.png" id="thrown_roots"]
@@ -136,6 +137,15 @@ loops = false
 then = SubResource("back")
 is_whole = true
 
+[sub_resource type="Resource" id="fang"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_fang")
+first = 1
+last = 19
+loops = false
+then = SubResource("back")
+is_whole = true
+
 [sub_resource type="Resource" id="strike"]
 script = ExtResource("clip")
 sheet = ExtResource("explorer_strike")
@@ -228,6 +238,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"entangle_net": SubResource("net"),
 &"entangle_roots": SubResource("roots"),
 &"heal": SubResource("bandage"),
+&"strike_fang": SubResource("fang"),
 &"thrust_spear": SubResource("spear"),
 &"guard_shield": SubResource("shield"),
 &"brace_shield": SubResource("shield"),

@@ -3,5 +3,15 @@
   "pide": "one full body middle-aged man around fifty years old with a full gray beard, long gray hair and a lined weathered face, being taken over by a jungle plant: standing slack with the head tilted to one side, arms hanging, both hands empty, grayish dull skin, worn torn plain old linen shirt and trousers, no hat, no scarf, thick dark brown and green roots growing out of one shoulder, the neck, one whole arm and one leg, small pale leaves sprouting from his back, blank whitish eyes without light, closed mouth, bare feet; eerie and sad, no blood, no wounds, facing three quarters to the lower right, realistic adult proportions with a broad chest",
   "alto": 66,
   "semilla": 21
+ },
+ "taken_asleep_sitting": {
+  "de": "taken",
+  "pide": "the same man with the same face, gray hair, beard, clothes, roots, leaves, colors and size of body, now asleep sitting on the floor with his back straight against nothing, knees bent up, head hanging down on his chest, eyes closed, arms resting limp on the floor, roots spreading from his back and legs over the floor around him, still seen from the raised isometric camera",
+  "alto": 44
+ },
+ "taken_asleep_lying": {
+  "de": "taken",
+  "pide": "the same man with the same face, gray hair, beard, clothes, roots, leaves, colors and size of body, now asleep lying on his side on the floor, curled up with bent knees, eyes closed, head on one arm, roots spreading from his back over the floor around him, still seen from the raised isometric camera",
+  "ancho": 63
  }
 }

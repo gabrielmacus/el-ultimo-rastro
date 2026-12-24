@@ -16,8 +16,9 @@
   "alto": 27
  },
  "bones_backpack": {
-  "pide": "old dry human bones and a skull lying on the floor next to a torn dusty brown leather explorer backpack, no blood",
-  "ancho": 52
+  "pide": "one old brown leather explorer rucksack standing upright, clearly recognizable: rounded bag shape, a top flap closed with two buckled straps, a front pocket, two shoulder straps, a rolled gray blanket tied on top, dusty and slightly torn; beside it on the floor a small old dry skull and two bones, no blood",
+  "ancho": 31,
+  "semilla": 11
  },
  "slab_whole": {
   "pide": "one single square thin worn stone floor slab lying flat on the ground, seen from the isometric camera as a wide diamond rhombus shape twice as wide as tall, a thin hairline crack across it, slightly sunken edges, very low thickness",
@@ -97,5 +98,13 @@
  "guardian": {
   "pide": "a stone statue of an ancient mesoamerican warrior guardian standing upright facing the viewer from the front, arms at its sides, heavy blocky carved body, stone feather headdress, stern face with blank stone eyes, cracks, thick dark green roots wrapped around legs, chest and one arm, empty hands",
   "alto": 86
+ },
+ "spike_pit_cover": {
+  "pide": "a loose flat layer of fallen dry jungle leaves and thin broken twigs lying on the ground, in a wide irregular ellipse twice as wide as tall, seen from the isometric camera: crossed thin straight branches underneath show their tips between the leaves, two tiny dry bones half hidden, muted brown and olive colors, very flat, ragged uneven border",
+  "ancho": 86
+ },
+ "hollow_pit_cover": {
+  "pide": "a loose flat layer of fallen jungle leaves and hanging thin roots lying on the ground, in a wide irregular ellipse twice as wide as tall, seen from the isometric camera: slightly sagging in the middle with two small dark gaps between the leaves, the corner of an old carved stone block showing at the border, muted olive and brown colors, very flat, ragged uneven border",
+  "ancho": 86
  }
 }

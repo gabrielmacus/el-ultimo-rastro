@@ -12,6 +12,7 @@ from objetos import ESCALA, achicar
 
 sys.stdout.reconfigure(encoding="utf-8")
 R = Path(__file__).resolve().parents[1] / "ruina"
+HOJARASCA = Path(__file__).resolve().parents[2] / "modules/world/view/undergrowth/leaf_litter.png"
 # la boca de cada pozo en su dibujo, en partes del ancho: centro, medio ancho y medio alto; y cuántos píxeles del juego mide de ancho
 POZOS = {"spike_pit": ((.508, .300), .375, .202, 82), "hollow_pit": ((.490, .277), .409, .224, 82)}
 LOSAS = {"slab_whole": (.05, 74), "slab_broken": (.055, 78)}   # qué parte del ancho es el canto, y el ancho
@@ -70,6 +71,56 @@ def losa(nombre):
     junta = (dentro >= .02) & (dentro < .055)
     a[junta] = (38, 32, 25, 255)
     de_a_pocos(Image.fromarray(a)).save(R / f"{nombre}.png", optimize=True)
+
+
+def losa_floja():
+    """Un pedazo del mismo piso, que casi no se distingue: la delatan la junta seguida, una rajadura y que está apenas hundida."""
+    n = round(74 / ESCALA)
+    piso = Image.open(R / "ruin_floor.png").convert("RGB").resize((512, 256), Image.BOX)
+    a = np.dstack([np.asarray(piso.crop((150, 70, 150 + n, 70 + n // 2)), float), np.full((n // 2, n), 255.)])
+    y, x = np.mgrid[:n // 2, :n]
+    dentro = 1 - np.abs(x - n / 2) / (n / 2) - np.abs(y - n / 4) / (n / 4)
+    a[..., :3] *= .93
+    arriba = y < n / 4
+    a[(dentro < .06) & arriba, :3] *= .62        # el canto de la losa de al lado le hace sombra
+    a[(dentro < .045) & ~arriba, :3] *= 1.12     # y abajo le da la luz
+    azar = np.random.default_rng(3)
+    centro = n * .30, n * .21                    # la rajadura, de lado a lado y con una rama
+    for rumbo, largo in ((.12, .47), (-.75, .16), (3.6, .17)):
+        px, py = centro
+        for _ in range(int(largo * n)):
+            rumbo += azar.normal(0, .16)
+            rumbo *= .985 if abs(rumbo) < 2 else 1
+            px, py = px + np.cos(rumbo), py + np.sin(rumbo) * .6
+            i, j = int(py), int(px)
+            if 0 <= i < n // 2 - 1 and 0 <= j < n and dentro[i, j] > .05:
+                a[i, j, :3] = 40, 35, 28
+                a[i + 1, j, :3] = np.minimum(a[i + 1, j, :3] * 1.15, 255)
+    a[dentro < .015] = 0
+    a[(dentro >= .015) & (dentro < .032)] = 44, 38, 30, 255
+    de_a_pocos(Image.fromarray(a.clip(0, 255).astype(np.uint8))).save(R / "slab_cover.png", optimize=True)
+
+
+def tapa(nombre):
+    """Las hojas que tapan un pozo, ralas y del color de la hojarasca del suelo: hay muchas iguales, y estas solo están demasiado juntas."""
+    foto = abrir(nombre)
+    n = Image.open(R / f"{nombre.removesuffix('_cover')}.png").width
+    a = np.asarray(foto.resize((n, n // 2), Image.BOX)).astype(float)
+    comun = np.asarray(Image.open(HOJARASCA).convert("RGBA")).astype(float)
+    comun = comun[comun[..., 3] > 0][:, :3]
+    visto = a[..., 3] > 127
+    a[..., :3] = a[..., :3] * (.35 + .65 * comun.mean(0) / a[visto][:, :3].mean(0))
+    y, x = np.mgrid[:n // 2, :n]
+    lejos = np.hypot((x - n / 2) / (n / 2), (y - n / 4) / (n / 4))
+    azar = np.random.default_rng(6)
+    hojas = ndimage.gaussian_filter(azar.random(lejos.shape), (1.6, 2.6))     # del tamaño de una hoja
+    grupos = ndimage.gaussian_filter(azar.random(lejos.shape), (9, 16))       # y juntas de a manchones
+    junto = (hojas - hojas.mean()) / hojas.std() + .9 * (grupos - grupos.mean()) / grupos.std()
+    queda = visto & (junto > 3.6 * lejos - 2.1)
+    a[..., 3] = queda * 255
+    borde = queda & ~ndimage.binary_erosion(queda)
+    a[borde, :3] *= .5
+    de_a_pocos(Image.fromarray(a.clip(0, 255).astype(np.uint8))).save(R / f"{nombre}.png", optimize=True)
 
 
 def tramo(a, desde, hasta, ancho, tonos):
@@ -136,6 +187,9 @@ def main():
         pozo(n)
     for n in LOSAS:
         losa(n)
+    losa_floja()
+    for n in POZOS:
+        tapa(f"{n}_cover")
     palancas()
     piedra_ancha()
     sobre_la_pared("wall_roots", (2, 1.4))

@@ -15,6 +15,7 @@ const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
 @export var sounds: SoundSet
 ## De quién se oyen los pasos.
 @export var walker: WalkerSprite
+@export var infection: InfectionView
 @export var gathering: GatheringView
 @export var encounters: EncountersView
 
@@ -35,6 +36,9 @@ func _ready() -> void:
 	_music.change_to(_theme_at(DayModule.get_day.handle().phase()))
 	if walker != null:
 		walker.stepped.connect(_on_stepped)
+	if infection != null:
+		infection.beat.connect(func() -> void: play(sounds.mark_beats))
+		infection.eased.connect(func() -> void: play(sounds.mark_eases))
 	if gathering != null:
 		gathering.struck.connect(func(type: ResourceSourceType) -> void: play(sounds.strokes.get(type)))
 	if encounters != null:

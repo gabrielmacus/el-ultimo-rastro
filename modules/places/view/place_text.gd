@@ -60,7 +60,7 @@ static func _given(outcome: PlaceOutcome, tells_harm := true) -> Array[String]:
 
 
 static func _gift_price() -> String:
-	return "-%d de vida, para siempre" % ListenHandler.HEALTH_COST
+	return "-%d de vida, para siempre" % InfectionRepository.HEALTH_COST
 
 
 static func _amounts(resources: Dictionary[ResourceType, int], pattern: String) -> Array[String]:

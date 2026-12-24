@@ -5,12 +5,6 @@
 [resource]
 script = ExtResource("t")
 lines = Dictionary[StringName, String]({
-&"mark_first": "Tenés una marca en el brazo",
-&"mark_first_about": "Ayer no estaba. No duele",
-&"mark_grew": "La marca creció",
-&"mark_grew_about": "Te cansás antes, y no sabés por qué",
-&"mark_shrank": "La marca se achicó",
-&"mark_shrank_about": "Pero sigue ahí",
 &"odrakai_meet": "Muele algo en un cuenco, sin apuro. Tiene raíces en los brazos, y te mira la marca antes que la cara.",
 &"odrakai_help": "Ayudarlo a dormir una raíz",
 &"odrakai_help_done": "Machacan la hierba y la vuelcan donde la raíz late. Deja de latir. «Duerme», dice, y te da un cuenco tapado.",

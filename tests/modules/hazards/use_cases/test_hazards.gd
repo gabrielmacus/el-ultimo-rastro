@@ -171,7 +171,7 @@ func test_the_spikes_beat_an_explorer_who_was_already_hurt() -> void:
 
 
 func test_the_spikes_never_beat_an_explorer_with_all_the_health() -> void:
-	var worst := EXPLORER_HEALTH - 2 * 4   # de la primera a la última marca
+	var worst := EXPLORER_HEALTH - 2 * 3   # de la marca con que empieza a la última
 	assert_lt(_pit.damage, worst)
 	assert_gt(_pit.damage, EXPLORER_HEALTH / 2, "pero cuesta caro")
 

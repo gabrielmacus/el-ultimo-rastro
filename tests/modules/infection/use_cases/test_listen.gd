@@ -96,6 +96,23 @@ func test_it_grows_with_each_zone_and_never_goes_below_the_start() -> void:
 	assert_eq(HealthModule.get_maximum.handle(other), 20)
 
 
+## El paso con el que se empieza no costó vida, y tampoco la devuelve.
+func test_the_first_mark_can_shrink_without_changing_the_health() -> void:
+	var kit := StartingKit.new()
+	kit.infection = 2
+	var other := ActorsModule.add_explorer.handle(Vector2.ZERO, 4, kit)
+	assert_eq(HealthModule.get_maximum.handle(other), 20)
+	assert_true(InfectionModule.get_infection.can_recede(other), "un remedio ya sirve en la primera zona")
+	var remedy := ResourceType.new()
+	remedy.cures_infection = true
+	EventBus.publish(ItemUsedEvent.new(other, remedy))
+	assert_eq(InfectionModule.get_infection.handle(other), 1)
+	assert_eq(HealthModule.get_maximum.handle(other), 20)
+	for zone in range(2, 10):
+		EventBus.publish(ZoneReachedEvent.new(zone))
+	assert_eq(HealthModule.get_maximum.handle(other), 14)
+
+
 func test_sleeping_gives_no_life() -> void:
 	EventBus.publish(ActorHurtEvent.new(_me, 5))
 	EventBus.publish(ActorHurtEvent.new(_animal, 3))

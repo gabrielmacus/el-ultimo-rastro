@@ -15,6 +15,7 @@ id = &"settled"
 weight = 0.0
 tall_grass = 0.1
 by_water = true
+is_on_the_way = true
 trodden = 34
 plenty = Dictionary[ExtResource("k"), float]({
 ExtResource("tree"): 0.25,

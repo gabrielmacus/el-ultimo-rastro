@@ -38,6 +38,9 @@ static func register() -> void:
 	EventBus.subscribe(DwellerAppearedEvent, _adopt_dweller.handle)
 	EventBus.subscribe(DwellerStirredEvent, _adopt_dweller.stir)
 	EventBus.subscribe(TribesmanAppearedEvent, _adopt.handle)
+	EventBus.subscribe(MarkNoticedEvent, func(event: MarkNoticedEvent) -> void:
+		if animals.has_animal(event.tribesman_id):
+			animals.get_animal(event.tribesman_id).still_for = MarkNoticedEvent.STARES)
 	EventBus.subscribe(WelcomeChangedEvent, _adopt.change_welcome)
 	EventBus.subscribe(PlaceLeftEvent, _ambush.handle)
 	EventBus.subscribe(ExplorerJoinedEvent,

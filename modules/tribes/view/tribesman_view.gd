@@ -26,6 +26,7 @@ func _ready() -> void:
 	EventBus.subscribe(ClashEndedEvent, _on_clash_ended)
 	EventBus.subscribe(AnimalCrushedEvent, _on_crushed)
 	EventBus.subscribe(OptionChosenEvent, _on_option_chosen)
+	EventBus.subscribe(MarkNoticedEvent, _on_mark_noticed)
 
 
 func _exit_tree() -> void:
@@ -33,6 +34,7 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(ClashEndedEvent, _on_clash_ended)
 	EventBus.unsubscribe(AnimalCrushedEvent, _on_crushed)
 	EventBus.unsubscribe(OptionChosenEvent, _on_option_chosen)
+	EventBus.unsubscribe(MarkNoticedEvent, _on_mark_noticed)
 
 
 func _physics_process(delta: float) -> void:
@@ -56,6 +58,8 @@ func _physics_process(delta: float) -> void:
 	if mood == Mood.Kind.CLASHING and rival != 0 and velocity.is_zero_approx():
 		_shape.face(position_now.direction_to(ActorsModule.get_position.handle(rival)))
 	ClashStage.follow(self, _shape, tribesman_id, tribe.fighter, mood)
+	if mood in [Mood.Kind.ROAMING, Mood.Kind.GREETING] and not ActorsModule.get_condition.is_held(tribesman_id):
+		TribesModule.notice_mark.handle(tribesman_id, explorer_id)
 	_open_to_talk(mood, position_now)
 	_show_sign(mood)
 
@@ -81,6 +85,20 @@ func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:
 func _show_sign(mood: Mood.Kind) -> void:
 	var is_greeting := mood == Mood.Kind.GREETING and not _has_met
 	_alert.tell(MapSign.Kind.TALK if is_greeting else AnimalView.sign_of(mood, tribesman_id))
+
+
+# Se queda mirándole la marca
+func _on_mark_noticed(event: MarkNoticedEvent) -> void:
+	if event.tribesman_id != tribesman_id:
+		return
+	var seen := MarkGlyph.new()
+	seen.level = InfectionModule.get_infection.handle(explorer_id)
+	seen.position = Vector2(0, -92)
+	seen.z_index = 10
+	seen.glow = InfectionView.PAIN
+	add_child(seen)
+	seen.pulse()
+	seen.create_tween().tween_callback(seen.queue_free).set_delay(MarkNoticedEvent.STARES)
 
 
 func _on_option_chosen(event: OptionChosenEvent) -> void:

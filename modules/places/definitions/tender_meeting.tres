@@ -45,7 +45,7 @@ ExtResource("e7"): 1
 [sub_resource type="Resource" id="odrakai_blood"]
 script = ExtResource("e1")
 text = "@odrakai_blood"
-least = 2
+least = 1
 outcomes = Array[ExtResource("e2")]([SubResource("odrakai_blood_0")])
 
 [sub_resource type="Resource" id="odrakai_steal_0"]

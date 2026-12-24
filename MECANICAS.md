@@ -266,14 +266,16 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 
 *Módulo `infection`. Modelo: los tratos de Slay the Spire y The Binding of Isaac.*
 
-- **El explorador empieza infectado** (`Infection` en `starting_kit.tres`) y no sabe qué es la marca que tiene. Va de 1 a 5, y cada paso le saca 2 de vida máxima.
+- **El explorador empieza infectado** (`Infection` en `starting_kit.tres`, 2 hoy) y no sabe qué es la marca que tiene. Va de 1 a 5, y cada paso más allá del que trae le saca 2 de vida máxima.
 - **Sube con cada zona nueva y al dejar crecer a la planta. Nunca por el tiempo que pasa.** Un remedio la baja un paso, pero nunca del todo. Qué pasa en el máximo está sin definir.
-- Se ve en la marca de arriba (`MarkView`), que crece un brote por paso. Lo que se lee sale de `story_text.tres`.
+- Se ve en la marca de arriba (`MarkView`), que crece un brote por paso.
+- **Se siente, sin una palabra** (`InfectionView`): al empezar despierta en el piso y se encuentra la marca en el brazo (5 s; al repetir un mapa con `Map Seed` no sale). Cuando empeora se dobla, late dos
+  veces y se oscurece; cuando afloja se mira el brazo y la marca se achica. El juego se frena un momento y cualquier tecla lo saltea. En una pelea no pasa: ahí ya se ve.
 - La primera vez que el explorador está por perder (mitad de la vida, o un turno que lo puede tumbar), la planta le habla.
 - Desde ahí puede **escucharla** en una pelea: crece una raíz, pierde 2 de vida máxima y recibe la carta Raíces (2 usos).
   Hasta 5 veces. Por ahora no se ven en el cuerpo: esperan su dibujo.
 - La **flor de luna** la baja un paso, con la carta que haya dado, y devuelve los 2 de vida.
-- Desde el paso 2 se le nota, y cambia la primera impresión de las tribus.
+- Desde el paso 3 se le nota, y cambia la primera impresión de las tribus.
 
 **Los textos de historia** están juntos en `shared/texts/story_text.tres`, para editarlos sin tocar nada más. Desde código, `StoryText.line(clave)`.
 
@@ -317,7 +319,10 @@ Las fichas conservan el nombre de antes: `tender` son los Odrakai, `burner` los 
 | Varkai | Rastros y trampas: muestran el camino a la ruina (`RuinTrack`) | Que le cuentes por dónde andan los otros. Enoja a las otras dos | Pagar 2 fibras por el rastro, o robar una red |
 
 - Las tres andan por cada zona: una dueña, con aldea y 3 personas, y las otras de paso, con 2 cada una. Cada mañana se repone la gente que falta.
-- La dueña nunca se repite en la zona siguiente. En la primera zona no es una que reciba mal.
+- La dueña nunca se repite en la zona siguiente. En la primera es una que sepa achicar la infección (`TribeType.has_cure`): hoy, los Odrakai. El remedio se ve al lado del fuego de la aldea
+  (`RemedyStand`), y aunque desconfíen hay tres maneras de conseguirlo: ayudarlos, pagar con sangre o robarlo.
+- **Le miran la marca** (`NoticeMarkHandler`): la primera vez que uno lo tiene a menos de 6 m se queda quieto 1,8 s y la señala. Los que cuidan a la planta la reconocen siempre; los demás, desde el paso 3.
+- **La aldea queda de paso** entre el comienzo y la salida (`Is On The Way` en su rincón). Medido en 40 mapas: 11 s corriendo desde el comienzo (de 7 a 15), y pasar por ahí alarga el viaje 2 s (mediana; 10 s en el peor).
 - Los de la aldea no se alejan de ella, y los de la misma tribu caminan juntos.
 - A quien no sea hostil se le puede hablar una vez. Cada tribu tiene su encuentro (`Meeting`, un `PlaceType`).
 

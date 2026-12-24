@@ -1,0 +1,81 @@
+extends GutTest
+## La infección se siente: al empezar, cuando empeora y cuando afloja. El juego se frena un momento y siempre vuelve.
+
+var _main: Node
+var _view: InfectionView
+var _player: PlayerView
+
+
+func before_each() -> void:
+	_main = (load("res://main.tscn") as PackedScene).instantiate()
+	_main.set("map_seed", 7)
+	add_child(_main)
+	_view = _main.get_node("Infection")
+	_player = _main.get_node("Player")
+	await wait_physics_frames(3)
+
+
+func after_each() -> void:
+	get_tree().paused = false
+	_main.free()
+
+
+func test_you_wake_up_on_the_floor_and_any_key_skips_it() -> void:
+	_view.wake_up()
+	assert_true(get_tree().paused)
+	assert_false((_main.get_node("Screen") as CanvasLayer).visible)
+	await wait_process_frames(5)
+	assert_true((_player.get_node("Shape") as PlayerSprite).is_out, "tendido")
+	var zoom := (_player.get_node("Camera") as Camera2D).zoom
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	_view._input(key)
+	await wait_process_frames(2)
+	assert_false(get_tree().paused)
+	assert_true((_main.get_node("Screen") as CanvasLayer).visible)
+	assert_lt((_player.get_node("Camera") as Camera2D).zoom.x, zoom.x)
+
+
+func test_getting_worse_and_better_stop_the_game_a_moment() -> void:
+	watch_signals(_view)
+	for level: int in [3, 2] as Array[int]:
+		if level == 3:
+			EventBus.publish(InfectionSpreadEvent.new(_player.explorer_id, level, 2, null))
+		else:
+			EventBus.publish(InfectionRecededEvent.new(_player.explorer_id, level, 2, null))
+		await wait_process_frames(3)
+		assert_true(get_tree().paused)
+		assert_eq((_main.get_node("Screen/Mark") as MarkView)._glyph.level, 5 - level, "crece cuando se lo ve sentirla")
+		for i in 400:
+			if not get_tree().paused:
+				break
+			await wait_process_frames(1)
+		assert_false(get_tree().paused)
+		assert_eq((_main.get_node("Screen/Mark") as MarkView)._glyph.level, level)
+	assert_signal_emit_count(_view, "beat", 2)
+	assert_signal_emit_count(_view, "eased", 1)
+
+
+## El que la conoce está en la primera zona, con el remedio a la vista, y reconoce la marca.
+func test_the_first_zone_has_someone_who_can_ease_it() -> void:
+	var host := TribesModule.get_host.handle(null)
+	assert_true(host.has_cure())
+	assert_eq(_stands().size(), 1)
+	var noticed: Array[int] = []
+	EventBus.subscribe(MarkNoticedEvent, func(event: MarkNoticedEvent) -> void: noticed.append(event.tribesman_id))
+	for view: Node in _main.get_node("Tribes").get_children():
+		if view is TribesmanView and (view as TribesmanView).tribe == host:
+			_player.global_position = (view as TribesmanView).global_position + Vector2(60, 0)
+			await wait_physics_frames(6)
+			break
+	assert_eq(noticed.size() > 0, true, "le mira la marca")
+	var ways := 0
+	for option in host.meeting.options:
+		if option.least <= Attitude.Kind.WARY and option.outcomes.any(func(outcome: PlaceOutcome) -> bool: return outcome.resources.has(host.cure())):
+			ways += 1
+	assert_gte(ways, 3, "aunque desconfíen hay tres maneras")
+
+
+func _stands() -> Array:
+	return _main.get_children().filter(func(one: Node) -> bool: return one is RemedyStand)

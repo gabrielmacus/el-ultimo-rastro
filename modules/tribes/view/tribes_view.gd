@@ -2,11 +2,15 @@ class_name TribesView
 extends Node2D
 ## Pone en pantalla la gente de las tribus.
 
+const REMEDY_AT := Vector2(2.2, 1.6)   # metros desde la aldea: adelante de las chozas
+
 @export var explorer: PlayerView
 @export var tribes: Array[TribeType] = []
 @export var tribesman_scene: PackedScene
 ## Dónde vive la tribu dueña de la zona.
 @export var home: ThingKind
+
+var _stand: RemedyStand
 
 
 func _ready() -> void:
@@ -21,6 +25,15 @@ func _exit_tree() -> void:
 
 func _on_map_generated(event: MapGeneratedEvent) -> void:
 	TribesModule.settle_tribes.handle(event.map, tribes, home)
+	if is_instance_valid(_stand):
+		_stand.queue_free()
+	var owner_now := TribesModule.get_host.handle(null)
+	for thing in event.map.things:
+		if thing.kind == home and owner_now != null and owner_now.has_cure():
+			_stand = RemedyStand.new()
+			_stand.remedy = owner_now.cure()
+			_stand.position = IsoProjection.to_screen(thing.position + REMEDY_AT)
+			get_parent().add_child(_stand)   # es una cosa del mapa, no gente
 
 
 func _on_appeared(event: TribesmanAppearedEvent) -> void:

@@ -2,7 +2,7 @@ class_name GetAttitudeHandler
 extends RefCounted
 ## Consulta: cómo recibe una tribu a un explorador. Suma la primera impresión y lo que fue haciendo.
 
-const SHOWS := 2   # desde cuánta infección se le nota
+const SHOWS := 3   # desde cuánta infección se le nota
 
 var _tribes: TribeRepository
 var _get_opinion: GetOpinionHandler

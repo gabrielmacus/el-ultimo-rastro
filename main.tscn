@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://modules/ruins/view/ruins.tscn" id="29_ruins"]
 [ext_resource type="PackedScene" path="res://modules/clues/view/sketch.tscn" id="31_sketch"]
 [ext_resource type="Script" path="res://modules/infection/view/mark_view.gd" id="32_mark"]
+[ext_resource type="Script" path="res://modules/infection/view/infection_view.gd" id="34_infection"]
 [ext_resource type="Script" path="res://modules/ruins/view/ruin_track.gd" id="33_track"]
 
 [node name="Main" type="Node2D" unique_id=9408244]
@@ -93,6 +94,13 @@ explorer = NodePath("../Player")
 gatherer = NodePath("../Player")
 targets = NodePath("../Targets")
 
+[node name="Infection" type="CanvasLayer" parent="." node_paths=PackedStringArray("explorer", "mark", "screen")]
+process_mode = 3
+script = ExtResource("34_infection")
+explorer = NodePath("../Player")
+mark = NodePath("../Screen/Mark")
+screen = NodePath("../Screen")
+
 [node name="Screen" type="CanvasLayer" parent="." unique_id=340319846]
 
 [node name="Curtain" type="ColorRect" parent="Screen"]
@@ -124,7 +132,8 @@ explorer = NodePath("../../../../Player")
 layout_mode = 2
 explorer = NodePath("../../../../Player")
 
-[node name="Mark" type="PanelContainer" parent="Screen" node_paths=PackedStringArray("explorer", "notice")]
+[node name="Mark" type="PanelContainer" parent="Screen" node_paths=PackedStringArray("explorer")]
+process_mode = 3
 offset_left = 256.0
 offset_top = 16.0
 offset_right = 330.0
@@ -132,7 +141,6 @@ offset_bottom = 90.0
 mouse_filter = 2
 script = ExtResource("32_mark")
 explorer = NodePath("../../Player")
-notice = NodePath("../NewsNotice")
 
 [node name="Inventory" parent="Screen" unique_id=746900450 instance=ExtResource("5_kek77")]
 offset_left = 16.0
@@ -225,7 +233,8 @@ daylight = NodePath("../Daylight")
 
 [node name="Journey" parent="." instance=ExtResource("19_journey")]
 
-[node name="Audio" parent="." node_paths=PackedStringArray("walker", "gathering", "encounters") instance=ExtResource("24_audio")]
+[node name="Audio" parent="." node_paths=PackedStringArray("walker", "infection", "gathering", "encounters") instance=ExtResource("24_audio")]
 walker = NodePath("../Player/Shape")
+infection = NodePath("../Infection")
 gathering = NodePath("../Gathering")
 encounters = NodePath("../Encounters")

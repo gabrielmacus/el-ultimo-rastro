@@ -11,7 +11,7 @@
 
 [resource]
 script = ExtResource("1_type")
-infection = 1
+infection = 2
 cards = Array[ExtResource("3_card")]([ExtResource("4_machete"), ExtResource("5_cover"), ExtResource("5_cover"), ExtResource("5_cover"), ExtResource("6_torch"), ExtResource("7_bandage")])
 resources = Dictionary[ExtResource("2_res"), int]({
 ExtResource("8_fruit"): 2

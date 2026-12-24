@@ -797,7 +797,7 @@ func _let_choose(encounter: EncounterData) -> void:
 	_listen.visible = InfectionModule.has_spoken.handle(_explorer_id)
 	_listen.text = "«%s»" % PlantVoice.offer(_infection)
 	if _infection < InfectionRepository.MAXIMUM:
-		_listen.text += "\nTe da la carta %s\n-%d de vida, para siempre" % [gift.display_name, ListenHandler.HEALTH_COST]
+		_listen.text += "\nTe da la carta %s\n-%d de vida, para siempre" % [gift.display_name, InfectionRepository.HEALTH_COST]
 	_actions.show()
 	_set_swapping(false)
 

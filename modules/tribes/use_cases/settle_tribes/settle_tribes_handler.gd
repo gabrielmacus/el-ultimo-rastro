@@ -1,7 +1,7 @@
 class_name SettleTribesHandler
 extends RefCounted
 ## Al llegar a una zona: qué tribu es la dueña; las demás andan de paso. La dueña nunca es la de la zona anterior, y en la
-## primera es una que no reciba mal.
+## primera es una que sepa achicar la infección: el problema y quien lo alivia, en el mismo lugar.
 
 var _tribes: TribeRepository
 var _get_attitude: GetAttitudeHandler
@@ -29,6 +29,8 @@ func handle(map: MapData, types: Array[TribeType], home: ThingKind) -> void:
 	var is_first := _tribes.owner == null
 	var candidates := types.filter(func(tribe: TribeType) -> bool:
 		return not _is_hostile(tribe) if is_first else tribe != _tribes.owner)
+	if is_first and candidates.any(func(tribe: TribeType) -> bool: return tribe.has_cure()):
+		candidates = candidates.filter(func(tribe: TribeType) -> bool: return tribe.has_cure())
 	_tribes.owner = candidates[_random.randi_range(0, candidates.size() - 1)]
 	_tribes.visitors = types.filter(func(tribe: TribeType) -> bool: return tribe != _tribes.owner)
 	_tribes.map = map

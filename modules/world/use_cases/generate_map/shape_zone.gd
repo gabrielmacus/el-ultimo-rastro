@@ -132,6 +132,11 @@ func _name_areas(types: Array[AreaType]) -> void:
 	for type in types:
 		if type.weight > 0 or type.is_far_end:
 			continue
+		if type.is_on_the_way:
+			var between := _between(whole, start, far_end)
+			if not between.is_empty():
+				between[0].type = type
+				continue
 		for needs_water: bool in ([true] if type.by_water else [true, false]):
 			var free := whole.filter(func(area: ZoneArea) -> bool:
 				return area.type == null and area.is_by_water == needs_water and start not in area.links)
@@ -143,6 +148,17 @@ func _name_areas(types: Array[AreaType]) -> void:
 			var unlike := usual.filter(func(type: AreaType) -> bool: return area.links.all(func(next: ZoneArea) -> bool: return next.type != type))
 			area.type = _pick(unlike if not unlike.is_empty() else usual)
 	_map.start = start.center
+
+
+# Los rincones libres por los que se pasa yendo derecho a la salida. Primero los que no están pegados al comienzo
+func _between(areas: Array[ZoneArea], start: ZoneArea, far_end: ZoneArea) -> Array[ZoneArea]:
+	var from_start := start.walks()
+	var from_end := far_end.walks()
+	var found := areas.filter(func(area: ZoneArea) -> bool:
+		return area.type == null and from_start[area] + from_end[area] < from_start[far_end] + 1)
+	found.sort_custom(func(one: ZoneArea, other: ZoneArea) -> bool:
+		return from_start[one] + (APART * 10 if one in start.links else 0.0) < from_start[other] + (APART * 10 if other in start.links else 0.0))
+	return found
 
 
 # El comienzo, la salida y el rincón apartado. Entre los que alargan bastante el viaje, los que dan el recorrido más largo;

@@ -22,6 +22,9 @@ extends Resource
 @export var hazard_strikes: Dictionary[HazardType, SoundType] = {}
 ## La piedra que rodaba, al frenarse.
 @export var rock_stops: SoundType
+## El latido, cuando la infección se hace sentir. Y cuando afloja.
+@export var mark_beats: SoundType
+@export var mark_eases: SoundType
 ## Uno que se mete en el pasto a acechar.
 @export var lurking: SoundType
 ## Cómo se oye al que dormía y se levanta.

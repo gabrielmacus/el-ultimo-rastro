@@ -54,7 +54,7 @@ func test_something_that_heals() -> void:
 func test_the_remedy_takes_a_root_back_with_its_card() -> void:
 	_item.cures_infection = true
 	InfectionModule._cure._infections.grow(_me, CardType.new())
-	EventBus.publish(InfectionSpreadEvent.new(_me, 1, ListenHandler.HEALTH_COST, _gift()))
+	EventBus.publish(InfectionSpreadEvent.new(_me, 1, InfectionRepository.HEALTH_COST, _gift()))
 	assert_eq(HealthModule.get_maximum.handle(_me), 18)
 
 	BackpackModule.use_item.handle(_me, _item)

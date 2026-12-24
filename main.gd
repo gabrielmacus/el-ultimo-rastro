@@ -46,6 +46,8 @@ func _ready() -> void:
 	_help.visible = not TouchControls.is_used()
 	_journey.crossing.connect(func() -> void: _open_map(_seed + 1))
 	_open_map(map_seed if map_seed != 0 else randi_range(1, 999_999))
+	if map_seed == 0:   # al repetir un mapa se va derecho a jugar
+		($Infection as InfectionView).wake_up()
 
 
 func _open_map(chosen: int) -> void:

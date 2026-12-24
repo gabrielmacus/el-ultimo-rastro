@@ -65,6 +65,7 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/net.tres" id="s_net"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/roots.tres" id="s_roots"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/bandage.tres" id="s_bandage"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/far_thud.tres" id="s_far_thud"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/torch.tres" id="s_torch"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/mask.tres" id="s_mask"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/shield.tres" id="s_shield"]
@@ -139,6 +140,8 @@ ExtResource("h_loose"): ExtResource("s_thud"),
 ExtResource("h_pit"): ExtResource("s_thud")
 })
 rock_stops = ExtResource("s_thud")
+mark_beats = ExtResource("s_far_thud")
+mark_eases = ExtResource("s_bandage")
 ruin = ExtResource("ruin")
 lurking = ExtResource("s_leaves")
 wakings = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({

@@ -431,7 +431,7 @@ func test_listening_puts_a_card_in_your_hand_and_leaves_its_mark() -> void:
 
 	assert_eq(battle.get_node("Hand").get_child_count(), 5)
 	assert_true(listen.disabled, "ya tiene una en la mano")
-	assert_eq((battle.get_node("Scenery/Stage/Explorer/Body/Shape") as ExplorerFighterShape).infection, 2)
+	assert_eq((battle.get_node("Scenery/Stage/Explorer/Body/Shape") as ExplorerFighterShape).infection, 3)
 	assert_eq((battle.get_node("ExplorerBox/Rows/Bar/Amount") as Label).text, "8/18")
 
 

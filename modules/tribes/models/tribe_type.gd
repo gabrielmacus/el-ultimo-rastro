@@ -12,3 +12,18 @@ extends Resource
 @export_group("Cómo se los reconoce")
 @export var cloth := Color.WHITE
 @export var feathers := Color.WHITE
+
+
+## Si alguno de ellos puede dar algo que achica la infección.
+func has_cure() -> bool:
+	return cure() != null
+
+
+## Eso que dan, o null.
+func cure() -> ResourceType:
+	for option in meeting.options if meeting != null else ([] as Array[PlaceOption]):
+		for outcome in option.outcomes:
+			for resource in outcome.resources:
+				if resource.cures_infection:
+					return resource
+	return null

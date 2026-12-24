@@ -17,6 +17,8 @@ extends Resource
 @export var trodden := 0
 ## Si acá puede empezar el explorador.
 @export var can_start := false
+## Si conviene que quede de paso, entre el comienzo y la salida.
+@export var is_on_the_way := false
 ## Si es donde está la salida, lejos del comienzo. Hay uno solo.
 @export var is_far_end := false
 ## Si va en el rincón que queda a trasmano: lejos del comienzo y de la salida, y no de paso. Ahí está lo que hace falta para seguir.

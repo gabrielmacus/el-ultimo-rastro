@@ -10,7 +10,7 @@ static func effect(item: ResourceType) -> String:
 	if item.health_when_used > 0:
 		parts.append("+%d de vida" % item.health_when_used)
 	if item.cures_infection:
-		parts.append("Achica la marca y devuelve %d de vida máxima. No la cura" % ListenHandler.HEALTH_COST)
+		parts.append("Achica la marca. No la cura del todo")
 	return "\n".join(parts)
 
 

@@ -27,4 +27,4 @@ func on_zone_reached(_event: ZoneReachedEvent) -> void:
 func _grow(explorer_id: int, gift: CardType) -> void:
 	_infections.grow(explorer_id, gift)
 	EventBus.publish(InfectionSpreadEvent.new(
-		explorer_id, _infections.level_of(explorer_id), ListenHandler.HEALTH_COST, gift))
+		explorer_id, _infections.level_of(explorer_id), _infections.cost_of(explorer_id), gift))

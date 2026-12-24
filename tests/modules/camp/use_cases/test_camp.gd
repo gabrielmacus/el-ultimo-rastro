@@ -56,6 +56,25 @@ func test_without_wood_you_can_still_sleep_but_recover_half() -> void:
 	assert_eq(EnergyModule.get_energy.handle(_me), 50)
 
 
+func test_food_is_cooked_only_with_a_fire_and_heals() -> void:
+	HealthModule.register()
+	var meat := ResourceType.new()
+	meat.health_when_cooked = 3
+	meat.energy_when_used = 25
+	_join({_wood: 2, meat: 2})
+	_tire(50)
+	EventBus.publish(ActorHurtEvent.new(_me, 10))
+	CampModule.cook.handle(_me, meat)
+	assert_eq(GatheringModule.count_resource.handle(meat), 2, "hace falta el campamento")
+
+	_pitch()
+	CampModule.cook.handle(_me, meat)
+
+	assert_eq(GatheringModule.count_resource.handle(meat), 1)
+	assert_eq(HealthModule.get_health.handle(_me), HealthModule.EXPLORER_HEALTH - 7)
+	assert_eq(EnergyModule.get_energy.handle(_me), 75)
+
+
 func test_the_place_has_to_be_clear() -> void:
 	_join({_wood: 2})
 	var tree := ResourceSourceType.new()

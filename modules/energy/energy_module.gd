@@ -23,7 +23,10 @@ static func register() -> void:
 	_change_by_choice = ChangeByChoiceHandler.new(energy)
 	EventBus.subscribe(ExplorerJoinedEvent, _add_energy.handle)
 	EventBus.subscribe(ResourceGatheredEvent, _spend_energy.handle)
-	EventBus.subscribe(ItemUsedEvent, _recover_by_eating.handle)
+	EventBus.subscribe(ItemUsedEvent,
+		func(event: ItemUsedEvent) -> void: _recover_by_eating.handle(event.explorer_id, event.item))
+	EventBus.subscribe(ItemCookedEvent,
+		func(event: ItemCookedEvent) -> void: _recover_by_eating.handle(event.explorer_id, event.item))
 	EventBus.subscribe(OptionChosenEvent, _change_by_choice.handle)
 	EventBus.subscribe(SleptEvent,
 		func(event: SleptEvent) -> void: _recover_by_resting.handle(event.energy_recovered))

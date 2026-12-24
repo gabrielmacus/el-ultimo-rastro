@@ -20,5 +20,7 @@ extends Resource
 @export var energy_when_used := 0
 ## Cuánta vida da.
 @export var health_when_used := 0
+## Cuánta vida da si se lo cocina en la fogata. Da también la energía de siempre.
+@export var health_when_cooked := 0
 ## Si hace retroceder la infección.
 @export var cures_infection := false

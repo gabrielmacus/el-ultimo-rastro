@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://modules/camp/models/camp_type.gd" id="1_type"]
 [ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="2_res"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/wood.tres" id="3_wood"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/meat.tres" id="4_meat"]
 
 [resource]
 script = ExtResource("1_type")
 fire_cost = Dictionary[ExtResource("2_res"), int]({
 ExtResource("3_wood"): 2
 })
+cooks = Array[ExtResource("2_res")]([ExtResource("4_meat")])

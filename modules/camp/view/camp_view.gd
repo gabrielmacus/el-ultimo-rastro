@@ -140,6 +140,7 @@ func _show_options() -> void:
 		_options.remove_child(option)
 		option.queue_free()
 	_show_repairs(true)
+	_show_meals()
 	for recipe in recipes:
 		_add_option(
 			"%s: %s  (%s)" % [
@@ -149,6 +150,20 @@ func _show_options() -> void:
 			GatheringModule.has_resources.handle(recipe.ingredients),
 			CardsModule.craft_card.handle.bind(explorer.explorer_id, recipe))
 	_show_repairs(false)
+
+
+# Solo lo que lleva: sin nada para cocinar no hay renglón
+func _show_meals() -> void:
+	for item in CampModule.get_camp.handle().type.cooks:
+		if not GatheringModule.has_resources.handle({item: 1}):
+			continue
+		_add_option(
+			"Cocinar %s y comer: +%d vida, +%d energía  (%s)" % [
+				item.display_name.to_lower(), item.health_when_cooked, item.energy_when_used,
+				"1 " + item.display_name.to_lower() if CampModule.get_camp.handle().has_fire else "hace falta el fuego"],
+			"",
+			CampModule.cook.can(item),
+			CampModule.cook.handle.bind(explorer.explorer_id, item))
 
 
 # Una por objeto, aunque dé varias cartas. Lo que hace falta arreglar va primero que nada

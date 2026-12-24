@@ -106,7 +106,8 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 
 - C (mantener) lo arma en un lugar despejado. Lleva 1 h 30. Hay uno solo: queda donde se armó y volver a entrar es gratis.
 - Fogata: 2 de madera, dura hasta el amanecer. Sin madera se arma igual, sin fuego. El fuego aleja a los animales, no a la gente.
-- Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, pero **no da vida**: para eso hacen falta remedios. Descansar 1 h: 10 o 5 de energía.
+- Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, pero **no da vida**: para eso hacen falta remedios, o cazar y cocinar. Descansar 1 h: 10 o 5 de energía.
+- **Cocinar** (`Cooks` en `camp.tres`): con fuego, la carne se come cocinada ahí mismo. Da su energía y además vida (`Health When Cooked`). Cruda, solo energía. No toca la marca: eso es de los remedios.
 - **Cura la pierna** (sección 20): descansar o dormir saca la renguera.
 - Ahí se fabrican cartas (`RecipeType`) y se arreglan las que tienen `Repair Cost`. Si a algo le queda un cuarto de sus usos o menos (`needs_repair`), arreglarlo es lo primero de la lista.
 

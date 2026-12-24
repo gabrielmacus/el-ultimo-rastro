@@ -39,6 +39,8 @@ static func register() -> void:
 		func(event: ActorStruckEvent) -> void: _change_health.handle(event.actor_id, -event.damage))
 	EventBus.subscribe(ActorHealedEvent,
 		func(event: ActorHealedEvent) -> void: _change_health.handle(event.actor_id, event.amount))
+	EventBus.subscribe(ItemCookedEvent,
+		func(event: ItemCookedEvent) -> void: _change_health.handle(event.explorer_id, event.item.health_when_cooked))
 	EventBus.subscribe(ItemUsedEvent,
 		func(event: ItemUsedEvent) -> void: _change_health.handle(event.explorer_id, event.item.health_when_used))
 	# En un lugar uno se puede lastimar, pero no caer: eso es de las peleas

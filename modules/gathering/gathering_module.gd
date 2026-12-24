@@ -58,5 +58,7 @@ static func register() -> void:
 		if event.answer == TradeAnswer.Kind.ACCEPTED:
 			_spend_resources.handle({event.trade.asks: event.trade.amount})
 			_bring_resources.handle(event.trade.resources))
+	EventBus.subscribe(ItemCookedEvent,
+		func(event: ItemCookedEvent) -> void: _spend_resources.handle({event.item: 1}))
 	EventBus.subscribe(ItemUsedEvent,
 		func(event: ItemUsedEvent) -> void: _spend_resources.handle({event.item: 1}))

@@ -9,6 +9,6 @@ func _init(energy: EnergyRepository) -> void:
 	_energy = energy
 
 
-func handle(event: ItemUsedEvent) -> void:
-	if _energy.change(event.explorer_id, event.item.energy_when_used):
-		EventBus.publish(EnergyChangedEvent.new(event.explorer_id, _energy.energy_of(event.explorer_id)))
+func handle(explorer_id: int, food: ResourceType) -> void:
+	if _energy.change(explorer_id, food.energy_when_used):
+		EventBus.publish(EnergyChangedEvent.new(explorer_id, _energy.energy_of(explorer_id)))

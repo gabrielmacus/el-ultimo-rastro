@@ -120,6 +120,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | lo que da la planta | `Gift` en `battle.tscn` | `modules/encounters/view/` |
 | cómo se fabrica una carta | una ficha `RecipeType`, y sumarla a `Recipes` en `camp.tscn` | `modules/cards/definitions/recipes/` |
 | algo con lo que se empieza | sumarlo a `starting_kit.tres` | `modules/actors/definitions/` |
+| algo que se cocina en la fogata | `Health When Cooked` en su ficha, y sumarla a `Cooks` en `camp.tres` | `modules/gathering/definitions/resources/` |
 | algo que se usa desde la mochila (comida, remedio) | lo que da, en el grupo `Usarlo desde la mochila` de su ficha. Un efecto nuevo es un dato más, sumado a `CanUseHandler` e `ItemText`, y un módulo que escucha `ItemUsedEvent` | `modules/gathering/definitions/resources/` |
 | algo que aparece en el mapa | una ficha `ThingKind`, con su `Contact` (cómo responde a quien la pisa; si falta, falla una prueba), su escena, y sumarlas a `Things` en `map.tscn` | `modules/world/definitions/` y `view/` |
 | que esa escena se pueda juntar | un nodo `GatherableView` adentro, con su ficha | la escena |

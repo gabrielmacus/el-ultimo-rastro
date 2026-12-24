@@ -40,7 +40,7 @@ func test_eating_recovers_what_the_food_says() -> void:
 	var fruit := ResourceType.new()
 	fruit.energy_when_used = 10
 
-	RecoverByEatingHandler.new(_energy).handle(ItemUsedEvent.new(ANA, fruit))
+	RecoverByEatingHandler.new(_energy).handle(ANA, fruit)
 
 	assert_eq(_energy.energy_of(ANA), 60)
 

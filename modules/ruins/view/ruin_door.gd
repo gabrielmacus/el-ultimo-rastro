@@ -8,6 +8,9 @@ const MOUTH := Vector2(9, -12)   # píxeles
 var is_shut := false:
 	set(value):
 		is_shut = value
+		var fires := get_node_or_null(^"../Fires") as Node2D
+		if fires != null:
+			fires.visible = not is_shut   # quedaron abajo de los escombros
 		queue_redraw()
 
 

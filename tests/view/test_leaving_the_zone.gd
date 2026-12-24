@@ -40,6 +40,15 @@ func test_there_is_always_a_moon_flower_to_be_found_aside() -> void:
 	assert_eq(marked, SEEDS, "siempre hay columnas sueltas que llevan hacia ella")
 
 
+func test_nothing_plugs_the_way_from_one_nook_to_the_next() -> void:
+	for map_seed in range(1, SEEDS + 1):
+		_open(map_seed)
+		for area in _map.areas:
+			for next: ZoneArea in area.links:
+				assert_lt(_walk(area.center, next.center), area.center.distance_to(next.center) * 1.7 + 4,
+					"mapa %d: de %s a %s hay que dar toda la vuelta" % [map_seed, area.center, next.center])
+
+
 func _walk(from: Vector2, to: Vector2) -> float:
 	var way := _grid.way(from, to)
 	var meters := 0.0

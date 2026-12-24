@@ -31,7 +31,7 @@ ambush = ExtResource("7_jaguar")
 
 [sub_resource type="Resource" id="option_0"]
 script = ExtResource("2_place_option")
-text = "Correr la piedra"
+text = "Correr una piedra"
 energy = 20
 outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0_0"), SubResource("out_0_1")])
 
@@ -64,7 +64,7 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_2_0")])
 [resource]
 script = ExtResource("1_place_type")
 id = &"sealed_ruin"
-display_name = "La ruina cerrada"
-verb = "Acercarse a la ruina cerrada"
-text = "Una piedra tallada tapa la entrada. Si apoyás la oreja, adentro algo respira."
+display_name = "El templo derrumbado"
+verb = "Revisar el derrumbe"
+text = "Un derrumbe tapó la entrada hace mucho. Por acá no se pasa. Si apoyás la oreja, adentro algo respira."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_2")])

@@ -10,6 +10,9 @@ extends CanvasModulate
 ## El color de la oscuridad donde no llega el sol.
 @export var underground := Color(0.22, 0.23, 0.29)
 
+## Cuánta oscuridad hay: 0 de día, 1 de noche cerrada.
+static var dark := 0.0
+
 ## La hora que se ve. Cuando un trabajo o dormir empujan el reloj, la alcanza rápido en vez de saltar.
 var shown := DayData.new()
 ## Si el explorador está donde no llega el sol.
@@ -36,7 +39,8 @@ func _process(delta: float) -> void:
 	RenderingServer.set_default_clear_color(Color.BLACK if is_underground else _background * color)
 	ShadowLayer.shine_at(DayData.MINUTES_PER_DAY * 0.75 if is_underground else shown.minutes_since_dawn())
 	# Al atardecer todavía se ve bien: el círculo aparece recién cuando oscurece
-	_light.energy = smoothstep(0.6, 0.1, color.get_luminance())
+	dark = smoothstep(0.6, 0.1, color.get_luminance())
+	_light.energy = dark
 	_light.visible = _light.energy > 0   # aunque no alumbre, obliga a dibujar de a una cada cosa que toca
 
 

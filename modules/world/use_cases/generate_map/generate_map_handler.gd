@@ -11,6 +11,8 @@ const START_CLEARANCE := 2.0
 const ATTEMPTS := 2000
 const FIRST_HERALD := 6.0   # metros del lugar al primer resto
 const FARTHER := 1.3        # y cuánto más separado está cada uno del anterior
+const FARTHEST := 13.0     # pero nunca más que esto: desde uno, casi se ve el siguiente
+const TOGETHER := 3.0       # metros entre dos caminos que todavía son el mismo
 const WITHIN_REACH := 1.0   # metros
 const FROM_EDGE := 0.8      # y desde el borde de algo que no se atraviesa
 const IN_FRONT := Vector2(0.45, 0.45)   # cuánto se corre el claro de un lugar hacia adelante, según su tamaño
@@ -34,7 +36,7 @@ func handle(map_seed: int, size: int, kinds: Array[ThingKind], types: Array[Area
 	_close_unreachable(map)
 	if shape != null:
 		_settle(map, kinds, places, random)
-		_herald(map, random)
+		_herald(map, shape, random)
 	_scatter(map, kinds, shape, random)
 	_open_pockets(map)
 	EventBus.publish(MapGeneratedEvent.new(map))
@@ -122,38 +124,43 @@ func _settle_aside(map: MapData, kind: ThingKind, random: RandomNumberGenerator)
 	return false
 
 
-# Restos al costado del paso que lleva hasta un lugar: cada vez más seguido, y del comienzo para allá
-func _herald(map: MapData, random: RandomNumberGenerator) -> void:
+# Restos al costado del camino que lleva hasta un lugar: cada vez más seguido, y del comienzo para allá. Siempre hay donde ese
+# camino se aparta del que va a la salida: si no, quien va derecho no se entera
+func _herald(map: MapData, shape: ShapeZone, random: RandomNumberGenerator) -> void:
+	var grid := WalkGrid.new()
+	grid.open(map)
 	for thing: ThingPlacement in map.things.filter(func(placed: ThingPlacement) -> bool: return placed.kind.heralds != null):
-		var area: ZoneArea = map.areas.reduce(func(one: ZoneArea, other: ZoneArea) -> ZoneArea:
-			return one if one.center.distance_to(thing.position) < other.center.distance_to(thing.position) else other)
-		var way := PackedVector2Array([thing.position])
-		var steps := area.walks()
-		var here: ZoneArea = map.areas.filter(func(one: ZoneArea) -> bool: return one.center == map.start)[0]
-		var from_start := PackedVector2Array()
-		while here != area:
-			from_start.append(here.center)
-			here = here.links.reduce(func(one: ZoneArea, other: ZoneArea) -> ZoneArea:
-				return one if steps[one] + one.center.distance_to(here.center) < steps[other] + other.center.distance_to(here.center) else other)
-		from_start.append(area.center)
-		from_start.reverse()
-		way.append_array(from_start)
+		var there := grid.way(map.start, thing.position)
+		for far_end: ZoneArea in map.areas.filter(func(one: ZoneArea) -> bool: return one.type.is_far_end):
+			var fork := _fork(there, grid.way(map.start, far_end.center))
+			_drop_beside(map, shape, thing.kind.heralds, there[fork], random)
+			_drop_beside(map, shape, thing.kind.heralds, there[mini(fork + roundi(FIRST_HERALD / WalkGrid.STEP), there.size() - 1)], random)
+		there.reverse()
 		var left := FIRST_HERALD
 		var gap := FIRST_HERALD
-		for i in range(1, way.size()):
-			var long := way[i - 1].distance_to(way[i])
-			while left <= long:
-				_drop_beside(map, thing.kind.heralds, way[i - 1].move_toward(way[i], left), random)
-				gap *= FARTHER
+		for i in range(1, there.size()):
+			left -= there[i - 1].distance_to(there[i])
+			if left <= 0:
+				_drop_beside(map, shape, thing.kind.heralds, there[i], random)
+				gap = minf(gap * FARTHER, FARTHEST)
 				left += gap
-			left -= long
 
 
-func _drop_beside(map: MapData, kind: ThingKind, place: Vector2, random: RandomNumberGenerator) -> void:
+# El último punto de un camino que todavía va junto al otro
+func _fork(way: PackedVector2Array, other: PackedVector2Array) -> int:
+	var last := 0
+	for i in way.size():
+		if Array(other).any(func(point: Vector2) -> bool: return point.distance_to(way[i]) < TOGETHER):
+			last = i
+	return last
+
+
+func _drop_beside(map: MapData, shape: ShapeZone, kind: ThingKind, place: Vector2, random: RandomNumberGenerator) -> void:
 	for attempt in 30:
 		var position := place + Vector2.from_angle(random.randf() * TAU) * random.randf_range(1.0, 4.5)
-		if map.is_walkable(Vector2i(position.floor())) and _has_room(map, position, kind.spacing):
-			map.things.append(ThingPlacement.new(kind, position))
+		var thing := ThingPlacement.new(kind, position)
+		if map.is_walkable(Vector2i(position.floor())) and _has_room(map, position, kind.spacing) and not shape.is_in_the_way(thing):
+			map.things.append(thing)
 			return
 
 
@@ -206,8 +213,9 @@ func _scatter(map: MapData, kinds: Array[ThingKind], shape: ShapeZone, random: R
 				var position := Vector2(cell) + Vector2(0.5, 0.5)
 				if not kind.only_on_shore:
 					position += Vector2(random.randf_range(-0.4, 0.4), random.randf_range(-0.4, 0.4))
-				if _has_room(map, position, kind.spacing):
-					map.things.append(ThingPlacement.new(kind, position))
+				var thing := ThingPlacement.new(kind, position)
+				if _has_room(map, position, kind.spacing) and (shape == null or not shape.is_in_the_way(thing)):
+					map.things.append(thing)
 
 
 # Lo que quedó encerrado entre árboles y rocas se abre: se saca lo que le cierra el paso

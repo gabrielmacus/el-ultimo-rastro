@@ -10,6 +10,7 @@ const WALL := 5.0           # ancho de la selva que los separa
 const MORE_PASSES := 0.3    # de los pasos que no hacen falta para llegar a todos, cuántos quedan igual
 const LONG_ENOUGH := 7      # celdas de borde en común para poder pasar de uno a otro
 const PASS_HALF_WIDTH := 1.7
+const KEPT_FREE := 0.8       # y cuánto de cada lado del medio nunca lo tapa un árbol ni una columna
 const TRAIL_HALF_WIDTH := 0.8
 const TRAIL_GAPS := 0.28    # cuánto se corta un sendero: es pasto pisado, no una calle
 const RIVER_HALF_WIDTH := 1.9
@@ -24,6 +25,7 @@ var _nearest: Dictionary[Vector2i, ZoneArea] = {}
 var _second: Dictionary[Vector2i, ZoneArea] = {}
 var _depth: Dictionary[Vector2i, float] = {}   # metros hasta el rincón de al lado
 var _river: Dictionary[Vector2i, bool] = {}
+var _passes: Dictionary[Vector2i, bool] = {}
 
 
 func handle(map: MapData, types: Array[AreaType], noise: FastNoiseLite, random: RandomNumberGenerator) -> void:
@@ -199,6 +201,7 @@ func _open_passes() -> void:
 						_map.set_terrain(cell, Terrain.Kind.TALL_GRASS)
 					elif _map.terrain_at(cell) == Terrain.Kind.WATER:
 						_map.set_terrain(cell, Terrain.Kind.DIRT))
+				_along(area.center, other.center, KEPT_FREE, func(cell: Vector2i) -> void: _passes[cell] = true)
 
 
 # Se pisa más cerca de donde salen, y se van perdiendo
@@ -254,6 +257,12 @@ func _shuffle(list: Array) -> void:
 		var item: Variant = list[i]
 		list[i] = list[other]
 		list[other] = item
+
+
+## Si algo le cierra el paso a quien va de un rincón a otro.
+func is_in_the_way(thing: ThingPlacement) -> bool:
+	return thing.outlines().any(func(outline: PackedVector2Array) -> bool:
+		return Array(outline).any(func(point: Vector2) -> bool: return _passes.has(Vector2i(point.floor()))))
 
 
 func area_at(cell: Vector2i) -> ZoneArea:

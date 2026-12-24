@@ -29,7 +29,7 @@ const ON_PURPOSE: Dictionary[String, Array] = {
 	"battle_transition.gd": [1, "la pantalla que se tapa"],
 	"ink_brush.gd": [3, "el pincel de las formas provisorias de la pelea, que se ven solo si alguien no tiene dibujo"],
 	"sign_stone.gd": [1, "el signo tallado, que cambia según la palabra"],
-	"ruin_view.gd": [4, "los muros y el piso, con sus imágenes, y la línea del borde"],
+	"ruin_view.gd": [7, "los muros y el piso, con sus imágenes, la línea del borde y lo oscuro donde se tocan"],
 	"chamber_view.gd": [2, "los muros que se cierran, con sus imágenes, y la línea del borde"],
 	"jaguar_fighter.tscn": [5, "las ondas del rugido, y las formas de cuando falta el dibujo"],
 	"explorer_fighter.tscn": [21, "el brillo de curarse, y las formas de cuando falta el dibujo"],

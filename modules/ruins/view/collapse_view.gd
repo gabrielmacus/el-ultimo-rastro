@@ -77,11 +77,7 @@ func _draw_beam(on: Node2D) -> void:
 
 
 func _drop(place: Vector2) -> void:
-	var stone := StillSprite.new()
-	stone.pictures = rubble
-	stone.look = hash(place) % rubble.size()
-	stone.has_shadow = false
-	stone.material = StoneWork.plain()
+	var stone := StoneWork.stood(rubble, hash(place) % rubble.size())
 	stone.position = IsoProjection.to_screen(place)
 	add_child(stone)
 	stone.position.y -= 150

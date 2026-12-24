@@ -12,6 +12,8 @@ const FLOOR_METRE := 133.0  # píxeles de la imagen del piso que ocupa un metro
 const FLOOR_SIDE := 512.0
 const SOLIDS := &"ruin_solids"   # lo que no se atraviesa
 const HUNG := &"ruin_hung"       # lo que cuelga de una pared; en `foot`, dónde toca el piso esa pared, y en `is_left`, cuál es
+const HUNG_SHADE := Vector2(2, 4)   # píxeles que se corre la sombra de lo colgado
+const LAID := &"ruin_laid"       # y lo que va chato en el piso
 const FLOOR: Texture2D = preload(DIR + "ruin_floor.png")
 const OVER: Texture2D = preload(DIR + "wall_top.png")
 const FLOODED: Texture2D = preload(DIR + "flooded_floor.png")
@@ -21,7 +23,6 @@ const WALLS: Array[Texture2D] = [preload(DIR + "wall_left.png"), preload(DIR + "
 
 static var _pictures: Dictionary[String, Texture2D] = {}   # si nadie las guarda, se borran antes de verse
 static var _walls: Texture2D
-static var _plain: CanvasItemMaterial
 
 
 ## Las dos caras de la pared, derechas, y lo de arriba, en una sola imagen, con una tira blanca para lo que va de un color.
@@ -87,7 +88,9 @@ static func picture(name: String) -> Texture2D:
 
 ## Chato, visto desde arriba, con el centro en ese lugar.
 static func lay(on: Node2D, name: String, place: Vector2) -> Sprite2D:
-	return put(on, picture(name), IsoProjection.to_screen(place))
+	var sprite := put(on, picture(name), IsoProjection.to_screen(place))
+	sprite.add_to_group(LAID)
+	return sprite
 
 
 ## Contra una pared. `is_left`: la que corre a lo largo de x. `up`: del piso a su borde de abajo, en píxeles.
@@ -97,8 +100,21 @@ static func hang(on: Node2D, name: String, foot: Vector2, is_left: bool, up := 0
 	return hung(put(on, image, IsoProjection.to_screen(foot) + Vector2.UP * (up + tall / 2)), foot, is_left)
 
 
+## Colgado de una pared: le hace un poco de sombra a la piedra de atrás.
 static func hung(sprite: Sprite2D, foot: Vector2, is_left: bool) -> Sprite2D:
+	var shade := sprite.duplicate() as Sprite2D
+	shade.name = "Shade"
+	shade.transform = Transform2D(0, HUNG_SHADE / SIZE * Vector2(-1 if is_left else 1, 1))
+	shade.self_modulate = Color(StandingBase.INK, 0.5)
+	shade.z_index = 0
+	shade.show_behind_parent = true
+	sprite.add_child(shade)
 	sprite.add_to_group(HUNG)
+	return tie(sprite, foot, is_left)
+
+
+## Lo que es la pared misma, como la rajada: solo dice cuál.
+static func tie(sprite: Sprite2D, foot: Vector2, is_left: bool) -> Sprite2D:
 	sprite.set_meta(&"foot", foot)
 	sprite.set_meta(&"is_left", is_left)
 	return sprite
@@ -126,21 +142,17 @@ static func slab_base(half: float) -> PackedVector2Array:
 	return points
 
 
-## Parado. `sink`: lo que asoma por debajo del punto donde está, en píxeles.
-static func stand(name: String, sink: float) -> StillSprite:
+## Parado en el piso de piedra, donde diga su dibujo.
+static func stand(name: String) -> StillSprite:
+	return stood([picture(name)], 0)
+
+
+static func stood(pictures: Array[Texture2D], look: int) -> StillSprite:
 	var thing := StillSprite.new()
-	thing.pictures = [picture(name)]
-	thing.look = 0
-	thing.sink = sink
-	thing.has_shadow = false
-	thing.material = plain()   # sin el pasto de afuera al pie
+	thing.pictures = pictures
+	thing.look = look
+	thing.is_on_stone = true
 	return thing
-
-
-static func plain() -> CanvasItemMaterial:
-	if _plain == null:
-		_plain = CanvasItemMaterial.new()
-	return _plain
 
 
 static func put(on: Node2D, image: Texture2D, at: Vector2) -> Sprite2D:

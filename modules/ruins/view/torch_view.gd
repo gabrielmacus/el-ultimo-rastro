@@ -3,7 +3,7 @@ extends Node2D
 ## Un brasero encendido, o una antorcha en la pared, con la luz que tiembla.
 
 const EVERY := 0.09      # segundos entre un temblor y otro
-const SINK := 6.0        # píxeles
+const LAMPS := &"ruin_lamps"
 const LIT := Color(1.0, 0.72, 0.4)
 
 var energy := 1.15
@@ -15,10 +15,11 @@ var _next := 0.0
 
 
 func _ready() -> void:
+	add_to_group(LAMPS)
 	_light = RuinView.glow(Vector2.UP * 13, wide, LIT, energy)
 	add_child(_light)
 	if not is_hung:
-		add_child(StoneWork.stand("brazier", SINK))
+		add_child(StoneWork.stand("brazier"))
 
 
 func _process(delta: float) -> void:

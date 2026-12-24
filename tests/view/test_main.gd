@@ -309,7 +309,7 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 	var foe: TribesmanView = people.filter(func(man: TribesmanView) -> bool: return man.tribe == tender)[0]
 	# Algo muy malo les hizo
 	TribesModule.get_opinion.handle(tender).trust = -OpinionData.LIMIT
-	EventBus.publish(InfectionSpreadEvent.new(_player.explorer_id, 1, 0))
+	EventBus.publish(InfectionSpreadEvent.new(_player.explorer_id, 1, 0, null))
 	var place := _clear_place()
 	_player.global_position = IsoProjection.to_screen(place)
 	# Con un enemigo cerca, el amigo no charla: lo defiende

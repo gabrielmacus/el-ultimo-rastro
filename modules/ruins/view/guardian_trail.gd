@@ -2,7 +2,6 @@ class_name GuardianTrail
 extends Node2D
 ## Lo que delata a la estatua que se movió: su pedestal vacío y las marcas de haberse arrastrado hacia donde está ahora.
 
-const SINK := 8.0         # píxeles
 const BASE := 0.32        # metros
 const STEP := 0.9         # metros del pedestal a la primera marca
 
@@ -27,7 +26,7 @@ func _redo(guardian: DwellerData) -> void:
 		child.queue_free()
 	if guardian.stands == 0:
 		return
-	add_child(StoneWork.solid(StoneWork.stand("empty_pedestal", SINK), guardian.places[0], IsoProjection.circle_to_screen(BASE)))
+	add_child(StoneWork.solid(StoneWork.stand("empty_pedestal"), guardian.places[0], IsoProjection.circle_to_screen(BASE)))
 	var first := ruin.halls[RuinPlan.Hall.ROLLING].ends
 	var is_on_top := RuinData.is_on_top_wall(ruin.rooms[RuinPlan.Room.DOOR], guardian.places[0])
 	_scrape(guardian.places[0] + (Vector2.DOWN if is_on_top else Vector2.RIGHT) * STEP, not is_on_top)

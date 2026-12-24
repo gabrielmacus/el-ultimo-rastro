@@ -12,7 +12,6 @@ const TINTS: Dictionary[RuinPlan.Room, Color] = {
 	RuinPlan.Room.LOOSE: Color(0.8, 0.95, 0.68),
 	RuinPlan.Room.CLOSING: Color(1.05, 0.92, 0.85),
 }
-const STATUE_SINK := 9.0    # píxeles
 const RELIEF_UP := 32.0     # del piso a su borde
 const TORCH_UP := 58.0
 const SQUASHED_HIGH := 163.0  # píxeles de la imagen: el alto del tramo con pinchos y huesos
@@ -104,7 +103,7 @@ func _put_torch(place: Vector2) -> void:
 
 
 func _put_statue(place: Vector2) -> void:
-	_put(StoneWork.stand("entrance_statue_2", STATUE_SINK), place)
+	_put(StoneWork.stand("entrance_statue_2"), place)
 
 
 # Tallados en las paredes del fondo, arriba de donde pasa la gente
@@ -132,9 +131,9 @@ func _hang_torch(from: Vector2, to: Vector2, part: float) -> void:
 		var foot := place - back * 0.5
 		if not is_tall.call(foot, is_left, 0) or foot.distance_to(_spikes) < APART:
 			continue
-		var torch := StoneWork.hung(
-			StoneWork.put(self, StoneWork.picture("wall_torch"), IsoProjection.to_screen(foot) + Vector2.UP * TORCH_UP), foot, is_left)
+		var torch := StoneWork.put(self, StoneWork.picture("wall_torch"), IsoProjection.to_screen(foot) + Vector2.UP * TORCH_UP)
 		torch.flip_h = is_left
+		StoneWork.hung(torch, foot, is_left)
 		var light := TorchView.new()
 		light.is_hung = true
 		light.energy = 0.9

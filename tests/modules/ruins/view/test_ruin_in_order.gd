@@ -105,7 +105,7 @@ func test_the_spikes_are_seen_before_the_chamber() -> void:
 	for ruin_seed in SEEDS:
 		_open(ruin_seed)
 		assert_eq(_view.find_children("*", "Sprite2D", true, false).filter(func(sprite: Sprite2D) -> bool:
-			return sprite.texture.resource_path.get_file().begins_with("spike_wall_bones")).size(), 1, "ruina %d" % ruin_seed)
+			return sprite.is_in_group(StoneWork.HUNG) and sprite.texture.resource_path.get_file().begins_with("spike_wall_bones")).size(), 1, "ruina %d" % ruin_seed)
 		_view.free()
 
 
@@ -130,7 +130,7 @@ func test_the_way_out_is_always_on_a_wall_that_faces_you() -> void:
 	for ruin_seed in SEEDS:
 		_open(ruin_seed)
 		assert_eq(_view.find_children("*", "Sprite2D", true, false).filter(func(sprite: Sprite2D) -> bool:
-			return sprite.texture.resource_path.get_file().begins_with("door_open")).size(), 1)
+			return sprite.is_in_group(StoneWork.HUNG) and sprite.texture.resource_path.get_file().begins_with("door_open")).size(), 1)
 		_view.free()
 
 

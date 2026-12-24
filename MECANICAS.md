@@ -594,6 +594,8 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
   recién ahí, marcada con luz que entra por el techo. Corriendo son unos 16 s y se sale sin un golpe; rengo y después de quedarse 3 s mirando, también se sale (60 semillas).
 - **Cada sala se reconoce** (`RoomDressing`): la entrada, con estatuas, huesos y las huellas de otro que entró; la de las piedras escritas; la del altar, con fuegos; la de las raíces que laten; y la
   de abajo, inundada. Es solo dibujo, pero nada de lo que está parado se atraviesa: estatuas, braseros, altar, huesos, palancas y piedras escritas.
+- **Nada flota** (`test_nothing_floats.gd`). El punto donde algo se apoya se mide en los píxeles de su dibujo (`StandingBase`), y el piso se oscurece ahí con la forma de su base. Las sombras salen
+  de los fuegos de adentro, no del sol (`LitPlace`). El piso se oscurece contra las paredes, y lo colgado le hace sombra a la suya. Vale para todo lo que se sume con `StoneWork`.
 - **Nada se encima** (`test_ruin_in_order.gd`, en 30 ruinas): lo sólido no pisa otra cosa ni una pared, lo que cuelga tiene una pared entera detrás, las raíces no tapan una losa floja, las piedras
   escritas no tapan lo que se saca, y a todo se llega.
 - Una piedra que rueda puede abrir la pared rajada, más baja que las otras, y queda un paso.

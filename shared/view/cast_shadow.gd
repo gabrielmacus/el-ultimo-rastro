@@ -75,6 +75,8 @@ func follow(picture: Sprite2D, is_mirrored: bool, slope: float, across := Vector
 
 
 func stretch(reach: Vector2) -> void:
+	if reach == _reach:
+		return
 	_reach = reach
 	_lay()
 
@@ -87,7 +89,10 @@ func move_to(place: Vector2) -> void:
 
 
 func _lay() -> void:
-	var slope := maxf(_slope, (THICK - _reach.y) / maxf(_reach.x, 0.01)) if _slope < 0 else _slope
+	var slope := _slope
+	var thick := _reach.y + slope * _reach.x
+	if absf(_reach.x) > 0.05 and _slope != 0 and (thick < THICK if _reach.y > 0 else thick > -THICK):
+		slope = (THICK * (1 if _reach.y > 0 else -1) - _reach.y) / _reach.x   # que no quede una raya
 	_silhouette.transform = Transform2D(
 		Vector2(1 + slope * _reach.x, slope * (1 - _reach.y)) * _size, Vector2(-_reach.x, _reach.y) * _size, _base)
 	if _across == Vector2.ZERO and _sides.is_empty():

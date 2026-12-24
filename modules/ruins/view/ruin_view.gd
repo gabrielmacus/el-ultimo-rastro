@@ -15,8 +15,10 @@ const CRACKED := 55.0     # píxeles de alto de la pared rajada: más baja que l
 const MURAL_APART := 1.4   # metros entre una y otra
 const MURAL_HIDES := Vector2(48, 64)   # píxeles: lo que tapa para cada lado y para arriba
 const MURAL_OUT := 0.2     # metros más lejos de la pared que lo demás: es ancha
-const BACKPACK_SINK := 5.0
-const ALTAR_SINK := 18.5  # píxeles que asoma su esquina de adelante
+const EDGE := 0.55         # metros: hasta dónde se oscurece el piso contra una pared
+const EDGE_DARK := 0.6
+const FOOT_HIGH := 20.0    # píxeles: y hasta qué alto la pared, contra el piso
+const FOOT_DARK := 0.5
 
 var ruin: RuinData
 var pictures: Dictionary[TreasureType, Texture2D] = {}
@@ -25,6 +27,7 @@ var explorer: Node2D
 var chamber_view: ChamberView   # nula si no hay sala que se cierre
 
 var _walls := StaticBody2D.new()
+var _lit: LitPlace   # de dónde salen las sombras acá adentro
 var _chunks: Array[Node2D] = []
 var _stones: Array[Node] = []
 var _cracked: Sprite2D   # la pared rajada
@@ -55,7 +58,26 @@ func _ready() -> void:
 		var is_left := ruin.crack[0].y == ruin.crack[-1].y
 		var foot := ruin.origin + Vector2(ruin.crack[0] + ruin.crack[-1]) / 2 + (Vector2(0.5, 1) if is_left else Vector2(1, 0.5))
 		_cracked = StoneWork.put(self, StoneWork.picture("cracked_wall_left" if is_left else "cracked_wall_right"), IsoProjection.to_screen(foot) + Vector2.UP * CRACKED / 2)
+		StoneWork.tie(_cracked, foot, is_left)
 	_build_walls()
+	_light_shadows()
+
+
+func _exit_tree() -> void:
+	var layer := ShadowLayer.under(self)
+	if layer != null and _lit != null:
+		layer.leave_dark(_lit)
+
+
+func _light_shadows() -> void:
+	var layer := ShadowLayer.under(self)
+	if layer == null:
+		return
+	var lamps := PackedVector2Array([ruin.way_out])   # por la puerta también entra luz
+	for lamp in find_children("*", "TorchView", true, false):
+		lamps.append(IsoProjection.to_world((lamp as Node2D).global_position))
+	_lit = LitPlace.new(ruin.bounds(), lamps)
+	layer.light_inside(_lit)
 
 
 # En la sala de antes están los mismos signos, cada uno con lo que nombra: a quien mira le alcanza
@@ -136,23 +158,14 @@ func show_taken(treasure: TreasureData) -> void:
 func _show_treasure(treasure: TreasureData) -> void:
 	var spot := Node2D.new()
 	spot.position = IsoProjection.to_screen(treasure.position)
-	var shape := StillSprite.new()
+	# Lo que sostiene la ruina está en un altar, y es un solo dibujo con él
+	var shape := StoneWork.stand("altar_mask") if treasure.type.brings_down else StoneWork.stood([pictures[treasure.type]], 0)
 	shape.name = "Shape"
-	shape.pictures = [pictures[treasure.type]]
-	shape.has_shadow = false
-	shape.material = StoneWork.plain()
 	spot.add_child(shape)
 	var light := glow(Vector2.ZERO, 0.55, Color(0.75, 0.85, 1.0), 0.7)
 	light.name = "Light"
 	spot.add_child(light)
-	if treasure.type.brings_down:
-		# Lo que sostiene la ruina está en un altar, y es un solo dibujo con él
-		shape.pictures = [StoneWork.picture("altar_mask")]
-		shape.look = 0
-		shape.sink = ALTAR_SINK
-	elif treasure.type.is_left_behind:
-		shape.look = 0
-		shape.sink = BACKPACK_SINK
+	if treasure.type.is_left_behind:
 		light.energy = 0.45
 	if treasure.type.base > 0:
 		StoneWork.solid(spot, treasure.position, PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(
@@ -191,11 +204,7 @@ func _drop_stone(spot: Vector2) -> void:
 
 
 func _pile_stone(spot: Vector2) -> StillSprite:
-	var stone := StillSprite.new()
-	stone.pictures = rubble
-	stone.look = hash(spot) % rubble.size()
-	stone.has_shadow = false
-	stone.material = StoneWork.plain()
+	var stone := StoneWork.stood(rubble, hash(spot) % rubble.size())
 	stone.position = IsoProjection.to_screen(spot)
 	add_child(stone)
 	return stone
@@ -288,6 +297,7 @@ func _draw_chunk(canvas: Node2D, from: Vector2i) -> void:
 			var cell := from + Vector2i(x, sum - x)
 			if not _is_wall(cell):
 				_draw_flag(wet if _is_in(RuinPlan.Room.BELOW, cell) else dry, cell)
+				_draw_edges(walls, cell)
 			elif _depth(cell) < FADES.size():
 				_draw_wall(walls, cell)
 	dry.draw(canvas, StoneWork.FLOOR)
@@ -310,6 +320,27 @@ func _draw_flag(on: Mosaic, cell: Vector2i) -> void:
 	var here := Vector2(cell)
 	on.polygon(_quad(cell, 0), Color.WHITE, PackedVector2Array(
 		[here, here + Vector2.RIGHT, here + Vector2.ONE, here + Vector2.DOWN].map(StoneWork.floor_part)), _corner_shades(cell, _tint_at))
+
+
+# Contra las paredes el piso se va oscureciendo: sin eso, parece que no se tocan
+func _draw_edges(on: Mosaic, cell: Vector2i) -> void:
+	var middle := Vector2(cell) + Vector2.ONE / 2
+	for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		if not _is_wall(cell + side):
+			continue
+		var out := Vector2(side)
+		var along := out.orthogonal() / 2
+		var edge := middle + out / 2
+		on.polygon(PackedVector2Array([edge - along, edge + along, edge + along - out * EDGE, edge - along - out * EDGE].map(_corner)), Color.WHITE,
+			PackedVector2Array(), [Color(StandingBase.INK, EDGE_DARK), Color(StandingBase.INK, EDGE_DARK), Color(StandingBase.INK, 0), Color(StandingBase.INK, 0)])
+	# Donde la pared termina, lo oscuro da la vuelta a la esquina
+	for turn: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1)]:
+		if not _is_wall(cell + turn) or _is_wall(cell + Vector2i(turn.x, 0)) or _is_wall(cell + Vector2i(0, turn.y)):
+			continue
+		var corner := middle + Vector2(turn) / 2
+		var back := -Vector2(turn) * EDGE
+		on.polygon(PackedVector2Array([corner, corner + Vector2(back.x, 0), corner + back, corner + Vector2(0, back.y)].map(_corner)), Color.WHITE,
+			PackedVector2Array(), [Color(StandingBase.INK, EDGE_DARK), Color(StandingBase.INK, 0), Color(StandingBase.INK, 0), Color(StandingBase.INK, 0)])
 
 
 ## De qué color es la piedra del piso en un lugar, en metros: lo que se apoya ahí va del mismo.
@@ -387,6 +418,9 @@ static func draw_face(on: Mosaic, from: Vector2, to: Vector2, tall: float, is_le
 	var part := StoneWork.wall_part(is_left, along, tall, wide)
 	on.polygon(PackedVector2Array([from, to, to + up, from + up]), Color.WHITE if is_left else SHADED, PackedVector2Array(
 		[Vector2(part.position.x, part.end.y), part.end, Vector2(part.end.x, part.position.y), part.position]))
+	var foot := Vector2.UP * minf(FOOT_HIGH, tall)
+	on.polygon(PackedVector2Array([from, to, to + foot, from + foot]), Color.WHITE, PackedVector2Array(),
+		[Color(StandingBase.INK, FOOT_DARK), Color(StandingBase.INK, FOOT_DARK), Color(StandingBase.INK, 0), Color(StandingBase.INK, 0)])
 
 
 ## Las esquinas de un rectángulo, desde la de arriba a la izquierda, en redondo.

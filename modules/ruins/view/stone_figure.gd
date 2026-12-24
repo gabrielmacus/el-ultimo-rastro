@@ -4,7 +4,6 @@ extends Node2D
 
 const EYES := Color("ffb52e")
 const EYES_AT: Array[Vector2] = [Vector2(47, 37), Vector2(68, 37)]   # en la imagen
-const SINK := 9.0      # píxeles
 const WAKES := 1.5     # cuánto tarda en encenderse la mirada, por segundo
 const STEP := 0.09     # radianes que se bambolea al caminar
 const STRIDE := 9.0    # qué tan seguido pisa
@@ -19,6 +18,7 @@ var eyes := 0.0:
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(StandingBase.shade_under(StoneWork.picture("entrance_statue_1"), StoneWork.SIZE))
 
 
 func _process(delta: float) -> void:
@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var stone := StoneWork.picture("entrance_statue_1")
 	var size := stone.get_size() * StoneWork.SIZE
-	var corner := Vector2(-size.x / 2, SINK - size.y)
+	var corner := -StandingBase.of(stone).foot * StoneWork.SIZE
 	draw_texture_rect(stone, Rect2(corner, size), false)
 	if eyes > 0:
 		for eye in EYES_AT:

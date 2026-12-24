@@ -8,4 +8,4 @@ var look := 0
 
 
 func _ready() -> void:
-	StoneWork.lay(self, LOOKS[look % LOOKS.size()], Vector2.ZERO)
+	add_child(StoneWork.stand(LOOKS[look % LOOKS.size()]))

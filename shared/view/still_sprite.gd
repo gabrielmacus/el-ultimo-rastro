@@ -18,6 +18,7 @@ const SOIL := Color(0.4, 0.29, 0.19)
 
 static var _on_grass: ShaderMaterial   # los mismos para todos
 static var _on_soil: ShaderMaterial
+static var _bare: CanvasItemMaterial
 static var _windy: Dictionary[Array, ShaderMaterial] = {}
 static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada imagen tapa
 
@@ -39,6 +40,8 @@ static var _solids: Dictionary[Texture2D, BitMap] = {}   # qué parte de cada im
 
 ## Si está sobre tierra: lo que le tapa la base es tierra suelta y no pasto.
 var is_on_soil := false
+## Si está sobre piedra lisa: no lo tapa nada. Dónde se apoya sale de su dibujo (`StandingBase`), y oscurece el piso ahí.
+var is_on_stone := false
 ## Qué dibujo le toca y si va espejado. Si no se lo dicen (-1), sale del lugar donde está.
 var look := -1
 var is_mirrored := false
@@ -59,6 +62,9 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if Engine.is_editor_hint() or pictures.is_empty():
 		return
+	if is_on_stone:
+		material = bare_material()
+		add_child(StandingBase.shade_under(picture_now(), SIZE))
 	var layer := ShadowLayer.under(self)
 	if layer == null:
 		return
@@ -118,6 +124,12 @@ static func ground_material(on_soil: bool) -> ShaderMaterial:
 		_on_soil.set_shader_parameter("tallest", 7.0)
 		_on_soil.set_shader_parameter("clump", 5.0)
 	return _on_soil if on_soil else _on_grass
+
+
+static func bare_material() -> CanvasItemMaterial:
+	if _bare == null:
+		_bare = CanvasItemMaterial.new()
+	return _bare
 
 
 ## El mismo material, mecido por el viento. Las que se mecen igual lo comparten.
@@ -196,5 +208,7 @@ func is_mirrored_now() -> bool:
 # Dónde se apoya, en píxeles de la imagen
 func foot_now() -> Vector2:
 	var picture := picture_now()
+	if is_on_stone:
+		return StandingBase.of(picture).foot
 	var below := sink if sinks.is_empty() else sinks[pictures.find(picture)]
 	return Vector2(picture.get_width() / 2.0, picture.get_height() - below / SIZE)

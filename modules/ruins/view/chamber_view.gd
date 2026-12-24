@@ -6,7 +6,6 @@ const LOW := 10.0          # píxeles: la pared de adelante va cortada, para no 
 const RAILS: Array[float] = [-3.5, 3.5]   # metros desde el medio de la pared
 const PANEL := 3.0          # metros de cada tramo de pared con pinchos
 const SPIKES := 40.0        # píxeles de la imagen que asoman a cada lado
-const COLUMN_SINK := 6.0    # píxeles
 const COLUMN_BASE := 0.3    # metros
 const FALLS_IN := 1.0      # segundos que tarda en caer la columna
 const RATTLES := 1.6        # píxeles que tiemblan las paredes antes de moverse, y la columna con cada avance
@@ -126,7 +125,7 @@ func _show_mark() -> void:
 
 func _show_mechanism(mechanism: MechanismData) -> void:
 	if mechanism.is_column():
-		_standing = StoneWork.stand("push_column", COLUMN_SINK)
+		_standing = StoneWork.stand("push_column")
 		_standing.name = "Column"
 		add_child(StoneWork.solid(_standing, mechanism.position, IsoProjection.circle_to_screen(COLUMN_BASE)))
 		TargetView.show_as(OfferMechanismsHandler.KIND, mechanism.id, _standing)

@@ -23,10 +23,10 @@ func _ready() -> void:
 
 
 ## Arriba del que está parado ahí, o a su lado si está solo.
-func stand_over(center: float, width: float) -> void:
+func stand_over(center: float, width: float, is_alone := false) -> void:
 	box.scale = Vector2.ONE * minf(1, width / box.size.x)
 	var left := center - box.size.x * box.scale.x / 2
-	if width > box.size.x:
+	if is_alone and width > box.size.x:
 		box.scale = Vector2.ONE * BESIDE_SIZE
 		left = center + BESIDE
 	box.position = Vector2(left, UNDER_TOLD if left < TOLD_UNTIL else BOX_TOP)

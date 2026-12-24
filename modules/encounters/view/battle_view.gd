@@ -226,7 +226,7 @@ func _put_animal(foe: FoeData, index: int, count: int) -> void:
 		_crowd_scale = 1.55 / count
 		panel.stand_over(_stage.position.x + x, width - 12)
 	else:
-		panel.stand_over(_stage.position.x + _spot.position.x, 300)
+		panel.stand_over(_stage.position.x + _spot.position.x, 300, true)
 	animal.position = _homes[foe.id]
 	animal.scale = _sizes[foe.id] * _crowd_scale
 	_stage.add_child(animal)

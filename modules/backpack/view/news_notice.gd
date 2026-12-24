@@ -49,8 +49,11 @@ func tell(title: String, reason: String, color: Color) -> void:
 	_told.append([title, reason, color])
 
 
-## Algo que está pasando ahora: no espera a que termine el aviso anterior, ocupa su lugar.
+## Algo que está pasando ahora: ocupa el lugar del aviso que se ve, y los que esperaban ya no salen, para no tapar ese momento.
 func warn(title: String, reason: String, color: Color) -> void:
+	_told.clear()
+	_stories.clear()
+	_opinions.clear()
 	if _showing != null:
 		_showing.kill()
 	_show(title, reason, color)

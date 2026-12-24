@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RuinSounds" format=3]
+
+[ext_resource type="Script" path="res://modules/audio/models/ruin_sounds.gd" id="script"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/drips.tres" id="drips"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/stone_drag.tres" id="stone_drag"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/rock_roll.tres" id="rock_roll"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/collapse.tres" id="collapse"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/torch_burning.tres" id="torch_burning"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/far_thud.tres" id="far_thud"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/slab_lock.tres" id="slab_lock"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/stone_lever.tres" id="stone_lever"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/column_fall.tres" id="column_fall"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tremor.tres" id="tremor"]
+
+[resource]
+script = ExtResource("script")
+ambience = ExtResource("drips")
+walls = ExtResource("stone_drag")
+rock = ExtResource("rock_roll")
+collapse = ExtResource("collapse")
+fire = ExtResource("torch_burning")
+far_thud = ExtResource("far_thud")
+slab = ExtResource("slab_lock")
+lever = ExtResource("stone_lever")
+column = ExtResource("column_fall")
+stirs = ExtResource("tremor")

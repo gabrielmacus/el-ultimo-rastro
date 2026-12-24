@@ -502,6 +502,8 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`), distinto en piso duro (`Hard Step`). A los demás no se los oye caminar.
 - **Al empezar una pelea** la música del mapa se corta enseguida y el ambiente se apaga: la de pelea entra de golpe y llega a lo más intenso en 5 segundos.
 - **Los peligros** (sección 20) suenan de donde vienen: el piso que tiembla, las hojas del pozo, el golpe, y el pasto donde alguien se escondió. A más de 14 m no se oyen.
+- **Adentro de una ruina** (`RuinSound`, con su ficha `ruin_sounds.tres`) no hay música y casi no suena nada: goteras y, cada tanto, un golpe lejano. Así se siente lo fuerte. Las paredes
+  raspan mientras avanzan, más rápido con cada palanca equivocada; la piedra se oye rodar más fuerte cuanto más cerca está.
 - Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos. Un limitador en la salida evita que la mezcla sature.
 
 **Ampliar:** ver la tabla de AGENTS.md. Los efectos se arman por capas con `capas.py`, de grabaciones reales (CREDITOS.md). La música, los ambientes y las voces se generan con `sonidos.py`, se miden con `escuchar.py` y los

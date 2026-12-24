@@ -11,7 +11,6 @@ const CALL_REST := 30.0   # segundos hasta que un grupo pueda repetir el mismo g
 const HEARD_WHOLE := 2.0   # metros: más lejos, el grito se oye más bajo
 const FADES := 1.5   # decibeles menos por cada metro de más
 const VOICES := 4   # cuántas veces puede sonar lo mismo a la vez
-const COLLAPSE_EVERY := 2.4   # segundos entre un temblor y otro mientras una ruina se cae
 
 @export var sounds: SoundSet
 ## De quién se oyen los pasos.
@@ -45,13 +44,6 @@ func _ready() -> void:
 	EventBus.subscribe(RockSetOffEvent, _on_rock_set_off)
 	EventBus.subscribe(RockStoppedEvent, _on_rock_stopped)
 	EventBus.subscribe(ActorStruckEvent, _on_struck)
-	EventBus.subscribe(TreasureTakenEvent, _on_treasure_taken)
-	EventBus.subscribe(RuinChangedEvent, _on_ruin_changed)
-	EventBus.subscribe(ChamberClosedEvent, _on_chamber_closed)
-	EventBus.subscribe(RuinCollapsingEvent, _on_ruin_collapsing)
-	EventBus.subscribe(MechanismUsedEvent, _on_mechanism_used)
-	EventBus.subscribe(ChamberFreedEvent, _on_chamber_freed)
-	EventBus.subscribe(BelongingsFoundEvent, _on_belongings_found)
 	EventBus.subscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.subscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.subscribe(AnimalGreetedEvent, _on_greeted)
@@ -64,13 +56,6 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(RockSetOffEvent, _on_rock_set_off)
 	EventBus.unsubscribe(RockStoppedEvent, _on_rock_stopped)
 	EventBus.unsubscribe(ActorStruckEvent, _on_struck)
-	EventBus.unsubscribe(TreasureTakenEvent, _on_treasure_taken)
-	EventBus.unsubscribe(RuinChangedEvent, _on_ruin_changed)
-	EventBus.unsubscribe(ChamberClosedEvent, _on_chamber_closed)
-	EventBus.unsubscribe(RuinCollapsingEvent, _on_ruin_collapsing)
-	EventBus.unsubscribe(MechanismUsedEvent, _on_mechanism_used)
-	EventBus.unsubscribe(ChamberFreedEvent, _on_chamber_freed)
-	EventBus.unsubscribe(BelongingsFoundEvent, _on_belongings_found)
 	EventBus.unsubscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.unsubscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.unsubscribe(AnimalGreetedEvent, _on_greeted)
@@ -90,8 +75,9 @@ func _process(delta: float) -> void:
 			_next_calls.erase(type)
 			_on_noticed(next)
 	var day := DayModule.get_day.handle()
-	_music.change_to(_theme_at(day.phase()), NIGHTFALL)
+	# Bajo tierra, casi silencio: ahí suena `RuinSound`
 	var is_below := walker != null and RuinsModule.find_ruin.at(IsoProjection.to_world(walker.global_position)) != null
+	_music.change_to(null if is_below else _theme_at(day.phase()), NIGHTFALL)
 	_ambience.change_to(null if is_below else sounds.ambience.get(day.phase()))
 	if _day != 0 and day.number() != _day:
 		play(sounds.dawn)
@@ -149,66 +135,34 @@ func _on_gathered(_event: ResourceGatheredEvent) -> void:
 	play(sounds.gathered)
 
 
-# Lo que pasa en el mapa se oye si es cerca de quien camina
-func _play_at(sound: SoundType, place: Vector2) -> void:
+## Lo que pasa en el mapa se oye si es cerca de quien camina
+func play_at(sound: SoundType, place: Vector2) -> void:
 	if walker == null or IsoProjection.to_world(walker.global_position).distance_to(place) <= HEARS_FROM:
 		play(sound)
 
 
 func _on_rock_set_off(event: RockSetOffEvent) -> void:
-	_play_at(sounds.hazard_starts.get(event.hazard.type), event.hazard.position)
+	play_at(sounds.hazard_starts.get(event.hazard.type), event.hazard.position)
 
 
 func _on_rock_stopped(event: RockStoppedEvent) -> void:
-	_play_at(sounds.rock_stops, event.position)
+	play_at(sounds.rock_stops, event.position)
 
 
 func _on_struck(event: ActorStruckEvent) -> void:
-	_play_at(sounds.hazard_strikes.get(event.hazard.type), event.hazard.position)
-
-
-func _on_treasure_taken(event: TreasureTakenEvent) -> void:
-	play(sounds.gathered)
-	_play_at(sounds.ruin_stirs, event.treasure.position)
-
-
-func _on_ruin_changed(_event: RuinChangedEvent) -> void:
-	play(sounds.rock_stops)
-
-
-## Retumba una y otra vez hasta que el explorador sale.
-func _on_ruin_collapsing(event: RuinCollapsingEvent) -> void:
-	while is_inside_tree() and event.ruin.collapse != null:
-		play(sounds.hazard_starts.get(event.ruin.type.ceiling))
-		await get_tree().create_timer(COLLAPSE_EVERY, false).timeout
-
-
-func _on_chamber_closed(event: ChamberClosedEvent) -> void:
-	play(sounds.hazard_starts.get(event.ruin.type.walls))
-
-
-func _on_mechanism_used(_event: MechanismUsedEvent) -> void:
-	play(sounds.ruin_stirs)
-
-
-func _on_chamber_freed(_event: ChamberFreedEvent) -> void:
-	play(sounds.rock_stops)
-
-
-func _on_belongings_found(_event: BelongingsFoundEvent) -> void:
-	play(sounds.gathered)
+	play_at(sounds.hazard_strikes.get(event.hazard.type), event.hazard.position)
 
 
 func _on_lurked(event: AnimalLurkedEvent) -> void:
-	_play_at(sounds.lurking, event.position)
+	play_at(sounds.lurking, event.position)
 
 
 func _on_pounced(event: AnimalPouncedEvent) -> void:
-	_play_at(sounds.voices.get(event.type), event.position)
+	play_at(sounds.voices.get(event.type), event.position)
 
 
 func _on_woke(event: AnimalWokeEvent) -> void:
-	_play_at(sounds.wakings.get(event.type), event.position)
+	play_at(sounds.wakings.get(event.type), event.position)
 
 
 func _on_greeted(event: AnimalGreetedEvent) -> void:

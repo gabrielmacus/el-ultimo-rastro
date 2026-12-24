@@ -8,10 +8,16 @@ const BY_DAY := 0.55     # cuánto se nota el resplandor
 const BY_NIGHT := 0.55
 const NEAR := 1400.0     # píxeles: más lejos, la luz no llega a la pantalla
 
+const GROUP := &"fires"
+
 var _next := 0.0
 
 @onready var _halo: Sprite2D = $Halo
 @onready var _light: PointLight2D = $Light   # su imagen es mucho más grande que lo que alumbra: así no corta los dibujos que van juntos
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
 
 
 func _process(delta: float) -> void:

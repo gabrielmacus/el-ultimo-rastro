@@ -17,8 +17,8 @@ extends Resource
 @export var gathered: SoundType
 ## Cuando un peligro del entorno se suelta, y cuando le toca a alguien.
 @export var hazard_starts: Dictionary[HazardType, SoundType] = {}
-## Una ruina que se mueve: sacaron algo, o se derrumbó un paso.
-@export var ruin_stirs: SoundType
+## Lo que se oye adentro de una ruina.
+@export var ruin: RuinSounds
 @export var hazard_strikes: Dictionary[HazardType, SoundType] = {}
 ## La piedra que rodaba, al frenarse.
 @export var rock_stops: SoundType

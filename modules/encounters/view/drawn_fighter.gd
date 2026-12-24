@@ -5,6 +5,7 @@ extends FighterView
 
 const RUN_SPEED := 620.0       # píxeles por segundo
 const TOO_FAR := 1.4           # veces lo que saltó en el video
+const SHADOW_FILLS := 70.0     # píxeles: los huecos más angostos que esto no se ven en la sombra
 const SINKS := 20.0            # píxeles que la garra o el arma entra en el otro: así se ve que toca
 const CLOSE := 0.5             # píxeles: menos que esto no se movió
 const SHADOW_BY_DAY := 0.4
@@ -69,6 +70,7 @@ func _ready() -> void:
 	_underfoot.material = _with(UNDERFOOT)
 	(_underfoot.material as ShaderMaterial).set_shader_parameter("slack", 14.0)
 	_cast.material = _with(SILHOUETTE)
+	(_cast.material as ShaderMaterial).set_shader_parameter("fills", SHADOW_FILLS)
 	_begin(_clip_of(_pose))
 
 

@@ -19,5 +19,6 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0_0")])
 script = ExtResource("1_place_type")
 id = &"mother_root"
 display_name = "La raíz madre"
+verb = "Acercarse a la raíz madre"
 text = "Todas las raíces terminan acá. Entre ellas hay un hueco, y del otro lado sopla el aire de otra selva."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0")])

@@ -3,16 +3,14 @@ extends RefCounted
 ## Un explorador se acerca a un lugar a ver qué hay.
 
 var _places: PlaceRepository
-var _find_place: FindPlaceHandler
 
 
-func _init(places: PlaceRepository, find_place: FindPlaceHandler) -> void:
+func _init(places: PlaceRepository) -> void:
 	_places = places
-	_find_place = find_place
 
 
-func handle(explorer_id: int, position: Vector2) -> void:
-	var place := _find_place.handle(position)
+func handle(explorer_id: int, place_id: int) -> void:
+	var place := _places.find(place_id)
 	if place == null or _places.current != null:
 		return
 	_places.current = place

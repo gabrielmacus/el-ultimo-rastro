@@ -1,8 +1,8 @@
 class_name PlacesView
 extends CanvasLayer
-## Lleva del mapa a la escena de un lugar y de vuelta. Ofrece entrar cuando hay uno cerca.
+## Lleva del mapa a la escena de un lugar y de vuelta.
 
-@export var explorer: PlayerView
+@export var targets: TargetView
 @export var daylight: DaylightView
 @export var scene: PackedScene
 ## Con qué dibujo se ve cada lugar de cerca.
@@ -11,10 +11,10 @@ extends CanvasLayer
 @export var usual_picture: PackedScene
 
 @onready var _transition: BattleTransition = $Transition
-@onready var _prompt: Label = $Prompt
 
 
 func _ready() -> void:
+	targets.describe(OfferPlacesHandler.KIND, _describe)
 	EventBus.subscribe(PlaceEnteredEvent, _on_entered)
 
 
@@ -22,20 +22,11 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(PlaceEnteredEvent, _on_entered)
 
 
-func _process(_delta: float) -> void:
-	var place := PlacesModule.find_place.handle(_where())
-	_prompt.visible = place != null and not get_tree().paused
-	if place != null:
-		_prompt.text = "[E] Acercarse: %s" % place.type.display_name
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("gather") and not get_tree().paused:
-		PlacesModule.enter_place.handle(explorer.explorer_id, _where())
-
-
-func _where() -> Vector2:
-	return IsoProjection.to_world(explorer.global_position)
+func _describe(place_id: int) -> TargetText:
+	var place := PlacesModule.find_place.handle(place_id)
+	if place == null:
+		return null
+	return TargetText.new("Hablar con " + place.type.person.display_name if place.type.person != null else place.type.verb)
 
 
 func _on_entered(event: PlaceEnteredEvent) -> void:

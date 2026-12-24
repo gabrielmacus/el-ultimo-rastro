@@ -30,6 +30,7 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0")])
 script = ExtResource("1_place_type")
 id = &"hidden_meeting"
 display_name = "Un escondido"
+verb = "Hablar con un escondido"
 text = "No se acerca, pero tampoco corre. Mira para los costados, como si alguien pudiera oírlos."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0")])
 trades = Array[ExtResource("5_trade_type")]([ExtResource("21_r"), ExtResource("22_r"), ExtResource("23_r"), ExtResource("24_r"), ExtResource("25_r")])

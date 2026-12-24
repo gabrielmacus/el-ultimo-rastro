@@ -13,6 +13,7 @@ var _trade: TradeType
 func before_each() -> void:
 	EventBus.clear()
 	ActorsModule.register()
+	TargetsModule.register()
 	EnergyModule.register()
 	DayModule.register()
 	GatheringModule.register()

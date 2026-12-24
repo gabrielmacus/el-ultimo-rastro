@@ -12,6 +12,7 @@ func before_each() -> void:
 	EventBus.clear()
 	_changes.clear()
 	ActorsModule.register()
+	TargetsModule.register()
 	WorldModule.register()
 	EnergyModule.register()
 	DayModule.register()
@@ -149,8 +150,7 @@ func test_some_options_need_a_welcome() -> void:
 	option.needs_welcome = true
 	option.outcomes = [PlaceOutcome.new()]
 	_place.options = [option]
-	PlacesModule.add_place.handle(_place, Vector2(20, 20))
-	PlacesModule.enter_place.handle(_me, Vector2(20, 20))
+	PlacesModule.enter_place.handle(_me, PlacesModule.add_place.handle(_place, Vector2(20, 20)))
 	assert_true(PlacesModule.can_choose.handle(option))
 
 	_choose(-3)

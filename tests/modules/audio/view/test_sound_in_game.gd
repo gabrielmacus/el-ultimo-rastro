@@ -75,6 +75,8 @@ func test_a_tree_takes_two_strokes() -> void:
 		func(type: ResourceSourceType) -> void: strokes.append(type))
 	_explorer.set_physics_process(false)
 	_explorer.global_position = IsoProjection.to_screen(_near(tree))
+	ActorsModule.place_actor.handle(_explorer.explorer_id, _near(tree))
+	await wait_physics_frames(2)
 	Input.action_press("gather")
 	await wait_seconds(3)
 	assert_eq(strokes, [tree, tree] as Array[ResourceSourceType])

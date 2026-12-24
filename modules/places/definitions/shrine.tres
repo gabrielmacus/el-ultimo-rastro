@@ -61,5 +61,6 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_2_0"), SubRes
 script = ExtResource("1_place_type")
 id = &"shrine"
 display_name = "El santuario"
+verb = "Acercarse al santuario"
 text = "Un altar cubierto de raíces que laten despacio, como si durmieran. Conocés esa voz, aunque nunca la hayas oído."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_2")])

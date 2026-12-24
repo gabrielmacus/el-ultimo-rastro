@@ -37,6 +37,7 @@ func _on_appeared(event: StoryPersonAppearedEvent) -> void:
 	view.position = IsoProjection.to_screen(event.position)
 	add_child(view)
 	_people[event.place_id] = view
+	TargetView.show_as(OfferPlacesHandler.KIND, event.place_id, view)
 
 
 # Ya habló con el explorador: sigue su camino

@@ -56,13 +56,19 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - Lo alto se vuelve medio transparente si tapa al explorador o a quien avisa, persigue o pelea (`SeeThrough`); si son varios, cada uno un poco más. Solo dibujo: choca y se junta igual.
 - Las sombras cambian con la hora: largas a la mañana y a la tarde, cortas al mediodía y casi nada de noche. Son solo dibujo. La sombra nace donde pisa y tiene el ancho del cuerpo; una prueba lo mide en todas las hojas.
 
-**Ampliar:** otra cosa del mapa es una ficha `ThingKind` y su escena, sumadas a `Things` en `map.tscn`.
+**Usar algo con E** (módulo `targets`). *Modelo: Stardew Valley y Zelda.* Hay **un solo objetivo a la vez** y se elige en un solo lugar, `ChooseTargetHandler`: el contorno, el cartel y la tecla
+leen ese. Gana lo que está más cerca y hacia donde mira el explorador, midiendo desde los pies hasta donde toca el piso, sin importar si es una
+planta o una persona. Girar alcanza para elegir otra cosa. No cambia por diferencias chicas, y al apretar E queda fijo hasta soltarla. Lo que ahora no
+se puede hacer se resalta apagado y dice por qué. El campamento no entra: va con C.
+
+**Ampliar:** algo nuevo que se use con E se ofrece con `TargetsModule.add_offer` (qué hay al alcance), escucha `TargetUsedEvent`, escribe su cartel con
+`TargetView.describe` y dice cuál es su dibujo con `TargetView.show_as`. Falla una prueba si otro archivo lee la tecla. Otra cosa del mapa es una ficha `ThingKind` y su escena, sumadas a `Things` en `map.tscn`.
 
 ## 3. Recursos
 
 *Módulo `gathering`.*
 
-- Se mantiene E cerca de algo: a 1,4 m, o a 0,8 m del borde si es ancho. Cuesta energía y empuja el reloj, según su `ResourceSourceType`. Soltar cancela y no cuesta nada.
+- Se mantiene E con algo elegido (sección 2): a 1,4 m, o a 0,8 m del borde si es ancho. Cuesta energía y empuja el reloj, según su `ResourceSourceType`. Soltar cancela y no cuesta nada.
 - Ejemplos: un árbol da 2 de madera por 15 de energía y 1 h 30; una hierba, 1 por 2 de energía y 10 min.
 - De noche, juntar cuesta el doble de energía.
 - Hay un solo inventario. Cada recurso puede tener un tope (`Max Carried`).
@@ -239,7 +245,7 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 
 *Módulo `places`. Modelo: Curious Expedition.*
 
-- Con E se entra a un lugar cercano (3 m). Se ve una escena con un texto y hasta 3 opciones.
+- Con E se entra al lugar elegido (sección 2), a 3 m o menos. Se ve una escena con un texto y hasta 3 opciones.
 - **`PlaceType`**: texto, opciones, intercambios y, si es alguien con nombre, `Person`.
 - **`PlaceOption`**: lo que cuesta (`Resources`, `Energy`, `Minutes`), si pide que la tribu no te quiera lejos
   (`Needs Welcome`) y si anticipa lo que se gana (`Tells Gains`).
@@ -388,6 +394,7 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 | `AnimalFellEvent` | `gathering` suma lo que deja; `animals` lo saca del mapa; `tribes` cambia la confianza |
 | `EncounterEndedEvent` | `encounters` ofrece cartas; `animals` los aleja; `gathering`, `day` y `camp` aplican la derrota o la huida |
 | `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `language`, `tribes` y `stories` aplican lo suyo |
+| `TargetUsedEvent` | `gathering` empieza a juntar; `places` abre el lugar |
 | `PlaceLeftEvent` | `animals` larga la emboscada; `journey` pasa de zona |
 | `ItemUsedEvent` | `gathering`, `energy`, `health` e `infection` aplican lo que da |
 

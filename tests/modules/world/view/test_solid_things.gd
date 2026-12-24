@@ -77,7 +77,7 @@ func test_everything_can_be_reached_in_any_map() -> void:
 				assert_true(reached.has(Vector2i((thing.position / WalkGrid.STEP).round())), "mapa %d: no se sube a %s" % [map_seed, thing.kind.id])
 			if _map.terrain_at(Vector2i(thing.position.floor())) == Terrain.Kind.THICKET:
 				continue
-			var reach := FindPlaceHandler.REACH if thing.kind.amount > 0 else maxf(FindSourceHandler.REACH, thing.reach() + FindSourceHandler.FROM_EDGE)
+			var reach := OfferPlacesHandler.REACH if thing.kind.amount > 0 else maxf(FindSourceHandler.REACH, thing.reach() + FindSourceHandler.FROM_EDGE)
 			if thing.kind.only_on_shore:   # el río tiene muchas orillas: alguna puede quedar detrás de un árbol
 				shores.append(_is_near(thing.position, reach, reached))
 			elif not _is_near(thing.position, reach, reached):

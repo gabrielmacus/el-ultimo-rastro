@@ -19,11 +19,6 @@
 [ext_resource type="Resource" path="res://modules/places/definitions/hidden_meeting.tres" id="32_type"]
 [ext_resource type="PackedScene" path="res://modules/places/view/campfire_shape.tscn" id="33_shape"]
 
-[sub_resource type="LabelSettings" id="Prompt"]
-font_size = 20
-outline_size = 8
-outline_color = Color(0.05, 0.1, 0.07, 1)
-
 [node name="Places" type="CanvasLayer"]
 process_mode = 3
 layer = 9
@@ -40,19 +35,6 @@ ExtResource("30_type"): ExtResource("33_shape"),
 ExtResource("31_type"): ExtResource("33_shape"),
 ExtResource("32_type"): ExtResource("33_shape")
 })
-
-[node name="Prompt" type="Label" parent="."]
-visible = false
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -110.0
-offset_bottom = -80.0
-grow_horizontal = 2
-grow_vertical = 0
-label_settings = SubResource("Prompt")
 
 [node name="Transition" type="Control" parent="."]
 layout_mode = 3

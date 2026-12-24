@@ -60,5 +60,6 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_2_0")])
 script = ExtResource("1_place_type")
 id = &"sealed_ruin"
 display_name = "La ruina cerrada"
+verb = "Acercarse a la ruina cerrada"
 text = "Una piedra tallada tapa la entrada. Si apoyás la oreja, adentro algo respira."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_2")])

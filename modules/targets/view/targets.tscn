@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/targets/view/target_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://shared/view/outline.gd" id="2_outline"]
+
+[sub_resource type="LabelSettings" id="Words"]
+font_size = 15
+outline_size = 6
+outline_color = Color(0.05, 0.1, 0.07, 1)
+
+; Se lee igual de noche
+[sub_resource type="CanvasItemMaterial" id="Unshaded"]
+light_mode = 1
+
+[node name="Targets" type="Node2D"]
+process_mode = 3
+z_index = 10
+script = ExtResource("1_view")
+
+[node name="Outline" type="Node2D" parent="."]
+visible = false
+script = ExtResource("2_outline")
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+material = SubResource("Unshaded")
+label_settings = SubResource("Words")

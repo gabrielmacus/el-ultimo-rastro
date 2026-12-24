@@ -42,6 +42,7 @@ addons/gut/               GUT 9.7.1 (de terceros, no se toca)
 |---|---|
 | `actors` | Quienes se mueven: posición, velocidad, hacia dónde miran, y con qué empieza un explorador |
 | `world` | Generar el mapa a partir de una semilla: terreno y qué cosas hay; y por dónde se pasa (`find_way`) |
+| `targets` | Lo que se usa con E: elige una sola cosa entre todo lo que está al alcance, la resalta y avisa cuando se usa |
 | `gathering` | Recursos, de dónde se sacan y el inventario |
 | `energy` | La energía de cada explorador: se gasta al juntar y se recupera durmiendo o comiendo |
 | `day` | El reloj: corre solo al caminar y cada trabajo lo empuja lo que dice su ficha |
@@ -98,6 +99,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 |---|---|---|
 | algo que el jugador puede hacer | un handler y sus eventos | `modules/<módulo>/use_cases/<caso>/` |
 | una reacción a algo que pasó | un handler suscripto al evento | el módulo que reacciona |
+| algo que se usa con E | ofrecerlo en `TargetsModule.add_offer`, escuchar `TargetUsedEvent`, y en la vista `TargetView.describe` (el cartel) y `TargetView.show_as` (qué dibujo se resalta) | el módulo que lo ofrece |
 | un recurso | una ficha `ResourceType`, con su descripción, y sumarla a las listas de `inventory.tscn` y `backpack.tscn` | `modules/gathering/definitions/resources/` |
 | algo de donde sacarlo (y cuánta energía y tiempo cuesta) | una ficha `ResourceSourceType`, con su `Gesture` (el movimiento) y `Held` (lo que tiene en la mano) | `modules/gathering/definitions/sources/` |
 | cómo se ve un trabajo en el mapa | dos hojas, hacia abajo y hacia arriba, con `accion_al_juego.py --en-mano`; en un `WorkDrawing` sumado a `Works` de `player.tscn` con el nombre de su `Gesture`. Falla una prueba si muestra otra herramienta | `modules/actors/view/work/` |
@@ -118,7 +120,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | algo que aparece en el mapa | una ficha `ThingKind`, con su `Contact` (cómo responde a quien la pisa; si falta, falla una prueba), su escena, y sumarlas a `Things` en `map.tscn` | `modules/world/definitions/` y `view/` |
 | que esa escena se pueda juntar | un nodo `GatherableView` adentro, con su ficha | la escena |
 | un lugar único del mapa | una ficha `ThingKind` con `Amount` | `modules/world/` |
-| un lugar donde se elige | una ficha `PlaceType` con sus opciones y lo que puede pasar; su dibujo; su escena como `village.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |
+| un lugar donde se elige | una ficha `PlaceType` con su `Verb` (el cartel), sus opciones y lo que puede pasar; su dibujo; su escena como `village.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |
 | una palabra de las tribus | una ficha `WordType` (símbolo, gesto y qué nombra), y sumarla a `Words` en `notebook.tscn` | `modules/language/definitions/words/` |
 | un intercambio | una ficha `TradeType`, y sumarla a `Trades` del lugar | `modules/language/definitions/trades/` |
 | algo que una tribu recuerda | un `Deed` con lo que vale, avisarlo en `RememberDeedHandler` y escribirlo en `OpinionText`. Si es una opción de un lugar, alcanza con `Trust` en lo que pasa (`PlaceOutcome`). Solo cuenta lo que alguno de ellos vio | `modules/tribes/` |

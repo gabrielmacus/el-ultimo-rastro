@@ -1,8 +1,6 @@
 class_name FindPlaceHandler
 extends RefCounted
-## Consulta: el lugar que se puede visitar desde una posición. Null si no hay ninguno cerca.
-
-const REACH := 3.0   # metros
+## Consulta: un lugar, por su identificador. Null si ya no está.
 
 var _places: PlaceRepository
 
@@ -11,5 +9,5 @@ func _init(places: PlaceRepository) -> void:
 	_places = places
 
 
-func handle(position: Vector2) -> PlaceData:
-	return _places.nearest(position, REACH)
+func handle(id: int) -> PlaceData:
+	return _places.find(id)

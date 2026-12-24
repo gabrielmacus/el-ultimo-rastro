@@ -28,6 +28,12 @@ func clear() -> void:
 	_sources.clear()
 
 
+## Todas las que están a esa distancia de su centro o, si son anchas, a `from_edge` de su borde.
+func within(position: Vector2, reach: float, from_edge: float) -> Array[int]:
+	return _sources.keys().filter(func(id: int) -> bool:
+		return _sources[id].position.distance_to(position) <= maxf(reach, _sources[id].width + from_edge))
+
+
 ## La más cercana a esa distancia de su centro o, si es ancha, a `from_edge` de su borde, o 0 si no hay ninguna.
 func nearest(position: Vector2, reach: float, from_edge: float) -> int:
 	var nearest_id := 0

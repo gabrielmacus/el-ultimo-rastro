@@ -24,14 +24,8 @@ func clear() -> void:
 	_places.clear()
 
 
-func nearest(position: Vector2, reach: float) -> PlaceData:
-	var found: PlaceData = null
-	for place in _places:
-		var distance := place.position.distance_to(position)
-		if distance <= reach:
-			reach = distance
-			found = place
-	return found
+func within(position: Vector2, reach: float) -> Array[PlaceData]:
+	return _places.filter(func(place: PlaceData) -> bool: return place.position.distance_to(position) <= reach)
 
 
 func find(id: int) -> PlaceData:

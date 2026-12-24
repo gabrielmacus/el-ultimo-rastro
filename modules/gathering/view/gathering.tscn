@@ -20,11 +20,7 @@ bg_color = Color(0.95, 0.85, 0.4, 1)
 [node name="Gathering" type="Node2D" unique_id=1206794763]
 z_index = 10
 script = ExtResource("1_4viod")
-
-[node name="Prompt" type="Label" parent="." unique_id=1668783973]
-visible = false
-material = SubResource("Unshaded")
-label_settings = SubResource("LabelSettings_2ktl4")
+words = SubResource("LabelSettings_2ktl4")
 
 [node name="Bar" type="ProgressBar" parent="."]
 visible = false

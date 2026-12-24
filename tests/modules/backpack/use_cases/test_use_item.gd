@@ -8,6 +8,7 @@ var _item: ResourceType
 func before_each() -> void:
 	EventBus.clear()
 	ActorsModule.register()
+	TargetsModule.register()
 	WorldModule.register()
 	EnergyModule.register()
 	DayModule.register()

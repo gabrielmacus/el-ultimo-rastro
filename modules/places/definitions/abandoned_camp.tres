@@ -66,5 +66,6 @@ outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_2_0")])
 script = ExtResource("1_place_type")
 id = &"abandoned_camp"
 display_name = "El campamento abandonado"
+verb = "Revisar el campamento abandonado"
 text = "Una carpa rota y una fogata fría. Los que durmieron acá se fueron corriendo, y dejaron todo."
 options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_2")])

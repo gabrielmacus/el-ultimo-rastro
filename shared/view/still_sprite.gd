@@ -42,6 +42,8 @@ var is_on_soil := false
 ## Qué dibujo le toca y si va espejado. Si no se lo dicen (-1), sale del lugar donde está.
 var look := -1
 var is_mirrored := false
+## Cuánto está inclinado porque alguien lo atraviesa.
+var lean := 0.0
 var is_clear := false   # si está dejando ver a alguien
 
 var _shadow: CastShadow
@@ -58,15 +60,15 @@ func _ready() -> void:
 		return
 	if material == null:
 		material = ground_material(is_on_soil)
-	if z_index >= 0 and _picture().get_height() * SIZE - sink > TALL:
+	if z_index >= 0 and picture_now().get_height() * SIZE - sink > TALL:
 		add_to_group(SeeThrough.COVERS)
 	if not has_shadow:
 		return
 	_shadow = layer.cast()
 	set_notify_transform(true)
 	_place_shadow()
-	var picture := _picture()
-	_shadow.show_picture(picture, _foot(picture), SIZE, _is_mirrored())
+	var picture := picture_now()
+	_shadow.show_picture(picture, foot_now(), SIZE, is_mirrored_now())
 
 
 func _notification(what: int) -> void:
@@ -82,9 +84,9 @@ func _exit_tree() -> void:
 func _draw() -> void:
 	if pictures.is_empty():
 		return
-	var picture := _picture()
-	draw_set_transform(Vector2.ZERO, 0, Vector2(-SIZE if _is_mirrored() else SIZE, SIZE))
-	draw_texture(picture, -_foot(picture))
+	var picture := picture_now()
+	draw_set_transform(Vector2.ZERO, 0, Vector2(-SIZE if is_mirrored_now() else SIZE, SIZE))
+	draw_texture(picture, -foot_now())
 
 
 ## Con qué se dibuja algo apoyado en el piso.
@@ -112,8 +114,8 @@ static func in_the_wind(still: ShaderMaterial, wind: float) -> ShaderMaterial:
 func hides(body: Vector2) -> bool:
 	if body.y >= global_position.y or not is_visible_in_tree():
 		return false
-	var picture := _picture()
-	var box := Rect2(-_foot(picture) * SIZE, picture.get_size() * SIZE)
+	var picture := picture_now()
+	var box := Rect2(-foot_now() * SIZE, picture.get_size() * SIZE)
 	var from := body - global_position
 	if is_clear:
 		return BODY.any(func(part: Vector2) -> bool: return box.grow(EDGE).has_point(from + part))
@@ -144,14 +146,14 @@ func _is_solid(picture: Texture2D, place: Vector2) -> bool:
 	var bits := _solids[picture]
 	if bits.get_size() == Vector2i.ZERO:
 		return true   # sin pantalla no hay imagen
-	var pixel := Vector2i((place * Vector2(-1 if _is_mirrored() else 1, 1)) / SIZE + _foot(picture))
+	var pixel := Vector2i((place * Vector2(-1 if is_mirrored_now() else 1, 1)) / SIZE + foot_now())
 	return Rect2i(Vector2i.ZERO, bits.get_size()).has_point(pixel) and bits.get_bitv(pixel)
 
 
 ## Lo mismo que dibuja, para apartarlo cuando alguien lo atraviesa.
 func as_soft(bend: float) -> SoftThing:
-	var picture := _picture()
-	return SoftThing.new(self, picture, _foot(picture), _is_mirrored(), ground_material(is_on_soil), global_position, bend)
+	var picture := picture_now()
+	return SoftThing.new(self, picture, foot_now(), is_mirrored_now(), ground_material(is_on_soil), global_position, bend)
 
 
 ## Cuál de tantas toca en un lugar.
@@ -164,15 +166,16 @@ func _place_shadow() -> void:
 	_shadow.visible = is_visible_in_tree()
 
 
-func _picture() -> Texture2D:
+func picture_now() -> Texture2D:
 	return pictures[look if look >= 0 else pick(Vector2i(global_position), pictures.size())]
 
 
-func _is_mirrored() -> bool:
+func is_mirrored_now() -> bool:
 	return is_mirrored if look >= 0 else can_mirror and pick(Vector2i(global_position) + Vector2i.ONE, 2) == 1
 
 
 # Dónde se apoya, en píxeles de la imagen
-func _foot(picture: Texture2D) -> Vector2:
+func foot_now() -> Vector2:
+	var picture := picture_now()
 	var below := sink if sinks.is_empty() else sinks[pictures.find(picture)]
 	return Vector2(picture.get_width() / 2.0, picture.get_height() - below / SIZE)

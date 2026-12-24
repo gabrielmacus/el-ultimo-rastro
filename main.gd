@@ -15,6 +15,7 @@ var _seed: int
 func _enter_tree() -> void:
 	EventBus.clear()
 	ActorsModule.register()
+	TargetsModule.register()
 	WorldModule.register()
 	EnergyModule.register()
 	DayModule.register()

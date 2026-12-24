@@ -4,6 +4,8 @@ extends Node2D
 
 ## Qué animales hay y con qué escena se ve cada uno.
 @export var animals: Dictionary[AnimalType, PackedScene] = {}
+## Los que viven adentro de una ruina: no andan por el mapa.
+@export var dwellers: Dictionary[AnimalType, PackedScene] = {}
 @export var bundle_scene: PackedScene
 
 var _bundles: Array = []   # sin tipo: los que se juntaron ya no existen
@@ -32,7 +34,8 @@ func _on_map_generated(event: MapGeneratedEvent) -> void:
 
 
 func _on_appeared(event: AnimalAppearedEvent) -> void:
-	var view: AnimalView = animals[event.type].instantiate()
+	var scene := animals[event.type] if animals.has(event.type) else dwellers[event.type]
+	var view: AnimalView = scene.instantiate()
 	view.animal_id = event.animal_id
 	view.type = event.type
 	view.position = IsoProjection.to_screen(event.position)

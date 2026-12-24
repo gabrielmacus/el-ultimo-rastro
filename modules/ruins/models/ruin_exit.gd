@@ -6,7 +6,8 @@ const STEP_OUT := Vector2(0.95, 0.95)   # metros desde la entrada hasta donde ap
 
 
 ## Con las manos vacías se puede volver a entrar. Al salir con algo, la entrada se viene abajo.
-static func leave(explorer_id: int, ruin: RuinData, is_hurt: bool) -> void:
+## `is_elsewhere`: ya despertó en otro lado.
+static func leave(explorer_id: int, ruin: RuinData, is_hurt: bool, is_elsewhere := false) -> void:
 	var resources: Dictionary[ResourceType, int] = {}
 	var cards: Array[CardType] = []
 	for treasure in ruin.carried:
@@ -19,7 +20,8 @@ static func leave(explorer_id: int, ruin: RuinData, is_hurt: bool) -> void:
 	var shuts := not ruin.carried.is_empty() and not is_hurt
 	ruin.carried.clear()
 	ruin.inside.erase(explorer_id)
-	EventBus.publish(ActorSentEvent.new(explorer_id, ruin.door + STEP_OUT))
+	if not is_elsewhere:
+		EventBus.publish(ActorSentEvent.new(explorer_id, ruin.door + STEP_OUT))
 	EventBus.publish(RuinLeftEvent.new(explorer_id, ruin, resources, cards, is_hurt))
 	if shuts:
 		ruin.is_shut = true

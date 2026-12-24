@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://modules/hazards/definitions/loose_floor.tres" id="floor"]
 [ext_resource type="Resource" path="res://modules/ruins/definitions/closing_walls.tres" id="walls"]
 [ext_resource type="Resource" path="res://modules/ruins/definitions/falling_ceiling.tres" id="ceiling"]
+[ext_resource type="Script" path="res://modules/animals/models/animal_type.gd" id="a"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/guardian.tres" id="guardian"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/taken.tres" id="taken"]
 [ext_resource type="Script" path="res://modules/language/models/word_type.gd" id="w"]
 [ext_resource type="Resource" path="res://modules/language/definitions/words/wood.tres" id="w_wood"]
 [ext_resource type="Resource" path="res://modules/language/definitions/words/stone.tres" id="w_stone"]
@@ -26,5 +29,7 @@ below = ExtResource("offering")
 rock = ExtResource("rock")
 loose_floor = ExtResource("floor")
 ceiling = ExtResource("ceiling")
+guardian = ExtResource("guardian")
+sleepers = Array[ExtResource("a")]([ExtResource("taken"), ExtResource("taken")])
 walls = ExtResource("walls")
 signs = Array[ExtResource("w")]([ExtResource("w_wood"), ExtResource("w_stone"), ExtResource("w_water"), ExtResource("w_fruit"), ExtResource("w_meat"), ExtResource("w_hide")])

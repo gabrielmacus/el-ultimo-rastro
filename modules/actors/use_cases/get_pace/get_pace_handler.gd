@@ -17,6 +17,11 @@ func open(map: MapData) -> void:
 	_map = map
 
 
+## Si hace ruido al andar.
+func is_heard(id: int) -> bool:
+	return _actors.get_actor(id).is_walking and not _actors.get_actor(id).is_quiet
+
+
 func handle(id: int) -> float:
 	var actor := _actors.get_actor(id)
 	if actor.is_held:

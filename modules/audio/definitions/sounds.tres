@@ -50,6 +50,7 @@
 [ext_resource type="Resource" path="res://modules/hazards/definitions/hunting_pit.tres" id="h_pit"]
 [ext_resource type="Resource" path="res://modules/hazards/definitions/hollow_pit.tres" id="h_hollow"]
 [ext_resource type="Resource" path="res://modules/hazards/definitions/loose_floor.tres" id="h_loose"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/taken.tres" id="a_taken"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/rumble.tres" id="s_rumble"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/thud.tres" id="s_thud"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/leaves.tres" id="s_leaves"]
@@ -92,6 +93,9 @@ ExtResource("h_pit"): ExtResource("s_leaves")
 rock_stops = ExtResource("s_thud")
 ruin_stirs = ExtResource("s_rumble")
 lurking = ExtResource("s_leaves")
+wakings = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_taken"): ExtResource("s_leaves")
+})
 greetings = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
 ExtResource("a_tender"): ExtResource("s_tender_greeting"),
 ExtResource("a_burner"): ExtResource("s_burner_greeting"),

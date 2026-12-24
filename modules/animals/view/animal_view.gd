@@ -28,12 +28,14 @@ func _ready() -> void:
 		_hideout = Hideout.new()
 		add_child(_hideout)
 	($Collision as CollisionPolygon2D).polygon = IsoProjection.circle_to_screen(body_radius)
+	EventBus.subscribe(ActorSentEvent, _on_sent)
 	EventBus.subscribe(AnimalLeftEvent, _on_left)
 	EventBus.subscribe(ClashEndedEvent, _on_clash_ended)
 	EventBus.subscribe(AnimalCrushedEvent, _on_crushed)
 
 
 func _exit_tree() -> void:
+	EventBus.unsubscribe(ActorSentEvent, _on_sent)
 	EventBus.unsubscribe(AnimalLeftEvent, _on_left)
 	EventBus.unsubscribe(ClashEndedEvent, _on_clash_ended)
 	EventBus.unsubscribe(AnimalCrushedEvent, _on_crushed)
@@ -99,6 +101,13 @@ func _hide_away() -> void:
 	_hideout.looks = global_position.direction_to(IsoProjection.to_screen(ActorsModule.get_position.handle(
 		AnimalsModule.get_mood.target_of(animal_id)))) if _hideout.is_hidden else Vector2.ZERO
 	_shape.visible = not _hideout.is_hidden
+
+
+# Apareció en otro lado, no lo caminó
+func _on_sent(event: ActorSentEvent) -> void:
+	if event.actor_id == animal_id:
+		global_position = IsoProjection.to_screen(event.position)
+		reset_physics_interpolation()
 
 
 func _on_left(event: AnimalLeftEvent) -> void:

@@ -9,6 +9,8 @@ extends Resource
 @export var loot: Dictionary[ResourceType, int] = {}
 ## Cartas que se pueden ganar al vencerlo: se ofrecen algunas, y se elige una.
 @export var rewards: Array[CardType] = []
+## Si nada lo asusta.
+@export var fearless := false
 @export_group("Con los demás")
 ## Los del mismo bando no se pelean entre ellos.
 @export var side: StringName = &"wild"
@@ -27,6 +29,10 @@ extends Resource
 @export var pounces_from := 0.0
 ## Si al ganarle a otro en el mapa se queda comiendo, y después anda tranquilo.
 @export var eats_prey := false
+## Si duerme, a cuántos metros lo despierta alguien que corre. 0 = el ruido no lo despierta.
+@export var hears := 0.0
+## Si no se da por vencido: después de una pelea se queda aturdido un momento y vuelve a buscar al explorador.
+@export var never_gives_up := false
 @export var roam_speed := 1.5    # metros por segundo
 @export var chase_speed := 4.0   # metros por segundo
 @export var sight := 6.0         # metros

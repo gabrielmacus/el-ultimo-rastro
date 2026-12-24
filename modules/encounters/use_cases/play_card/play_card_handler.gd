@@ -56,6 +56,9 @@ func _hit(encounter: EncounterData, card: CardData, target: FoeData, is_counter:
 	if is_counter:
 		damage += card.type.counter_damage
 	for status in card.type.statuses:
+		if status.turns_away and target.type.fearless:
+			EventBus.publish(StatusResistedEvent.new(target.id))
+			continue
 		var amount := card.type.amount_of(status, is_counter)
 		target.statuses.add(status, amount)
 		EventBus.publish(StatusLeftEvent.new(target.id, status, amount))

@@ -16,4 +16,9 @@ static func register() -> void:
 	remove_obstacle = RemoveObstacleHandler.new(grid)
 	find_way = FindWayHandler.new(grid)
 	trace_way = TraceWayHandler.new(grid)
-	EventBus.subscribe(MapGeneratedEvent, func(event: MapGeneratedEvent) -> void: grid.open(event.map))
+	EventBus.subscribe(MapGeneratedEvent, func(event: MapGeneratedEvent) -> void:
+		grid.open(event.map)
+		find_way.forget_insides())
+	EventBus.subscribe(RuinDugEvent, func(event: RuinDugEvent) -> void: find_way.open_inside(event.ruin.bounds(), event.ruin.map))
+	EventBus.subscribe(RuinChangedEvent,
+		func(event: RuinChangedEvent) -> void: find_way.open_inside(event.ruin.bounds(), event.ruin.map))

@@ -9,12 +9,29 @@ const HOLLOW := Color("1c1712")
 const EYES := Color("ffb52e")
 
 var is_mirrored := false
+const WAKES := 1.5     # cuánto tarda en encenderse la mirada, por segundo
+const STEP := 0.09     # radianes que se bambolea al caminar
+const STRIDE := 9.0    # qué tan seguido pisa
+
 ## Cuánto le brillan los ojos, de 0 a 1.
 var eyes := 0.0:
 	set(value):
 		if value != eyes:
 			eyes = value
 			queue_redraw()
+
+
+# La que cuida la ruina es una estatua más hasta que despierta
+func _process(delta: float) -> void:
+	var holder := get_parent() as AnimalView
+	if holder == null:
+		set_process(false)
+		return
+	var is_awake := ActorsModule.get_position != null and AnimalsModule.get_mood.handle(holder.animal_id) != Mood.Kind.ASLEEP
+	eyes = move_toward(eyes, 1.0 if is_awake else 0.0, delta * WAKES)
+	var step := sin(Time.get_ticks_msec() / 1000.0 * STRIDE) if not holder.velocity.is_zero_approx() else 0.0
+	rotation = step * STEP
+	position.y = -absf(step) * 4
 
 
 func _draw() -> void:

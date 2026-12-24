@@ -22,6 +22,8 @@ extends Resource
 @export var rock_stops: SoundType
 ## Uno que se mete en el pasto a acechar.
 @export var lurking: SoundType
+## Cómo se oye al que dormía y se levanta.
+@export var wakings: Dictionary[AnimalType, SoundType] = {}
 ## Cómo saluda cada uno cuando se arrima, según su ficha.
 @export var greetings: Dictionary[AnimalType, SoundType] = {}
 ## Qué grita cada uno, si no confía en el explorador, al verlo.

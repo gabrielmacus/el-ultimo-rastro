@@ -2,6 +2,11 @@ class_name RuinData
 extends RefCounted
 ## Una ruina por dentro. Es otro lugar donde se camina, lejos del mapa: afuera todo sigue como estaba.
 
+const FROM_WALL := 0.5   # metros
+const CLEAR := 1.7       # metros libres alrededor de cada paso
+const GUARDED := 2       # cuál de las cosas de la entrada es la estatua que cuida
+const FIRES := 3         # al fondo
+
 var type: RuinType
 var map: MapData            # sus celdas, contadas desde su esquina
 var origin: Vector2         # metros: dónde está esa esquina
@@ -13,6 +18,7 @@ var rooms: Array[Rect2] = []   # metros. La primera es la de la puerta
 var halls: Array[HallData] = []
 var treasures: Array[TreasureData] = []
 var chamber: ChamberData    # la sala de las paredes que se cierran, o null
+var dwellers: Array[DwellerData] = []   # los que viven adentro
 var spare_floors := PackedVector2Array()   # las losas que recién se aflojan cuando despierta
 var crack: Array[Vector2i] = []   # las celdas de la pared rajada. Vacío = ya se rompió
 var collapse: CollapseData   # si se está viniendo abajo
@@ -26,6 +32,43 @@ var is_shut := false        # la entrada se vino abajo
 
 func bounds() -> Rect2:
 	return Rect2(origin, Vector2.ONE * map.size)
+
+
+## Lo que hay contra la pared de la entrada: fuego, estatua, estatua, fuego.
+func statues() -> PackedVector2Array:
+	return spread(wall_spots(RuinPlan.Room.DOOR, true), 4)
+
+
+## Los lugares pegados a las paredes de una sala, lejos de los pasos. `behind`: solo las que quedan al fondo de la pantalla.
+func wall_spots(which: RuinPlan.Room, behind: bool) -> PackedVector2Array:
+	var room := rooms[which]
+	var spots := PackedVector2Array()
+	for y in range(roundi(room.size.y) - 1, -1, -1):
+		spots.append(room.position + Vector2(FROM_WALL, y + 0.5))
+	for x in range(1, roundi(room.size.x)):
+		spots.append(room.position + Vector2(x + 0.5, FROM_WALL))
+	if not behind:
+		for y in range(1, roundi(room.size.y)):
+			spots.append(Vector2(room.end.x - FROM_WALL, room.position.y + y + 0.5))
+		for x in range(1, roundi(room.size.x) - 1):
+			spots.append(Vector2(room.position.x + x + 0.5, room.end.y - FROM_WALL))
+	var doors: PackedVector2Array = [way_out]
+	for hall in halls:
+		doors.append(hall.ends[0])
+		doors.append(hall.ends[-1])
+	var free := PackedVector2Array()
+	for spot in spots:
+		if Array(doors).all(func(door_at: Vector2) -> bool: return door_at.distance_to(spot) > CLEAR):
+			free.append(spot)
+	return free
+
+
+## Repartidos a lo largo de la pared.
+static func spread(spots: PackedVector2Array, count: int) -> PackedVector2Array:
+	var chosen := PackedVector2Array()
+	for i in mini(count, spots.size()):
+		chosen.append(spots[roundi((i + 0.5) * spots.size() / mini(count, spots.size()) - 0.5)])
+	return chosen
 
 
 func is_floor(place: Vector2) -> bool:

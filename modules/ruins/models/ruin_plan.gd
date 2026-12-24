@@ -93,7 +93,7 @@ func loose_floors() -> PackedVector2Array:
 	var middle := room.get_center()
 	var along := (far.ends[-1] - middle).normalized()
 	for step: Vector2 in [along * 1.6, along.orthogonal() * 1.7 - along, -along.orthogonal() * 1.7 - along] as Array[Vector2]:
-		var place := (middle + step).clamp(room.position + Vector2.ONE, room.end - Vector2.ONE)
+		var place := (middle + step).clamp(room.position + Vector2.ONE * 1.6, room.end - Vector2.ONE * 1.6)
 		if _random.randf() < 0.75 and place.distance_to(_ruin.halls[Hall.BACK].ends[1]) > 1.8 and place.distance_to(_ruin.halls[Hall.DOWN].ends[0]) > 1.8 \
 				and place.distance_to(far.ends[-1]) > 1.8:
 			found.append(place)

@@ -26,6 +26,12 @@
 
 [ext_resource type="Script" path="res://modules/encounters/view/clash_stage.gd" id="60_clashes"]
 
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/guardian.tres" id="33_type"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/guardian_fighter.tscn" id="43_scene"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/taken.tres" id="34_type"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/taken_fighter.tscn" id="44_scene"]
+[ext_resource type="PackedScene" path="res://modules/encounters/view/taken_drawn.tscn" id="57_taken"]
+
 [node name="Encounters" type="CanvasLayer"]
 process_mode = 3
 layer = 10
@@ -37,7 +43,9 @@ ExtResource("10_puma"): ExtResource("20_puma"),
 ExtResource("11_ocelot"): ExtResource("21_ocelot"),
 ExtResource("30_type"): ExtResource("40_scene"),
 ExtResource("31_type"): ExtResource("41_scene"),
-ExtResource("32_type"): ExtResource("42_scene")
+ExtResource("32_type"): ExtResource("42_scene"),
+ExtResource("33_type"): ExtResource("43_scene"),
+ExtResource("34_type"): ExtResource("44_scene")
 })
 drawn_fighters = Dictionary[ExtResource("5_type"), PackedScene]({
 ExtResource("6_jaguar"): ExtResource("50_jaguar"),
@@ -45,7 +53,8 @@ ExtResource("10_puma"): ExtResource("52_puma"),
 ExtResource("30_type"): ExtResource("53_tender"),
 ExtResource("31_type"): ExtResource("54_burner"),
 ExtResource("32_type"): ExtResource("55_hidden"),
-ExtResource("11_ocelot"): ExtResource("56_ocelot")
+ExtResource("11_ocelot"): ExtResource("56_ocelot"),
+ExtResource("34_type"): ExtResource("57_taken")
 })
 drawn_explorer = ExtResource("51_explorer")
 

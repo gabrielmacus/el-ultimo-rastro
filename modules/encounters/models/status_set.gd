@@ -20,7 +20,7 @@ func types() -> Array[StatusType]:
 ## Cuánto pega quien los tiene, con un golpe de este tamaño.
 func hit(damage: int) -> int:
 	for type in _amounts:
-		if type.powers_next_hit:
+		if type.powers_next_hit or type.powers_every_hit:
 			damage += _amounts[type]
 	for type in _amounts:
 		damage = damage * type.hit_percent / 100

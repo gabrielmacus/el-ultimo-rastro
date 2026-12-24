@@ -19,14 +19,24 @@ var is_beaten := false   # ya se sabe que el próximo golpe lo tumba
 var cover := Vector2.ZERO   # el pasto donde se esconde, si acecha
 var hides_in := 0.0   # segundos hasta buscar otro más cerca
 var is_hidden := false   # si ahora lo tapa el pasto
+var is_asleep := false
+var still_for := 0.0   # segundos que le falta quedarse quieto: recién despierta, o quedó aturdido
 var busy_for := 0.0   # segundos que lleva peleando, persiguiendo a otro o saludando
 var calm_until := 0.0   # minuto del juego hasta el que no le presta atención a un explorador
 var eats_until := 0.0   # minuto del juego hasta el que come lo que cazó
 var leaves_until := 0.0   # minuto del juego hasta el que se aleja, si antes no llega lejos
 
 
+const GETS_UP := 1.8   # segundos
+
+
 func _init(animal_type: AnimalType) -> void:
 	type = animal_type
+
+
+func wake() -> void:
+	is_asleep = false
+	still_for = GETS_UP
 
 
 func feeling_for_explorers() -> Feeling.Kind:

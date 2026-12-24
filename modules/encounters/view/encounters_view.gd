@@ -39,6 +39,7 @@ func _on_started(_event: EncounterStartedEvent) -> void:
 	battle.drawn_explorer = drawn_explorer
 	battle.light = daylight.color
 	battle.minutes_since_dawn = daylight.shown.minutes_since_dawn()
+	battle.is_underground = daylight.is_underground
 	battle.hide()
 	add_child(battle)
 	move_child(battle, 0)

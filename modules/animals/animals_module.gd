@@ -15,6 +15,7 @@ static var _finish_encounter: FinishEncounterHandler
 static var _ambush: AmbushHandler
 static var _be_crushed: BeCrushedHandler
 static var _adopt: AdoptTribesmanHandler
+static var _adopt_dweller: AdoptDwellerHandler
 
 
 static func register() -> void:
@@ -32,6 +33,9 @@ static func register() -> void:
 	_ambush = AmbushHandler.new(
 		animals, ActorsModule.add_actor, Company.new(animals, ActorsModule.get_position))
 	_adopt = AdoptTribesmanHandler.new(animals)
+	_adopt_dweller = AdoptDwellerHandler.new(animals)
+	EventBus.subscribe(DwellerAppearedEvent, _adopt_dweller.handle)
+	EventBus.subscribe(DwellerStirredEvent, _adopt_dweller.stir)
 	EventBus.subscribe(TribesmanAppearedEvent, _adopt.handle)
 	EventBus.subscribe(WelcomeChangedEvent, _adopt.change_welcome)
 	EventBus.subscribe(PlaceLeftEvent, _ambush.handle)

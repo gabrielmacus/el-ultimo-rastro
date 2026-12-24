@@ -3,6 +3,7 @@ extends RefCounted
 ## Después de un encuentro, los que quedaron en pie se van lejos y por un rato no molestan. Si entre ellos hay dos de
 ## bandos distintos, siguen peleando hasta el final. Quien ayudaba al explorador, también: todos contra él.
 
+const STUNNED := 4.0   # segundos que se queda quieto el que no se da por vencido
 const LEAVES_MINUTES := 20.0   # lo más que tarda en irse, por si se traba
 
 var _animals: AnimalRepository
@@ -20,6 +21,10 @@ func handle(event: EncounterEndedEvent) -> void:
 	var now := _get_day.handle().minutes
 	for id in event.standing:
 		var animal := _animals.get_animal(id)
+		if animal.type.never_gives_up:
+			animal.mood = Mood.Kind.ASLEEP
+			animal.still_for = STUNNED
+			continue
 		animal.calm_until = now + animal.type.calm_minutes
 		animal.mood = Mood.Kind.LEAVING
 		animal.target = event.explorer_id

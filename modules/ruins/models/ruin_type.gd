@@ -21,6 +21,11 @@ extends Resource
 @export var never_sooner := 6.0
 ## Lo que cae cuando se saca lo que la sostenía: con qué velocidad avanza hacia la salida y cuánto avisa antes.
 @export var ceiling: HazardType
+@export_group("Quiénes viven adentro")
+## La estatua que cambia de lugar cuando nadie mira, y despierta con el derrumbe.
+@export var guardian: AnimalType
+## Los que duermen en la sala de las raíces, uno por lugar.
+@export var sleepers: Array[AnimalType] = []
 @export_group("La sala que se cierra")
 ## Con qué velocidad avanzan las paredes y cuánto avisan antes. Sin ficha, es una sala común.
 @export var walls: HazardType

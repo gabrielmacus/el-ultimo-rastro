@@ -23,3 +23,5 @@ extends Resource
 @export var turns_away := false
 ## Su próximo golpe suma el número, y se le va.
 @export var powers_next_hit := false
+## Todos sus golpes suman el número.
+@export var powers_every_hit := false

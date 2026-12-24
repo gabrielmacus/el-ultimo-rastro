@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="AnimalType" format=3]
+
+[ext_resource type="Script" path="res://modules/animals/models/animal_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://modules/animals/models/animal_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="3_res"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fiber.tres" id="4_fiber"]
+[ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="5_status"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/statuses/rooted.tres" id="6_rooted"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/statuses/trapped.tres" id="7_trapped"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="8_card"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/spear.tres" id="9_spear"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/torch.tres" id="10_torch"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/bolas.tres" id="11_bolas"]
+
+[sub_resource type="Resource" id="strike"]
+script = ExtResource("2_move")
+display_name = "Golpe"
+gesture = 1
+animation = &"claw"
+damage = 5
+on_itself = Dictionary[ExtResource("5_status"), int]({
+ExtResource("6_rooted"): 1
+})
+
+[sub_resource type="Resource" id="sway"]
+script = ExtResource("2_move")
+display_name = "Se mece"
+gesture = 3
+animation = &"circle"
+damage = 3
+on_itself = Dictionary[ExtResource("5_status"), int]({
+ExtResource("6_rooted"): 2
+})
+
+[sub_resource type="Resource" id="grab"]
+script = ExtResource("2_move")
+display_name = "Te agarra con las raíces"
+gesture = 4
+animation = &"roar"
+damage = 2
+on_explorer = Dictionary[ExtResource("5_status"), int]({
+ExtResource("7_trapped"): 1
+})
+
+[resource]
+script = ExtResource("1_type")
+display_name = "Tomado por la planta"
+health = 26
+moves = Array[ExtResource("2_move")]([SubResource("strike"), SubResource("sway"), SubResource("grab")])
+loot = Dictionary[ExtResource("3_res"), int]({
+ExtResource("4_fiber"): 2
+})
+rewards = Array[ExtResource("8_card")]([ExtResource("9_spear"), ExtResource("10_torch"), ExtResource("11_bolas")])
+fearless = true
+side = &"ruin"
+fears_fire = false
+sight = 9.0
+sight_at_night = 9.0
+hears = 4.5
+never_gives_up = true
+roam_speed = 0.8
+chase_speed = 1.6

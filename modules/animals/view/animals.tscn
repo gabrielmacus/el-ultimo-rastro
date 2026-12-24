@@ -10,6 +10,11 @@
 [ext_resource type="PackedScene" path="res://modules/animals/view/ocelot.tscn" id="21_ocelot"]
 [ext_resource type="PackedScene" path="res://modules/animals/view/bundle.tscn" id="30_bundle"]
 
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/guardian.tres" id="40_guardian"]
+[ext_resource type="PackedScene" path="res://modules/ruins/view/guardian.tscn" id="41_guardian"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/taken.tres" id="42_taken"]
+[ext_resource type="PackedScene" path="res://modules/ruins/view/taken.tscn" id="43_taken"]
+
 [node name="Animals" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_view")
@@ -18,4 +23,8 @@ animals = Dictionary[ExtResource("2_type"), PackedScene]({
 ExtResource("3_jaguar"): ExtResource("4_jaguar"),
 ExtResource("10_puma"): ExtResource("20_puma"),
 ExtResource("11_ocelot"): ExtResource("21_ocelot")
+})
+dwellers = Dictionary[ExtResource("2_type"), PackedScene]({
+ExtResource("40_guardian"): ExtResource("41_guardian"),
+ExtResource("42_taken"): ExtResource("43_taken")
 })

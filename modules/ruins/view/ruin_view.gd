@@ -50,7 +50,7 @@ func _ready() -> void:
 
 # En la sala de antes están los mismos signos, cada uno con lo que nombra: a quien mira le alcanza
 func _show_murals() -> void:
-	var spots := RoomDressing.wall_spots(ruin, RuinPlan.Room.HALFWAY, true)
+	var spots := ruin.wall_spots(RuinPlan.Room.HALFWAY, true)
 	var words: Array[WordType] = []
 	for mechanism in ruin.chamber.mechanisms:
 		if not mechanism.is_column():

@@ -10,6 +10,7 @@ const NEAR_EXIT := 3.2      # metros
 const TAKES := 0.7           # segundos que se lo ve sacando algo
 const PUSHES := &"reach"      # el movimiento de bajar una palanca o empujar la columna
 const GRINDS := 2.2          # píxeles que tiembla mientras se cierran las paredes
+const SEES_SLEEPERS := 520.0 # píxeles
 const COLLAPSES := 4.5       # píxeles que tiembla mientras se cae
 const DUST_EVERY := 1.6      # segundos
 const DUST := Color(0.62, 0.55, 0.44, 0.75)
@@ -32,6 +33,7 @@ const DUST := Color(0.62, 0.55, 0.44, 0.75)
 
 var _gesture := &""          # lo que se lo ve hacer con las manos, y dónde
 var _hands_at: Vector2       # metros
+var _knows_of_sleepers := false
 var _dust_in := 0.0
 var _took := 0.0            # de 0 a 1
 var _views: Dictionary[RuinData, RuinView] = {}
@@ -75,12 +77,15 @@ func _physics_process(delta: float) -> void:
 	RuinsModule.run_ruins.handle(delta)
 	RuinsModule.run_chamber.handle(delta)
 	RuinsModule.run_collapse.handle(delta)
+	RuinsModule.keep_watch.handle()
 	_show_taking(delta)
 	var ruin := RuinsModule.find_ruin.handle(explorer.explorer_id)
 	var is_near := ruin != null and ActorsModule.get_position.handle(explorer.explorer_id).distance_to(ruin.way_out) < NEAR_EXIT
 	_exit_sign.visible = is_near
 	if ruin != null and ruin.chamber != null and ruin.chamber.state == ChamberData.State.CLOSING:
 		_grind(ruin.chamber, delta)
+	if ruin != null and not _knows_of_sleepers and ruin.collapse == null:
+		_warn_of_sleepers(ruin)
 	if ruin != null and ruin.collapse != null:
 		_rain_dust(delta)
 	if touch != null:
@@ -163,6 +168,15 @@ func _grind(chamber: ChamberData, delta: float) -> void:
 	_dust_in = DUST_EVERY / chamber.hurry
 	for side: int in [-1, 1]:
 		_shed_dust(chamber.center + chamber.across * side * chamber.half, 14)
+
+
+# La primera vez que ve a uno durmiendo, cómo se pasa sin despertarlo
+func _warn_of_sleepers(ruin: RuinData) -> void:
+	for dweller in ruin.dwellers:
+		if dweller.type.hears > 0 and explorer.global_position.distance_to(IsoProjection.to_screen(ActorsModule.get_position.handle(dweller.id))) < SEES_SLEEPERS:
+			_knows_of_sleepers = true
+			notice.warn("Duermen de pie", "Despacio no te oyen: " + ("mové apenas la palanca" if TouchControls.is_used() else "mantené Shift al caminar"), Ink.RED)
+			return
 
 
 func _rain_dust(delta: float) -> void:

@@ -38,7 +38,7 @@ encuentros con cartas u opciones → preparar cartas en el campamento → leer l
 *Módulos `world`, `actors`.*
 
 - Mapa isométrico de 84 × 84 m, distinto según una semilla (`Map Seed` en `Main`). Tiene río, sendero, árboles y cosas.
-- Se camina con WASD o, en una pantalla táctil, con la palanca (sección 22). Lo que choca se rodea: `WorldModule.find_way` da el próximo punto y `trace_way` el camino entero.
+- Se camina con WASD o, en una pantalla táctil, con la palanca (sección 22). Con Shift, o moviendo apenas la palanca, se va despacio (`is_quiet`, al 45 %) y no se hace ruido. Lo que choca se rodea: `WorldModule.find_way` da el próximo punto y `trace_way` el camino entero.
 - Cada mapa nuevo publica `MapGeneratedEvent`, y **cada módulo limpia lo suyo** al escucharlo.
 - Los lugares únicos son un `ThingKind` con `Amount`.
 - **Cada cosa dice en su ficha cómo responde a quien la pisa** (`Contact`): frena (`SOLID`), se sube por sus accesos (`RAISED`), se aparta y tapa los pies (`SOFT`), o
@@ -451,7 +451,8 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 | `EncounterEndedEvent` | `encounters` ofrece cartas; `animals` los aleja; `gathering`, `day` y `camp` aplican la derrota o la huida |
 | `ResourceGatheredEvent` | `energy` y `day` cobran lo suyo; `hazards` suelta la piedra si lo que se sacó tenía una trampa (`Sets Off`) |
 | `ActorStruckEvent` | `actors` lo deja atrapado o rengo; `health` le saca vida; `animals` saca del mapa al que no aguantó |
-| `RestedEvent`, `SleptEvent`, `WokeUpEvent` | `actors` cura la pierna |
+| `RestedEvent`, `SleptEvent`, `WokeUpEvent` | `actors` cura la pierna; al despertar en el campamento, `ruins` saca al explorador de la ruina |
+| `DwellerAppearedEvent`, `DwellerStirredEvent` | `animals` suma al que vive en la ruina, lo despierta o lo vuelve a dormir |
 | `TargetUsedEvent` | `gathering` empieza a juntar; `places` abre el lugar; `ruins` saca lo que hay o baja una palanca |
 | `MechanismUsedEvent` | `language` enseña la palabra, si era la palanca correcta |
 | `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `clues`, `language`, `tribes` y `stories` aplican lo suyo |
@@ -554,6 +555,18 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 - Una piedra que rueda puede abrir la pared rajada, y queda un paso.
 - **Lo que se saca es del explorador recién al salir.** Si un peligro lo deja con 1 de vida, sale a la rastra y sin nada de eso.
 - Al salir con algo, la entrada se viene abajo, y también los pasadizos. Si se sale sin nada, se puede volver a entrar.
+
+**Los que viven adentro** (`DwellerData`, `KeepWatchHandler`). Son fichas `AnimalType` comunes, del bando `ruin`: pelean y se mueven con las reglas de la sección 8. Al salir el explorador, cada uno vuelve a su lugar a dormir.
+
+- **El Guardián.** Parece una estatua más de la entrada. Apenas nadie la ve (a más de 13 m de su lugar y del que elige) aparece en la sala del fondo, y nunca se la ve moverse. Al sacar la máscara
+  despierta y persigue a 3,6 m/s: quien corre siempre escapa (se probó en 40 ruinas; lo más cerca que llega es 4,3 m). El derrumbe no lo frena.
+- **Los tomados por la planta.** Dos, dormidos de pie en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) o los toca; despacio no oyen. Tardan 1,8 s en
+  levantarse, van lento (1,6 m/s) y no se rinden: después de una pelea que no terminó quedan aturdidos 4 s y siguen.
+- A ninguno se lo asusta (`Fearless`): la carta se gasta y se lee "No le da miedo". Los tomados se **arraigan** (`rooted.tres`): cada golpe pega más fuerte que el anterior, así que conviene terminar rápido.
+- La pelea se ve adentro de la ruina (`RuinBackdrop`), con dibujos provisorios.
+
+Simulado, 400 peleas por caso, con el mazo inicial y con uno mejorado (lanza, escudo y máscara de más): un tomado, 100 y 100 % de victorias; dos, 75 y 91 %; el Guardián, 49 y 74 %; Guardián y un tomado, 9 y 27 %.
+Al Guardián conviene escaparle, y es a propósito.
 
 **La máscara de piedra** (carta, 8 usos): asusta a todos los rivales a la vez. No se consigue en otro lado. Simulado, 400 peleas por caso, con el mazo inicial y con la máscara de más:
 jaguar + puma, de 46 a 91 % de victorias; tres cuidadores, de 80 a 100 %. Con otra carta de más, jaguar + puma queda entre 70 y 76 %.

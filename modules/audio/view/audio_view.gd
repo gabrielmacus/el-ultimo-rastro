@@ -52,6 +52,7 @@ func _ready() -> void:
 	EventBus.subscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.subscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.subscribe(AnimalGreetedEvent, _on_greeted)
+	EventBus.subscribe(AnimalWokeEvent, _on_woke)
 	EventBus.subscribe(ExplorerNoticedEvent, _on_noticed)
 
 
@@ -68,6 +69,7 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(AnimalLurkedEvent, _on_lurked)
 	EventBus.unsubscribe(AnimalPouncedEvent, _on_pounced)
 	EventBus.unsubscribe(AnimalGreetedEvent, _on_greeted)
+	EventBus.unsubscribe(AnimalWokeEvent, _on_woke)
 	EventBus.unsubscribe(ExplorerNoticedEvent, _on_noticed)
 
 
@@ -171,6 +173,10 @@ func _on_lurked(event: AnimalLurkedEvent) -> void:
 
 func _on_pounced(event: AnimalPouncedEvent) -> void:
 	_play_at(sounds.voices.get(event.type), event.position)
+
+
+func _on_woke(event: AnimalWokeEvent) -> void:
+	_play_at(sounds.wakings.get(event.type), event.position)
 
 
 func _on_greeted(event: AnimalGreetedEvent) -> void:

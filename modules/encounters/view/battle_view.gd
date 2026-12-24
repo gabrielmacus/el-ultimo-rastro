@@ -24,6 +24,7 @@ const DUEL_SPOT := Vector2(-110, -205)
 const LEAD_SPOT := Vector2(-236, -212)
 const REAR_SPOT := Vector2(-440, -290)
 const REAR_SCALE := 0.85
+const BY_THE_FIRE := 0.72    # cuánto aclaran los fuegos una pelea bajo tierra
 const PATCH_REACH := 230.0   # del medio de la tierra dibujada a su borde
 const PAIR_WIDTH := 205.0
 const BEHIND := Color(0.55, 0.6, 0.55)
@@ -39,6 +40,7 @@ const SOUND_AHEAD := 0.45   # cuánto antes del golpe empieza a sonar la jugada
 
 var animal_scenes: Dictionary[AnimalType, PackedScene] = {}
 var light := Color.WHITE
+var is_underground := false   # la pelea es adentro de una ruina
 ## Los que ya tienen dibujo, y el explorador. Se usan solo si lo tienen todos los de esta pelea: no se mezclan.
 var drawn_scenes: Dictionary[AnimalType, PackedScene] = {}
 var drawn_explorer: PackedScene
@@ -96,12 +98,14 @@ func _ready() -> void:
 	var encounter := EncountersModule.get_encounter.handle()
 	_explorer_id = encounter.explorer_id
 	_draw_if_everyone_is_drawn(encounter)
+	if is_underground:
+		_go_underground()
 	for foe in encounter.foes:
 		_put_animal(foe, _animals.size(), encounter.foes.size())
 	if encounter.ally != null:
 		_put_ally(encounter.ally)
 	# Nunca del todo a oscuras: hay que ver qué va a hacer
-	_scenery.modulate = light.lerp(Color.WHITE, 0.35)
+	_scenery.modulate = light.lerp(Color.WHITE, BY_THE_FIRE if is_underground else 0.35)
 	_explorer_box.open("Vos", _health(_explorer_id), HealthModule.get_maximum.handle(_explorer_id))
 	_flee.text = "Huir (%s)" % GameTime.duration(FleeHandler.MINUTES)
 	if TouchControls.is_used():   # sin mouse no hay ayuda al pasar por encima
@@ -126,6 +130,7 @@ func _ready() -> void:
 	EventBus.subscribe(CardSwappedEvent, _on_card_swapped)
 	EventBus.subscribe(ActorHurtEvent, _on_hurt)
 	EventBus.subscribe(StatusLeftEvent, _on_status_left)
+	EventBus.subscribe(StatusResistedEvent, _on_status_resisted)
 	EventBus.subscribe(ActorHealedEvent, _on_healed)
 	EventBus.subscribe(AnimalActedEvent, _on_animal_acted)
 	EventBus.subscribe(AnimalFellEvent, _on_animal_fell)
@@ -142,6 +147,7 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(CardSwappedEvent, _on_card_swapped)
 	EventBus.unsubscribe(ActorHurtEvent, _on_hurt)
 	EventBus.unsubscribe(StatusLeftEvent, _on_status_left)
+	EventBus.unsubscribe(StatusResistedEvent, _on_status_resisted)
 	EventBus.unsubscribe(ActorHealedEvent, _on_healed)
 	EventBus.unsubscribe(AnimalActedEvent, _on_animal_acted)
 	EventBus.unsubscribe(AnimalFellEvent, _on_animal_fell)
@@ -155,6 +161,14 @@ func _exit_tree() -> void:
 func begin() -> void:
 	await _wait(READING_TIME)
 	_show_steps()
+
+
+func _go_underground() -> void:
+	_drawn_backdrop.hide()
+	_backdrop.hide()
+	var ruin := RuinBackdrop.new()
+	_scenery.add_child(ruin)
+	_scenery.move_child(ruin, _backdrop.get_index())
 
 
 func _draw_if_everyone_is_drawn(encounter: EncounterData) -> void:
@@ -181,6 +195,8 @@ func _draw_if_everyone_is_drawn(encounter: EncounterData) -> void:
 
 ## La tierra donde para alguien, si no alcanza con la que trae el fondo.
 func _add_patch(place: Vector2, size_there: Vector2) -> void:
+	if is_underground:
+		return   # ahí el piso es de piedra
 	var patch := Sprite2D.new()
 	patch.texture = PATCH
 	patch.position = _stage.position + place
@@ -411,6 +427,10 @@ func _on_status_left(event: StatusLeftEvent) -> void:
 	_add(_show_status.bind(event))
 
 
+func _on_status_resisted(event: StatusResistedEvent) -> void:
+	_add(_show_resisted.bind(event))
+
+
 func _on_healed(event: ActorHealedEvent) -> void:
 	_add(_show_healed.bind(event, _health(event.actor_id)))
 
@@ -584,6 +604,11 @@ func _show_hurt(event: ActorHurtEvent, health: int) -> void:
 
 func _show_status(event: StatusLeftEvent) -> void:
 	_pop("¡%s!" % event.type.display_name, _fighter(event.actor_id), event.type.color)
+	await _wait(READING_TIME)
+
+
+func _show_resisted(event: StatusResistedEvent) -> void:
+	_pop("No le da miedo", _fighter(event.actor_id), Color.WHITE)
 	await _wait(READING_TIME)
 
 

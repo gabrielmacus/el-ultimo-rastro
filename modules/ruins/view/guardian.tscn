@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/view/map_sign.gd" id="sign"]
+[ext_resource type="Script" path="res://modules/animals/view/animal_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://modules/ruins/view/stone_figure.gd" id="2_shape"]
+
+
+[node name="Guardian" type="CharacterBody2D"]
+motion_mode = 1
+wall_min_slide_angle = 0.0
+script = ExtResource("1_view")
+
+[node name="Collision" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(12, 6, -12, 6, -12, -6, 12, -6)
+
+[node name="Shape" type="Node2D" parent="."]
+script = ExtResource("2_shape")
+
+
+[node name="Alert" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -100)
+script = ExtResource("sign")
+kind = 4

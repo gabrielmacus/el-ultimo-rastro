@@ -20,6 +20,7 @@ const FACE_TO_FACE := Vector2(0.7071, -0.7071)   # de izquierda a derecha para q
 const GIVES_UP := 12.0   # segundos persiguiendo a otro sin alcanzarlo
 const RESTS_MINUTES := 60.0   # hasta buscar a otro, si no lo alcanzó
 const LEAVES_MINUTES := 20.0   # lo más que tarda en irse el que abandona una pelea
+const TOUCHES := 1.1   # metros: tan cerca, despierta aunque no haya ruido
 
 var _animals: AnimalRepository
 var _get_position: GetPositionHandler
@@ -52,7 +53,26 @@ func _init(
 func handle(id: int, delta: float) -> Vector2:
 	if _get_pace.handle(id) == 0:
 		return Vector2.ZERO   # atrapado: ni camina ni agarra a nadie
+	if _is_still(id, delta):
+		return Vector2.ZERO
 	return _steering.unstick(_animals.get_animal(id), _get_position.handle(id), _decide(id, delta) * _get_pace.handle(id), delta)
+
+
+# Duerme, se está levantando o quedó aturdido. Lo despierta quien corre cerca, o quien casi lo toca
+func _is_still(id: int, delta: float) -> bool:
+	var animal := _animals.get_animal(id)
+	if animal.is_asleep and animal.type.hears > 0:
+		for explorer_id in _animals.explorers:
+			var distance := _get_position.handle(id).distance_to(_get_position.handle(explorer_id))
+			if distance <= TOUCHES or (distance <= animal.type.hears and _get_pace.is_heard(explorer_id)):
+				animal.wake()
+				EventBus.publish(AnimalWokeEvent.new(id, animal.type, _get_position.handle(id)))
+				break
+	animal.still_for -= 0.0 if animal.is_asleep else delta
+	if not animal.is_asleep and animal.still_for <= 0:
+		return false
+	animal.mood = Mood.Kind.ASLEEP
+	return true
 
 
 func _decide(id: int, delta: float) -> Vector2:

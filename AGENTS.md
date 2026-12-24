@@ -63,7 +63,7 @@ addons/gut/               GUT 9.7.1 (de terceros, no se toca)
 | `backpack` | La mochila: qué se lleva, para qué sirve y usarlo |
 | `audio` | Música, ambiente y efectos. Solo escucha: los demás módulos no saben que hay sonido. No tiene reglas, así que no se registra |
 
-Probar el juego: F5 en Godot. WASD o flechas para caminar, E (mantener) para juntar, C (mantener) para acampar, I para la mochila, N para otro mapa.
+Probar el juego: F5 en Godot. WASD o flechas para caminar (con Shift, despacio y sin ruido), E (mantener) para juntar, C (mantener) para acampar, I para la mochila, N para otro mapa.
 Para repetir un mapa, poné su número en `Map Seed` del nodo `Main`.
 Para ver la noche enseguida, bajá `Real Minutes Per Day` del nodo `Daylight`.
 Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_cmdln.gd`. Si se agregó una clase nueva, antes
@@ -126,6 +126,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | otra ruina por dentro | una ficha `RuinType`, sumada a `Types` en `ruins.tscn`, con su puerta (`ThingKind`) en el mapa | `modules/ruins/definitions/` |
 | algo que se saca de una ruina | una ficha `TreasureType`, con su `Gesture` y su `Held`, puesta en la ruina, y su dibujo en `Pictures` de `ruins.tscn` | `modules/ruins/definitions/treasures/` |
 | un peligro del entorno | una ficha `HazardType`. Si aparece en el mapa, con su motivo (`Motive`) y su señal (`Sign Shown`). Su dibujo, en `HazardsView`. Tiene que avisar antes | `modules/hazards/definitions/` |
+| alguien que vive adentro de una ruina | una ficha `AnimalType` con sus dos escenas, como cualquier otro, puesta en `Guardian` o `Sleepers` de la ruina. Si duerme y oye: `Hears`. Si no se rinde: `Never Gives Up`. Si no se lo puede asustar: `Fearless` | `modules/ruins/definitions/dwellers/` |
 | que alguien aceche escondido | `Pounces From` en su ficha: a cuántos metros salta | `modules/animals/definitions/` |
 | un lugar único del mapa | una ficha `ThingKind` con `Amount` | `modules/world/` |
 | un lugar donde se elige | una ficha `PlaceType` con su `Verb` (el cartel), sus opciones y lo que puede pasar; su dibujo; su escena como `village.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |

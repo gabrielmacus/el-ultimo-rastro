@@ -45,6 +45,8 @@ func _strike(ruin: RuinData) -> void:
 		var place := _get_position.handle(id)
 		if not ruin.is_floor(place) or collapse.far(ruin.cell_at(place)) <= collapse.limit:
 			continue
+		if ruin.dwellers.any(func(dweller: DwellerData) -> bool: return dweller.id == id and dweller.is_guardian()):
+			continue   # es de la misma piedra: no la para nada
 		var is_explorer := id in ruin.inside
 		if is_explorer:
 			collapse.limit = collapse.far(ruin.cell_at(place)) + AGAIN

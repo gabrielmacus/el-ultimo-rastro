@@ -6,6 +6,8 @@ extends CharacterBody2D
 @export var speed := 4.0          # metros por segundo
 @export var body_radius := 0.3    # metros
 @export var kit: StartingKit
+## Con la palanca corrida menos que esto, camina sin hacer ruido.
+@export var softly_below := 0.65
 
 var explorer_id: int
 
@@ -36,8 +38,9 @@ func _physics_process(_delta: float) -> void:
 	var direction := pressed.rotated(-PI / 4)
 	_shape.is_sunk = ActorsModule.get_condition.is_held(explorer_id)
 	_shape.is_lame = ActorsModule.get_condition.is_lame(explorer_id)
+	var is_quiet := Input.is_action_pressed("walk_softly") or pressed.length() < softly_below
 	velocity = IsoProjection.to_screen(
-		ActorsModule.move_actor.handle(explorer_id, direction) + ActorsModule.get_condition.slips(explorer_id))
+		ActorsModule.move_actor.handle(explorer_id, direction, is_quiet) + ActorsModule.get_condition.slips(explorer_id))
 	move_and_slide()
 	ActorsModule.place_actor.handle(explorer_id, IsoProjection.to_world(global_position))
 

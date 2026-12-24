@@ -129,7 +129,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | un peligro del entorno | una ficha `HazardType`. Si aparece en el mapa, con su motivo (`Motive`) y su señal (`Sign Shown`). Su dibujo, en `HazardsView`. Tiene que avisar antes | `modules/hazards/definitions/` |
 | alguien que vive adentro de una ruina | una ficha `AnimalType` con sus dos escenas, como cualquier otro, puesta en `Guardian` o `Sleepers` de la ruina. Si duerme y oye: `Hears`. Si no se rinde: `Never Gives Up`. Si no se lo puede asustar: `Fearless` | `modules/ruins/definitions/dwellers/` |
 | que alguien aceche escondido | `Pounces From` en su ficha: a cuántos metros salta | `modules/animals/definitions/` |
-| un lugar único del mapa | una ficha `ThingKind` con `Amount` | `modules/world/` |
+| un lugar único del mapa | una ficha `ThingKind` con `Amount`. Si va al costado de los caminos y no en un rincón propio, `Is By The Way` | `modules/world/` |
 | un lugar donde se elige | una ficha `PlaceType` con su `Verb` (el cartel), sus opciones y lo que puede pasar; su dibujo; su escena como `village.tscn`; sumarlo a `Pictures` en `places.tscn` y al mapa como lugar único | `modules/places/` |
 | cómo crecen las raíces del piso en la tierra de una tribu | una ficha `RootSoil` con su `Bond`, y sumarla a `Soils` en `root_signs.tscn` | `modules/journey/definitions/soils/` |
 | una pista | una ficha `ClueType` con su pregunta, y sumarla a `Clues` en lo que pasa (`PlaceOutcome`) en algún lugar. Ver MECANICAS.md | `modules/clues/definitions/clues/` |

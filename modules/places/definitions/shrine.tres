@@ -10,12 +10,20 @@
 [ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="8_card_type"]
 [ext_resource type="Resource" path="res://modules/cards/definitions/cards/torch.tres" id="9_torch"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/wood.tres" id="10_wood"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_fear.tres" id="41_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_river.tres" id="42_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_door.tres" id="43_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_stone.tres" id="44_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_silence.tres" id="45_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/memory_crack.tres" id="46_clue"]
 
 [sub_resource type="Resource" id="out_0_0"]
 script = ExtResource("3_place_outcome")
 text = "Las raíces te suben por los dedos. No duele. Eso es lo que más miedo te da."
 energy = 30
 gift = ExtResource("4_roots")
+clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue"), ExtResource("43_clue"), ExtResource("44_clue"), ExtResource("45_clue"), ExtResource("46_clue")])
 
 [sub_resource type="Resource" id="option_0"]
 script = ExtResource("2_place_option")

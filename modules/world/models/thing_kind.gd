@@ -35,6 +35,8 @@ const STEM := 0.3   # metros: lo que tapa un tronco, para cada lado
 @export var is_always_there := false
 ## Lo que se va encontrando de a poco por el paso que lleva hasta ahí, para que se lo sospeche desde lejos.
 @export var heralds: ThingKind
+## Si queda al costado de los caminos que más se hacen (al rincón apartado y a la salida), y no en un rincón propio.
+@export var is_by_the_way := false
 ## Metros mínimos hasta el comienzo.
 @export var far_from_start := 0.0
 ## Metros a su alrededor donde no crece nada. Adelante, por donde se entra, un poco más.

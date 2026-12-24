@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ClueType" format=3]
+
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="1_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/why.tres" id="2_question"]
+
+[resource]
+script = ExtResource("1_clue")
+id = &"echo_light"
+question = ExtResource("2_question")
+text = "@echo_light"
+note = "Un eco: se escondían de alguien, y lo que cantaba era la pared."

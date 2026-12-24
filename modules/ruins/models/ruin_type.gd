@@ -16,6 +16,8 @@ extends Resource
 @export var belongings: TreasureType
 ## Al fondo: por dónde se sale a otra zona sin pasar por el mapa. Sin ficha, no hay.
 @export var passage: PlaceType
+## Al fondo, tallado en la pared: una parte de lo que pasó.
+@export var mural: PlaceType
 @export_group("Lo que pasa adentro")
 @export var rock: HazardType
 @export var loose_floor: HazardType

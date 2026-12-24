@@ -124,6 +124,10 @@ func _on_dug(event: RuinDugEvent) -> void:
 	view.explorer = explorer
 	_views[event.ruin] = view
 	add_child(view)
+	var mural := view.find_child(RoomDressing.MURAL, true, false) as Node2D
+	if event.ruin.type.mural != null and mural != null:
+		var spot: Vector2 = mural.get_meta(&"foot")
+		TargetView.show_as(OfferPlacesHandler.KIND, PlacesModule.add_place.handle(event.ruin.type.mural, spot), mural)
 	if event.ruin.type.passage != null:
 		var tunnel := RootTunnel.new()
 		tunnel.ruin = event.ruin

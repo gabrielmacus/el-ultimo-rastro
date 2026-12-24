@@ -2,7 +2,7 @@ extends GutTest
 ## Lo duro frena, lo blando no, y nada queda encerrado. Con las fichas y los dibujos de verdad.
 
 const SOLID: Array[StringName] = [
-	&"tree", &"rock", &"vines", &"fallen_log", &"village", &"sealed_ruin", &"shrine", &"abandoned_camp", &"mother_root", &"moon_ruin", &"fruit_bush",
+	&"tree", &"rock", &"vines", &"fallen_log", &"village", &"sealed_ruin", &"shrine", &"abandoned_camp", &"mother_root", &"moon_ruin", &"fruit_bush", &"rooted_body",
 ]
 const SOFT: Array[StringName] = [&"healing_herb", &"poison_herb", &"shore"]
 

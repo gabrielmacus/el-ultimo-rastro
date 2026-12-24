@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/missing_masks.tres" id="60_clue"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("3_place_outcome")
+text = "@mural_done"
+clues = Array[ExtResource("40_clue")]([ExtResource("60_clue")])
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("2_place_option")
+text = "@mural_look"
+minutes = 10
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("look_1")])
+
+[resource]
+script = ExtResource("1_place_type")
+id = &"mural"
+display_name = "La pared tallada"
+verb = "Mirar la pared"
+text = "@mural"
+options = Array[ExtResource("2_place_option")]([SubResource("look")])

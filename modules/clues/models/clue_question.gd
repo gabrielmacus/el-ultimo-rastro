@@ -3,7 +3,7 @@ extends Resource
 ## Ficha de algo que el explorador quiere entender. Con pistas suficientes, saca su conclusión.
 
 ## Qué parte del dibujo antiguo completa.
-enum Part { HEART, PLACE, WAY }
+enum Part { HEART, PLACE, WAY, NONE }
 
 @export var id: StringName
 @export var title: String

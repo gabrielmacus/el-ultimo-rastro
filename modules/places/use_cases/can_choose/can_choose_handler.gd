@@ -37,7 +37,7 @@ func handle(option: PlaceOption) -> bool:
 		and _has_resources.handle(option.resources) and _get_energy.handle(_places.visitor_id) >= option.energy \
 		and (not _infects(option) or _get_infection.handle(_places.visitor_id) < InfectionRepository.MAXIMUM) \
 		and (not option.needs_ruin or _find_ruin.is_known()) and _attitude() >= option.least and _attitude() <= option.most \
-		and _trust() >= option.earned and _is_the_moment(option)
+		and (option.earned == 0 or _trust() >= option.earned) and _is_the_moment(option)
 
 
 ## Si vale la pena mostrarla: lo que es solo para los de la familia, o ya no va con un amigo, no se ve.

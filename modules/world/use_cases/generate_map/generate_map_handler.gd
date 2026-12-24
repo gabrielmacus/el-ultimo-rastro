@@ -37,6 +37,7 @@ func handle(map_seed: int, size: int, kinds: Array[ThingKind], types: Array[Area
 	if shape != null:
 		_settle(map, kinds, places, random)
 		_herald(map, shape, random)
+		_lay_by_the_way(map, shape, kinds, random)
 	_scatter(map, kinds, shape, random)
 	_open_pockets(map)
 	EventBus.publish(MapGeneratedEvent.new(map))
@@ -87,7 +88,7 @@ func _close_unreachable(map: MapData) -> void:
 
 # Cada lugar único va en un rincón que lo pueda tener, uno por rincón. No todos están en todas las zonas
 func _settle(map: MapData, kinds: Array[ThingKind], places: int, random: RandomNumberGenerator) -> void:
-	var asked := kinds.filter(func(kind: ThingKind) -> bool: return kind.amount > 0)
+	var asked := kinds.filter(func(kind: ThingKind) -> bool: return kind.amount > 0 and not kind.is_by_the_way)
 	var fixed := asked.filter(func(kind: ThingKind) -> bool:
 		return map.areas.any(func(area: ZoneArea) -> bool: return area.type.weight == 0 and kind in area.type.hosts))
 	var others: Array[ThingKind] = []
@@ -146,6 +147,30 @@ func _herald(map: MapData, shape: ShapeZone, random: RandomNumberGenerator) -> v
 				left += gap
 
 
+# Repartidas a lo largo de los dos caminos, una en cada uno por vez
+func _lay_by_the_way(map: MapData, shape: ShapeZone, kinds: Array[ThingKind], random: RandomNumberGenerator) -> void:
+	var grid := WalkGrid.new()
+	grid.open(map)
+	var ways: Array[PackedVector2Array] = []
+	for thing in map.things:
+		if thing.kind.is_always_there:
+			ways.append(grid.way(map.start, thing.position))
+	for area in map.areas:
+		if area.type.is_far_end:
+			ways.append(grid.way(map.start, area.center))
+	ways = ways.filter(func(way: PackedVector2Array) -> bool: return not way.is_empty())
+	for kind in kinds:
+		if not kind.is_by_the_way or ways.is_empty():
+			continue
+		for i in kind.amount:
+			var way := ways[i % ways.size()]
+			var middle := roundi((way.size() - 1) * (i + 1.0) / (kind.amount + 1.0))
+			for away in way.size() * 2:   # si ahí no entra, un poco antes o un poco después
+				var at := middle + ceili(away / 2.0) * (1 if away % 2 == 0 else -1)
+				if at >= 0 and at < way.size() and _drop_beside(map, shape, kind, way[at], random):
+					break
+
+
 # El último punto de un camino que todavía va junto al otro
 func _fork(way: PackedVector2Array, other: PackedVector2Array) -> int:
 	var last := 0
@@ -155,13 +180,14 @@ func _fork(way: PackedVector2Array, other: PackedVector2Array) -> int:
 	return last
 
 
-func _drop_beside(map: MapData, shape: ShapeZone, kind: ThingKind, place: Vector2, random: RandomNumberGenerator) -> void:
+func _drop_beside(map: MapData, shape: ShapeZone, kind: ThingKind, place: Vector2, random: RandomNumberGenerator) -> bool:
 	for attempt in 30:
 		var position := place + Vector2.from_angle(random.randf() * TAU) * random.randf_range(1.0, 4.5)
 		var thing := ThingPlacement.new(kind, position)
 		if map.is_walkable(Vector2i(position.floor())) and _has_room(map, position, kind.spacing) and not shape.is_in_the_way(thing):
 			map.things.append(thing)
-			return
+			return true
+	return false
 
 
 # Cuántos metros camina quien va del comienzo a la salida pasando por cada rincón

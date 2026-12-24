@@ -17,13 +17,14 @@
 [ext_resource type="Resource" path="res://modules/language/definitions/words/poison_herb.tres" id="27_word"]
 [ext_resource type="Resource" path="res://modules/language/definitions/words/hide.tres" id="28_word"]
 [ext_resource type="Resource" path="res://modules/language/definitions/words/moon_flower.tres" id="29_word"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/questions/why.tres" id="13_question"]
 
 [node name="CluesPage" type="HBoxContainer"]
 theme_override_constants/separation = 20
 script = ExtResource("1_page")
-questions = Array[ExtResource("3_question")]([ExtResource("10_question"), ExtResource("11_question"), ExtResource("12_question")])
+questions = Array[ExtResource("3_question")]([ExtResource("10_question"), ExtResource("11_question"), ExtResource("12_question"), ExtResource("13_question")])
 words = Array[ExtResource("4_word")]([ExtResource("20_word"), ExtResource("21_word"), ExtResource("22_word"), ExtResource("23_word"), ExtResource("24_word"), ExtResource("25_word"), ExtResource("26_word"), ExtResource("27_word"), ExtResource("28_word"), ExtResource("29_word")])
-goals = Array[String](["Tengo raíces adentro. Alguien, en esta selva, tiene que saber cómo curarme.", "No soy el único infectado. Todo esto sale de un mismo lugar, y mi cura tiene que estar ahí.", "Si esto sale de la selva, no se salva nadie. Curarme yo ya no alcanza.", "Tengo que llegar a la pirámide y frenarla. Por mí, y por todos los que no saben que existe."])
+goals = Array[String](["Tengo raíces adentro. Alguien, en esta selva, tiene que saber cómo curarme.", "No soy el único infectado. Todo esto sale de un mismo lugar, y mi cura tiene que estar ahí.", "Si esto sale de la selva, no se salva nadie. Curarme yo ya no alcanza.", "No lo hizo sola: alguien la está despertando. Tengo que saber quién, y para qué.", "Tengo que llegar a donde la encerraron y frenarla. Por mí, y por todos los que no saben que existe."])
 
 [node name="Drawing" type="Control" parent="."]
 custom_minimum_size = Vector2(330, 330)

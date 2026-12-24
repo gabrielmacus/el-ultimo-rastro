@@ -57,6 +57,28 @@ func test_getting_worse_and_better_stop_the_game_a_moment() -> void:
 	assert_signal_emit_count(_view, "eased", 1)
 
 
+## Quien aprieta E mientras se mira el brazo saltea el gesto, y la tecla no se pierde: hace lo que iba a hacer.
+func test_the_key_that_skips_it_still_does_its_thing() -> void:
+	var village: Vector2 = TribesModule.get_guards._tribes.home
+	var used: Array[TargetUsedEvent] = []
+	EventBus.subscribe(TargetUsedEvent, func(event: TargetUsedEvent) -> void: used.append(event))
+	_player.global_position = IsoProjection.to_screen(village + Vector2(0, 2.6))
+	await wait_physics_frames(3)
+	EventBus.publish(InfectionRecededEvent.new(_player.explorer_id, 1, 2, null))
+	await wait_process_frames(3)
+	assert_true(get_tree().paused)
+	assert_true(used.is_empty())
+	var key := InputEventAction.new()
+	key.action = &"gather"
+	key.pressed = true
+	Input.parse_input_event(key)
+	await wait_physics_frames(3)
+	key = key.duplicate()
+	key.pressed = false
+	Input.parse_input_event(key)
+	assert_eq(used.size(), 1)
+
+
 ## Las raíces entran desde los bordes con la infección avanzada, y no antes.
 func test_the_roots_close_in_only_when_it_is_advanced() -> void:
 	var roots := _view._roots

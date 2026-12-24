@@ -471,11 +471,14 @@ Es la primera parte del camino a la pirámide. La historia de fondo, que el juga
 hace siglos una civilización encerró a la planta debajo de una pirámide, porque no la pudo destruir. Las tribus descienden de
 ella. Los Odrakai llevan raíces a propósito, para mantenerla dormida.
 
-- Hay tres preguntas (`ClueQuestion`): qué es, dónde está y cómo se entra. Cada una se responde con 2 pistas (`Needed`), de cualquier origen.
+- Hay cuatro preguntas (`ClueQuestion`): qué es, dónde está, cómo se entra y qué enferma a la selva. Cada una se responde con 2 pistas (`Needed`), de cualquier origen.
 - Un lugar dice en `Clues`, de cada `PlaceOutcome`, qué pistas puede dar. **Aparece una sola:** de las que faltan, la de la pregunta más
   atrasada; si da igual, la primera de la lista. Nunca se repite.
-- Las dan el templo derrumbado, las mochilas del campamento abandonado, la gente de las tres tribus y la raíz madre.
-- **Nadie se traba:** la raíz madre da siempre una, y con las suyas alcanza para responder todo (lo controla `test_clues.gd`).
+- Las dan el templo derrumbado, las mochilas del campamento abandonado, la gente de las tres tribus, el santuario (al apoyar la mano), el túnel del fondo de la ruina, los enraizados del camino y la pared tallada.
+- **Los enraizados del camino** (`rooted_body`, 3 por zona, al costado de los caminos que llevan a la ruina y a la salida: `Is By The Way`). No respiran ni se levantan. Al apoyar la mano se escucha su **eco**, su último
+  momento cortado al medio: da una pista y una palabra, y saca 2 de vida. O se revisa lo que llevaban. Se elige una de las dos. Los tres ecos arman una sola escena. En la ruina, el que respira y le brilla algo es el que se levanta.
+- **La pared tallada**, al fondo de la ruina (`Mural`), muestra una parte: la planta dormía con máscaras encima, y alguien se las lleva. No dice quién ni para qué.
+- **La raíz madre no explica nada:** pasar de zona no da pistas, hay que mirar lo que hay en el camino. Lo que no depende de ninguna tribu alcanza para responder todo (lo controla `test_clues.gd`).
 - La planta cuenta su versión, en la que es la víctima. Las demás pistas la contradicen, y el jugador saca la conclusión.
 - Van con el explorador de zona en zona, y no se pierden al caer en una pelea.
 - Se ven en la pestaña "Rastro" de la mochila: el dibujo antiguo, que se aclara por partes (`Part`); lo que el explorador busca

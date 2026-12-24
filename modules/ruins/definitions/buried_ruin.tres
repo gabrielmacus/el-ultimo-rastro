@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://modules/language/definitions/words/hide.tres" id="w_hide"]
 [ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/lost_backpack.tres" id="backpack"]
 [ext_resource type="Resource" path="res://modules/places/definitions/root_tunnel.tres" id="tunnel"]
+[ext_resource type="Resource" path="res://modules/places/definitions/mural.tres" id="mural"]
 
 [resource]
 script = ExtResource("t")
@@ -30,6 +31,7 @@ deepest = ExtResource("mask")
 below = ExtResource("offering")
 belongings = ExtResource("backpack")
 passage = ExtResource("tunnel")
+mural = ExtResource("mural")
 rock = ExtResource("rock")
 loose_floor = ExtResource("floor")
 ceiling = ExtResource("ceiling")

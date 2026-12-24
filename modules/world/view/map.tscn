@@ -67,6 +67,8 @@
 [ext_resource type="Resource" path="res://modules/world/definitions/areas/rocky.tres" id="a_rocky"]
 [ext_resource type="Resource" path="res://modules/world/definitions/areas/settled.tres" id="a_settled"]
 [ext_resource type="Resource" path="res://modules/world/definitions/areas/plant_land.tres" id="a_plant_land"]
+[ext_resource type="Resource" path="res://modules/world/definitions/rooted_body.tres" id="body_kind"]
+[ext_resource type="PackedScene" path="res://modules/places/view/rooted_body.tscn" id="body_scene"]
 
 [sub_resource type="ShaderMaterial" id="Ground"]
 shader = ExtResource("g_shader")
@@ -105,6 +107,7 @@ ExtResource("32_kind"): ExtResource("33_scene"),
 ExtResource("34_kind"): ExtResource("35_scene"),
 ExtResource("36_kind"): ExtResource("37_scene"),
 ExtResource("20_ruin"): ExtResource("21_ruin"),
+ExtResource("body_kind"): ExtResource("body_scene"),
 ExtResource("3_lse5w"): ExtResource("4_evpwg"),
 ExtResource("5_yypkv"): ExtResource("6_hg3vs"),
 ExtResource("7_mw6it"): ExtResource("8_54guf"),

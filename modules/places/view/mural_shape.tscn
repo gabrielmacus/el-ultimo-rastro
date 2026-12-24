@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://modules/ruins/view/pictures/relief_1_left.png" id="1_picture"]
+
+[node name="Mural" type="Sprite2D"]
+position = Vector2(0, -40)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("1_picture")

@@ -80,6 +80,18 @@ func test_forcing_it_is_a_fight_with_all_of_them_and_the_way_stays() -> void:
 	assert_eq(_possible(), ["root_pass"])
 
 
+## Aunque los Odrakai lo quieran muerto, de día, de noche o sin nadie, siempre hay por dónde.
+func test_being_their_enemy_never_closes_the_way() -> void:
+	_tribes.opinions[_tribes.guardian].trust = -5
+	_enter()
+	assert_has(_possible(), "root_force")
+	DayModule.get_day.handle().minutes = NIGHT
+	assert_has(_possible(), "root_sneak")
+	for id: int in _tribes.guards.duplicate():
+		EventBus.publish(AnimalFellEvent.new(_me, id, _tribes.guardian.fighter))
+	assert_eq(_possible(), ["root_pass"])
+
+
 func test_whoever_falls_is_replaced_in_the_morning() -> void:
 	EventBus.publish(AnimalFellEvent.new(_me, _tribes.guards[0], _tribes.guardian.fighter))
 	assert_eq(_tribes.guards.size(), 1)
@@ -109,7 +121,8 @@ func test_the_tunnel_at_the_bottom_of_the_ruin_leads_out_too() -> void:
 	await wait_physics_frames(2)
 	assert_eq(RuinsModule.find_ruin.handle(_me), ruin)
 	ruin.carried.append(ruin.treasures[0])
-	var here := PlacesModule._offer_places.handle(ruin.passage())
+	var here := PlacesModule._offer_places.handle(ruin.passage()).filter(func(offer: TargetData) -> bool:
+		return PlacesModule.find_place.handle(offer.id).type == ruin.type.passage)
 	assert_eq(here.size(), 1)
 	PlacesModule.enter_place.handle(_me, here[0].id)
 	var option := ruin.type.passage.options[0]
@@ -129,7 +142,8 @@ func test_the_tunnel_at_the_bottom_of_the_ruin_leads_out_too() -> void:
 func test_the_collapse_buries_the_tunnel() -> void:
 	var ruin := RuinsModule.find_ruin._ruins.ruins[0]
 	EventBus.publish(RuinCollapsingEvent.new(ruin))
-	assert_eq(PlacesModule._offer_places.handle(ruin.passage()).size(), 0)
+	assert_false(PlacesModule._offer_places.handle(ruin.passage()).any(func(offer: TargetData) -> bool:
+		return PlacesModule.find_place.handle(offer.id).type == ruin.type.passage))
 
 
 ## Al aparecer en otro lado con un gesto a medias, no se mezclan dos dibujos.

@@ -121,7 +121,7 @@ func _on_option_chosen(event: OptionChosenEvent) -> void:
 	_text.text = StoryText.read(event.outcome.text)
 	_gains.text = PlaceText.gains(event.outcome).replace("\n", "     ")
 	if _clue != null:
-		_text.text += "\n" + _clue.text
+		_text.text += "\n" + StoryText.read(_clue.text)
 		_gains.text = "     ".join([_gains.text, "Una pista nueva (mochila, Rastro)"]).strip_edges()
 	_gains.visible = _gains.text != ""
 	_leave.text = "Continuar"

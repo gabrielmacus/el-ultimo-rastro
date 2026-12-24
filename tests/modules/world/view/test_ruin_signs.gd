@@ -94,3 +94,11 @@ func _only_rules(map_seed: int) -> void:
 	EventBus.unsubscribe(MapGeneratedEvent, _view._on_generated)
 	_view.generate(map_seed)
 	EventBus.subscribe(MapGeneratedEvent, _view._on_generated)
+
+
+## Quien va a la ruina y a la salida se cruza con los enraizados: ninguno queda perdido en un rincón.
+func test_the_rooted_ones_are_by_the_way_in_every_zone() -> void:
+	for map_seed in range(1, 21):
+		_only_rules(map_seed)
+		var bodies := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id == &"rooted_body")
+		assert_eq(bodies.size(), 3, "mapa %d" % map_seed)

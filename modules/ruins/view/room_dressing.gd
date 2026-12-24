@@ -3,6 +3,7 @@ extends Node2D
 ## Lo que hace distinta a cada sala: la entrada con sus estatuas y las huellas de otro, la de las raíces, la inundada y la del
 ## altar. Es solo dibujo, y lo que es de piedra no se atraviesa.
 
+const MURAL := "Mural"      # el dibujo tallado que se puede mirar de cerca
 const BODY := 0.32          # metros
 const APART := 1.6          # metros entre algo de adorno y lo que importa
 const TINTS: Dictionary[RuinPlan.Room, Color] = {
@@ -42,9 +43,12 @@ func _ready() -> void:
 		_put_bones(ruin.from_front(RuinPlan.Room.BELOW, spot))
 	_hang_relief("relief_2", RuinPlan.Room.HALFWAY, 2, 0)   # la flor que abre la raíz madre
 	_hang_relief("relief_3", RuinPlan.Room.BELOW, 2, 0)
-	_hang_relief("relief_1", RuinPlan.Room.DEEPEST, 4, 1)
+	var mural := _hang_relief("relief_1", RuinPlan.Room.DEEPEST, 4, 1)
+	if mural != null:
+		mural.name = MURAL
 	_hang_relief("relief_3", RuinPlan.Room.DEEPEST, 4, 2)
 	_show_what_waits()
+	_put_still_body()
 	var hall := ruin.halls[RuinPlan.Hall.ROLLING].ends
 	for part: float in [0.2, 0.8]:
 		_hang_torch(hall[0], hall[1], part)
@@ -107,10 +111,13 @@ func _put_statue(place: Vector2) -> void:
 
 
 # Tallados en las paredes del fondo, arriba de donde pasa la gente
-func _hang_relief(name_of: String, room: RuinPlan.Room, count: int, which: int) -> void:
+func _hang_relief(name_of: String, room: RuinPlan.Room, count: int, which: int) -> Sprite2D:
 	var spots := RuinData.spread(_free_walls(room), count)
-	if which < spots.size():
-		StoneWork.hang(self, name_of, RuinData.foot_of_wall(ruin.rooms[room], spots[which]), RuinData.is_on_top_wall(ruin.rooms[room], spots[which]), RELIEF_UP)
+	if spots.is_empty():
+		return null
+	var spot := spots[mini(which, spots.size() - 1)]
+	var relief := StoneWork.hang(self, name_of, RuinData.foot_of_wall(ruin.rooms[room], spot), RuinData.is_on_top_wall(ruin.rooms[room], spot), RELIEF_UP)
+	return relief
 
 
 func _free_walls(room: RuinPlan.Room) -> PackedVector2Array:
@@ -200,6 +207,23 @@ func _show_what_waits() -> void:
 			.set_meta(&"wide", 2.0)   # el resto son pinchos, en el aire
 		add_child(RuinView.glow(IsoProjection.to_screen(foot - back * 0.5), 0.9, TorchView.LIT, 0.8))
 		return
+
+
+# En la sala de los que duermen, uno que ya no: no respira ni le brilla nada. Así se nota cuáles sí
+func _put_still_body() -> void:
+	var best := Vector2.INF
+	var free := 0.0
+	for spot in _clear_of(ruin.wall_spots(RuinPlan.Room.LOOSE, true)):
+		var nearest := INF   # lo más lejos que se pueda de los pasos y de las losas
+		for hall in ruin.halls:
+			nearest = minf(nearest, minf(hall.ends[0].distance_to(spot), hall.ends[-1].distance_to(spot)))
+		for slab in ruin.loose_floors:
+			nearest = minf(nearest, slab.distance_to(spot))
+		if nearest > maxf(free, FROM_SLAB):
+			free = nearest
+			best = spot
+	if best != Vector2.INF:
+		_put(StoneWork.stood([load("res://modules/world/view/things/rooted_body_2.png")], 0), best)
 
 
 func _put_bones(place: Vector2) -> void:

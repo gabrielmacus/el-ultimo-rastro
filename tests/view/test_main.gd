@@ -266,7 +266,7 @@ func test_the_mother_root_takes_you_to_another_zone_with_what_you_carry() -> voi
 	var found := 0
 	for thing in _map.things:
 		found += PlacesModule._offer_places.handle(thing.position).filter(
-			func(place: TargetData) -> bool: return place.position == thing.position).size()
+			func(place: TargetData) -> bool: return place.position.distance_to(thing.position) < 0.01).size()
 	var pictures := (_main.get_node("Places") as PlacesView).pictures.keys().map(func(type: PlaceType) -> StringName: return type.id)
 	var places := _map.things.filter(func(thing: ThingPlacement) -> bool: return thing.kind.id in pictures).size()
 	assert_gt(places, 2)

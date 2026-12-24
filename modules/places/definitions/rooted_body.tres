@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="PlaceType" format=3]
+
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="50_res"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fiber.tres" id="51_fiber"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="52_fruit"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/echo_mask.tres" id="60_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/echo_light.tres" id="61_clue"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/echo_door.tres" id="62_clue"]
+
+[sub_resource type="Resource" id="listen_1"]
+script = ExtResource("3_place_outcome")
+text = "@body_listen_done"
+health = -2
+teaches = 1
+clues = Array[ExtResource("40_clue")]([ExtResource("60_clue"), ExtResource("61_clue"), ExtResource("62_clue")])
+
+[sub_resource type="Resource" id="listen"]
+script = ExtResource("2_place_option")
+text = "@body_listen"
+minutes = 20
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("listen_1")])
+
+[sub_resource type="Resource" id="search_1"]
+script = ExtResource("3_place_outcome")
+text = "@body_search_well"
+weight = 2.0
+resources = Dictionary[ExtResource("50_res"), int]({
+ExtResource("51_fiber"): 2,
+ExtResource("52_fruit"): 1
+})
+
+[sub_resource type="Resource" id="search_2"]
+script = ExtResource("3_place_outcome")
+text = "@body_search_badly"
+health = -3
+resources = Dictionary[ExtResource("50_res"), int]({
+ExtResource("51_fiber"): 1
+})
+
+[sub_resource type="Resource" id="search"]
+script = ExtResource("2_place_option")
+text = "@body_search"
+minutes = 10
+outcomes = Array[ExtResource("3_place_outcome")]([SubResource("search_1"), SubResource("search_2")])
+
+[resource]
+script = ExtResource("1_place_type")
+id = &"rooted_body"
+display_name = "Un enraizado"
+verb = "Mirarlo de cerca"
+text = "@body"
+options = Array[ExtResource("2_place_option")]([SubResource("listen"), SubResource("search")])

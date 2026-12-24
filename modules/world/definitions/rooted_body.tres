@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ThingKind" format=3]
+
+[ext_resource type="Script" path="res://modules/world/models/thing_kind.gd" id="1_kind"]
+[ext_resource type="Script" path="res://modules/world/models/solid_base.gd" id="base"]
+
+[sub_resource type="Resource" id="Base_0"]
+script = ExtResource("base")
+outlines = Array[PackedVector2Array]([PackedVector2Array(0.400, 0.000, 0.346, 0.200, 0.200, 0.346, 0.000, 0.400, -0.200, 0.346, -0.346, 0.200, -0.400, 0.000, -0.346, -0.200, -0.200, -0.346, -0.000, -0.400, 0.200, -0.346, 0.346, -0.200)])
+
+[resource]
+script = ExtResource("1_kind")
+id = &"rooted_body"
+contact = 4
+spacing = 2.5
+bases = Array[ExtResource("base")]([SubResource("Base_0"), SubResource("Base_0")])
+amount = 3
+is_by_the_way = true
+clearing = 1.5

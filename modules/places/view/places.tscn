@@ -20,6 +20,10 @@
 [ext_resource type="PackedScene" path="res://modules/places/view/campfire_shape.tscn" id="33_shape"]
 [ext_resource type="Resource" path="res://modules/places/definitions/root_tunnel.tres" id="20_tunnel"]
 [ext_resource type="PackedScene" path="res://modules/ruins/view/root_hole.tscn" id="21_hole"]
+[ext_resource type="Resource" path="res://modules/places/definitions/rooted_body.tres" id="22_body"]
+[ext_resource type="PackedScene" path="res://modules/places/view/rooted_body_shape.tscn" id="23_body"]
+[ext_resource type="Resource" path="res://modules/places/definitions/mural.tres" id="24_mural"]
+[ext_resource type="PackedScene" path="res://modules/places/view/mural_shape.tscn" id="25_mural"]
 
 [node name="Places" type="CanvasLayer"]
 process_mode = 3
@@ -29,6 +33,8 @@ scene = ExtResource("2_scene")
 usual_picture = ExtResource("33_shape")
 pictures = Dictionary[ExtResource("4_type"), PackedScene]({
 ExtResource("20_tunnel"): ExtResource("21_hole"),
+ExtResource("22_body"): ExtResource("23_body"),
+ExtResource("24_mural"): ExtResource("25_mural"),
 ExtResource("10_type"): ExtResource("11_shape"),
 ExtResource("12_type"): ExtResource("13_shape"),
 ExtResource("14_type"): ExtResource("15_shape"),
@@ -41,6 +47,8 @@ ExtResource("32_type"): ExtResource("33_shape")
 usual_backdrop = "res://modules/encounters/view/clearing.png"
 backdrops = Dictionary[ExtResource("4_type"), String]({
 ExtResource("12_type"): "res://modules/places/view/backdrops/sealed_ruin.png",
+ExtResource("20_tunnel"): "res://modules/places/view/backdrops/sealed_ruin.png",
+ExtResource("24_mural"): "res://modules/places/view/backdrops/sealed_ruin.png",
 ExtResource("14_type"): "res://modules/places/view/backdrops/abandoned_camp.png",
 ExtResource("16_type"): "res://modules/places/view/backdrops/shrine.png"
 })

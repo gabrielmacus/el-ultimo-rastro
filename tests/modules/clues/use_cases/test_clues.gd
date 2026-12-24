@@ -62,12 +62,23 @@ func test_what_was_found_goes_from_zone_to_zone() -> void:
 	assert_eq(CluesModule.get_clues.handle(_what).size(), 1)
 
 
-func test_following_the_mother_roots_is_enough_to_understand_everything() -> void:
-	var questions := _questions()
-	for zone in questions.size() * 2:
-		_choose(MOTHER_ROOT.options[0].outcomes[0].clues)
+## Pasar de zona no cuenta nada: hay que mirar lo que hay en el camino.
+func test_the_way_out_explains_nothing() -> void:
+	for option in MOTHER_ROOT.options:
+		for outcome in option.outcomes:
+			assert_eq(outcome.clues.size(), 0)
 
-	for question in questions:
+
+## Con lo que no depende de ninguna tribu alcanza para entender todo: nadie se lo pierde por haberse peleado.
+func test_everything_can_be_understood_without_any_tribe() -> void:
+	for called: String in ["root_tunnel", "shrine", "sealed_ruin", "abandoned_camp", "rooted_body", "mural"]:
+		var place: PlaceType = load("res://modules/places/definitions/%s.tres" % called)
+		for option in place.options:
+			for outcome in option.outcomes:
+				for clue in outcome.clues:
+					_choose([clue])
+
+	for question in _questions():
 		assert_true(CluesModule.is_answered.handle(question), question.title)
 
 

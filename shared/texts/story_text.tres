@@ -50,5 +50,18 @@ lines = Dictionary[StringName, String]({
 &"tunnel": "Entre dos raíces gruesas, el piso se hunde. Baja un aire tibio que huele a otra selva. No parece hecho por nadie.",
 &"tunnel_go": "Arrastrarte por el túnel",
 &"tunnel_done": "Avanzás a ciegas, con la tierra contra la cara. Las raíces laten al lado tuyo. Alguien está recordando.",
+&"body": "Alguien se sentó acá a descansar y no se levantó. Las raíces le entran por las mangas. No respira.",
+&"body_listen": "Apoyar la mano y escuchar",
+&"body_listen_done": "Las raíces se acomodan a tus dedos. No te habla: es su último momento, cortado al medio.",
+&"body_search": "Revisar lo que llevaba",
+&"body_search_well": "Una soga y una fruta que todavía sirve. Pedís perdón en voz baja.",
+&"body_search_badly": "La raíz te pincha antes de que abras el bolso. Alcanzás a sacar la soga.",
+&"echo_mask": "«…una sola, dijimos. Una máscara y nos vamos. ¿Por qué volvés a entrar? ¿No oís? Abajo, algo está res…»",
+&"echo_light": "«…tapá la luz. Tapala, que nos ve. No, no son ellos los que cantan. Es la pared. La pared está can…»",
+&"echo_door": "«…corré la piedra. ¡Está adentro todavía! Ya sé. Corré la piedra igual, que viene detrás de…»",
+&"mural": "Una pared entera tallada. Está gastada a la altura de las manos, como si muchos la hubieran tocado.",
+&"mural_look": "Seguir el dibujo con el dedo",
+&"mural_done": "Una raíz enorme duerme, con máscaras de piedra encima. Alrededor, la selva es verde.",
+&"mural_clue": "En el último dibujo faltan máscaras, y las hojas están caídas. Alguien raspó la cara del que se las lleva.",
 &"varkai_kin_done": "Te arma una red, y te muestra por dónde pondría la suya."
 })

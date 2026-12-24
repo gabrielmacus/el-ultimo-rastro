@@ -12,3 +12,4 @@ gesture = &"reach"
 held = &"hands"
 cards = Array[ExtResource("c")]([ExtResource("mask")])
 wakes = 2
+brings_down = true

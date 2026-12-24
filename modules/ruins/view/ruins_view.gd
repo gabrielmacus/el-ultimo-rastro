@@ -8,6 +8,9 @@ const SHAKES := 7.0         # píxeles
 const FALLS := 11.0
 const NEAR_EXIT := 3.2      # metros
 const TAKES := 0.7           # segundos que se lo ve sacando algo
+const PUSHES := &"reach"      # el movimiento de bajar una palanca o empujar la columna
+const GRINDS := 2.2          # píxeles que tiembla mientras se cierran las paredes
+const DUST_EVERY := 1.6      # segundos
 const DUST := Color(0.62, 0.55, 0.44, 0.75)
 
 @export var explorer: PlayerView
@@ -23,8 +26,12 @@ const DUST := Color(0.62, 0.55, 0.44, 0.75)
 @export var pictures: Dictionary[TreasureType, Texture2D] = {}
 ## Lo que cae cuando se derrumba un paso.
 @export var rubble: Array[Texture2D] = []
+## La columna rota de la sala que se cierra.
+@export var column: Texture2D
 
-var _taking: TreasureData   # lo que se lo ve sacar
+var _gesture := &""          # lo que se lo ve hacer con las manos, y dónde
+var _hands_at: Vector2       # metros
+var _dust_in := 0.0
 var _took := 0.0            # de 0 a 1
 var _views: Dictionary[RuinData, RuinView] = {}
 
@@ -37,6 +44,10 @@ func _ready() -> void:
 	targets.describe(OfferTreasuresHandler.KIND, func(id: int) -> TargetText:
 		var treasure := RuinsModule.find_ruin.treasure(id)
 		return null if treasure == null or treasure.is_taken else TargetText.new(treasure.type.verb))
+	targets.describe(OfferMechanismsHandler.KIND, _describe_mechanism)
+	EventBus.subscribe(ChamberClosedEvent, _on_chamber_closed)
+	EventBus.subscribe(ChamberFreedEvent, _on_chamber_freed)
+	EventBus.subscribe(MechanismUsedEvent, _on_mechanism_used)
 	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.subscribe(RuinDugEvent, _on_dug)
 	EventBus.subscribe(ActorSentEvent, _on_sent)
@@ -46,6 +57,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	EventBus.unsubscribe(ChamberClosedEvent, _on_chamber_closed)
+	EventBus.unsubscribe(ChamberFreedEvent, _on_chamber_freed)
+	EventBus.unsubscribe(MechanismUsedEvent, _on_mechanism_used)
 	EventBus.unsubscribe(MapGeneratedEvent, _on_map_generated)
 	EventBus.unsubscribe(RuinDugEvent, _on_dug)
 	EventBus.unsubscribe(ActorSentEvent, _on_sent)
@@ -56,10 +70,13 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	RuinsModule.run_ruins.handle(delta)
+	RuinsModule.run_chamber.handle(delta)
 	_show_taking(delta)
 	var ruin := RuinsModule.find_ruin.handle(explorer.explorer_id)
 	var is_near := ruin != null and ActorsModule.get_position.handle(explorer.explorer_id).distance_to(ruin.way_out) < NEAR_EXIT
 	_exit_sign.visible = is_near
+	if ruin != null and ruin.chamber != null and ruin.chamber.state == ChamberData.State.CLOSING:
+		_grind(ruin.chamber, delta)
 	if touch != null:
 		touch.offer(&"camp", ruin == null)
 	if is_near:
@@ -89,6 +106,7 @@ func _on_dug(event: RuinDugEvent) -> void:
 	view.ruin = event.ruin
 	view.pictures = pictures
 	view.rubble = rubble
+	view.column = column
 	_views[event.ruin] = view
 	add_child(view)
 
@@ -106,23 +124,69 @@ func _on_sent(event: ActorSentEvent) -> void:
 
 func _on_taken(event: TreasureTakenEvent) -> void:
 	_views[event.ruin].show_taken(event.treasure)
-	_taking = event.treasure
-	_took = 0
+	_use_hands(event.treasure.type.gesture, event.treasure.position)
 	hazards.shake(SHAKES + 2 * event.ruin.awake)
 	_shed_dust(event.treasure.position, 40)
 	notice.tell("Tenés " + event.treasure.type.display_name, "Es tuya cuando salgas de acá. Algo se movió en la ruina", Ink.GREEN)
 
 
+func _use_hands(gesture: StringName, place: Vector2) -> void:
+	_gesture = gesture
+	_hands_at = place
+	_took = 0
+
+
+static func _describe_mechanism(id: int) -> TargetText:
+	var mechanism := RuinsModule.find_ruin.mechanism(id)
+	if mechanism == null:
+		return null
+	if mechanism.is_column():
+		return TargetText.new("Empujar la columna rota")
+	return TargetText.new("Bajar la palanca: " + (
+		mechanism.word.meaning.display_name.to_lower() if LanguageModule.knows_word.handle(mechanism.word) else "no entendés el signo"))
+
+
+# Tiembla y cae polvo de donde avanzan
+func _grind(chamber: ChamberData, delta: float) -> void:
+	hazards.shake(GRINDS)
+	_dust_in -= delta
+	if _dust_in > 0:
+		return
+	_dust_in = DUST_EVERY / chamber.hurry
+	for side: int in [-1, 1]:
+		_shed_dust(chamber.center + chamber.across * side * chamber.half, 14)
+
+
+func _on_chamber_closed(_event: ChamberClosedEvent) -> void:
+	_dust_in = 0
+	notice.warn("¡Se trabaron las puertas!", "Las paredes se están moviendo", Ink.RED)
+
+
+func _on_chamber_freed(event: ChamberFreedEvent) -> void:
+	notice.warn(
+		"¡La columna aguantó!" if event.is_jammed else "Las paredes se frenaron",
+		"Las puertas se abrieron", Ink.GREEN)
+
+
+func _on_mechanism_used(event: MechanismUsedEvent) -> void:
+	_use_hands(PUSHES, event.mechanism.position)
+	hazards.shake(SHAKES)
+	if event.mechanism.is_column():
+		_shed_dust(event.ruin.chamber.center, 50)
+	elif not event.mechanism.is_right:
+		notice.warn("No era esa", "Ahora vienen más rápido", Ink.RED)
+
+
 # Ya es suyo desde que apretó: es solo dibujo, y si sale caminando se corta
 func _show_taking(delta: float) -> void:
-	if _taking == null:
+	if _gesture == &"":
 		return
 	_took += delta / TAKES
 	if _took >= 1 or not explorer.velocity.is_zero_approx():
-		_taking = null
+		_gesture = &""
 		explorer.stop_working()
 		return
-	explorer.work(_taking.type.gesture, _taking.position - IsoProjection.to_world(explorer.global_position), _took)
+	explorer.work(_gesture, _hands_at - IsoProjection.to_world(explorer.global_position), _took)
 
 
 func _on_changed(event: RuinChangedEvent) -> void:

@@ -30,6 +30,10 @@ func handle(map: MapData, types: Array[RuinType]) -> void:
 			for treasure in ruin.treasures:
 				treasure.id = next_id
 				next_id += 1
+			if ruin.chamber != null:
+				for mechanism in ruin.chamber.mechanisms:
+					mechanism.id = next_id
+					next_id += 1
 			_ruins.ruins.append(ruin)
 			EventBus.publish(RuinDugEvent.new(ruin))
 			for place in plan.loose_floors():

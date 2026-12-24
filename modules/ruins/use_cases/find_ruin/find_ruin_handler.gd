@@ -21,5 +21,9 @@ func at(place: Vector2) -> RuinData:
 	return null
 
 
+func mechanism(id: int) -> MechanismData:
+	return _ruins.mechanism(id)
+
+
 func treasure(id: int) -> TreasureData:
 	return _ruins.treasure(id)

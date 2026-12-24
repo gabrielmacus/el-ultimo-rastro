@@ -19,5 +19,8 @@ extends Resource
 @export var rolls_at := 1
 @export var rolls_every := 11.0
 @export var never_sooner := 6.0
-## Con cuánto se derrumba el paso por donde se volvía derecho, y se aflojan más losas.
-@export var closes_at := 2
+@export_group("La sala que se cierra")
+## Con qué velocidad avanzan las paredes y cuánto avisan antes. Sin ficha, es una sala común.
+@export var walls: HazardType
+## Las palabras que pueden llevar las palancas: salen tres.
+@export var signs: Array[WordType] = []

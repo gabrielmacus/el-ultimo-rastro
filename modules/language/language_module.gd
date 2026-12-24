@@ -28,3 +28,7 @@ static func register() -> void:
 	offer_item = OfferItemHandler.new(can_trade, GatheringModule.has_resources, get_word, _learn_word)
 	_study_drawings = StudyDrawingsHandler.new(language, _learn_word, random)
 	EventBus.subscribe(OptionChosenEvent, _study_drawings.handle)
+	# El dibujo del piso decía qué era: la palanca que funcionó enseña su signo
+	EventBus.subscribe(MechanismUsedEvent, func(event: MechanismUsedEvent) -> void:
+		if event.mechanism.is_right:
+			_learn_word.handle(event.mechanism.word))

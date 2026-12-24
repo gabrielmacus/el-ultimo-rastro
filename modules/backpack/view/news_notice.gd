@@ -9,6 +9,7 @@ var _opinions: Dictionary[TribeType, OpinionChangedEvent] = {}   # varios cambio
 var _stories: Array[StoryData] = []
 var _told: Array[Array] = []   # título, motivo y color
 var _is_showing := false
+var _showing: Tween
 
 @onready var _title: Label = $Rows/Title
 @onready var _reason: Label = $Rows/Reason
@@ -48,6 +49,13 @@ func tell(title: String, reason: String, color: Color) -> void:
 	_told.append([title, reason, color])
 
 
+## Algo que está pasando ahora: no espera a que termine el aviso anterior, ocupa su lugar.
+func warn(title: String, reason: String, color: Color) -> void:
+	if _showing != null:
+		_showing.kill()
+	_show(title, reason, color)
+
+
 func _on_opinion_changed(event: OpinionChangedEvent) -> void:
 	var before := _opinions[event.tribe].before if _opinions.has(event.tribe) else event.before
 	_opinions[event.tribe] = OpinionChangedEvent.new(event.tribe, event.deed, before, event.now)
@@ -66,10 +74,10 @@ func _show(title: String, reason: String, color: Color) -> void:
 	position.x = (get_viewport_rect().size.x - size.x) / 2
 	modulate.a = 0
 	show()
-	var tween := create_tween()
-	tween.tween_property(self, "modulate:a", 1.0, 0.25)
-	tween.tween_interval(LASTS)
-	tween.tween_property(self, "modulate:a", 0.0, 0.4)
-	await tween.finished
-	hide()
-	_is_showing = false
+	_showing = create_tween()
+	_showing.tween_property(self, "modulate:a", 1.0, 0.25)
+	_showing.tween_interval(LASTS)
+	_showing.tween_property(self, "modulate:a", 0.0, 0.4)
+	_showing.tween_callback(func() -> void:
+		hide()
+		_is_showing = false)

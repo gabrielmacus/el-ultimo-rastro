@@ -12,6 +12,7 @@ var landing: Vector2        # y dónde cae quien viene de arriba
 var rooms: Array[Rect2] = []   # metros. La primera es la de la puerta
 var halls: Array[HallData] = []
 var treasures: Array[TreasureData] = []
+var chamber: ChamberData    # la sala de las paredes que se cierran, o null
 var spare_floors := PackedVector2Array()   # las losas que recién se aflojan cuando despierta
 var crack: Array[Vector2i] = []   # las celdas de la pared rajada. Vacío = ya se rompió
 var awake := 0

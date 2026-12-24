@@ -13,3 +13,5 @@ extends Resource
 @export var cards: Array[CardType] = []
 ## Cuánto despierta a la ruina.
 @export var wakes := 1
+## Si al sacarlo se viene abajo el paso por donde se llegó, y se abre otro.
+@export var brings_down := false

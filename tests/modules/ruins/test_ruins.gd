@@ -44,15 +44,22 @@ func test_everything_can_be_reached_and_left_whatever_falls() -> void:
 	for ruin_seed in SEEDS:
 		var ruin := _dig(ruin_seed)
 		_check_ways(ruin, "ruina %d" % ruin_seed)
-		for hall in ruin.halls:
-			if hall.plug.is_empty():
-				continue
-			for cell in hall.plug:
-				assert_true(ruin.map.is_walkable(cell), "se derrumba un paso, no una pared")
-				ruin.map.set_terrain(cell, Terrain.Kind.THICKET)
-			_check_ways(ruin, "ruina %d con el paso %d-%d derrumbado" % [ruin_seed, hall.from, hall.to])
-			for cell in hall.plug:
-				ruin.map.set_terrain(cell, Terrain.Kind.DIRT)
+		var mask := ruin.treasures[1]
+		ruin.inside = [_me]
+		_use(mask)
+		_check_ways(ruin, "ruina %d con el paso derrumbado" % ruin_seed)
+
+
+## Al fondo se llega por la sala que se cierra; al volver, ese paso ya no está y el que estaba tapado sí.
+func test_the_deepest_room_is_reached_one_way_and_left_another() -> void:
+	for ruin_seed in SEEDS:
+		var ruin := _dig(ruin_seed)
+		var mask := ruin.treasures[1]
+		assert_eq(ruin.way_back(mask.position).map(func(hall: HallData) -> int: return hall.to).has(RuinPlan.Room.CLOSING), true)
+		ruin.inside = [_me]
+		_use(mask)
+		for hall in ruin.way_back(mask.position):
+			assert_false(RuinPlan.Room.CLOSING in [hall.from, hall.to], "ruina %d" % ruin_seed)
 
 
 func test_no_two_ruins_are_laid_out_alike() -> void:
@@ -114,9 +121,9 @@ func test_each_thing_taken_wakes_the_ruin_further() -> void:
 	_use(ruin.treasures[0])
 	_wait(2)
 	assert_eq(_traps.size(), 1, "rueda una piedra")
-	assert_true(ruin.halls.all(func(hall: HallData) -> bool: return not hall.is_closed))
+	assert_eq(_closed(ruin), [ruin.halls[RuinPlan.Hall.FAR]], "solo el que estaba tapado de entrada")
 	_use(ruin.treasures[1])
-	assert_eq(ruin.halls.filter(func(hall: HallData) -> bool: return hall.is_closed).size(), 1, "se derrumba uno solo")
+	assert_eq(_closed(ruin), [ruin.halls[RuinPlan.Hall.OUT]], "se derrumba por donde llegó, y se abre el otro")
 	assert_eq(_traps.size(), 1 + ruin.spare_floors.size(), "y se aflojan más losas")
 	_check_ways(ruin, "con el paso derrumbado")
 
@@ -194,6 +201,10 @@ func test_the_card_is_nowhere_else() -> void:
 		for file in DirAccess.get_files_at(folder):
 			if file.ends_with(".tres"):
 				assert_false(FileAccess.get_file_as_string(folder + "/" + file).contains(card.resource_path), file)
+
+
+func _closed(ruin: RuinData) -> Array[HallData]:
+	return ruin.halls.filter(func(hall: HallData) -> bool: return hall.is_closed)
 
 
 func _dig(ruin_seed: int) -> RuinData:

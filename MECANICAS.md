@@ -452,7 +452,8 @@ Un módulo no llama a otro para cambiarlo: publica un evento y cada uno aplica s
 | `ResourceGatheredEvent` | `energy` y `day` cobran lo suyo; `hazards` suelta la piedra si lo que se sacó tenía una trampa (`Sets Off`) |
 | `ActorStruckEvent` | `actors` lo deja atrapado o rengo; `health` le saca vida; `animals` saca del mapa al que no aguantó |
 | `RestedEvent`, `SleptEvent`, `WokeUpEvent` | `actors` cura la pierna |
-| `TargetUsedEvent` | `gathering` empieza a juntar; `places` abre el lugar |
+| `TargetUsedEvent` | `gathering` empieza a juntar; `places` abre el lugar; `ruins` saca lo que hay o baja una palanca |
+| `MechanismUsedEvent` | `language` enseña la palabra, si era la palanca correcta |
 | `OptionChosenEvent` | `gathering`, `energy`, `day`, `health`, `cards`, `infection`, `clues`, `language`, `tribes` y `stories` aplican lo suyo |
 | `PlaceLeftEvent` | `animals` larga la emboscada; `journey` pasa de zona |
 | `ItemUsedEvent` | `gathering`, `energy`, `health` e `infection` aplican lo que da |
@@ -514,6 +515,7 @@ Le pasa lo mismo al explorador, a los animales y a la gente.
 | Pozo de pinchos | Hojas juntas, con huesos y moscas | Saca 10 de vida (30 a los demás), deja rengo y atrapa: 1,8 s al explorador, 25 s a los otros. Queda abierto y se rodea |
 | Pasadizo a las catacumbas | Hojas que se mueven con el aire que sale de abajo | Saca 2 y el explorador cae en una sala de la ruina. Queda abierto: se puede bajar a propósito |
 | Piedra que rueda | El piso tiembla y se la oye 1,6 s antes | Saca 7 y deja rengo. No persigue: alcanza con correrse. Solo adentro de las ruinas |
+| Paredes que se cierran | Se traban las puertas y tiembla 1,5 s antes | Dejan al explorador con 1 de vida, afuera; al resto lo aplastan. Solo adentro |
 | Piso flojo | Una losa rajada, que tiembla y se raja más con alguien encima | Aguanta 0,6 s sumando las pasadas. Saca 2 y se cae a la sala de abajo. Solo adentro |
 
 - **Al explorador un peligro nunca lo tumba:** queda con 1 de vida. Un animal sí puede caer, y deja lo mismo que si lo vencían.
@@ -534,10 +536,16 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 *Módulo `ruins`. Modelos: Indiana Jones, y Pharaoh's Tomb.*
 
 - Se entra y se sale **caminando** hasta la boca. Afuera todo queda como estaba. Adentro no se acampa y es siempre oscuro.
-- Son cuatro salas en ronda y una más abajo, en el medio (`RuinPlan`). La semilla decide tamaños y para dónde mira. Como es una ronda, si se cierra un paso queda la otra vuelta:
-  **siempre hay salida** (una prueba lo mira en 300 semillas).
+- Es una ronda de salas y una más abajo, en el medio (`RuinPlan`). La semilla decide tamaños y para dónde mira. Al fondo se llega por la sala que se cierra; el otro lado de la ronda
+  está tapado. Al sacar la máscara se derrumba el paso por donde se llegó y se abre el tapado: **siempre hay salida** (una prueba lo mira en 300 semillas).
 - **Tentar la suerte.** La flor de luna está a mitad de camino y alcanza para abrir la raíz madre. Al fondo está la carta difícil, y abajo una ofrenda. Cada cosa que se saca
-  despierta a la ruina: primero ruedan piedras; después se derrumba el paso por donde se volvía derecho y se aflojan losas. Se ve y se oye, sin barra ni cartel.
+  despierta a la ruina y ruedan piedras. Lo que lleva `Brings Down` en su ficha (la máscara) la derrumba, y además se aflojan losas. Se ve y se oye, sin barra ni cartel.
+- **La sala que se cierra** (`ChamberData`, `RunChamberHandler`). Con un explorador en el medio se traban las puertas, tiembla 1,5 s y dos paredes avanzan de verdad: a 0,16 m/s, unos 28 s
+  hasta alcanzarlo. Lo que tapan ya no se pisa. Mientras tanto no ruedan piedras. Se frenan de dos maneras:
+  - **La palanca que corresponde.** Hay tres, cada una con una palabra de las tribus. En el piso está tallada la cosa que nombra la correcta, y en la sala anterior hay tres piedras con esos
+    signos y su dibujo: quien no sabe el idioma lo puede deducir. Otra palanca las apura una vez y media. Acertar enseña la palabra. Da tiempo a probar las tres, aun rengo (lo mira una prueba).
+  - **La columna rota.** Empujarla la deja atravesada, y traba las paredes cuando llegan.
+  - Si no se frenan, el explorador sale a la rastra con 1 de vida y sin lo que había sacado. La sala vuelve a su lugar y se puede intentar de nuevo. Aplastan igual a cualquier otro.
 - Una piedra que rueda puede abrir la pared rajada, y queda un paso.
 - **Lo que se saca es del explorador recién al salir.** Si un peligro lo deja con 1 de vida, sale a la rastra y sin nada de eso.
 - Al salir con algo, la entrada se viene abajo, y también los pasadizos. Si se sale sin nada, se puede volver a entrar.
@@ -545,7 +553,7 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 **La máscara de piedra** (carta, 8 usos): asusta a todos los rivales a la vez. No se consigue en otro lado. Simulado, 400 peleas por caso, con el mazo inicial y con la máscara de más:
 jaguar + puma, de 46 a 91 % de victorias; tres cuidadores, de 80 a 100 %. Con otra carta de más, jaguar + puma queda entre 70 y 76 %.
 
-**Ampliar:** otra ruina es una ficha `RuinType` (qué se saca en cada sala, qué rueda, con cuánto despierta), sumada a `Types` en `ruins.tscn`. Algo para sacar es un `TreasureType`,
+**Ampliar:** otra ruina es una ficha `RuinType` (qué se saca en cada sala, qué rueda, con cuánto despierta, las paredes en `Walls` y las palabras de las palancas en `Signs`), sumada a `Types` en `ruins.tscn`. Algo para sacar es un `TreasureType`,
 con su dibujo en `Pictures`, y dice con qué movimiento se saca (`Gesture`) y qué se tiene en la mano (`Held`), como lo que se junta.
 
 ## 22. Pantalla táctil

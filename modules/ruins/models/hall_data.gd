@@ -5,8 +5,9 @@ extends RefCounted
 var from: int   # salas, por su lugar en la lista
 var to: int
 var ends := PackedVector2Array()   # metros: el medio de cada boca
-var plug: Array[Vector2i] = []   # las celdas que se llenan si se derrumba. Vacío = no se derrumba
+var plug: Array[Vector2i] = []   # las celdas que se llenan si se derrumba, o que lo tapan de entrada. Vacío = ninguna
 var rolls := false   # si puede pasar una piedra
+var is_sealed := false   # tapado de entrada: se abre cuando se derrumba lo demás
 var is_closed := false
 
 

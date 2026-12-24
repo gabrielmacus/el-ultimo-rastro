@@ -18,6 +18,7 @@ const COURSES := 3        # hiladas de piedra en cada pared
 var ruin: RuinData
 var pictures: Dictionary[TreasureType, Texture2D] = {}
 var rubble: Array[Texture2D] = []
+var column: Texture2D
 
 var _walls := StaticBody2D.new()
 var _stones: Array[Node] = []
@@ -32,10 +33,40 @@ func _ready() -> void:
 	floor_view.z_index = -3
 	floor_view.draw.connect(_draw_ruin.bind(floor_view))
 	add_child(floor_view)
-	add_child(_light(ruin.way_out, 1.5, Color(0.85, 0.95, 0.8), 1.1))
+	add_child(glow(IsoProjection.to_screen(ruin.way_out), 1.5, Color(0.85, 0.95, 0.8), 1.1))
 	for treasure in ruin.treasures:
 		_show_treasure(treasure)
+	if ruin.chamber != null:
+		var chamber := ChamberView.new()
+		chamber.chamber = ruin.chamber
+		chamber.column_picture = column
+		add_child(chamber)
+		_show_murals()
 	_build_walls()
+
+
+# En la sala de antes están los mismos signos, cada uno con lo que nombra: a quien mira le alcanza
+func _show_murals() -> void:
+	var room := ruin.rooms[RuinPlan.Room.HALFWAY]
+	var corner := Vector2i((room.position - ruin.origin).round())
+	var spots: Array[Vector2] = []
+	for y in range(roundi(room.size.y) - 1, -1, -1):
+		if _is_wall(corner + Vector2i(-1, y)):
+			spots.append(room.position + Vector2(0.45, y + 0.5))
+	for x in roundi(room.size.x):
+		if _is_wall(corner + Vector2i(x, -1)):
+			spots.append(room.position + Vector2(x + 0.5, 0.45))
+	var words: Array[WordType] = []
+	for mechanism in ruin.chamber.mechanisms:
+		if not mechanism.is_column():
+			words.append(mechanism.word)
+	words.sort_custom(func(one: WordType, other: WordType) -> bool: return one.id < other.id)   # que el orden no diga nada
+	for i in words.size():
+		var stone := SignStone.new()
+		stone.word = words[i]
+		stone.shows_picture = true
+		stone.position = IsoProjection.to_screen(spots[i * (spots.size() - 1) / (words.size() - 1)])
+		add_child(stone)
 
 
 ## Se derrumbó o se abrió algo.
@@ -65,14 +96,14 @@ func _show_treasure(treasure: TreasureData) -> void:
 	shape.pictures = [pictures[treasure.type]]
 	shape.has_shadow = false
 	spot.add_child(shape)
-	spot.add_child(_light(Vector2.ZERO, 0.55, Color(0.75, 0.85, 1.0), 0.7))
+	spot.add_child(glow(Vector2.ZERO, 0.55, Color(0.75, 0.85, 1.0), 0.7))
 	add_child(spot)
 	_treasures[treasure.id] = spot
 	TargetView.show_as(OfferTreasuresHandler.KIND, treasure.id, shape)
 	show_taken(treasure)
 
 
-func _light(place: Vector2, wide: float, tint: Color, energy: float) -> PointLight2D:
+static func glow(place: Vector2, wide: float, tint: Color, energy: float) -> PointLight2D:
 	var light := PointLight2D.new()
 	var glow := GradientTexture2D.new()
 	glow.gradient = Gradient.new()
@@ -84,7 +115,7 @@ func _light(place: Vector2, wide: float, tint: Color, energy: float) -> PointLig
 	glow.width = 128
 	glow.height = 128
 	light.texture = glow
-	light.position = IsoProjection.to_screen(place)
+	light.position = place
 	light.scale = Vector2(2, 1) * wide
 	light.color = tint
 	light.energy = energy
@@ -128,7 +159,8 @@ func _add_block(area: Rect2) -> void:
 
 
 func _is_wall(cell: Vector2i) -> bool:
-	return not ruin.map.is_walkable(cell)
+	# Las que se mueven no son de la ruina: las dibuja ChamberView
+	return not ruin.map.is_walkable(cell) and not (ruin.chamber != null and cell in ruin.chamber.cells)
 
 
 func _touches_floor(cell: Vector2i) -> bool:

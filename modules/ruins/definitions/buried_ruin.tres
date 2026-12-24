@@ -7,6 +7,14 @@
 [ext_resource type="Resource" path="res://modules/ruins/definitions/treasures/offering.tres" id="offering"]
 [ext_resource type="Resource" path="res://modules/hazards/definitions/rolling_rock.tres" id="rock"]
 [ext_resource type="Resource" path="res://modules/hazards/definitions/loose_floor.tres" id="floor"]
+[ext_resource type="Resource" path="res://modules/ruins/definitions/closing_walls.tres" id="walls"]
+[ext_resource type="Script" path="res://modules/language/models/word_type.gd" id="w"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/wood.tres" id="w_wood"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/stone.tres" id="w_stone"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/water.tres" id="w_water"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/fruit.tres" id="w_fruit"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/meat.tres" id="w_meat"]
+[ext_resource type="Resource" path="res://modules/language/definitions/words/hide.tres" id="w_hide"]
 
 [resource]
 script = ExtResource("t")
@@ -16,3 +24,5 @@ deepest = ExtResource("mask")
 below = ExtResource("offering")
 rock = ExtResource("rock")
 loose_floor = ExtResource("floor")
+walls = ExtResource("walls")
+signs = Array[ExtResource("w")]([ExtResource("w_wood"), ExtResource("w_stone"), ExtResource("w_water"), ExtResource("w_fruit"), ExtResource("w_meat"), ExtResource("w_hide")])

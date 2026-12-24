@@ -48,9 +48,10 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 
 ## A prueba, sin decidir
 
-Construido para probarlo en la rama `prueba-zona`. Gabriel aprobó hacer una sola ruina chica; los detalles los propuso Claude.
+Gabriel aprobó hacer una sola ruina chica. Al jugarla la encontró prometedora pero sosa, y pidió paredes que se cierran, enemigos distintos y emoción. Los detalles los propuso Claude.
 
-- Ruinas que se recorren por dentro, con peligros del lugar en vez de peleas.
+- Ruinas que se recorren por dentro. Va a haber enemigos propios, pocos; lo principal siguen siendo los peligros del lugar.
+- La sala de las paredes que se cierran: se frena con la palanca del signo tallado en el piso, o trabándola con una columna.
 - Al salir con algo, la entrada se derrumba.
 - Lo que se saca se pierde si se sale a la rastra.
 - La máscara de piedra, una carta que no se consigue en otro lado.

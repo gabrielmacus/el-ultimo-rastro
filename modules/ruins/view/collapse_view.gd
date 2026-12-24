@@ -58,6 +58,7 @@ func _drop(place: Vector2) -> void:
 	stone.pictures = rubble
 	stone.look = hash(place) % rubble.size()
 	stone.has_shadow = false
+	stone.material = StoneWork.plain()
 	stone.position = IsoProjection.to_screen(place)
 	add_child(stone)
 	stone.position.y -= 150

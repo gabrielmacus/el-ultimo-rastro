@@ -28,8 +28,6 @@ const DUST := Color(0.62, 0.55, 0.44, 0.75)
 @export var pictures: Dictionary[TreasureType, Texture2D] = {}
 ## Lo que cae cuando se derrumba un paso.
 @export var rubble: Array[Texture2D] = []
-## La columna rota de la sala que se cierra.
-@export var column: Texture2D
 
 var _gesture := &""          # lo que se lo ve hacer con las manos, y dónde
 var _hands_at: Vector2       # metros
@@ -117,7 +115,6 @@ func _on_dug(event: RuinDugEvent) -> void:
 	view.ruin = event.ruin
 	view.pictures = pictures
 	view.rubble = rubble
-	view.column = column
 	view.explorer = explorer
 	_views[event.ruin] = view
 	add_child(view)

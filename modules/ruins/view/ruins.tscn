@@ -13,7 +13,6 @@
 [ext_resource type="Texture2D" path="res://modules/world/view/things/rock_1.png" id="r1"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/rock_2.png" id="r2"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/rock_3.png" id="r3"]
-[ext_resource type="Texture2D" path="res://modules/world/view/things/column_1.png" id="col"]
 
 [sub_resource type="CanvasItemMaterial" id="Unlit"]
 light_mode = 1
@@ -28,7 +27,6 @@ ExtResource("mask"): ExtResource("p_mask"),
 ExtResource("offering"): ExtResource("p_offering")
 })
 rubble = Array[Texture2D]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3")])
-column = ExtResource("col")
 
 [node name="ExitSign" type="Label" parent="."]
 z_index = 20

@@ -3,17 +3,22 @@ extends RefCounted
 ## Muchas formas de colores que se dibujan todas juntas, de una sola vez: de a una, cientos de formas le pesan mucho a un celular.
 ## Se ven en el orden en que se sumaron.
 
+## Si las formas llevan imagen, qué parte de ella es toda blanca: de ahí salen las de un solo color.
+var blank := Vector2.ZERO
+
 var _points := PackedVector2Array()
 var _colors := PackedColorArray()
 var _triangles := PackedInt32Array()
+var _parts := PackedVector2Array()
 
 
-## Una forma sin entrantes.
-func polygon(corners: PackedVector2Array, color: Color) -> void:
+## Una forma sin entrantes. `parts`: qué punto de la imagen va en cada esquina, de 0 a 1.
+func polygon(corners: PackedVector2Array, color: Color, parts := PackedVector2Array()) -> void:
 	var first := _points.size()
-	for corner in corners:
-		_points.append(corner)
+	for i in corners.size():
+		_points.append(corners[i])
 		_colors.append(color)
+		_parts.append(blank if parts.is_empty() else parts[i])
 	for i in range(2, corners.size()):
 		_triangles.append_array([first, first + i - 1, first + i])
 
@@ -32,6 +37,7 @@ func size() -> int:
 
 
 ## Adentro del `_draw` de `on`.
-func draw(on: CanvasItem) -> void:
+func draw(on: CanvasItem, picture: Texture2D = null) -> void:
 	if not _triangles.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _triangles, _points, _colors)
+		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _triangles, _points, _colors, _parts, [], [],
+			picture.get_rid() if picture != null else RID())

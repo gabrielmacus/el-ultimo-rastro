@@ -4,9 +4,8 @@
 [ext_resource type="Script" path="res://modules/ruins/view/ruin_door.gd" id="5_door"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/moon_ruin.png" id="p0"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/column_1.png" id="c1"]
-[ext_resource type="Texture2D" path="res://modules/world/view/things/column_2.png" id="c2"]
-[ext_resource type="Texture2D" path="res://modules/world/view/things/column_3.png" id="c3"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/column_4.png" id="c4"]
+[ext_resource type="Texture2D" path="res://modules/ruins/view/pictures/ruin_entrance.png" id="gate"]
 
 [node name="MoonRuin" type="Node2D"]
 y_sort_enabled = true
@@ -24,23 +23,17 @@ script = ExtResource("1_still")
 pictures = Array[Texture2D]([ExtResource("c1")])
 sink = 2.9
 
-[node name="Column2" type="Node2D" parent="."]
-position = Vector2(2.4, -44.7)
-script = ExtResource("1_still")
-pictures = Array[Texture2D]([ExtResource("c2")])
-sink = -0.2
-
-[node name="Column3" type="Node2D" parent="."]
-position = Vector2(29.2, -36.2)
-script = ExtResource("1_still")
-pictures = Array[Texture2D]([ExtResource("c3")])
-sink = -0.2
-
 [node name="Column4" type="Node2D" parent="."]
 position = Vector2(60.8, -17.0)
 script = ExtResource("1_still")
 pictures = Array[Texture2D]([ExtResource("c4")])
 sink = 1.9
+
+[node name="Gate" type="Node2D" parent="."]
+position = Vector2(10, -22)
+script = ExtResource("1_still")
+pictures = Array[Texture2D]([ExtResource("gate")])
+sink = 19.0
 
 [node name="Door" type="Node2D" parent="."]
 position = Vector2(0, -13.6)

@@ -74,7 +74,5 @@ Provisorios, hechos con formas de colores en la prueba de la ruina (faltan los o
 
 - El Guardián, en el mapa y en la pelea (`stone_figure.gd`, `guardian_fighter.tscn`), y los tomados, que usan el dibujo de los Cuidadores teñido (`taken_sprite.gd`, `taken_drawn.tscn`).
 - El fondo de una pelea adentro de la ruina (`ruin_backdrop.gd`).
-- La ruina por dentro, las losas y los pozos ya están dibujados, en `modules/ruins/view/pictures/`. Falta ponerlos en las vistas (`ruin_view.gd`, `ruin_door.gd`,
-  `loose_slab.gd`, `pit_view.gd`). Los pozos tapados son `*_pit_cover.png` en la selva y `slab_cover.png` en la ruina.
 - El explorador usando la máscara de piedra: hoy se ve el gesto de la antorcha.
 - La ofrenda: hoy es el dibujo de un atado.

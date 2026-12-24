@@ -125,6 +125,7 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | que esa escena se pueda juntar | un nodo `GatherableView` adentro, con su ficha | la escena |
 | otra ruina por dentro | una ficha `RuinType`, sumada a `Types` en `ruins.tscn`, con su puerta (`ThingKind`) en el mapa | `modules/ruins/definitions/` |
 | algo que se saca de una ruina | una ficha `TreasureType`, con su `Gesture` y su `Held`, puesta en la ruina, y su dibujo en `Pictures` de `ruins.tscn` | `modules/ruins/definitions/treasures/` |
+| algo dibujado adentro de una ruina | la imagen en `modules/ruins/view/pictures/` (con `mipmaps/generate=true` en su `.import`) y `StoneWork`: `stand` si está parado, `lay` si va en el piso, `hang` si cuelga de una pared (`_left` o `_right` según para dónde mira). Solo se cuelga donde la pared está entera (`is_tall`) | `modules/ruins/view/` |
 | un peligro del entorno | una ficha `HazardType`. Si aparece en el mapa, con su motivo (`Motive`) y su señal (`Sign Shown`). Su dibujo, en `HazardsView`. Tiene que avisar antes | `modules/hazards/definitions/` |
 | alguien que vive adentro de una ruina | una ficha `AnimalType` con sus dos escenas, como cualquier otro, puesta en `Guardian` o `Sleepers` de la ruina. Si duerme y oye: `Hears`. Si no se rinde: `Never Gives Up`. Si no se lo puede asustar: `Fearless` | `modules/ruins/definitions/dwellers/` |
 | que alguien aceche escondido | `Pounces From` en su ficha: a cuántos metros salta | `modules/animals/definitions/` |

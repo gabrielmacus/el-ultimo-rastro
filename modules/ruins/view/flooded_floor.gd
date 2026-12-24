@@ -1,8 +1,7 @@
 class_name FloodedFloor
 extends Node2D
-## Agua quieta sobre el piso de una sala, con gotas que caen y se abren en círculos.
+## Las gotas que caen en el agua de una sala y se abren en círculos.
 
-const WATER := Color(0.13, 0.27, 0.33, 0.62)
 const SHINE := Color(0.62, 0.82, 0.86)
 const EVERY := 0.08   # segundos entre un cuadro y otro
 const LIVES := 2.2    # segundos que dura cada círculo
@@ -34,12 +33,6 @@ func _process(delta: float) -> void:
 			var spot := area.grow(-WIDE).position + Vector2(randf(), randf()) * area.grow(-WIDE).size
 			_rings[i] = Vector3(spot.x, spot.y, randf_range(-1.5, 0))
 	_drops.queue_redraw()
-
-
-func _draw() -> void:
-	draw_colored_polygon(PackedVector2Array([
-		area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)].map(
-			func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner))), WATER)
 
 
 func _draw_rings() -> void:

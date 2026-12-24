@@ -3,25 +3,19 @@ extends Node2D
 ## Un pozo de caza. Tapado son hojas secas, como tantas otras, pero demasiado juntas y con las puntas de las ramas que las
 ## sostienen: se nota si uno mira bien. Cuando alguien cae queda abierto, y cuando sale, se lo rodea.
 
-const LEAVES: Texture2D = preload("res://modules/world/view/undergrowth/leaf_litter.png")
-const PILES: Array[Vector2] = [Vector2(-7, -5), Vector2(8, -3), Vector2(-3, 4), Vector2(5, 7)]   # píxeles del juego
-const STICKS: Array[Vector2] = [Vector2(-27, -8), Vector2(24, 9), Vector2(-12, 14), Vector2(26, -8)]   # de a pares
-const BARK := Color("5a4128")
-const DARK_BARK := Color("2a1c10")
-const EDGE := Color("4d3a24")
-const EDGE_LIT := Color("7a5c38")
-const WALL := Color("33241a")
-const DEPTH := Color("0b0806")
-const DOT := 1.0           # el cuadradito
+const SPIKED_COVER: Texture2D = preload("res://modules/ruins/view/pictures/spike_pit_cover.png")
+const HOLLOW_COVER: Texture2D = preload("res://modules/ruins/view/pictures/hollow_pit_cover.png")
+const BONES: Texture2D = preload("res://modules/ruins/view/pictures/bones_1.png")
+const BONES_AT := Vector2(20, 7)   # a un costado: se los ve antes de pisar
+const SPIKED: Texture2D = preload("res://modules/ruins/view/pictures/spike_pit.png")
+const HOLLOW: Texture2D = preload("res://modules/ruins/view/pictures/hollow_pit.png")
+const RIM := 1.13          # el borde de tierra, por fuera del hueco
 const WIDE := 1.35         # cuánto más ancho se ve que lo que atrapa: el que pisa el borde también resbala
 const LIP := WalkerSprite.SUNK + 6   # píxeles que tapa el piso de adelante: todo lo que se hundió, hasta los pies
 const LIP_WIDE := 22.0     # y para cada lado: lo que ocupa una persona. Más ancho, taparía lo que hay adelante
-const BONE := Color("d9cfb4")
-const BONE_DARK := Color("8d8064")
 const FLY := Color("14100c")
 const FLIES := 4
 const BLOWN: Array[Color] = [Color("a8863f"), Color("7f8a3a"), Color("8a5a30")]   # hojas
-const SPIKE := Color("9a8358")
 const LET_OUT := 0.5       # metros desde el borde hasta quien ya salió
 
 var hazard: HazardData
@@ -104,32 +98,12 @@ func _draw() -> void:
 	if hazard.is_open:
 		_draw_hole()
 		return
-	for i in range(0, STICKS.size(), 2):
-		_draw_stick(STICKS[i], STICKS[i + 1])
-	for i in PILES.size():
-		var size := LEAVES.get_size() * StillSprite.SIZE * Vector2(1.0 if i % 2 == 0 else -1.0, 1.0)
-		draw_set_transform(PILES[i], 0, Vector2(signf(size.x), 1))
-		draw_texture_rect(LEAVES, Rect2(-size.abs() / 2, size.abs()), false)
-	draw_set_transform(Vector2.ZERO)
+	var cover := SPIKED_COVER if hazard.type.sign_shown == HazardSign.Kind.BONES else HOLLOW_COVER
+	var size := cover.get_size() * StillSprite.SIZE
+	draw_texture_rect(cover, Rect2(-size / 2, size), false)
 	if hazard.type.sign_shown == HazardSign.Kind.BONES:
-		_draw_bone(Vector2(-24, 8), Vector2(-10, 13))
-		_draw_bone(Vector2(13, 11), Vector2(24, 5))
-		draw_rect(Rect2(-6, -14, 9, 7), BONE_DARK)
-		draw_rect(Rect2(-6, -15, 9, 6), BONE)
-		draw_rect(Rect2(-4, -12, 2, 2), DEPTH)
-		draw_rect(Rect2(0, -12, 2, 2), DEPTH)
-
-
-func _draw_stick(from: Vector2, to: Vector2) -> void:
-	draw_line(from, to, DARK_BARK, 4)
-	draw_line(from, to, BARK, 2)
-
-
-func _draw_bone(from: Vector2, to: Vector2) -> void:
-	draw_line(from + Vector2(0, 1), to + Vector2(0, 1), BONE_DARK, 3)
-	draw_line(from, to, BONE, 2)
-	for end: Vector2 in [from, to] as Array[Vector2]:
-		draw_rect(Rect2(end - Vector2(2, 2), Vector2(4, 4)), BONE)
+		var bones := BONES.get_size() * StillSprite.SIZE
+		draw_texture_rect(BONES, Rect2(BONES_AT - bones / 2, bones), false)
 
 
 # Moscas sobre los huesos, u hojas que levanta el aire que sale de abajo
@@ -148,23 +122,7 @@ func _draw_moving() -> void:
 			_moving.draw_rect(Rect2(at.round(), Vector2(5, 3) if sin(part * 20 + i) > 0 else Vector2(3, 4)), color)
 
 
-# De a cuadraditos, como los demás dibujos: el borde de tierra, la pared de atrás y el fondo
 func _draw_hole() -> void:
-	var half := _half()
-	for y in range(-ceili(half.y) - 4, ceili(half.y) + 5):
-		for x in range(-ceili(half.x) - 6, ceili(half.x) + 7):
-			var at := Vector2(x, y)
-			var rough := 0.05 * sin(at.angle() * 3 + hazard.id) + 0.035 * sin(at.angle() * 9)
-			var out := (at / half).length() + rough
-			if out > 1.13:
-				continue
-			var color := DEPTH
-			if out > 1.0:
-				color = EDGE_LIT if y > 0 and hash(Vector2i(x, y)) % 3 > 0 else EDGE
-			elif y < half.y * (0.15 - 0.5 * absf(x) / half.x):
-				color = WALL.lerp(DEPTH, clampf((y / half.y + 1) * 0.9, 0, 1))
-			draw_rect(Rect2(at * DOT, Vector2.ONE * DOT), color)
-	if hazard.type.sign_shown == HazardSign.Kind.BONES:
-		for i in 5:
-			var foot := Vector2((i - 2) * half.x * 0.32, half.y * (0.35 if i % 2 == 0 else 0.6))
-			draw_colored_polygon(PackedVector2Array([foot + Vector2(-3, 0), foot + Vector2(0, -15), foot + Vector2(3, 0)]), SPIKE)
+	var picture := SPIKED if hazard.type.sign_shown == HazardSign.Kind.BONES else HOLLOW
+	var size := _half() * 2 * RIM
+	draw_texture_rect(picture, Rect2(-size / 2, size), false)

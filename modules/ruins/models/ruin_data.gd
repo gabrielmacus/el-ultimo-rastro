@@ -63,6 +63,16 @@ func wall_spots(which: RuinPlan.Room, behind: bool) -> PackedVector2Array:
 	return free
 
 
+## Si un lugar de `wall_spots` está contra la pared que corre a lo largo de x.
+static func is_on_top_wall(room: Rect2, place: Vector2) -> bool:
+	return place.y - room.position.y < 1 and place.x - room.position.x > 1
+
+
+## Dónde toca el piso la pared que tiene atrás.
+static func foot_of_wall(room: Rect2, place: Vector2) -> Vector2:
+	return Vector2(place.x, room.position.y) if is_on_top_wall(room, place) else Vector2(room.position.x, place.y)
+
+
 ## Repartidos a lo largo de la pared.
 static func spread(spots: PackedVector2Array, count: int) -> PackedVector2Array:
 	var chosen := PackedVector2Array()

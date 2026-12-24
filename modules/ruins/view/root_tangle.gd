@@ -1,54 +1,26 @@
 class_name RootTangle
 extends Node2D
-## Raíces que entran por las paredes de una sala y laten despacio.
+## Raíces que entran por las paredes de una sala, se abren en el piso y laten despacio.
 
-const DARK := Color("20301a")
-const BARK := Color("4b6233")
-const SAP := Color("a9d96b")
 const BEAT := 2.6      # segundos
+const REST := Color(0.75, 0.85, 0.6)
+const SAP := Color(1.0, 1.5, 0.7)
+const FROM_WALL := 1.6   # metros
 
 var room: Rect2        # metros
-var from := PackedVector2Array()   # de qué lugares de la pared salen
-
-var _sap := Node2D.new()
-var _ways: Array[PackedVector2Array] = []
+var walls := PackedVector2Array()   # de qué lugares de la pared del fondo cuelgan
 var _time := 0.0
 
 
 func _ready() -> void:
-	z_index = -2
-	for i in from.size():
-		_ways.append(_way(from[i], i))
-	_sap.draw.connect(func() -> void:
-		for way in _ways:
-			_sap.draw_polyline(way, SAP, 2))
-	add_child(_sap)
+	for place in walls:
+		var is_left := RuinData.is_on_top_wall(room, place)
+		StoneWork.hang(self, "wall_roots", RuinData.foot_of_wall(room, place), is_left)
+	for corner: Vector2 in [Vector2(0.3, 0.3), Vector2(0.72, 0.42), Vector2(0.36, 0.75)] as Array[Vector2]:
+		var root := StoneWork.lay(self, "floor_roots", room.position + room.size * corner)
+		root.flip_h = corner.x > 0.5
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_sap.modulate.a = 0.25 + 0.6 * pow(maxf(0, sin(_time * TAU / BEAT)), 3)
-
-
-func _draw() -> void:
-	for way in _ways:
-		draw_polyline(way, DARK, 13)
-		draw_polyline(way, BARK, 8)
-		for i in range(2, way.size() - 1, 2):
-			var twig := (way[i + 1] - way[i]).orthogonal() * (0.7 if i % 4 == 0 else -0.7)
-			draw_line(way[i], way[i] + twig, DARK, 6)
-			draw_line(way[i], way[i] + twig, BARK, 3)
-
-
-# Serpentea hacia el medio de la sala, siempre igual para el mismo lugar
-func _way(start: Vector2, index: int) -> PackedVector2Array:
-	var random := RandomNumberGenerator.new()
-	random.seed = hash([start, index])
-	var way := PackedVector2Array()
-	var place := start
-	var angle := start.angle_to_point(room.get_center()) + random.randf_range(-0.5, 0.5)
-	for i in 9:
-		way.append(IsoProjection.to_screen(place.clamp(room.position, room.end)))
-		angle += random.randf_range(-0.55, 0.55)
-		place += Vector2.from_angle(angle) * 0.42
-	return way
+	modulate = REST.lerp(SAP, pow(maxf(0, sin(_time * TAU / BEAT)), 3))

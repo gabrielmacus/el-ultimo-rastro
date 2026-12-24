@@ -7,8 +7,8 @@ signal closed
 ## Una carta sale de la mano.
 signal card_thrown
 ## Se empieza a ver lo que contó este evento. Las reglas ya lo resolvieron hace rato: para acompañar lo que se ve, como
-## el sonido, hay que escuchar esto y no el `EventBus`.
-signal shown(event: GameEvent)
+## el sonido, hay que escuchar esto y no el `EventBus`. `hits_in`: segundos hasta el cuadro del golpe, según su dibujo.
+signal shown(event: GameEvent, hits_in: float)
 
 const PATCH: Texture2D = preload("res://modules/encounters/view/patch.png")
 const HURT := Color("ff6b57")
@@ -30,7 +30,6 @@ const PAIR_WIDTH := 205.0
 const BEHIND := Color(0.55, 0.6, 0.55)
 const READING_TIME := 0.7   # segundos
 const LEARNING_TIME := 2.2   # para leer entera una regla recién descubierta
-const SOUND_AHEAD := 0.45   # cuánto antes del golpe empieza a sonar la jugada
 
 ## Lo que da la planta.
 @export var underground_picture: Texture2D   # el fondo de una pelea adentro de una ruina
@@ -325,13 +324,9 @@ func _moving(time: float) -> Tween:
 	return tween
 
 
-## Hace lo suyo, y se avisa que se ve un poco antes de que llegue el golpe. Vuelve cuando llega.
+## Hace lo suyo, y se avisa cuánto falta para el golpe. Vuelve cuando llega.
 func _act_out(fighter: FighterView, animation: StringName, color: Color, event: GameEvent) -> void:
-	var quiet := maxf(fighter.time_to_hit(animation) - SOUND_AHEAD, 0)
-	if quiet > 0:
-		get_tree().create_timer(quiet).timeout.connect(shown.emit.bind(event))
-	else:
-		shown.emit(event)
+	shown.emit(event, fighter.time_to_hit(animation))
 	await fighter.act(animation, color)
 
 
@@ -611,7 +606,7 @@ func _show_hurt(event: ActorHurtEvent, health: int) -> void:
 	if event.is_poison:
 		_say(("El veneno le hace %d." if is_animal else "El veneno te hace %d.") % event.amount)
 	(_panels[event.actor_id].box if is_animal else _explorer_box).show_health(health)
-	shown.emit(event)
+	shown.emit(event, 0.0)
 	_pop("-%d" % event.amount, fighter, poison.color if event.is_poison else HURT)
 	if not event.is_poison:
 		_shake(event.amount)
@@ -690,7 +685,7 @@ func _show_animal_act(event: AnimalActedEvent) -> void:
 	await animal.settle()
 	animal.rival = _explorer if event.target_id == 0 else _fighter(event.target_id)
 	if event.lost_move:
-		shown.emit(event)
+		shown.emit(event, 0.0)
 		_say("No llega a atacar.")
 		await animal.act(&"flinch")
 		await _wait(READING_TIME)
@@ -745,7 +740,7 @@ func _show_ally_fall() -> void:
 
 
 func _show_ending(event: EncounterEndedEvent) -> void:
-	shown.emit(event)
+	shown.emit(event, 0.0)
 	_hand.close()
 	_explorer_box.show_statuses({})
 	match event.result:

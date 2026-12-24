@@ -2,8 +2,10 @@
 
 [ext_resource type="Script" path="res://modules/audio/models/sound_type.gd" id="1_type"]
 [ext_resource type="AudioStream" path="res://modules/audio/files/card_1.wav" id="f_1"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/card_2.wav" id="f_2"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/card_3.wav" id="f_3"]
 
 [resource]
 script = ExtResource("1_type")
-files = Array[AudioStream]([ExtResource("f_1")])
-pitch_change = 1.0
+files = Array[AudioStream]([ExtResource("f_1"), ExtResource("f_2"), ExtResource("f_3")])
+pitch_change = 0.8

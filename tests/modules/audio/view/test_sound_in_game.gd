@@ -52,9 +52,12 @@ func test_each_footfall_of_the_explorer_sounds() -> void:
 
 func test_a_blow_is_told_when_it_is_seen() -> void:
 	var told: Array[String] = []
+	var promised: Array[float] = []   # cuándo iba a llegar el golpe
 	(_game.get_node("Encounters") as EncountersView).battle_opened.connect(func(battle: BattleView) -> void:
 		battle.card_thrown.connect(func() -> void: told.append("carta"))
-		battle.shown.connect(func(event: GameEvent) -> void:
+		battle.shown.connect(func(event: GameEvent, hits_in: float) -> void:
+			if event is CardPlayedEvent:
+				promised.append(Engine.get_process_frames() / 60.0 + hits_in)
 			told.append((event.get_script() as Script).get_global_name())))
 	# El reparto es al azar: con un mazo solo de armas, siempre hay con qué pegar
 	var deck := CardsModule.get_cards.handle(_explorer.explorer_id)
@@ -69,6 +72,12 @@ func test_a_blow_is_told_when_it_is_seen() -> void:
 	EncountersModule.play_card.handle(EncountersModule.get_encounter.handle().hand[0], 999)
 	assert_does_not_have(told, "ActorHurtEvent", "ya se resolvió, pero todavía no se ve")
 	# Cada carta tarda lo suyo en pegar
+	var explorer: DrawnFighter = (encounters.get_child(0) as BattleView)._explorer
+	while promised.is_empty() or explorer._frame != explorer._clip.sheet.hit:
+		await get_tree().process_frame
+		if not promised.is_empty() and Engine.get_process_frames() / 60.0 > promised[0] + 1:
+			break
+	assert_almost_eq(Engine.get_process_frames() / 60.0, promised[0], 0.05, "el golpe se ve cuando la jugada dijo")
 	for i in 12:
 		if told.has("ActorHurtEvent"):
 			break

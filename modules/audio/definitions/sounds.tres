@@ -12,6 +12,18 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/dawn.tres" id="s_dawn"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/step.tres" id="s_step"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/chop.tres" id="s_chop"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hard_step.tres" id="s_hard_step"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/mine.tres" id="s_mine"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/cut.tres" id="s_cut"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/pull.tres" id="s_pull"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/reach.tres" id="s_reach"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/fill.tres" id="s_fill"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/rock.tres" id="g_rock"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/vines.tres" id="g_vines"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/fruit_bush.tres" id="g_fruit_bush"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/healing_herb.tres" id="g_healing_herb"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/poison_herb.tres" id="g_poison_herb"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/shore.tres" id="g_shore"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/gathered.tres" id="s_gathered"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/encounter.tres" id="s_encounter"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/card.tres" id="s_card"]
@@ -42,6 +54,24 @@
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/tender_warning.tres" id="s_tender_warning"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_alarm.tres" id="s_hidden_alarm"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hidden_charge.tres" id="s_hidden_charge"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/jaguar_groan.tres" id="s_jaguar_groan"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/fang.tres" id="s_fang"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/claws.tres" id="s_claws"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/spear.tres" id="s_spear"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/spear_braced.tres" id="s_spear_braced"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/blowgun.tres" id="s_blowgun"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/bolas.tres" id="s_bolas"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/mud.tres" id="s_mud"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/net.tres" id="s_net"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/roots.tres" id="s_roots"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/bandage.tres" id="s_bandage"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/torch.tres" id="s_torch"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/mask.tres" id="s_mask"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/shield.tres" id="s_shield"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/cover.tres" id="s_cover"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/blocked.tres" id="s_blocked"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/puma_groan.tres" id="s_puma_groan"]
+[ext_resource type="Resource" path="res://modules/audio/definitions/sounds/ocelot_groan.tres" id="s_ocelot_groan"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/hurt.tres" id="s_hurt"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/won.tres" id="s_won"]
 [ext_resource type="Resource" path="res://modules/audio/definitions/sounds/lost.tres" id="s_lost"]
@@ -74,8 +104,15 @@ ambience = Dictionary[int, ExtResource("2_type")]({
 })
 dawn = ExtResource("s_dawn")
 step = ExtResource("s_step")
+hard_step = ExtResource("s_hard_step")
 strokes = Dictionary[ExtResource("3_source"), ExtResource("2_type")]({
-ExtResource("4_tree"): ExtResource("s_chop")
+ExtResource("4_tree"): ExtResource("s_chop"),
+ExtResource("g_rock"): ExtResource("s_mine"),
+ExtResource("g_vines"): ExtResource("s_cut"),
+ExtResource("g_fruit_bush"): ExtResource("s_reach"),
+ExtResource("g_healing_herb"): ExtResource("s_pull"),
+ExtResource("g_poison_herb"): ExtResource("s_pull"),
+ExtResource("g_shore"): ExtResource("s_fill")
 })
 gathered = ExtResource("s_gathered")
 hazard_starts = Dictionary[ExtResource("6_hazard"), ExtResource("2_type")]({
@@ -118,7 +155,20 @@ ExtResource("a_hidden"): ExtResource("s_hidden_charge")
 encounter = ExtResource("s_encounter")
 card = ExtResource("s_card")
 card_acts = Dictionary[StringName, ExtResource("2_type")]({
-&"strike": ExtResource("s_blade")
+&"strike": ExtResource("s_blade"),
+&"strike_fang": ExtResource("s_fang"),
+&"thrust": ExtResource("s_spear"),
+&"brace": ExtResource("s_spear_braced"),
+&"shoot": ExtResource("s_blowgun"),
+&"shoot_bolas": ExtResource("s_bolas"),
+&"shoot_mud": ExtResource("s_mud"),
+&"entangle": ExtResource("s_roots"),
+&"entangle_net": ExtResource("s_net"),
+&"heal": ExtResource("s_bandage"),
+&"scare": ExtResource("s_torch"),
+&"scare_mask": ExtResource("s_mask"),
+&"guard": ExtResource("s_shield"),
+&"cover": ExtResource("s_cover")
 })
 voices = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
 ExtResource("a_jaguar"): ExtResource("s_jaguar"),
@@ -128,8 +178,20 @@ ExtResource("a_tender"): ExtResource("s_tender_cry"),
 ExtResource("a_burner"): ExtResource("s_burner_cry"),
 ExtResource("a_hidden"): ExtResource("s_hidden_cry")
 })
+weapons = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_jaguar"): ExtResource("s_claws"),
+ExtResource("a_puma"): ExtResource("s_claws"),
+ExtResource("a_ocelot"): ExtResource("s_claws"),
+ExtResource("a_tender"): ExtResource("s_spear"),
+ExtResource("a_burner"): ExtResource("s_spear"),
+ExtResource("a_hidden"): ExtResource("s_spear")
+})
 hurt = ExtResource("s_hurt")
+blocked = ExtResource("s_blocked")
 groans = Dictionary[ExtResource("5_animal"), ExtResource("2_type")]({
+ExtResource("a_jaguar"): ExtResource("s_jaguar_groan"),
+ExtResource("a_puma"): ExtResource("s_puma_groan"),
+ExtResource("a_ocelot"): ExtResource("s_ocelot_groan"),
 ExtResource("a_tender"): ExtResource("s_tender_groan"),
 ExtResource("a_burner"): ExtResource("s_burner_groan"),
 ExtResource("a_hidden"): ExtResource("s_hidden_groan")

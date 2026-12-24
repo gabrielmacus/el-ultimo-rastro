@@ -24,6 +24,7 @@ var _is_fighting := false
 var _fighters: Dictionary[int, AnimalType] = {}   # quién es cada uno en esta pelea
 var _call_rests: Dictionary[SoundType, float] = {}   # segundos que faltan para que cada grito se pueda repetir
 var _next_calls: Dictionary[AnimalType, ExplorerNoticedEvent] = {}   # lo que cada grupo grita cuando termine el anterior
+var _struck := -1   # a quién ya le sonó el golpe, hasta que se cuente su daño. 0 = al explorador
 var _day := 0   # el último que se vio; 0 = recién empieza
 
 @onready var _music: BackgroundSound = $Music
@@ -33,12 +34,12 @@ var _day := 0   # el último que se vio; 0 = recién empieza
 func _ready() -> void:
 	_music.change_to(_theme_at(DayModule.get_day.handle().phase()))
 	if walker != null:
-		walker.stepped.connect(func() -> void: play(sounds.step))
+		walker.stepped.connect(_on_stepped)
 	if gathering != null:
 		gathering.struck.connect(func(type: ResourceSourceType) -> void: play(sounds.strokes.get(type)))
 	if encounters != null:
 		encounters.battle_opened.connect(_on_battle_opened)
-		encounters.clashes.attacked.connect(func(type: AnimalType) -> void: play(sounds.voices.get(type)))
+		encounters.clashes.attacked.connect(_on_attacked)
 		encounters.clashes.landed.connect(_on_landed)
 	EventBus.subscribe(ResourceGatheredEvent, _on_gathered)
 	EventBus.subscribe(RockSetOffEvent, _on_rock_set_off)
@@ -102,13 +103,32 @@ func _theme_at(phase: DayPhase.Kind) -> SoundType:
 
 
 ## Un efecto, encima de lo que ya suena. Sin ficha o sin archivos, nada.
-func play(sound: SoundType, quieter := 0.0) -> void:
+func play(sound: SoundType, quieter := 0.0, from := 0.0) -> void:
 	if sound == null or sound.ready_files().is_empty():
 		return
 	if not _players.has(sound):
 		_players[sound] = _player_for(sound)
 	_players[sound].volume_db = sound.volume - quieter
-	_players[sound].play()
+	_players[sound].play(from)
+
+
+## Para que su golpe caiga justo cuando se ve, dentro de esos segundos. Si no hay tiempo, empieza más adelante en el archivo.
+func play_toward(sound: SoundType, hits_in: float) -> void:
+	if sound != null:
+		_play_in(sound, sound.wait_for(hits_in), sound.skip_for(hits_in))
+
+
+## La voz se adelanta al golpe, pero nunca se corta: si no hay tiempo, empieza ya.
+func _call_toward(voice: SoundType, hits_in: float) -> void:
+	if voice != null:
+		_play_in(voice, voice.wait_for(hits_in), 0)
+
+
+func _play_in(sound: SoundType, seconds: float, from: float) -> void:
+	if seconds > 0:
+		await get_tree().create_timer(seconds).timeout
+	if is_inside_tree():
+		play(sound, 0, from)
 
 
 func _player_for(sound: SoundType) -> AudioStreamPlayer:
@@ -214,6 +234,16 @@ func _is_calling(type: AnimalType) -> bool:
 	return false
 
 
+func _on_stepped() -> void:
+	var is_hard := SteppedFloor.kind_at(get_tree(), walker.global_position) == FloorKind.Kind.HARD
+	play(sounds.hard_step if is_hard and sounds.hard_step != null else sounds.step)
+
+
+func _on_attacked(type: AnimalType, hits_in: float) -> void:
+	_call_toward(sounds.voices.get(type), hits_in)
+	play_toward(sounds.weapons.get(type), hits_in)
+
+
 func _on_landed(on: AnimalType) -> void:
 	play(sounds.hurt)
 	play(sounds.groans.get(on))
@@ -231,11 +261,22 @@ func _on_battle_opened(battle: BattleView) -> void:
 	battle.closed.connect(_on_battle_closed)
 
 
-func _on_shown(event: GameEvent) -> void:
+func _on_shown(event: GameEvent, hits_in: float) -> void:
 	if event is EncounterEndedEvent:
 		_music.change_to(null)
-	play(sounds.in_battle(event, _fighters))
-	play(sounds.groan_in(event, _fighters))
+	var hurt := event as ActorHurtEvent
+	if hurt != null and not hurt.is_poison and _struck == (hurt.actor_id if _fighters.has(hurt.actor_id) else 0):
+		_struck = -1
+		return
+	if event is CardPlayedEvent or event is AnimalActedEvent:
+		_struck = sounds.target_of(event) if sounds.wounds(event) else -1
+	if event is AnimalActedEvent:
+		_call_toward(sounds.in_battle(event, _fighters), hits_in)
+	else:
+		play_toward(sounds.in_battle(event, _fighters), hits_in)
+	for blow in sounds.blow_in(event, _fighters):
+		play_toward(blow, hits_in)
+	play_toward(sounds.groan_in(event, _fighters), hits_in)
 
 
 func _on_battle_closed() -> void:

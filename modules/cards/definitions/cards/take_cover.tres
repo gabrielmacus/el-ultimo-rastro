@@ -12,4 +12,5 @@ animation = &"cover"
 held = &"machete"
 block = 4
 counters = 2
+hint = "Sirve más cuando se te vienen encima."
 counter_prevents = 50

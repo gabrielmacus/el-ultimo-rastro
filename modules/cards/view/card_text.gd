@@ -31,9 +31,14 @@ static func rule(type: CardType) -> String:
 	return "%s: %s" % [WHEN[type.counters], " y ".join(gains(type))]
 
 
+## Lo que va al pie: la regla si ya la descubrió, y si no, la pista.
+static func under(type: CardType, is_known: bool) -> String:
+	return rule(type) if is_known else type.hint
+
+
 ## Todo junto, para las listas.
-static func in_full(type: CardType) -> String:
-	return effect(type) if rule(type) == "" else effect(type) + "\n" + rule(type)
+static func in_full(type: CardType, is_known: bool) -> String:
+	return (effect(type) + "\n" + under(type, is_known)).strip_edges()
 
 
 ## Lo que se gana de más, lo principal primero.

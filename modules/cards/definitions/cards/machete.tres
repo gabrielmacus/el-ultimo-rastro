@@ -20,4 +20,5 @@ repair_name = "Afilar"
 worn_name = "Sin filo"
 damage = 5
 counters = 1
+hint = "Hay un instante justo para ganarle de mano."
 counter_prevents = 50

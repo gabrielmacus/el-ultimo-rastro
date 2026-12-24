@@ -14,8 +14,8 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 
 **Las peleas**
 - Hay una sola clase de carta: arma, cura y defensa son lo mismo.
-- La regla está escrita en la carta. El juego no dice cuál conviene.
-- Del enemigo se ve el gesto, sin explicar cuánto daño hace.
+- Cuándo rinde más una carta se descubre probando; recién ahí la regla queda escrita en ella. Antes hay una pista. El juego no dice cuál conviene.
+- Del enemigo se ve el gesto en su cuerpo, sin cartel que diga qué va a hacer ni cuánto daño. Solo se avisa si te puede tumbar.
 - Las armas se gastan.
 - La mano queda de un turno al otro, y se puede cambiar una carta por turno.
 

@@ -21,7 +21,6 @@
 [sub_resource type="Resource" id="pounce"]
 script = ExtResource("2_move")
 display_name = "Salto"
-warning = "Se agazapa para saltar"
 gesture = 2
 animation = &"leap"
 damage = 18
@@ -29,7 +28,6 @@ damage = 18
 [sub_resource type="Resource" id="claw"]
 script = ExtResource("2_move")
 display_name = "Zarpazo"
-warning = "Levanta una garra para golpear"
 gesture = 1
 animation = &"claw"
 damage = 12
@@ -40,7 +38,6 @@ ExtResource("6_weak"): 1
 [sub_resource type="Resource" id="circle"]
 script = ExtResource("2_move")
 display_name = "Rodeo"
-warning = "Da vueltas buscando un hueco"
 gesture = 3
 animation = &"circle"
 damage = 8
@@ -51,7 +48,6 @@ ExtResource("6_lurking"): 5
 [sub_resource type="Resource" id="roar"]
 script = ExtResource("2_move")
 display_name = "Rugió"
-warning = "Toma aire para rugir"
 gesture = 4
 animation = &"roar"
 damage = 6

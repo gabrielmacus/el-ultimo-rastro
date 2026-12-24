@@ -16,4 +16,5 @@ statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_poisoned"): 3
 })
 counters = 4
+hint = "Una boca abierta es buen blanco."
 counter_prevents = 50

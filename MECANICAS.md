@@ -24,10 +24,10 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 1. **Es un juego de cartas y de rol, no de supervivencia.** El mapa es para elegir; lo importante se juega en los encuentros.
 2. **Las peleas son por turnos** y en su propia escena. No en tiempo real, ni en un recuadro.
 3. **Es para gente que no juega mucho.** Todo se tiene que entender mirando, sin tutorial.
-4. **El juego nunca recomienda qué carta usar.** La regla está escrita en la carta y el jugador saca la conclusión.
+4. **El juego nunca recomienda qué carta usar.** Cuándo rinde más se descubre probando; desde ahí la regla queda escrita en la carta.
 5. **Las reglas son agnósticas.** Miran datos ("si es de otro bando", "si va a golpear"), nunca nombres ("si es un jaguar").
    Animales y personas usan las mismas.
-6. **Del enemigo se ve el gesto y la vida.** No se explica cuánto daño va a hacer (solo en el detalle, al pasar el mouse).
+6. **Del enemigo se ve el gesto y la vida.** Qué va a hacer se lee en su cuerpo, no en un cartel. Lo único que se avisa es "¡Te puede tumbar!".
 7. **La sorpresa es parte de la gracia.** Lo incierto dice "Puede salir bien o mal". En las historias no se anticipa lo que se gana.
 8. **La confianza de las tribus no muestra un número.** Se dice con palabras y se nota en cómo te tratan.
 9. **Las consecuencias tienen que tener sentido.** Una tribu solo reacciona a lo que alguno de los suyos vio.
@@ -110,6 +110,9 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 - `Copies`: un objeto puede dar varias cartas que comparten el desgaste. El machete da 3, con 12 usos, y se afila con 1 piedra.
 - **Contra un gesto:** `Counters` nombra un gesto (golpear, saltar, rodear, rugir). Si el enemigo está por hacerlo, la carta
   hace el doble de daño, suma `Counter Damage` y le saca `Counter Prevents` % al golpe. Con 100, el enemigo pierde la jugada.
+- **La regla se descubre jugando** (`LearnRuleHandler`). La carta dice lo que hace siempre y una
+  pista (`Hint`), que orienta sin decir la respuesta. La primera vez que se juega en su momento se lee la regla entera, y desde ahí queda escrita en esa carta contra
+  cualquier rival. Es de cada explorador, y no se pierde al cambiar de zona ni al caer. El efecto es el mismo se sepa o no.
 - El texto se escribe solo desde los datos (`CardText`). **No escribas reglas a mano en una carta.**
 
 **Ampliar:** una ficha `CardType`. Un efecto nuevo es un dato en `CardType`, aplicado en `PlayCardHandler` y escrito en `CardText`.
@@ -121,7 +124,7 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 
 **Turno:**
 
-1. Cada enemigo elige una jugada (`AnimalMove`) distinta de la anterior y muestra su gesto.
+1. Cada enemigo elige una jugada (`AnimalMove`) distinta de la anterior y muestra su gesto con el cuerpo, sin cartel.
 2. El explorador tiene 4 cartas en la mano y juega 2, más una por cada enemigo extra. Puede cambiar 1 carta por turno.
 3. Lo que no se juega queda en la mano; al empezar el turno solo se repone lo que falta.
 4. Los enemigos actúan. Lo que se frena (`Block`) se reparte entre los golpes y dura ese turno.
@@ -176,6 +179,9 @@ punta queda encima del cuerpo del otro (`strikes_from`, `reach` y `fronts` de su
 su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
 El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear va y vuelve caminando una vez, sin salir de su círculo, y espera agazapado (`Circles` en su
 `FighterClip`), o se mece en guardia (`Sways`); quien lo ataca le llega donde esté. **Nadie se traslada para donde no camina el dibujo**: ni en la pelea ni en el mapa. Ir de costado o para atrás pide una hoja hecha para eso. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
+
+**Aprendiendo las reglas**, sin saber ninguna al empezar (victorias en la 1.ª, 2.ª y 5.ª pelea; entre paréntesis, sabiendo todo desde el principio): jaguar 52, 64 y 76 % (83 %);
+puma 94, 96 y 99 % (100 %); dos cuidadores 75, 90 y 91 % (94 %); jaguar + puma 8, 15 y 22 % (26 %). Quien juega así elige por lo que ve, sin contar números.
 
 **Medido** con el mazo inicial y leyendo las cartas: jaguar 91 % de victorias, jaguar + aldeano 91 %, dos aldeanos 95 %,
 jaguar + puma 34 %, tres aldeanos 49 %. Jugando al azar, contra el jaguar, 29 %. Con un cuidador al lado: jaguar 100 %

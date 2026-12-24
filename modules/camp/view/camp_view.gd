@@ -122,7 +122,7 @@ func _show_options() -> void:
 			"%s: %s  (%s)" % [
 				recipe.card.display_name, CardText.effect(recipe.card).to_lower().replace("\n", ", "),
 				_list(recipe.ingredients)],
-			CardText.rule(recipe.card),
+			CardText.under(recipe.card, CardsModule.knows_rule.handle(explorer.explorer_id, recipe.card)),
 			GatheringModule.has_resources.handle(recipe.ingredients),
 			CardsModule.craft_card.handle.bind(explorer.explorer_id, recipe))
 	_show_repairs()

@@ -16,7 +16,6 @@
 [sub_resource type="Resource" id="claw"]
 script = ExtResource("2_move")
 display_name = "Zarpazo"
-warning = "Levanta una garra para golpear"
 gesture = 1
 animation = &"claw"
 damage = 5
@@ -27,7 +26,6 @@ ExtResource("6_weak"): 1
 [sub_resource type="Resource" id="roar"]
 script = ExtResource("2_move")
 display_name = "Bufó"
-warning = "Toma aire para bufar"
 gesture = 4
 animation = &"roar"
 damage = 3

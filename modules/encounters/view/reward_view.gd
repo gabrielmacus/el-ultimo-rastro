@@ -14,11 +14,11 @@ func _ready() -> void:
 	_none.pressed.connect(_choose.bind(null))
 
 
-func offer(types: Array[CardType]) -> void:
+func offer(types: Array[CardType], explorer_id: int) -> void:
 	for type in types:
 		var view: CardView = card_scene.instantiate()
 		_cards.add_child(view)
-		view.show_card(CardData.new(type))
+		view.show_card(CardData.new(type), CardsModule.knows_rule.handle(explorer_id, type))
 		view.pressed.connect(_choose.bind(type))
 	modulate.a = 0
 	show()

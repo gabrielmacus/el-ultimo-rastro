@@ -1,6 +1,6 @@
 class_name FoePanel
 extends Control
-## Lo que se lee de un animal en la pelea: su vida, sus estados y lo que está por hacer. Si hay varios, también es
+## Lo que se lee de un animal en la pelea: su vida, sus estados y, si hace falta, un aviso. Si hay varios, también es
 ## donde se elige contra cuál va una carta.
 
 signal chosen
@@ -17,13 +17,8 @@ const BUBBLE_WIDTH := 220.0
 @onready var _label: Label = $Warning/Label
 @onready var _target: Button = $Target
 
-var _at_a_glance: String
-var _in_numbers: String
-
 
 func _ready() -> void:
-	_warning.mouse_entered.connect(func() -> void: _label.text = _in_numbers)
-	_warning.mouse_exited.connect(func() -> void: _label.text = _at_a_glance)
 	_target.pressed.connect(chosen.emit)
 	hide_warning()
 	set_choosable(false)
@@ -48,12 +43,10 @@ func stand_as_target(place: Rect2) -> void:
 	_target.size = place.size
 
 
-func warn(at_a_glance: String, in_numbers: String) -> void:
-	_at_a_glance = at_a_glance
-	_in_numbers = in_numbers
-	_label.text = at_a_glance
+func warn(text: String) -> void:
+	_label.text = text
 	_warning.reset_size()
-	_warning.show()
+	_warning.visible = text != ""
 
 
 func hide_warning() -> void:

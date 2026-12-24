@@ -11,6 +11,7 @@ const TIME := 0.22
 
 @export var card_scene: PackedScene
 
+var explorer_id: int
 var _is_open := false
 var _hovered: CardView
 var _views: Dictionary[CardData, CardView] = {}
@@ -23,7 +24,7 @@ func deal(cards: Array[CardData]) -> void:
 			continue
 		var view: CardView = card_scene.instantiate()
 		add_child(view)
-		view.show_card(card)
+		_show(view, card)
 		view.pivot_offset = Vector2(view.custom_minimum_size.x / 2, view.custom_minimum_size.y)
 		view.position = Vector2(size.x + 200, size.y)
 		view.pressed.connect(_on_pressed.bind(card))
@@ -37,7 +38,7 @@ func open(can_choose: Callable) -> void:
 	_is_open = true
 	for card in _views:
 		_views[card].disabled = not can_choose.call(card)
-		_views[card].show_card(card)   # otra carta del mismo objeto lo pudo gastar
+		_show(_views[card], card)   # otra carta del mismo objeto lo pudo gastar
 	_arrange()
 
 
@@ -116,3 +117,7 @@ func _arrange() -> void:
 		tween.tween_property(view, "rotation", 0.0 if is_lifted else side * TILT, TIME)
 		tween.tween_property(view, "scale", Vector2.ONE * (1.1 if is_lifted else 1.0), TIME)
 		index += 1
+
+
+func _show(view: CardView, card: CardData) -> void:
+	view.show_card(card, CardsModule.knows_rule.handle(explorer_id, card.type))

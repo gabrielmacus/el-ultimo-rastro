@@ -7,24 +7,30 @@ static var get_cards: GetCardsHandler
 static var craft_card: CraftCardHandler
 static var can_repair: CanRepairHandler
 static var repair_card: RepairCardHandler
+static var knows_rule: KnowsRuleHandler
 
 static var _bring_cards: BringCardsHandler
 static var _wear_card: WearCardHandler
 static var _receive_cards: ReceiveCardsHandler
 static var _lose_gift: LoseGiftHandler
+static var _learn_rule: LearnRuleHandler
 
 
 static func register() -> void:
 	var cards := CardRepository.new()
+	var learned := LearnedRuleRepository.new()
 	get_cards = GetCardsHandler.new(cards)
 	craft_card = CraftCardHandler.new(cards, GatheringModule.has_resources, CampModule.is_camping)
 	can_repair = CanRepairHandler.new(CampModule.is_camping, GatheringModule.has_resources)
 	repair_card = RepairCardHandler.new(can_repair)
+	knows_rule = KnowsRuleHandler.new(learned)
+	_learn_rule = LearnRuleHandler.new(learned)
 	_bring_cards = BringCardsHandler.new(cards)
 	_wear_card = WearCardHandler.new(cards)
 	_receive_cards = ReceiveCardsHandler.new(cards)
 	_lose_gift = LoseGiftHandler.new(cards)
 	EventBus.subscribe(CardPlayedEvent, _wear_card.handle)
+	EventBus.subscribe(CardPlayedEvent, _learn_rule.handle)
 	EventBus.subscribe(ExplorerJoinedEvent, _bring_cards.handle)
 	EventBus.subscribe(InfectionSpreadEvent,
 		func(event: InfectionSpreadEvent) -> void: _receive_cards.handle(event.explorer_id, [event.gift]))

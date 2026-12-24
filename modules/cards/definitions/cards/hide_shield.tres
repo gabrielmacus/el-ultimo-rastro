@@ -12,4 +12,5 @@ animation = &"guard"
 held = &"shield"
 block = 9
 counters = 2
+hint = "El cuero aguanta un cuerpo entero."
 counter_prevents = 50

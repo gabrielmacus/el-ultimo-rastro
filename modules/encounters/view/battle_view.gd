@@ -28,6 +28,7 @@ const PATCH_REACH := 230.0   # del medio de la tierra dibujada a su borde
 const PAIR_WIDTH := 205.0
 const BEHIND := Color(0.55, 0.6, 0.55)
 const READING_TIME := 0.7   # segundos
+const LEARNING_TIME := 2.2   # para leer entera una regla recién descubierta
 const SOUND_AHEAD := 0.45   # cuánto antes del golpe empieza a sonar la jugada
 
 ## Lo que da la planta.
@@ -60,6 +61,7 @@ var _explorer_id: int
 var _steps: Array[Callable] = []
 var _is_showing := true   # hasta begin()
 var _was_countered := false   # la animación del animal ya muestra el golpe
+var _learned: CardType   # la carta que se acaba de entender
 var _infection := 0   # cuánto avanzó en quien pelea
 var _is_swapping := false   # la carta que se elija se cambia, no se juega
 var _gestures: Dictionary[int, StringName] = {}   # la animación de lo que se ve venir
@@ -102,7 +104,8 @@ func _ready() -> void:
 	_explorer_box.open("Vos", _health(_explorer_id), HealthModule.get_maximum.handle(_explorer_id))
 	_flee.text = "Huir (%s)" % GameTime.duration(FleeHandler.MINUTES)
 	_flee.tooltip_text = "Les das la espalda: el que pega más fuerte te alcanza, y después escapás"
-	_listen.tooltip_text = CardText.in_full(gift)
+	_hand.explorer_id = _explorer_id
+	_listen.tooltip_text = CardText.in_full(gift, CardsModule.knows_rule.handle(_explorer_id, gift))
 	_infection = InfectionModule.get_infection.handle(_explorer_id)
 	_explorer.show_infection(_infection)
 	_say("¡Te enfrentás a %s!" % " y ".join(encounter.foes.map(
@@ -116,6 +119,7 @@ func _ready() -> void:
 	_continue.pressed.connect(_on_continue_pressed)
 	EventBus.subscribe(TurnStartedEvent, _on_turn_started)
 	EventBus.subscribe(CardPlayedEvent, _on_card_played)
+	EventBus.subscribe(RuleLearnedEvent, _on_rule_learned)
 	EventBus.subscribe(CardSwappedEvent, _on_card_swapped)
 	EventBus.subscribe(ActorHurtEvent, _on_hurt)
 	EventBus.subscribe(StatusLeftEvent, _on_status_left)
@@ -131,6 +135,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	EventBus.unsubscribe(TurnStartedEvent, _on_turn_started)
 	EventBus.unsubscribe(CardPlayedEvent, _on_card_played)
+	EventBus.unsubscribe(RuleLearnedEvent, _on_rule_learned)
 	EventBus.unsubscribe(CardSwappedEvent, _on_card_swapped)
 	EventBus.unsubscribe(ActorHurtEvent, _on_hurt)
 	EventBus.unsubscribe(StatusLeftEvent, _on_status_left)
@@ -380,6 +385,11 @@ func _on_turn_started(_event: TurnStartedEvent) -> void:
 	_add(_show_turn)
 
 
+## Llega antes que la carta: la fila la muestra después.
+func _on_rule_learned(event: RuleLearnedEvent) -> void:
+	_learned = event.type
+
+
 func _on_card_played(event: CardPlayedEvent) -> void:
 	_add(_show_card.bind(event))
 
@@ -513,8 +523,13 @@ func _show_counter(event: CardPlayedEvent) -> void:
 			await _wait(-ahead)
 			await _act_out(_explorer, act, card.color, event)
 	_celebrate(CardText.gains(card)[0])
+	# Recién descubierta, se lee entera una vez; después queda escrita en la carta
+	if _learned == card:
+		_learned = null
+		_say("%s. %s." % [card.display_name, CardText.rule(card)])
+		await _wait(LEARNING_TIME)
 	# Si además lastima, el paso siguiente ya da tiempo a leer
-	if card.damage + card.counter_damage == 0:
+	elif card.damage + card.counter_damage == 0:
 		await _wait(READING_TIME + 0.4)
 
 
@@ -703,7 +718,7 @@ func _show_reward() -> void:
 	if cards.is_empty():
 		return
 	await _wait(READING_TIME)
-	_reward.offer(cards)
+	_reward.offer(cards, _explorer_id)
 	var chosen: CardType = await _reward.closed
 	if chosen != null:
 		EncountersModule.take_reward.handle(chosen)
@@ -718,7 +733,7 @@ func _let_choose(encounter: EncounterData) -> void:
 		_let_see_ally(encounter)
 	for foe in encounter.foes:
 		var panel := _panels[foe.id]
-		panel.warn(ThreatText.at_a_glance(encounter, foe, _health(_explorer_id)), ThreatText.in_numbers(encounter, foe))
+		panel.warn(ThreatText.at_a_glance(encounter, foe, _health(_explorer_id)))
 		panel.box.show_note(ThreatText.against(encounter, foe), HURT if foe.target_id == 0 else Color.WHITE)
 		panel.box.show_statuses(_describe(foe.statuses, StatusText.on_animal))
 		_gestures[foe.id] = foe.next_move.animation
@@ -742,8 +757,7 @@ func _let_choose(encounter: EncounterData) -> void:
 func _let_see_ally(encounter: EncounterData) -> void:
 	var ally := encounter.ally
 	var panel := _panels[ally.id]
-	panel.warn(
-		"Perdió su oportunidad" if ally.lost_move else ally.next_move.warning, ThreatText.in_numbers(encounter, ally))
+	panel.warn("Perdió su oportunidad" if ally.lost_move else "")
 	panel.box.show_note(ThreatText.against(encounter, ally), Color.WHITE)
 	panel.box.show_statuses(_describe(ally.statuses, StatusText.on_animal))
 	_ally.take_pose(&"scared" if ally.lost_move else StringName(ally.next_move.animation + FighterView.READY))

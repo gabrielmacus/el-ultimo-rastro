@@ -16,4 +16,5 @@ statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_scared"): 1
 })
 counters = 3
+hint = "El fuego corta el paso a quien busca lugar."
 counter_damage = 6

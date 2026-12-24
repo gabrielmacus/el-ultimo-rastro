@@ -17,7 +17,6 @@
 [sub_resource type="Resource" id="strike"]
 script = ExtResource("2_move")
 display_name = "Lanzazo"
-warning = "Levanta la lanza para golpear"
 gesture = 1
 animation = &"claw"
 damage = 9
@@ -25,7 +24,6 @@ damage = 9
 [sub_resource type="Resource" id="circle"]
 script = ExtResource("2_move")
 display_name = "Rodeo"
-warning = "Da vueltas buscando un hueco"
 gesture = 3
 animation = &"circle"
 damage = 5
@@ -36,7 +34,6 @@ ExtResource("6_lurking"): 4
 [sub_resource type="Resource" id="shout"]
 script = ExtResource("2_move")
 display_name = "Grito de guerra"
-warning = "Toma aire para gritar"
 gesture = 4
 animation = &"roar"
 damage = 3

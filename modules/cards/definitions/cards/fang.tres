@@ -12,4 +12,5 @@ animation = &"strike"
 held = &"fang"
 damage = 7
 counters = 4
+hint = "Buscá el cuello cuando lo estira."
 counter_prevents = 50

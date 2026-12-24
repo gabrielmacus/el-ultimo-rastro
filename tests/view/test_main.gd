@@ -360,7 +360,8 @@ func test_a_card_says_its_rule_and_the_screen_what_you_achieved() -> void:
 	var hand: HandView = battle.get_node("Hand")
 	hand.deal(encounter.hand)
 	battle._let_choose(encounter)
-	assert_eq((hand.get_child(-1).get_node("Rows/Rule") as Label).text, "Si va a golpear: doble daño y te pega la mitad")
+	var rule: Label = hand.get_child(-1).get_node("Rows/Rule")
+	assert_eq(rule.text, encounter.hand[0].type.hint, "sin haberlo probado, solo una pista")
 
 	hand.chosen.emit(encounter.hand[0])
 	await _until((battle.get_node("Actions") as Control).is_visible_in_tree)

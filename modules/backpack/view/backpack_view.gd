@@ -137,7 +137,7 @@ func _show_cards() -> void:
 		rows.add_child(view)
 		rows.add_child(amount)
 		view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		view.show_card(samples[type])
+		view.show_card(samples[type], CardsModule.knows_rule.handle(explorer.explorer_id, type))
 
 
 func _on_use_pressed() -> void:

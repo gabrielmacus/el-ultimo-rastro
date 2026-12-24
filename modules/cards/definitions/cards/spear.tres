@@ -12,5 +12,6 @@ animation = &"thrust"
 held = &"spear"
 damage = 9
 counters = 2
+hint = "Firme en el piso, aguanta lo que se venga."
 counter_prevents = 100
 counter_animation = &"brace"

@@ -34,6 +34,8 @@ const COUNTER_TIMES := 2   # cuánto rinde contra el gesto indicado
 @export_group("En su momento")
 ## Contra qué gesto rinde más: su daño y lo que le saca por turno valen el doble, y suma lo de abajo.
 @export var counters := Gesture.Kind.NONE
+## Lo que se lee hasta descubrirlo: orienta sin decir la regla.
+@export var hint: String
 ## Daño que hace de más. Para las que solas no lastiman, como la antorcha.
 @export var counter_damage := 0
 ## Cuánto de su golpe evita, en porcentaje. Con 100 pierde la jugada.

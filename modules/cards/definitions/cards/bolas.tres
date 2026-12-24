@@ -14,6 +14,7 @@ animation = &"shoot"
 held = &"bolas"
 damage = 4
 counters = 3
+hint = "Se enredan en patas que no están quietas."
 counter_prevents = 100
 statuses = Dictionary[ExtResource("5_status"), int]({
 ExtResource("6_weak"): 1

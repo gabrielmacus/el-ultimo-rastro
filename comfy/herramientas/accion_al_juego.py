@@ -131,12 +131,17 @@ def main():
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     cuadros, tocados = limpiar(hoja.leer_video(a.video))
+    if a.paleta:
+        cuadros = paleta.sin_estela(cuadros)
+        diseño = Image.open(a.paleta[0]).convert("RGBA")
     m = accion.medir(cuadros)
     fs = accion.fases(m)
     anotado = Path(a.video).with_suffix(".json")
     if anotado.exists() and (d := json.loads(anotado.read_text(encoding="utf-8"))).get("a_mano"):
         fs = d["fases"]
     n = len(cuadros)
+    if not a.golpe and abs(m["centro"][n - 1] - m["centro"][0]) < .15 * m["largo"]:   # levanta una pata, pero no va a ningún lado
+        fs = ["quieto"] * n
     se_mueve = "aire" in fs
     # Dónde está parado: el medio del dibujo quieto, antes de saltar y después de caer
     medio = lambda i: float(np.nonzero(m["ms"][i].any(0))[0][[0, -1]].mean())
@@ -158,7 +163,7 @@ def main():
     chicos = [achicar(cuadros[i], a.escala) for i in usa]
     if a.paleta:
         colores = paleta.de(a.paleta)
-        chicos = [paleta.llevar(c, colores) for c in paleta.tono(chicos, Image.open(a.paleta[0]).convert("RGBA"))]
+        chicos = [paleta.llevar(c, colores, paleta.viste_de_rojo(diseño)) for c in paleta.tono(chicos, diseño)]
     pies = [round(parado[i] * a.escala) for i in usa]
     piso = round((m["piso"] + 1) * a.escala)
     izq = der = arriba = abajo = 0

@@ -3,6 +3,7 @@ los tintes del video: el pelo no cambia de tono de un cuadro a otro."""
 import numpy as np
 import cv2
 from PIL import Image
+from scipy import ndimage
 from scipy.spatial import cKDTree
 
 COLORES = 28
@@ -60,17 +61,51 @@ def tono(cuadros, paleta_de):
 
 
 ROJO = 158       # en el eje verde-rojo de Lab: la lengua, y también lo que deja el fondo magenta
+ESTELA = 250     # píxeles del video: más chico puede ser un brillo del arma
 CABEZA = .6      # de ahí para adelante puede haber boca
 
 
-def llevar(cuadro, colores):
+def viste_de_rojo(diseño):
+    """Si el rojo es de su ropa. Si el diseño, con la boca cerrada, no tiene, el rojo solo puede ser la boca."""
+    a = np.asarray(diseño)
+    return bool((lab(a[a[..., 3] > 200][:, :3])[:, 1] > ROJO).mean() > .003)
+
+
+def sin_estela(cuadros):
+    """Saca las estelas blancas que el video dibuja al golpear. Al primer cuadro se le borra, y lo que tapaba sale del primero que
+    vuelve a estar limpio; los demás, donde el arma misma está desfigurada, son directamente ese."""
+    ms = []
+    for c in cuadros:
+        a = np.asarray(c)
+        claro = (a[..., 3] > 0) & (a[..., :3].min(2) > 185) & (np.ptp(a[..., :3].astype(int), axis=2) < 30)
+        z, n = ndimage.label(claro, np.ones((3, 3)))
+        blanco = ndimage.sum(a[..., :3].min(2) > 236, z, range(1, n + 1)) if n else []
+        ms.append(ndimage.binary_dilation(np.isin(z, 1 + np.flatnonzero(np.asarray(blanco) > ESTELA)), iterations=5))
+    limpios = [i for i, m in enumerate(ms) if not m.any()]
+    for i, m in enumerate(ms):
+        sigue = next((k for k in limpios if k > i), None)
+        if not m.any() or sigue is None:
+            continue
+        if i and ms[i - 1].any():
+            cuadros[i] = cuadros[sigue]
+            continue
+        a, b = np.asarray(cuadros[i]).copy(), np.asarray(cuadros[sigue])
+        abajo = np.arange(len(m))[:, None] > np.nonzero(b[..., 3].any(1))[0].mean()   # las piernas ya están en su lugar; los brazos, no
+        a[m] = np.where((abajo & m)[..., None], b, 0)[m]
+        z, n = ndimage.label(a[..., 3] > 0, np.ones((3, 3)))
+        a[(z > 0) & (z != 1 + np.argmax(ndimage.sum(z > 0, z, range(1, n + 1))))] = 0
+        cuadros[i] = Image.fromarray(a)
+    return cuadros
+
+
+def llevar(cuadro, colores, de_rojo=False):
     """Cada píxel, al color aprobado más parecido. El rojo de la boca solo puede estar adelante."""
     a = np.asarray(cuadro).copy()
     ys, xs = np.nonzero(a[..., 3])
     suyos, L = lab(a[ys, xs][:, :3]), lab(colores)
     es_rojo = L[:, 1] > ROJO
     van = colores[cKDTree(L).query(suyos)[1]]
-    if es_rojo.mean() < .3 and es_rojo.any():   # si el rojo es parte de su ropa, va en cualquier lado
+    if es_rojo.any() and not de_rojo:
         atras = xs < xs.min() + (xs.max() - xs.min()) * CABEZA
         van[atras] = colores[~es_rojo][cKDTree(L[~es_rojo]).query(suyos[atras])[1]]
     a[ys, xs, :3] = van

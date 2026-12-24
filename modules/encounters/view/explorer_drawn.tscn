@@ -59,8 +59,8 @@ loops = false
 [sub_resource type="Resource" id="strike"]
 script = ExtResource("clip")
 sheet = ExtResource("explorer_strike")
-first = 3
-last = 31
+first = 1
+last = 45
 loops = false
 then = SubResource("back")
 is_whole = true

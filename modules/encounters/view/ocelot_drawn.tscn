@@ -49,15 +49,15 @@ loops = false
 [sub_resource type="Resource" id="hurt"]
 script = ExtResource("clip")
 sheet = ExtResource("ocelot_hurt")
-first = 4
-last = 30
+first = 3
+last = -1
 loops = false
 
 [sub_resource type="Resource" id="low"]
 script = ExtResource("clip")
 sheet = ExtResource("ocelot_hurt")
-first = 8
-last = 8
+first = 9
+last = 9
 loops = false
 
 [sub_resource type="Resource" id="hiss"]

@@ -10,6 +10,6 @@ id = &"moon_flower"
 display_name = "Flor de luna"
 family = &"herbs"
 cures_infection = true
-description = "Crece en las ruinas. Hace retroceder las raíces de la planta, pero no las cura."
+description = "Crece en las ruinas. Achica la marca, pero no la cura."
 use_name = "Tomar"
 color = Color(0.7, 0.85, 1, 1)

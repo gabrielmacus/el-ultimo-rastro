@@ -59,6 +59,9 @@ Gabriel aprobó hacer una sola ruina chica. Al jugarla la encontró prometedora 
 - La máscara de piedra, una carta que no se consigue en otro lado.
 - Dos pozos: el de pinchos y el que da a las catacumbas.
 
+- La infección aprieta: se empieza con una marca, sube en cada zona, y ningún remedio la saca del todo. Qué pasa en el máximo no está decidido.
+- Dormir da energía, no vida. Hay mucho menos suelto en el mapa, para que haga falta tratar con la gente.
+
 ## Rechazado
 
 - Escalones para subir a algo: con estas animaciones se ve raro. Se sube por rampas.

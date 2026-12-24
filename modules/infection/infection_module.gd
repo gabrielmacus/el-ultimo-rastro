@@ -23,6 +23,9 @@ static func register() -> void:
 	_spread = SpreadHandler.new(infections)
 	_tempt = TemptHandler.new(
 		infections, EncountersModule.get_encounter, HealthModule.get_health, HealthModule.get_maximum)
+	EventBus.subscribe(ExplorerJoinedEvent,
+		func(event: ExplorerJoinedEvent) -> void: infections.begin(event.explorer_id, event.kit.infection))
+	EventBus.subscribe(ZoneReachedEvent, _spread.on_zone_reached)
 	EventBus.subscribe(TurnStartedEvent, func(_event: TurnStartedEvent) -> void: _tempt.handle())
 	EventBus.subscribe(ItemUsedEvent, _cure.handle)
 	EventBus.subscribe(OptionChosenEvent, _spread.handle)

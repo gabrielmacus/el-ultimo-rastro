@@ -81,4 +81,5 @@ archivo y con las tres columnas; la prueba lee esta misma tabla. Se borra al ent
 | `taken_sprite.gd` | Los tomados en el mapa: usan el dibujo de los Cuidadores, teñido | hilo del mapa y la ruina |
 | `taken_drawn.tscn` | Los tomados en la pelea: usan el dibujo de los Cuidadores, teñido | hilo del mapa y la ruina |
 | `battle_backdrop.gd` | El fondo de los lugares donde se elige: una selva pintada con formas. En la pelea ya tiene su dibujo | hilo de los dibujos |
+| `mark_view.gd` | La marca de la infección, arriba al lado de la vida: crece un brote por paso, de 1 a 5 | hilo del mapa y la ruina |
 | `memory_shape.gd` | Los recuerdos de la planta | hilo de los dibujos |

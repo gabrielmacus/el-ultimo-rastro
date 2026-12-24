@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="1_4vf7w"]
+[ext_resource type="Script" path="res://modules/gathering/view/gatherable_view.gd" id="gather"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/fallen_log.tres" id="source"]
 [ext_resource type="Texture2D" path="res://modules/world/view/undergrowth/fallen_log.png" id="p0"]
 
 [node name="FallenLog" type="Node2D"]
@@ -10,3 +12,7 @@ script = ExtResource("1_4vf7w")
 pictures = Array[Texture2D]([ExtResource("p0")])
 can_mirror = true
 sink = 6.0
+
+[node name="Gatherable" type="Node2D" parent="."]
+script = ExtResource("gather")
+type = ExtResource("source")

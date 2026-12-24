@@ -1,6 +1,7 @@
 class_name SpreadHandler
 extends RefCounted
-## Aceptar en un lugar lo que da la planta hace crecer una raíz, igual que escucharla en una pelea.
+## La infección avanza un paso al aceptar en un lugar lo que da la planta, igual que al escucharla en una pelea, y con cada zona
+## nueva. Nunca por el tiempo que pasa.
 
 var _infections: InfectionRepository
 
@@ -13,6 +14,17 @@ func handle(event: OptionChosenEvent) -> void:
 	var gift := event.outcome.gift
 	if gift == null or _infections.level_of(event.explorer_id) == InfectionRepository.MAXIMUM:
 		return
-	_infections.grow(event.explorer_id, gift)
+	_grow(event.explorer_id, gift)
+
+
+## Más adentro de la selva, la planta está más cerca.
+func on_zone_reached(_event: ZoneReachedEvent) -> void:
+	for explorer_id in _infections.explorers():
+		if _infections.level_of(explorer_id) < InfectionRepository.MAXIMUM:
+			_grow(explorer_id, null)
+
+
+func _grow(explorer_id: int, gift: CardType) -> void:
+	_infections.grow(explorer_id, gift)
 	EventBus.publish(InfectionSpreadEvent.new(
-		event.explorer_id, _infections.level_of(event.explorer_id), ListenHandler.HEALTH_COST, gift))
+		explorer_id, _infections.level_of(explorer_id), ListenHandler.HEALTH_COST, gift))

@@ -12,9 +12,9 @@ script = ExtResource("1_kind")
 id = &"fallen_log"
 contact = 4
 chances = Dictionary[int, float]({
-0: 0.006,
-1: 0.02,
-4: 0.02
+0: 0.0035,
+1: 0.011,
+4: 0.011
 })
 spacing = 2.6
 can_mirror = true

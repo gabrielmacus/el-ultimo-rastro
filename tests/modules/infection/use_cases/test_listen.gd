@@ -75,6 +75,35 @@ func test_it_costs_health_forever() -> void:
 	assert_eq(InfectionModule.get_infection.handle(_me), 1)
 
 
+## Lo que trae de entrada no se va con nada, y cada zona suma un paso hasta el tope.
+func test_it_grows_with_each_zone_and_never_goes_below_the_start() -> void:
+	var kit := StartingKit.new()
+	kit.infection = 1
+	var other := ActorsModule.add_explorer.handle(Vector2.ZERO, 4, kit)
+	assert_eq(InfectionModule.get_infection.handle(other), 1)
+	assert_eq(HealthModule.get_maximum.handle(other), 20)
+	assert_false(InfectionModule.get_infection.can_recede(other))
+	for zone in range(2, 10):
+		EventBus.publish(ZoneReachedEvent.new(zone))
+	assert_eq(InfectionModule.get_infection.handle(other), InfectionRepository.MAXIMUM)
+	assert_eq(HealthModule.get_maximum.handle(other), 12)
+	assert_eq(CardsModule.get_cards.handle(other).size(), 0, "sola no regala nada")
+	var remedy := ResourceType.new()
+	remedy.cures_infection = true
+	for i in 9:
+		EventBus.publish(ItemUsedEvent.new(other, remedy))
+	assert_eq(InfectionModule.get_infection.handle(other), 1)
+	assert_eq(HealthModule.get_maximum.handle(other), 20)
+
+
+func test_sleeping_gives_no_life() -> void:
+	EventBus.publish(ActorHurtEvent.new(_me, 5))
+	EventBus.publish(ActorHurtEvent.new(_animal, 3))
+	EventBus.publish(SleptEvent.new(100))
+	assert_eq(HealthModule.get_health.handle(_me), 15)
+	assert_eq(HealthModule.get_health.handle(_animal), _type.health, "un animal sí se repone")
+
+
 func test_you_cannot_listen_with_its_card_in_hand_nor_out_of_a_fight() -> void:
 	InfectionModule.listen.handle(_me, _gift)
 	assert_eq(InfectionModule.get_infection.handle(_me), 0, "no hay pelea")

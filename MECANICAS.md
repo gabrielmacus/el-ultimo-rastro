@@ -76,7 +76,8 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 *Módulo `gathering`.*
 
 - Se mantiene E con algo elegido (sección 2): a 1,4 m, o a 0,8 m del borde si es ancho. Cuesta energía y empuja el reloj, según su `ResourceSourceType`. Soltar cancela y no cuesta nada.
-- Ejemplos: un árbol da 2 de madera por 15 de energía y 1 h 30; una hierba, 1 por 2 de energía y 10 min.
+- Hay poco suelto, y a propósito. La madera sale de los troncos caídos: los árboles vivos no se talan.
+- Ejemplos: un tronco da 2 de madera por 12 de energía y 1 h 30; una hierba, 1 por 2 de energía y 10 min.
 - De noche, juntar cuesta el doble de energía.
 - Hay un solo inventario. Cada recurso puede tener un tope (`Max Carried`).
 
@@ -105,7 +106,7 @@ se puede hacer se resalta apagado y dice por qué. El campamento no entra: va co
 
 - C (mantener) lo arma en un lugar despejado. Lleva 1 h 30. Hay uno solo: queda donde se armó y volver a entrar es gratis.
 - Fogata: 2 de madera, dura hasta el amanecer. Sin madera se arma igual, sin fuego. El fuego aleja a los animales, no a la gente.
-- Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, y también cura. Descansar 1 h: 10 o 5 de energía.
+- Dormir se puede desde las 18:00: da 100 de energía con fuego y 50 sin fuego, pero **no da vida**: para eso hacen falta remedios. Descansar 1 h: 10 o 5 de energía.
 - **Cura la pierna** (sección 20): descansar o dormir saca la renguera.
 - Ahí se fabrican cartas (`RecipeType`) y se arreglan las que tienen `Repair Cost`.
 
@@ -265,11 +266,16 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 
 *Módulo `infection`. Modelo: los tratos de Slay the Spire y The Binding of Isaac.*
 
+- **El explorador empieza infectado** (`Infection` en `starting_kit.tres`) y no sabe qué es la marca que tiene. Va de 1 a 5, y cada paso le saca 2 de vida máxima.
+- **Sube con cada zona nueva y al dejar crecer a la planta. Nunca por el tiempo que pasa.** Un remedio la baja un paso, pero nunca del todo. Qué pasa en el máximo está sin definir.
+- Se ve en la marca de arriba (`MarkView`), que crece un brote por paso. Lo que se lee sale de `story_text.tres`.
 - La primera vez que el explorador está por perder (mitad de la vida, o un turno que lo puede tumbar), la planta le habla.
 - Desde ahí puede **escucharla** en una pelea: crece una raíz, pierde 2 de vida máxima y recibe la carta Raíces (2 usos).
   Hasta 5 veces. Por ahora no se ven en el cuerpo: esperan su dibujo.
-- La **flor de luna** saca una raíz y su carta, y devuelve los 2 de vida.
-- Tener raíces cambia la primera impresión de las tribus.
+- La **flor de luna** la baja un paso, con la carta que haya dado, y devuelve los 2 de vida.
+- Desde el paso 2 se le nota, y cambia la primera impresión de las tribus.
+
+**Los textos de historia** están juntos en `shared/texts/story_text.tres`, para editarlos sin tocar nada más. Desde código, `StoryText.line(clave)`.
 
 ## 10. Lugares
 

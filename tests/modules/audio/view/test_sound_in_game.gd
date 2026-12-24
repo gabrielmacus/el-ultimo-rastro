@@ -76,8 +76,8 @@ func test_a_blow_is_told_when_it_is_seen() -> void:
 	assert_eq(told, ["carta", "CardPlayedEvent", "ActorHurtEvent"] as Array[String])
 
 
-func test_a_tree_takes_two_strokes() -> void:
-	var tree: ResourceSourceType = load("res://modules/gathering/definitions/sources/tree.tres")
+func test_a_log_takes_two_strokes() -> void:
+	var tree: ResourceSourceType = load("res://modules/gathering/definitions/sources/fallen_log.tres")
 	var strokes: Array[ResourceSourceType] = []
 	(_game.get_node("Gathering") as GatheringView).struck.connect(
 		func(type: ResourceSourceType) -> void: strokes.append(type))
@@ -96,8 +96,8 @@ func _wait_in_battle(seconds: float) -> void:
 
 
 func _near(type: ResourceSourceType) -> Vector2:
-	for x in 60:
-		for y in 60:
+	for x in 84:
+		for y in 84:
 			var found := GatheringModule.find_source.handle(_explorer.explorer_id, Vector2(x, y))
 			if found != null and found.type == type:
 				return Vector2(x, y)

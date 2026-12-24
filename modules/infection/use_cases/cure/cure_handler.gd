@@ -1,6 +1,6 @@
 class_name CureHandler
 extends RefCounted
-## Usar un remedio: una raíz retrocede y devuelve la vida que se había llevado. También se va lo que dio.
+## Usar un remedio: la infección baja un paso y devuelve la vida que se había llevado, y se va lo que dio la planta. Nunca se cura del todo.
 
 var _infections: InfectionRepository
 
@@ -10,7 +10,7 @@ func _init(infections: InfectionRepository) -> void:
 
 
 func handle(event: ItemUsedEvent) -> void:
-	if not event.item.cures_infection or _infections.level_of(event.explorer_id) == 0:
+	if not event.item.cures_infection or not _infections.can_recede(event.explorer_id):
 		return
 	var gift := _infections.recede(event.explorer_id)
 	EventBus.publish(InfectionRecededEvent.new(

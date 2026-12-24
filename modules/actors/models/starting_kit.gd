@@ -4,3 +4,5 @@ extends Resource
 
 @export var cards: Array[CardType] = []
 @export var resources: Dictionary[ResourceType, int] = {}
+## Con cuánta infección empieza. Ningún remedio la baja de ahí.
+@export var infection := 0

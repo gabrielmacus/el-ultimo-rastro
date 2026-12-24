@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://shared/view/still_sprite.gd" id="2_fuvge"]
-[ext_resource type="Script" path="res://modules/gathering/view/gatherable_view.gd" id="3_gcemo"]
-[ext_resource type="Resource" path="res://modules/gathering/definitions/sources/tree.tres" id="4_gv5rs"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_1.png" id="p0"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_2.png" id="p1"]
 [ext_resource type="Texture2D" path="res://modules/world/view/things/tree_3.png" id="p2"]
@@ -17,7 +15,3 @@ script = ExtResource("2_fuvge")
 pictures = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5")])
 can_mirror = true
 sinks = PackedFloat32Array(7, 4, 7, 3, 15, 16)
-
-[node name="Gatherable" type="Node2D" parent="." unique_id=1894199760]
-script = ExtResource("3_gcemo")
-type = ExtResource("4_gv5rs")

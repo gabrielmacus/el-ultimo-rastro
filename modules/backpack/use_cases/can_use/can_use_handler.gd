@@ -25,4 +25,4 @@ func handle(explorer_id: int, item: ResourceType) -> bool:
 		return false
 	return (item.energy_when_used > 0 and _get_energy.handle(explorer_id) < EnergyRepository.MAXIMUM) \
 		or (item.health_when_used > 0 and _get_health.handle(explorer_id) < _get_maximum.handle(explorer_id)) \
-		or (item.cures_infection and _get_infection.handle(explorer_id) > 0)
+		or (item.cures_infection and _get_infection.can_recede(explorer_id))

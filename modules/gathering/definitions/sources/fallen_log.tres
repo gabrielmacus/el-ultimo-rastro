@@ -7,8 +7,8 @@
 script = ExtResource("2_c570o")
 resource = ExtResource("1_re5bm")
 amount = 2
-energy_cost = 15
+energy_cost = 12
 minutes = 90
-verb = "Talar"
+verb = "Hachar el tronco"
 gesture = &"chop"
 held = &"axe"

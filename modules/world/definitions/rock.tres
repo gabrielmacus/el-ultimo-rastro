@@ -20,8 +20,8 @@ script = ExtResource("1_nq08r")
 id = &"rock"
 contact = 4
 chances = Dictionary[int, float]({
-0: 0.012,
-1: 0.02
+0: 0.0036,
+1: 0.006
 })
 spacing = 2.6
 can_mirror = true

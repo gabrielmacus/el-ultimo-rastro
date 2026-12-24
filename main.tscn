@@ -30,6 +30,7 @@
 
 [ext_resource type="PackedScene" path="res://modules/ruins/view/ruins.tscn" id="29_ruins"]
 [ext_resource type="PackedScene" path="res://modules/clues/view/sketch.tscn" id="31_sketch"]
+[ext_resource type="Script" path="res://modules/infection/view/mark_view.gd" id="32_mark"]
 
 [node name="Main" type="Node2D" unique_id=9408244]
 physics_interpolation_mode = 2
@@ -117,6 +118,16 @@ explorer = NodePath("../../../../Player")
 [node name="Energy" parent="Screen/Vitals/Rows" node_paths=PackedStringArray("explorer") instance=ExtResource("6_energy")]
 layout_mode = 2
 explorer = NodePath("../../../../Player")
+
+[node name="Mark" type="PanelContainer" parent="Screen" node_paths=PackedStringArray("explorer", "notice")]
+offset_left = 256.0
+offset_top = 16.0
+offset_right = 330.0
+offset_bottom = 90.0
+mouse_filter = 2
+script = ExtResource("32_mark")
+explorer = NodePath("../../Player")
+notice = NodePath("../NewsNotice")
 
 [node name="Inventory" parent="Screen" unique_id=746900450 instance=ExtResource("5_kek77")]
 offset_left = 16.0

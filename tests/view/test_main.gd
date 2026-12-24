@@ -85,7 +85,7 @@ func test_every_resource_can_be_gathered() -> void:
 func test_letting_go_of_the_key_cancels_the_work() -> void:
 	for thing in _map.things:
 		var place := _beside(thing.position)
-		if thing.kind.id != &"tree" or not WorldModule.find_way.is_clear(place, place):
+		if thing.kind.id != &"fallen_log" or not WorldModule.find_way.is_clear(place, place):
 			continue
 		_player.global_position = IsoProjection.to_screen(place)
 		ActorsModule.place_actor.handle(_player.explorer_id, place)
@@ -105,11 +105,11 @@ func test_letting_go_of_the_key_cancels_the_work() -> void:
 	assert_false((_main.get_node("Gathering/Bar") as Control).visible)
 
 
-func test_a_felled_tree_disappears() -> void:
+func test_a_log_that_was_chopped_disappears() -> void:
 	var things: Node = _main.get_node("Map/Things")
 	var before := things.get_child_count()
 	for thing in _map.things:
-		if thing.kind.id == &"tree":
+		if thing.kind.id == &"fallen_log":
 			GatheringModule.gather_resource.handle(_player.explorer_id, GatheringModule.find_source.handle(_player.explorer_id, thing.position).id)
 			break
 	await wait_physics_frames(2)
@@ -117,7 +117,7 @@ func test_a_felled_tree_disappears() -> void:
 	assert_eq(things.get_child_count(), before - 1)
 
 
-func test_felling_a_tree_costs_more_than_filling_water() -> void:
+func test_chopping_a_log_costs_more_than_filling_water() -> void:
 	var cost: Dictionary[StringName, int] = {}
 	for thing in _map.things:
 		var source := GatheringModule.find_source.handle(_player.explorer_id, thing.position)
@@ -429,7 +429,7 @@ func test_listening_puts_a_card_in_your_hand_and_leaves_its_mark() -> void:
 
 	assert_eq(battle.get_node("Hand").get_child_count(), 5)
 	assert_true(listen.disabled, "ya tiene una en la mano")
-	assert_eq((battle.get_node("Scenery/Stage/Explorer/Body/Shape") as ExplorerFighterShape).infection, 1)
+	assert_eq((battle.get_node("Scenery/Stage/Explorer/Body/Shape") as ExplorerFighterShape).infection, 2)
 	assert_eq((battle.get_node("ExplorerBox/Rows/Bar/Amount") as Label).text, "8/18")
 
 
@@ -596,7 +596,7 @@ func _clear_place() -> Vector2:
 	for x in _map.size:
 		for y in _map.size:
 			var place := Vector2(x, y) + Vector2(0.5, 0.5)
-			if _map.is_walkable(Vector2i(x, y)) and GatheringModule.find_source.handle(_player.explorer_id, place) == null:
+			if _map.is_walkable(Vector2i(x, y)) and WorldModule.find_way.is_clear(place, place) and GatheringModule.find_source.handle(_player.explorer_id, place) == null:
 				return place
 	return Vector2.ZERO
 

@@ -15,13 +15,15 @@ static var _change_maximum: ChangeMaximumHandler
 
 static func register() -> void:
 	var health := HealthRepository.new()
+	var explorers: Array[int] = []
 	get_health = GetHealthHandler.new(health)
 	get_maximum = GetMaximumHealthHandler.new(health)
 	_change_health = ChangeHealthHandler.new(health)
 	_heal_everyone = HealEveryoneHandler.new(health)
 	_change_maximum = ChangeMaximumHandler.new(health)
-	EventBus.subscribe(ExplorerJoinedEvent,
-		func(event: ExplorerJoinedEvent) -> void: health.add(event.explorer_id, EXPLORER_HEALTH))
+	EventBus.subscribe(ExplorerJoinedEvent, func(event: ExplorerJoinedEvent) -> void:
+		health.add(event.explorer_id, EXPLORER_HEALTH)
+		explorers.append(event.explorer_id))
 	EventBus.subscribe(AnimalAppearedEvent,
 		func(event: AnimalAppearedEvent) -> void: health.add(event.animal_id, event.type.health))
 	EventBus.subscribe(AnimalLeftEvent,
@@ -46,7 +48,8 @@ static func register() -> void:
 		func(event: InfectionSpreadEvent) -> void: _change_maximum.handle(event.explorer_id, -event.health_cost))
 	EventBus.subscribe(InfectionRecededEvent, func(event: InfectionRecededEvent) -> void:
 		_change_maximum.handle(event.explorer_id, event.health_returned))
+	# Al explorador dormir le da energía, no vida: para eso hacen falta remedios
 	EventBus.subscribe(SleptEvent,
-		func(event: SleptEvent) -> void: _heal_everyone.handle(event.energy_recovered))
+		func(event: SleptEvent) -> void: _heal_everyone.handle(event.energy_recovered, explorers))
 	EventBus.subscribe(WokeUpEvent,
 		func(_event: WokeUpEvent) -> void: _heal_everyone.handle(PERCENT_AFTER_LOSING))

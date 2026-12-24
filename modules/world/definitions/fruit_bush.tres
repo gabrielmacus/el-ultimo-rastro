@@ -12,8 +12,8 @@ script = ExtResource("1_v6vqb")
 id = &"fruit_bush"
 contact = 4
 chances = Dictionary[int, float]({
-0: 0.01,
-1: 0.008
+0: 0.0025,
+1: 0.002
 })
 spacing = 1.6
 can_mirror = true

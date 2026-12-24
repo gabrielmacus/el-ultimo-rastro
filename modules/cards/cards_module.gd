@@ -32,8 +32,9 @@ static func register() -> void:
 	EventBus.subscribe(CardPlayedEvent, _wear_card.handle)
 	EventBus.subscribe(CardPlayedEvent, _learn_rule.handle)
 	EventBus.subscribe(ExplorerJoinedEvent, _bring_cards.handle)
-	EventBus.subscribe(InfectionSpreadEvent,
-		func(event: InfectionSpreadEvent) -> void: _receive_cards.handle(event.explorer_id, [event.gift]))
+	EventBus.subscribe(InfectionSpreadEvent, func(event: InfectionSpreadEvent) -> void:
+		if event.gift != null:
+			_receive_cards.handle(event.explorer_id, [event.gift]))
 	EventBus.subscribe(OptionChosenEvent,
 		func(event: OptionChosenEvent) -> void: _receive_cards.handle(event.explorer_id, event.outcome.cards))
 	EventBus.subscribe(RuinLeftEvent,

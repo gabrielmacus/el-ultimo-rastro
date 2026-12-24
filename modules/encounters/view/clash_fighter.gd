@@ -45,6 +45,16 @@ func weaken() -> void:
 	drawing.set_guard(HURT)
 
 
+## Se quedó sin el rival que tenía.
+func recover() -> void:
+	if is_gone() or has_fallen:
+		return
+	drawing.rival = null
+	if is_beaten:
+		is_beaten = false
+		drawing.set_guard(TENSE)
+
+
 ## El golpe con el que tumba a alguien.
 func strongest_move() -> AnimalMove:
 	var strongest := type.moves[0]

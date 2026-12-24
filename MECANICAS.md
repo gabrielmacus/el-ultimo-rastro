@@ -239,6 +239,7 @@ lo que ese otro le provoca (`Feeling`):
 | El otro lado suma más de 1,5 veces su aguante | No se le planta. Si ya estaba peleando, abandona y escapa |
 | El explorador huye o cae y deja a su compañero (`fights_on`) | Él y los que quedan en pie siguen peleando, y ninguno abandona. El explorador puede volver a entrar. Si ganó, no sigue nadie |
 | Cae el que ayudaban | El que ganó sigue contra los demás |
+| Uno deja de estar por otra cosa (un pozo, lo venciste vos, cambia el mapa) | La pelea se cierra en el momento: el otro termina su movimiento y sigue con lo suyo. El golpe que venía no cuenta |
 | Un animal gana (`Eats Prey`) | Se queda comiendo 45 min del juego y después no busca al explorador por un rato, salvo que lo toque |
 | El explorador pelea con uno de una tribu | Entran los suyos que estén a menos de 7 m, hasta 3 en total |
 | El explorador levanta lo que dejó uno de una tribu | Si alguno de ellos lo ve, es un robo (`LOOTED`) |

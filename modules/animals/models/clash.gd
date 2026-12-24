@@ -53,6 +53,7 @@ func stop(id: int) -> void:
 func forget_if_gone(animal: AnimalData) -> void:
 	if animal.rival != 0 and not _animals.has_animal(animal.rival):
 		animal.rival = 0
+		animal.is_beaten = false
 
 
 ## El tiempo lo cuenta uno solo de los dos. Un poco antes del final se sabe quién cae, para que se vea el golpe que lo tumba.

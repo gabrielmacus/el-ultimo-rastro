@@ -109,21 +109,21 @@ func _on_left(event: AnimalLeftEvent) -> void:
 
 func _on_clash_ended(event: ClashEndedEvent) -> void:
 	if event.loser_id == animal_id:
-		_has_fallen = true
-		if ClashStage.lay(animal_id):
-			return
-		if _walker != null:
-			_walker.stop()
-			FallenBody.lay(self, _walker.picture, _walker.sheet.falls_on_back)
-		else:
-			FallenBody.lay(self, _shape)
+		_fall()
 
 
 func _on_crushed(event: AnimalCrushedEvent) -> void:
 	if event.animal_id == animal_id:
-		_has_fallen = true
-		if _walker != null:
-			_walker.stop()
-			FallenBody.lay(self, _walker.picture, _walker.sheet.falls_on_back)
-		else:
-			FallenBody.lay(self, _shape)
+		_fall()
+
+
+# Si estaba peleando, cae el dibujo que se veía
+func _fall() -> void:
+	_has_fallen = true
+	if ClashStage.lay(animal_id):
+		return
+	if _walker != null:
+		_walker.stop()
+		FallenBody.lay(self, _walker.picture, _walker.sheet.falls_on_back)
+	else:
+		FallenBody.lay(self, _shape)

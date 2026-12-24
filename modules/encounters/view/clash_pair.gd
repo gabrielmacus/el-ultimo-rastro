@@ -58,7 +58,7 @@ func go_on(delta: float, left: float) -> void:
 # Uno se le tira encima al otro, o los dos a la vez, y se contestan de cerca
 func _clash(left: float) -> void:
 	var first := one if randf() < 0.5 else other
-	var second := _rival_of(first)
+	var second := rival_of(first)
 	var opening := ClashBlow.new(first, second)
 	blows.append(opening)
 	var at := opening.time_to_hit()
@@ -82,10 +82,10 @@ func _join(opening: ClashBlow) -> float:
 # Golpes de cerca, uno detrás de otro, mientras haya tiempo. Hasta tres
 func _exchange(last: ClashFighter, at: float, until: float) -> float:
 	for i in randi_range(1, 2):
-		var next := last if randf() < AGAIN else _rival_of(last)
+		var next := last if randf() < AGAIN else rival_of(last)
 		if next.is_beaten and randf() > LOSER_ANSWERS:
-			next = _rival_of(next)
-		var blow := ClashBlow.new(next, _rival_of(next), false, true)
+			next = rival_of(next)
+		var blow := ClashBlow.new(next, rival_of(next), false, true)
 		blow.wait = at + randf_range(ANSWERS.x, ANSWERS.y) + (0.2 if next == last else 0.0)
 		if blow.wait + blow.time_to_hit() > until:
 			break
@@ -98,7 +98,7 @@ func _exchange(last: ClashFighter, at: float, until: float) -> float:
 # Ya se sabe quién cae: el que pierde contesta poco, y el último golpe llega cuando se cumple el tiempo
 func _finish(left: float) -> void:
 	var loser := one if one.is_beaten else other
-	var winner := _rival_of(loser)
+	var winner := rival_of(loser)
 	var last := ClashBlow.new(winner, loser, true, true)
 	var opening := ClashBlow.new(winner, loser)
 	var ends := maxf(left - 0.05, 0)
@@ -122,5 +122,13 @@ func _part() -> void:
 			fighter.drawing.spring_back()
 
 
-func _rival_of(fighter: ClashFighter) -> ClashFighter:
+## Este ya no pelea: sus golpes no llegan, y el otro deja de ir perdiendo.
+func drop_out(fighter: ClashFighter) -> void:
+	if fighter not in [one, other]:
+		return
+	blows = blows.filter(func(blow: ClashBlow) -> bool: return blow.attacker != fighter)
+	rival_of(fighter).recover()
+
+
+func rival_of(fighter: ClashFighter) -> ClashFighter:
 	return other if fighter == one else one

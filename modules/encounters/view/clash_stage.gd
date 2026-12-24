@@ -37,7 +37,9 @@ static func follow(view: Node2D, walker: WalkerSprite, id: int, type: AnimalType
 		return
 	var is_fighting := mood == Mood.Kind.CLASHING and walker.speed == 0
 	if is_fighting and not _current._fighters.has(id) and _current.scenes.has(type):
-		_current._fighters[id] = ClashFighter.new(view, walker, type, _current.scenes[type])
+		var fighter := ClashFighter.new(view, walker, type, _current.scenes[type])
+		_current._fighters[id] = fighter
+		fighter.drawing.tree_exiting.connect(_current._on_gone.bind(fighter))
 		if AnimalsModule.get_clash_time.is_beaten(id):   # se decidió mientras cambiaban de lado
 			_current._fighters[id].weaken()
 	elif not is_fighting and _current._fighters.has(id) and not holds(id):   # si ganó, primero termina el golpe
@@ -57,7 +59,8 @@ static func holds(id: int) -> bool:
 		return pair.is_busy() and AnimalsModule.get_clash_time.circles(id) \
 			and AnimalsModule.get_clash_time.handle(id) >= Clash.CIRCLES_AT \
 			and AnimalsModule.get_clash_time.handle(id) < Clash.CIRCLES_AT + Clash.CIRCLES_FOR
-	return false
+	# Se quedó sin rival: termina el movimiento y sigue con lo suyo
+	return AnimalsModule.get_rival.handle(id) == 0 and not fighter.drawing.is_still()
 
 
 ## Si todavía hay que mostrarle el aviso: al empezar, nada más.
@@ -66,7 +69,7 @@ static func is_alerting(id: int) -> bool:
 		or (_current._fighters[id].seconds < ALERT_FOR and AnimalsModule.get_clash_time.handle(id) < Clash.CIRCLES_AT)
 
 
-## Cae en el golpe que está por llegar, y queda tirado. Falso si no se lo estaba viendo pelear.
+## Cae en el golpe que está por llegar o, si murió por otra cosa, ahí mismo. Queda tirado. Falso si no se lo estaba viendo pelear.
 static func lay(id: int) -> bool:
 	if _current == null or not _current._fighters.has(id):
 		return false
@@ -78,6 +81,8 @@ static func lay(id: int) -> bool:
 			if blow.is_last and blow.target == fallen:
 				return true
 	fallen.fall()
+	for pair in _current._pairs:
+		pair.drop_out(fallen)
 	return true
 
 
@@ -138,6 +143,21 @@ func _go_on(pair: ClashPair, blow: ClashBlow, delta: float) -> void:
 func _leave(id: int) -> void:
 	_fighters[id].leave()
 	_fighters.erase(id)
+
+
+# Uno dejó de existir, por lo que sea: la pelea se cierra en el momento, antes de que alguien pregunte por él
+func _on_gone(fighter: ClashFighter) -> void:
+	var id: Variant = _fighters.find_key(fighter)
+	if id != null:
+		_fighters.erase(id)
+	for pair: ClashPair in _pairs.duplicate():
+		if fighter not in [pair.one, pair.other]:
+			continue
+		_pairs.erase(pair)
+		pair.drop_out(fighter)
+		var left := pair.rival_of(fighter)
+		if not left.is_gone() and left not in _fighters.values():
+			left.fall()   # ya había perdido y esperaba un golpe que no va a llegar
 
 
 func _on_decided(event: ClashDecidedEvent) -> void:

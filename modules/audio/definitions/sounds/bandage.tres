@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SoundType" format=3]
+
+[ext_resource type="Script" path="res://modules/audio/models/sound_type.gd" id="1_type"]
+[ext_resource type="AudioStream" path="res://modules/audio/files/bandage_1.wav" id="f_1"]
+
+[resource]
+script = ExtResource("1_type")
+files = Array[AudioStream]([ExtResource("f_1")])
+pitch_change = 0.4
+hits_at = 0.36

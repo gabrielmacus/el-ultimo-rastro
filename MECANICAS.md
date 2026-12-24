@@ -479,7 +479,11 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
   Si hay varios temas se alternan, sin repetir dos veces seguidas el mismo.
 - **Ambiente:** según la parte del día. Si amanece durante una pelea, se oye recién al volver al mapa.
 - Música y ambiente pasan de uno a otro de a poco, y cada archivo vuelve a empezar encima de su propio final.
-- **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve.
+- **En la pelea** las reglas resuelven todo de una vez. Por eso el sonido sale con `BattleView.shown`, que avisa cuando cada cosa se ve y en cuántos segundos llega su golpe (`hits_in`).
+- **Lo más fuerte cae en el cuadro del golpe.** Lo dice el dibujo de cada uno (`hit` de su `ActionSheet`), nunca un tiempo fijo. La ficha del sonido dice a los cuántos segundos del archivo está su golpe
+  (`Hits At`), y `AudioView.play_toward` lo hace coincidir. Una prueba lo mira en todas las cartas y todos los ataques: a más de 30 milésimas, falla (`test_sound_on_time.gd`).
+- **Un golpe son capas:** el aire y el arma (`Card Acts` del explorador, `Weapons` de los demás), el cuerpo que lo recibe (`Hurt`) o lo que lo frena (`Blocked`), y el quejido. Suenan juntas.
+  `Card Acts` va por animación y, si depende de lo que tiene en la mano, con su nombre: `scare_mask`. Con cada golpe la música baja un instante (`Duck`, en su canal).
 - **Voces:** cada animal ataca con la suya (`Voices` en `sounds.tres`). El que no tiene ataca en silencio: nadie usa la de otro. En las peleas del mapa suenan igual, con `attacked` y `landed` de `ClashStage`.
 - **Las tribus gritan al atacar, se quejan y saludan sin palabras.** El quejido (`Groans`) suena junto con el golpe, y el
   saludo (`Greetings`) cuando uno que confía en el explorador empieza a arrimarse (`AnimalGreetedEvent`). Vale para cualquiera que esté en esas listas.
@@ -489,12 +493,12 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
   Por qué saben español (*propuesto por Claude, a confirmar por Rocío, que lleva la historia*): aprendieron unas pocas palabras por el trato con exploradores.
   Entre ellos hablan su idioma, y para intercambiar siguen haciendo falta los símbolos.
 - **Al juntar** suena un golpe cada 45 minutos del juego, como mucho: un árbol son dos (`GatheringView.struck`). Si el trabajo está dibujado, suena en el cuadro en que pega.
-- **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`). A los demás no se los oye caminar.
+- **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`), distinto en piso duro (`Hard Step`). A los demás no se los oye caminar.
 - **Al empezar una pelea** la música del mapa se corta enseguida y el ambiente se apaga: la de pelea entra de golpe y llega a lo más intenso en 5 segundos.
 - **Los peligros** (sección 20) suenan de donde vienen: el piso que tiembla, las hojas del pozo, el golpe, y el pasto donde alguien se escondió. A más de 14 m no se oyen.
 - Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos. Un limitador en la salida evita que la mezcla sature.
 
-**Ampliar:** ver la tabla de AGENTS.md. Los sonidos se generan con `sonidos.py`, se miden con `escuchar.py` y los
+**Ampliar:** ver la tabla de AGENTS.md. Los efectos se arman por capas con `capas.py`, de grabaciones reales (CREDITOS.md). La música, los ambientes y las voces se generan con `sonidos.py`, se miden con `escuchar.py` y los
 elegidos pasan al juego con `al_juego.py`, en `comfy/herramientas/`.
 
 ## 20. La pantalla

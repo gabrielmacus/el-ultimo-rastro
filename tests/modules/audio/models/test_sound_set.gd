@@ -37,6 +37,22 @@ func test_a_blow_sounds_and_the_poison_does_not() -> void:
 	assert_null(_set.in_battle(ActorHurtEvent.new(1, 3, true)))
 
 
+func test_a_blow_sounds_with_its_weapon_and_with_what_it_hits() -> void:
+	var man := AnimalType.new()
+	var fighters: Dictionary[int, AnimalType] = {1: man}
+	var move := AnimalMove.new()
+	move.damage = 5
+	move.gesture = Gesture.Kind.STRIKE
+	_set.weapons = {man: _sound}
+	_set.hurt = SoundType.new()
+	_set.blocked = SoundType.new()
+	assert_eq(_set.blow_in(AnimalActedEvent.new(1, move, 5, false), fighters), [_set.hurt, _sound] as Array[SoundType])
+	assert_eq(_set.blow_in(AnimalActedEvent.new(1, move, 0, false), fighters), [_sound, _set.blocked] as Array[SoundType])
+	assert_true(_set.blow_in(AnimalActedEvent.new(1, move, 0, true), fighters).is_empty(), "perdió la jugada")
+	move.gesture = Gesture.Kind.ROAR
+	assert_eq(_set.blow_in(AnimalActedEvent.new(1, move, 5, false), fighters), [_set.hurt] as Array[SoundType], "un rugido no es un arma")
+
+
 func test_each_one_groans_with_its_own_voice_or_none() -> void:
 	var man := AnimalType.new()
 	var fighters: Dictionary[int, AnimalType] = {1: man, 2: AnimalType.new()}

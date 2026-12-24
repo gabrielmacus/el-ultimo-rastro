@@ -9,8 +9,8 @@ const RESTLESS: Array[Mood.Kind] = [Mood.Kind.WARNING, Mood.Kind.CHASING, Mood.K
 
 static var _current: ClashStage
 
-## Empieza a atacar uno de estos: para que suene.
-signal attacked(type: AnimalType)
+## Empieza a atacar uno de estos, y en cuántos segundos llega su golpe: para que suene.
+signal attacked(type: AnimalType, hits_in: float)
 ## Este puede pelear en cualquier momento, o ya está peleando.
 signal about_to_fight(id: int, type: AnimalType)
 ## A alguien le llegó un golpe.
@@ -135,7 +135,7 @@ func _go_on(pair: ClashPair, blow: ClashBlow, delta: float) -> void:
 		return
 	if not blow.is_launched:
 		blow.launch()
-		attacked.emit(blow.attacker.type)
+		attacked.emit(blow.attacker.type, blow.hits_in)
 		return
 	blow.hits_in -= delta
 	if blow.hits_in > 0 or blow.has_landed:

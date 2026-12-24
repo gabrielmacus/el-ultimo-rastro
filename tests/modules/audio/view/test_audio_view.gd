@@ -67,9 +67,9 @@ func test_who_fights_on_the_map_sounds_with_its_own_voice() -> void:
 	var loud := AnimalType.new()
 	_view.sounds.voices = {loud: _sound()}
 	add_child_autofree(_view)
-	_encounters.clashes.attacked.emit(AnimalType.new())
+	_encounters.clashes.attacked.emit(AnimalType.new(), 0.0)
 	assert_eq(_heard(_view), 0)
-	_encounters.clashes.attacked.emit(loud)
+	_encounters.clashes.attacked.emit(loud, 0.0)
 	assert_eq(_heard(_view), 1)
 
 
@@ -111,7 +111,7 @@ func test_the_battle_has_its_music_until_it_ends() -> void:
 	var none: Array[FoeData] = []
 	var cards: Array[CardData] = []
 	_battle.shown.emit(EncounterEndedEvent.new(
-		EncounterData.new(1, none, cards, RandomNumberGenerator.new()), EncounterResult.Kind.WON))
+		EncounterData.new(1, none, cards, RandomNumberGenerator.new()), EncounterResult.Kind.WON), 0.0)
 	assert_null(_music.playing)
 	_battle.closed.emit()
 	assert_eq(_music.playing, _theme)
@@ -124,8 +124,21 @@ func test_a_battle_sounds_when_it_is_shown_and_not_when_it_is_resolved() -> void
 	EventBus.publish(AnimalAppearedEvent.new(1, AnimalType.new(), Vector2.ZERO))
 	EventBus.publish(ActorHurtEvent.new(1, 3))
 	assert_eq(_heard(_view), 0)
-	_battle.shown.emit(ActorHurtEvent.new(1, 3))
+	_battle.shown.emit(ActorHurtEvent.new(1, 3), 0.0)
 	assert_eq(_heard(_view), 1)
+
+
+func test_a_wound_sounds_with_its_blow_and_not_again_when_it_is_counted() -> void:
+	_view.sounds.hurt = _sound()
+	add_child_autofree(_view)
+	_encounters.battle_opened.emit(_battle)
+	_battle.shown.emit(AnimalActedEvent.new(5, AnimalMove.new(), 3, false), 0.0)
+	assert_eq(_heard(_view), 1)
+	_view._players[_view.sounds.hurt].stop()
+	_battle.shown.emit(ActorHurtEvent.new(1, 3), 0.0)
+	assert_eq(_heard(_view), 0, "ya había sonado")
+	_battle.shown.emit(ActorHurtEvent.new(1, 3), 0.0)
+	assert_eq(_heard(_view), 1, "este es otro")
 
 
 func test_the_background_follows_the_day_but_waits_for_the_battle() -> void:

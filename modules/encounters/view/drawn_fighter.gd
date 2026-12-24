@@ -97,6 +97,7 @@ func take_pose(pose: StringName) -> void:
 	if _is_gone:
 		return
 	super(pose)
+	_props.visible = false   # esperando no se usan las formas provisorias
 	_pose = pose
 	if _clip != _clip_of(pose):
 		_has_circled = false
@@ -114,7 +115,9 @@ func act(animation: StringName, color := Color.WHITE) -> void:
 	_do(animation)
 	_props.modulate = color
 	_props.visible = not _clip_of(animation).is_whole
-	if _clip_of(animation).stays and not clips.has(StringName("%s_%s" % [animation, _stance])):
+	if _clip_of(animation).stays and clips.has(StringName("%s_%s" % [animation, holding])):
+		_stance = holding
+	elif _clip_of(animation).stays and not clips.has(StringName("%s_%s" % [animation, _stance])):
 		_stance = animation
 	z_index = 0 if _is_on_map else 1
 	var hit := time_to_hit(animation)
@@ -524,7 +527,8 @@ func _forward() -> float:
 func _clip_of(animation: StringName) -> FighterClip:
 	if animation.ends_with(COUNTERED):
 		return _clip_of(StringName(animation.trim_suffix(COUNTERED))) if is_awaited else clips[&"hurt"]
-	var clip: FighterClip = clips.get(StringName("%s_%s" % [animation, _stance]), clips.get(animation, clips[&"idle"]))
+	var usual: FighterClip = clips.get(StringName("%s_%s" % [animation, _stance]), clips.get(animation, clips[&"idle"]))
+	var clip: FighterClip = clips.get(StringName("%s_%s" % [animation, holding]), usual)
 	var size := absf(scale.y)
 	if clip.low != null and rival != null and not rival.is_at(clip.sheet.strikes_from * size, clip.sheet.strikes_to * size):
 		return clip.low

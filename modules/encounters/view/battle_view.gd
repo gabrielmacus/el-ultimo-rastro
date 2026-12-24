@@ -489,6 +489,7 @@ func _show_card(event: CardPlayedEvent) -> void:
 		await _show_counter(event)
 		return
 	await _explorer.settle()
+	_explorer.holding = card.type.held
 	_explorer.rival = _animals.get(event.target_id)
 	await _act_out(_explorer, card.type.act(false), card.type.color, event)
 	if not card.type.statuses.is_empty():
@@ -502,6 +503,7 @@ func _show_counter(event: CardPlayedEvent) -> void:
 	var target_id := event.target_id
 	await _settle()
 	var act := card.act(true)
+	_explorer.holding = card.held
 	if target_id == 0:
 		await _act_out(_explorer, act, card.color, event)
 	else:

@@ -1,7 +1,8 @@
 extends GutTest
-## No controla nada: cuenta qué sigue con formas provisorias, sin sonido o con el dibujo de otra cosa. Sale al correr las
+## Controla que nada se haga sin su movimiento ni se muestre sin su dibujo, y además cuenta qué sigue con formas provisorias, sin sonido o con el dibujo de otra cosa. Sale al correr las
 ## pruebas, así nadie tiene que acordarse. Qué hacer con cada una está en DIBUJOS.md.
 
+const RESOURCES := "res://modules/gathering/definitions/resources/"
 const CARDS := "res://modules/cards/definitions/cards/"
 const SOURCES := "res://modules/gathering/definitions/sources/"
 const SOUNDS := "res://modules/audio/definitions/sounds/"
@@ -45,6 +46,13 @@ func test_every_act_says_its_gesture_and_what_is_held() -> void:
 				assert_eq(sheet.holds, source.held, file)
 
 
+func test_every_card_and_resource_has_its_picture() -> void:
+	for folder: String in [CARDS, RESOURCES]:
+		for file in DirAccess.get_files_at(folder):
+			if file.ends_with(".tres"):
+				assert_not_null(load(folder + file).get(&"picture"), file)
+
+
 ## Lo que se hace en el mapa sin juntar nada también se ve en el cuerpo.
 func test_every_act_on_the_map_has_its_gesture() -> void:
 	var works := _works()
@@ -76,7 +84,10 @@ func _borrowed_acts(explorer: PackedScene) -> Array[String]:
 		if not file.ends_with(".tres"):
 			continue
 		var card: CardType = load(CARDS + file)
-		if not drawing.clips.has(card.animation):
+		var own := StringName("%s_%s" % [card.animation, card.held])
+		if drawing.clips.has(own):
+			assert_eq(drawing.clips[own].sheet.holds, card.held, file)
+		elif not drawing.clips.has(card.animation):
 			missing.append("carta sin movimiento: %s (%s)" % [card.display_name, card.animation])
 		elif owners[drawing.clips[card.animation]] != card.animation:
 			missing.append("carta con el movimiento de otra: %s (%s usa %s)" % [card.display_name, card.animation, owners[drawing.clips[card.animation]]])

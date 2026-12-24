@@ -209,6 +209,17 @@ func test_who_covers_stays_covered() -> void:
 	assert_eq(fighter._clip, fighter.clips[&"idle"])
 
 
+func test_each_card_is_seen_with_its_own_object() -> void:
+	var fighter := _add("res://modules/encounters/view/explorer_drawn.tscn", Vector2.ZERO)
+	fighter.holding = &"shield"
+	fighter.act(&"guard")
+	assert_eq(fighter._clip, fighter.clips[&"guard_shield"])
+	assert_eq(fighter._clip_of(&"guarding"), fighter.clips[&"guarding_shield"])
+	fighter.holding = &"mud"
+	assert_eq(fighter._clip_of(&"shoot"), fighter.clips[&"shoot_mud"])
+	assert_eq(fighter._clip_of(&"guarding"), fighter.clips[&"guarding_shield"], "sigue cubierto después de jugar otra")
+
+
 func test_whoever_is_awaited_still_arrives() -> void:
 	var fighter := _add(SCENES[1], Vector2.ZERO)
 	assert_eq(fighter._clip_of(&"leap_countered"), fighter.clips[&"hurt"], "le ganaron de mano")

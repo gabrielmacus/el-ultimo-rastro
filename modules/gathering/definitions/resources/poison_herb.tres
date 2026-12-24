@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="ResourceType" format=3]
 
 [ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_y122q"]
+[ext_resource type="Texture2D" path="res://modules/gathering/view/pictures/poison_herb.png" id="picture"]
 
 [resource]
 script = ExtResource("1_y122q")
+picture = ExtResource("picture")
 id = &"poison_herb"
 display_name = "Hierba venenosa"
 family = &"herbs"

@@ -2,7 +2,7 @@ class_name BackpackView
 extends Control
 ## La mochila: todo lo que se lleva, para qué sirve cada cosa y el botón de usarla. Abrirla frena el juego.
 
-const SLOT := Vector2(134, 100)
+const SLOT := Vector2(134, 116)
 
 @export var explorer: PlayerView
 ## Lo que puede haber, en este orden.

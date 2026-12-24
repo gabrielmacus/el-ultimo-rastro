@@ -14,6 +14,8 @@ var ground_slope := 0.0
 var rival: FighterView
 ## Si el otro lo espera firme: aunque le ganen de mano, llega hasta él.
 var is_awaited := false
+## Lo que tiene en la mano para lo que está por hacer. El dibujado puede tener su versión, como "shoot_blowgun".
+var holding: StringName
 
 var _pose: StringName = &"idle"
 var _acting: StringName

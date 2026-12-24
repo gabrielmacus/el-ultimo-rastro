@@ -10,6 +10,7 @@ var _walker: WalkerSprite
 
 
 func before_each() -> void:
+	EventBus.clear()
 	DayModule.register()
 	_animals = AnimalRepository.new()
 	AnimalsModule.get_rival = GetRivalHandler.new(_animals)
@@ -22,6 +23,11 @@ func before_each() -> void:
 	_view.set_script(null)
 	add_child(_view)
 	_walker = _view.get_node("Shape")
+
+
+# Lo que queda suscripto al cerrar hace caer a Godot
+func after_all() -> void:
+	EventBus.clear()
 
 
 func test_it_shows_the_fighting_drawing_only_while_it_stands_and_fights() -> void:

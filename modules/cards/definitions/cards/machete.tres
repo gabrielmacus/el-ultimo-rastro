@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
 [ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="2_res"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/stone.tres" id="3_stone"]
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/machete.png" id="picture"]
 
 [resource]
 script = ExtResource("1_type")
+picture = ExtResource("picture")
 id = &"machete"
 display_name = "Machete"
 uses = 12

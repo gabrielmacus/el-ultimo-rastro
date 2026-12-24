@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="CardType" format=3]
 
 [ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/hide_shield.png" id="picture"]
 
 [resource]
 script = ExtResource("1_type")
+picture = ExtResource("picture")
 id = &"hide_shield"
 display_name = "Escudo de cuero"
 uses = 5

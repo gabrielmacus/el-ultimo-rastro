@@ -14,6 +14,66 @@
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_cover_action.tres" id="explorer_cover"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_torch_action.tres" id="explorer_torch"]
 
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_blow_action.tres" id="explorer_blow"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_mud_action.tres" id="explorer_mud"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_net_action.tres" id="explorer_net"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_roots_action.tres" id="explorer_roots"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_bandage_action.tres" id="explorer_bandage"]
+[ext_resource type="Resource" path="res://modules/encounters/view/sheets/explorer_shield_action.tres" id="explorer_shield"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_blow")
+first = 0
+last = -1
+
+[sub_resource type="Resource" id="mud"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_mud")
+first = 0
+last = -1
+
+[sub_resource type="Resource" id="net"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_net")
+first = 0
+last = -1
+
+[sub_resource type="Resource" id="roots"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_roots")
+first = 0
+last = -1
+
+[sub_resource type="Resource" id="bandage"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_bandage")
+first = 0
+last = -1
+
+[sub_resource type="Resource" id="shield"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_shield")
+first = 1
+last = 8
+stays = true
+is_whole = true
+
+[sub_resource type="Resource" id="shielding"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_shield")
+first = 8
+last = 8
+is_whole = true
+
+[sub_resource type="Resource" id="shield_hit"]
+script = ExtResource("clip")
+sheet = ExtResource("explorer_shield")
+first = 9
+last = 15
+stays = true
+is_whole = true
+
 [sub_resource type="Resource" id="cover"]
 script = ExtResource("clip")
 sheet = ExtResource("explorer_cover")
@@ -141,7 +201,17 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"parry_cover": SubResource("held_covered"),
 &"hurt_cover": SubResource("held_covered"),
 &"idle_cover": SubResource("uncover"),
-&"fall": SubResource("fall")
+&"fall": SubResource("fall"),
+&"shoot_blowgun": SubResource("blow"),
+&"shoot_mud": SubResource("mud"),
+&"entangle_net": SubResource("net"),
+&"entangle_roots": SubResource("roots"),
+&"heal": SubResource("bandage"),
+&"guard_shield": SubResource("shield"),
+&"brace_shield": SubResource("shield"),
+&"guarding_shield": SubResource("shielding"),
+&"parry_shield": SubResource("shield_hit"),
+&"hurt_shield": SubResource("shield_hit")
 })
 runs = ExtResource("run")
 run_size = 1.2

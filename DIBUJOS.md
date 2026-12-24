@@ -19,12 +19,13 @@ Se construye con un provisorio y el definitivo entra después, sin tocar las reg
 | Animal o persona en la pelea | su escena en `Fighters` de `encounters.tscn`, como `puma_fighter.tscn` | sumar la dibujada a `Drawn Fighters` |
 | Cosa del mapa | una escena con un `Shape` de formas simples (`rock_shape.gd`) | un `StillSprite` llamado `Shape` |
 | Lugar | nada: usa `Usual Picture` de `places.tscn` | su dibujo en `Pictures` |
-| Carta | en `Animation` de su ficha, el movimiento que más se le parezca | su movimiento en `Clips` de `explorer_drawn.tscn` |
-| Trabajo en el mapa | nada: se hace parado | un `WorkDrawing` en `Works` de `player.tscn` |
-| Recurso, carta o estado | `Color` de su ficha | todavía no llevan dibujo |
+| Carta | en `Animation` de su ficha, el movimiento que más se le parezca | su movimiento en `Clips` de `explorer_drawn.tscn`; si es el de otra carta con otro objeto, `movimiento_objeto`, como `shoot_mud` |
+| Trabajo en el mapa | el `Gesture` de otro que se le parezca, con lo mismo en la mano | un `WorkDrawing` en `Works` de `player.tscn` |
+| Recurso o carta | un `Picture` de otra que se le parezca | su dibujo en `Picture`, de 144 × 144 y fondo transparente |
+| Estado | `Color` de su ficha | todavía no llevan dibujo |
 | Sonido | una ficha `SoundType` sin archivos: queda mudo | sus archivos en `Files` |
 
-**Lo que avisa solo.** Fallan las pruebas si una cosa del mapa no tiene `Contact`, si una hoja de caminar no mide lo mismo en todas las
+**Lo que avisa solo.** Fallan las pruebas si un trabajo del mapa no tiene su movimiento, si una carta o un recurso no tiene dibujo, si una cosa del mapa no tiene `Contact`, si una hoja de caminar no mide lo mismo en todas las
 direcciones o no tiene sombra con cuerpo, y si una acción no tiene una fase por cuadro.
 La lista de todo lo que sigue con provisorio sale al correr las pruebas, sin hacerlas fallar. Para verla sola:
 `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/architecture/test_pending_drawings.gd -gexit`
@@ -51,7 +52,7 @@ La lista de todo lo que sigue con provisorio sale al correr las pruebas, sin hac
 - Mide lo mismo en todas las direcciones.
 - Nada flota ni parece una calcomanía: todo apoya, tiene sombra y responde a quien lo pisa. La sombra sale sola: no se pinta.
 - El objeto en la mano es el de la carta o el trabajo.
-- Pantallas: "Cuaderno de explorador", papel gastado y tinta. Todavía no está hecho.
+- Pantallas: "Cuaderno de explorador", papel gastado y tinta. Sale todo de un tema, `shared/view/theme`.
 - Los símbolos se distinguen por la forma, no solo por el color.
 
 ## Cuánto tarda la placa

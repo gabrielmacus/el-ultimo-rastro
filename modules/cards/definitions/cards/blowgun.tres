@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
 [ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="5_status"]
 [ext_resource type="Resource" path="res://modules/cards/definitions/statuses/poisoned.tres" id="6_poisoned"]
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/blowgun.png" id="picture"]
 
 [resource]
 script = ExtResource("1_type")
+picture = ExtResource("picture")
 id = &"blowgun"
 display_name = "Cerbatana"
 uses = 4

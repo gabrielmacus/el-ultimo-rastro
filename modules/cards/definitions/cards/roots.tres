@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="1_type"]
 [ext_resource type="Script" path="res://modules/cards/models/status_type.gd" id="5_status"]
 [ext_resource type="Resource" path="res://modules/cards/definitions/statuses/trapped.tres" id="6_trapped"]
+[ext_resource type="Texture2D" path="res://modules/cards/view/pictures/roots.png" id="picture"]
 
 [resource]
 script = ExtResource("1_type")
+picture = ExtResource("picture")
 id = &"roots"
 display_name = "Raíces"
 uses = 2

@@ -165,3 +165,18 @@ func _move(walker: WalkerSprite, meters: float, frames: int) -> void:
 		walker.walk(step * 60)
 		walker._physics_process(1.0 / 60)
 	walker._process(0)
+
+
+func test_pushed_aside_it_looks_where_it_really_goes() -> void:
+	var walker := WalkerSprite.new()
+	_sheet.texture = PlaceholderTexture2D.new()
+	walker.sheet = _sheet
+	add_child_autofree(walker)
+	for degrees in range(0, 360, 45):
+		var way := Vector2.from_angle(deg_to_rad(degrees))
+		for i in 5:
+			walker.walk(Vector2.RIGHT * 100)   # quiere ir para la derecha, pero algo lo lleva para otro lado
+			walker.position += way
+			await wait_physics_frames(1)
+		var drawn := IsoProjection.to_screen(Vector2.from_angle(PI / 4 - walker._row * PI / 4))
+		assert_lt(absf(rad_to_deg(drawn.angle_to(way))), 37.0, "yendo a %d°" % degrees)

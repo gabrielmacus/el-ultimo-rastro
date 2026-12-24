@@ -10,6 +10,7 @@ signal card_thrown
 ## el sonido, hay que escuchar esto y no el `EventBus`.
 signal shown(event: GameEvent)
 
+const PATCH: Texture2D = preload("res://modules/encounters/view/patch.png")
 const HURT := Color("ff6b57")
 const HEALED := Color("8cf29a")
 const INFECTION := Color("7dff6a")
@@ -23,6 +24,7 @@ const DUEL_SPOT := Vector2(-110, -205)
 const LEAD_SPOT := Vector2(-236, -212)
 const REAR_SPOT := Vector2(-440, -290)
 const REAR_SCALE := 0.85
+const PATCH_REACH := 230.0   # del medio de la tierra dibujada a su borde
 const PAIR_WIDTH := 205.0
 const BEHIND := Color(0.55, 0.6, 0.55)
 const READING_TIME := 0.7   # segundos
@@ -162,6 +164,20 @@ func _draw_if_everyone_is_drawn(encounter: EncounterData) -> void:
 	_stage.add_child(_explorer)
 	_explorer.light_from(minutes_since_dawn)
 	_drawn_backdrop.show()
+	if encounter.foes.size() > 1:
+		_add_patch(Vector2(CROWD_CENTER, CROWD_FEET), Vector2((CROWD_WIDTH / 2 + 30) / PATCH_REACH, 1.1))
+	if encounter.ally != null:
+		_add_patch(REAR_SPOT, Vector2(0.7, 0.75))
+
+
+## La tierra donde para alguien, si no alcanza con la que trae el fondo.
+func _add_patch(place: Vector2, size_there: Vector2) -> void:
+	var patch := Sprite2D.new()
+	patch.texture = PATCH
+	patch.position = _stage.position + place
+	patch.scale = size_there
+	_scenery.add_child(patch)
+	_scenery.move_child(patch, _stage.get_index())
 
 
 func _put_animal(foe: FoeData, index: int, count: int) -> void:

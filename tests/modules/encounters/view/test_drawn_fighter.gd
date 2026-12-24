@@ -3,6 +3,9 @@ extends GutTest
 
 const SCENES: Array[String] = ["res://modules/encounters/view/explorer_drawn.tscn", "res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/tender_drawn.tscn", "res://modules/encounters/view/ocelot_drawn.tscn"]
 
+const ROOM := Vector2(170, 50)   # del medio del círculo a donde todavía entra parado
+const HALF_SECTOR := 37.0   # grados en pantalla: lo más que hay entre una dirección dibujada y la mitad hacia la que sigue
+
 
 func test_it_only_moves_forward_in_the_air() -> void:
 	var sheet := ActionSheet.new()
@@ -47,14 +50,37 @@ func test_an_attack_never_slides_and_reaches_the_other() -> void:
 			assert_almost_eq((farthest + _reach_of(fighter)) * fighter.scale.x, apart - fighter.rival.front(), 0.5, "le llega justo")
 
 
-func test_who_circles_keeps_watching_and_is_hit_where_it_stands() -> void:
-	for scene: String in ["res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/tender_drawn.tscn"]:
+func test_nobody_moves_where_the_picture_does_not_walk() -> void:
+	for scene in SCENES:
+		var fighter := _add(scene, Vector2.ZERO)
+		var side := signf((fighter.get_node("Drawing") as Node2D).scale.x)
+		fighter.rival = _add(SCENES[0], Vector2(700 * side, 80 * side))
+		for animation: StringName in fighter.clips:
+			if not fighter.clips[animation].moves():
+				continue
+			fighter.act(animation)
+			await _watch(fighter, func() -> bool: return not fighter._is_busy, "%s: %s" % [scene, animation])
+			await fighter.settle()
+		if fighter.clips.values().any(func(clip: FighterClip) -> bool: return clip.circles):
+			await fighter.take_pose(&"circle_ready")
+			fighter._lurks_for = 0
+			await get_tree().process_frame
+			await _watch(fighter, func() -> bool:
+				assert_lt((fighter._place / ROOM).length(), 1.0, "no sale de su círculo")
+				return fighter._walked == 0 and fighter._row == DrawnFighter.FORWARD, "%s rodea" % scene)
+			await wait_seconds(3)
+			assert_false(fighter._is_circling, "una sola vuelta, y espera")
+			assert_almost_eq(fighter._place, Vector2.ZERO, Vector2.ONE * 0.5, "vuelve a su lugar")
+
+
+func test_who_circles_is_hit_where_it_stands() -> void:
+	for scene: String in ["res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn"]:
 		var fighter := _add(scene, Vector2.ZERO)
 		var side := signf((fighter.get_node("Drawing") as Node2D).scale.x)
 		await fighter.take_pose(&"circle_ready")
-		await wait_until(func() -> bool: return fighter._arc == 2, 6)
-		assert_gt(fighter._place.y, 20.0, "se corrió de costado")
-		assert_lt(absf(fighter._place.x), 40.0, "sin irse para adelante")
+		fighter._lurks_for = 0
+		await wait_until(func() -> bool: return fighter._walked > 0.6, 6)
+		assert_gt(absf(fighter._place.x), 15.0, "se corrió")
 
 		var stands := fighter.hold_still()
 		await fighter.act(&"hurt")
@@ -66,6 +92,27 @@ func test_who_circles_keeps_watching_and_is_hit_where_it_stands() -> void:
 		assert_almost_eq(fighter._place.y, 0.0, 0.5, "le llega desde ahí")
 		await fighter.settle()
 		assert_eq(fighter._place, Vector2.ZERO, "vuelve a su lugar")
+
+
+## Mira cada cuadro hasta que termina: para dónde se movió y para dónde camina lo que se ve.
+func _watch(fighter: DrawnFighter, is_over: Callable, what: String) -> void:
+	var side := signf((fighter.get_node("Drawing") as Node2D).scale.x)
+	var before := fighter._place
+	var worst := 0.0
+	for i in 900:
+		if is_over.call():
+			break
+		await get_tree().process_frame
+		var moved := (fighter._place - before) * Vector2(side, 1)
+		before = fighter._place
+		if moved.length() < 0.01:
+			continue
+		var drawn := Vector2(signf(fighter._clip.sheet.distance), 0)
+		for sheet: WalkSheet in [fighter.runs, fighter.walks]:
+			if sheet != null and fighter._picture.texture == sheet.texture:
+				drawn = IsoProjection.to_screen(Vector2.from_angle(PI / 4 - fighter._picture.frame / (WalkSheet.STEPS + 1) * PI / 4))
+		worst = maxf(worst, absf(rad_to_deg(drawn.angle_to(moved))))
+	assert_lt(worst, HALF_SECTOR, what)
 
 
 func test_an_action_without_a_picture_still_ends() -> void:

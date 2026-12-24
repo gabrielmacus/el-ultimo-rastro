@@ -4,15 +4,19 @@ extends Node2D
 
 const SHAPE: Shader = preload("res://shared/view/silhouette.gdshader")
 
+const SIDES := 10
+const THICK := 0.2    # cuánto queda, por lo menos, de la sombra que se aplasta cuando el sol viene a lo largo del cuerpo
 const FAR := 100.0   # píxeles: más que esto no lo caminó, apareció ahí
 
 static var _flat: ShaderMaterial   # la misma para todas
 
 var _silhouette := Sprite2D.new()
+var _sides: Array[Sprite2D] = []   # la misma, corrida a lo ancho: un cuerpo no es una lámina
 var _reach := Vector2.ZERO
 var _size := 1.0
 var _slope := 0.0
 var _base := Vector2.ZERO
+var _across := Vector2.ZERO
 
 
 func _init() -> void:
@@ -36,8 +40,9 @@ func show_picture(picture: Texture2D, foot: Vector2, picture_size: float, is_mir
 
 
 ## El cuadro que se está viendo de alguien que camina. `slope` es cuánto baja la línea donde pisa, hacia la derecha: un
-## cuerpo largo visto en diagonal apoya las patas de adelante y las de atrás a distinta altura.
-func follow(picture: Sprite2D, is_mirrored: bool, slope: float) -> void:
+## cuerpo largo visto en diagonal apoya las patas de adelante y las de atrás a distinta altura. `across` va de un costado del
+## cuerpo al otro, en el piso: si el sol viene de adelante o de atrás, la sombra tiene ese ancho y no queda una raya.
+func follow(picture: Sprite2D, is_mirrored: bool, slope: float, across := Vector2.ZERO) -> void:
 	_silhouette.texture = picture.texture
 	_silhouette.hframes = picture.hframes
 	_silhouette.vframes = picture.vframes
@@ -49,6 +54,7 @@ func follow(picture: Sprite2D, is_mirrored: bool, slope: float) -> void:
 	_size = absf(picture.scale.x)
 	_slope = slope
 	_base = (foot + picture.offset + Vector2(0, footing.gap(picture.frame))) * _size
+	_across = across
 	_lay()
 
 
@@ -65,5 +71,20 @@ func move_to(place: Vector2) -> void:
 
 
 func _lay() -> void:
+	var slope := maxf(_slope, (THICK - _reach.y) / maxf(_reach.x, 0.01)) if _slope < 0 else _slope
 	_silhouette.transform = Transform2D(
-		Vector2(1 + _slope * _reach.x, _slope * (1 - _reach.y)) * _size, Vector2(-_reach.x, _reach.y) * _size, _base)
+		Vector2(1 + slope * _reach.x, slope * (1 - _reach.y)) * _size, Vector2(-_reach.x, _reach.y) * _size, _base)
+	if _across == Vector2.ZERO and _sides.is_empty():
+		return
+	while _sides.size() < SIDES:
+		_sides.append(_silhouette.duplicate() as Sprite2D)
+		add_child(_sides[-1])
+	for i in SIDES:
+		var side := _sides[i]
+		side.texture = _silhouette.texture
+		side.hframes = _silhouette.hframes
+		side.vframes = _silhouette.vframes
+		side.frame = _silhouette.frame
+		side.flip_h = _silhouette.flip_h
+		side.offset = _silhouette.offset
+		side.transform = _silhouette.transform.translated(_across * (i if i < SIDES / 2 else i + 1) / SIDES - _across / 2)

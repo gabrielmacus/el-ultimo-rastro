@@ -10,14 +10,26 @@ extends Resource
 @export var loops := false
 ## Si se queda así hasta que le digan cómo esperar, por ejemplo cubierto.
 @export var stays := false
-## Si, mientras espera así, rodea al otro: unos pasos en arco, y vuelve.
+## Si, mientras espera así, rodea al otro: va y vuelve caminando una vez, y se agazapa.
 @export var circles := false
+## Si, mientras espera así, se mece: va y viene despacio entre esos cuadros, sin levantar los pies.
+@export var sways := false
 ## Lo que hace enseguida después, por ejemplo volver a su lugar.
 @export var then: FighterClip
 
 
 func end() -> int:
 	return last if last >= 0 else sheet.phases.size() - 1
+
+
+## Si en este pedazo salta: ahí avanza.
+func moves() -> bool:
+	return range(first, end() + 1).any(func(frame: int) -> bool: return sheet.phases[frame] == ActionSheet.Phase.AIR)
+
+
+## Cuánto dura un cuadro al mecerse. En las puntas se demora.
+func sway_seconds(frame: int) -> float:
+	return 0.6 if frame in [first, end()] else 0.12
 
 
 ## Segundos hasta el golpe, o -1 si en este pedazo no pega.

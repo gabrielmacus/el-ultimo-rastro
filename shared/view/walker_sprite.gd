@@ -10,7 +10,9 @@ signal stepped
 const ALL := &"walkers"
 const LUNGE := 14.0   # píxeles
 const LONG := 26.0         # píxeles del medio a las patas, en un cuerpo largo visto de costado
+const BODY := 0.6          # qué parte de lo que mide de frente es el cuerpo: lo demás, cola y patas abiertas
 const STILL := 0.2         # metros por segundo: más despacio que esto está quieto
+const TOO_FAST := 20.0     # metros por segundo: más que esto no caminó, apareció ahí
 const FASTEST := 3.0       # vueltas por segundo: más rápido, las piernas no se entienden
 const BREATH := 0.015      # cuánto se estira al respirar, quieto
 const LIFTED := 3.0        # con más separación que esto está en el aire
@@ -65,12 +67,16 @@ func _exit_tree() -> void:
 
 # Va con la física, que es cuando se mueve quien lo lleva
 func _physics_process(delta: float) -> void:
-	var meters := IsoProjection.to_world(global_position - _last_place).length()
+	var moved := IsoProjection.to_world(global_position - _last_place)
+	var meters := moved.length()
 	_last_place = global_position
 	_lift = RaisedFloor.height_at(get_tree(), global_position)
 	if is_instance_valid(_shadow):
 		_shadow.move_to(global_position + Vector2.UP * _lift)
 	speed = meters / delta if meters / delta > STILL else 0.0
+	# Si algo lo desvía, mira para donde va de verdad
+	if speed > 0 and speed < TOO_FAST:
+		face(moved)
 	var gait := sheet.gait_at(speed, _gait)
 	if gait != _gait:
 		_use(gait)
@@ -155,11 +161,19 @@ func _show_frame() -> void:
 	picture.frame_coords = Vector2i(sheet.column_at(_turns) if speed > 0 else 0, _row)
 	if is_instance_valid(_shadow):
 		_shadow.visible = is_visible_in_tree()
-		_shadow.follow(picture, _is_mirrored, _gait.slope_of(_row))
+		_shadow.follow(picture, _is_mirrored, _gait.slope_of(_row), _across())
 		_darken_underfoot()
 	else:
 		_underfoot.hide()
 		_blades.hide()
+
+
+# De un costado del cuerpo al otro, sobre el piso: lo que mide visto de frente
+func _across() -> Vector2:
+	if not sheet.is_long:
+		return Vector2.ZERO
+	var width := Footing.of(sheet.texture, picture.hframes, sheet.rows).width * sheet.size * BODY
+	return IsoProjection.to_screen(Vector2.from_angle(-PI / 4 - _row * PI / 4)) / IsoProjection.to_screen(Vector2.from_angle(-PI / 4)).length() * width
 
 
 # Solo bajo el pie que pisa: en el aire, nada

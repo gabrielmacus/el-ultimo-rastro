@@ -7,6 +7,7 @@ apoyo cae donde corresponde. Después, accion.py la mide.
 --desde y --hasta: dónde está parado al empezar y al terminar, de 0 (izquierda) a 1 (derecha). Si son iguales, no se traslada.
 --cuerpo: su lado más largo, en píxeles del video.
 --libre: no vuelve a la pose del principio.
+--vista: cómo se lo ve, si no es de costado hacia la derecha. --agrandar: cuánto agrandar el dibujo final, si salió más chico.
 --final: termina en este otro dibujo, hecho al mismo tamaño que el primero (tirado en el piso).
 """
 import argparse
@@ -25,7 +26,7 @@ def main():
     p.add_argument("dibujo"), p.add_argument("salida"), p.add_argument("accion")
     p.add_argument("--desde", type=float, default=.27), p.add_argument("--hasta", type=float, default=.66)
     p.add_argument("--semilla", type=int, default=7), p.add_argument("--largo", type=int, default=73)
-    p.add_argument("--quien", default="animal"), p.add_argument("--cuerpo", type=int, default=400), p.add_argument("--libre", action="store_true"), p.add_argument("--final")
+    p.add_argument("--quien", default="animal"), p.add_argument("--cuerpo", type=int, default=400), p.add_argument("--libre", action="store_true"), p.add_argument("--final"), p.add_argument("--agrandar", type=float, default=1), p.add_argument("--vista", default="pure side view facing right")
     a = p.parse_args()
     ancho = 1344 if a.desde != a.hasta else 768
     pies = "Paws" if a.quien == "animal" else "Feet"
@@ -33,19 +34,19 @@ def main():
     d = recorte(a.dibujo)
     escala = a.cuerpo / max(d.size)
 
-    def al_tamano(i):
-        i = i.resize([round(v * escala) for v in i.size], Image.BOX)
+    def al_tamano(i, por=1):
+        i = i.resize([round(v * escala * por) for v in i.size], Image.BOX)
         i.putalpha(i.getchannel("A").point(lambda v: 255 if v > 127 else 0))
         return i
     d = al_tamano(d)
-    ultimo = al_tamano(recorte(a.final)) if a.final else d
+    ultimo = al_tamano(recorte(a.final), a.agrandar) if a.final else d
 
     def en(x, d):
         c = Image.new("RGBA", (ancho, ALTO), hoja.MAGENTA)
         c.alpha_composite(d, (round(ancho * x - d.width / 2), PISO - d.height))
         return c.convert("RGB")
-    texto = (f"The exact pixel art {a.quien} from the reference image, seen in pure side view facing right. {a.accion} {pies} on the ground never slide: the body only moves across the image while it is in the air or stepping. "
-             "Always facing right, never turning around. " + ("Always exactly four legs. Same head, fur, markings and size" if a.quien == "animal" else "Always exactly two arms and two legs. Same face, clothes, hands, weapon and size")
+    texto = (f"The exact pixel art {a.quien} from the reference image, seen in {a.vista}. {a.accion} {pies} on the ground never slide: the body only moves across the image while it is in the air or stepping. "
+             "Always facing the same way, never turning around. " + ("Always exactly four legs. Same head, fur, markings and size" if a.quien == "animal" else "Always exactly two arms and two legs. Same face, clothes, hands, weapon and size")
              + " as the reference in every frame, same crisp square pixels and thick dark outline, no motion blur. "
              "Flat solid pure magenta background, no ground, no shadow, no effects, no dust, no light trails. Fixed camera, no zoom, no pan, no rotation.")
 

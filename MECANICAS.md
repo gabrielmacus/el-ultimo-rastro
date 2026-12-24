@@ -54,7 +54,7 @@ encuentros con cartas u opciones → preparar cartas en el campamento → seguir
 - El sotobosque (`UndergrowthView`) es adorno: no frena, no se junta y deja libre lo que sí. Es más denso al pie de los árboles.
   Sigue más allá del borde del mapa, donde no se camina.
 - Lo alto se vuelve medio transparente si tapa al explorador o a quien avisa, persigue o pelea (`SeeThrough`); si son varios, cada uno un poco más. Solo dibujo: choca y se junta igual.
-- Las sombras cambian con la hora: largas a la mañana y a la tarde, cortas al mediodía y casi nada de noche. Son solo dibujo.
+- Las sombras cambian con la hora: largas a la mañana y a la tarde, cortas al mediodía y casi nada de noche. Son solo dibujo. La sombra nace donde pisa y tiene el ancho del cuerpo; una prueba lo mide en todas las hojas.
 
 **Ampliar:** otra cosa del mapa es una ficha `ThingKind` y su escena, sumadas a `Things` en `map.tscn`.
 
@@ -164,8 +164,8 @@ anima de a uno. Todo `await` tiene que terminar siempre, o la pelea se traba: no
 **Quien pelea dibujado** (`DrawnFighter`): el pie que apoya no se mueve. El cuerpo avanza solo en los cuadros de aire, o corriendo con
 su tranco si el otro está más lejos que un salto creíble; así le llega justo, esté donde esté. El golpe se siente en el cuadro que dice
 su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
-El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear (`Circles` en su `FighterClip`) da unos pasos en arco sin dejar
-de mirar al otro, se agazapa y vuelve; quien lo ataca le llega donde esté. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
+El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear va y vuelve caminando una vez, sin salir de su círculo, y espera agazapado (`Circles` en su
+`FighterClip`), o se mece en guardia (`Sways`); quien lo ataca le llega donde esté. **Nadie se traslada para donde no camina el dibujo**: ni en la pelea ni en el mapa. Ir de costado o para atrás pide una hoja hecha para eso. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
 
 **Medido** con el mazo inicial y leyendo las cartas: jaguar 91 % de victorias, jaguar + aldeano 91 %, dos aldeanos 95 %,
 jaguar + puma 34 %, tres aldeanos 49 %. Jugando al azar, contra el jaguar, 29 %. Con un cuidador al lado: jaguar 100 %

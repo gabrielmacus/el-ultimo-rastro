@@ -8,5 +8,5 @@ void vertex() {
 }
 
 void fragment() {
-	COLOR = vec4(tint.rgb, tint.a * step(0.5, texture(TEXTURE, UV).a));
+	COLOR = vec4(tint.rgb, tint.a * step(0.35, texture(TEXTURE, UV).a));
 }

@@ -24,7 +24,7 @@ const FREEZE := 0.1    # segundos que se clava en el cuadro del golpe
 @export var hit := -1
 ## Hasta dónde llega adelante cuando cae, contado desde donde está parado: la garra o el arma.
 @export var reach := 0.0
-## Cuánto avanzó de verdad en el video. Bastante más lejos que esto no es un salto creíble: antes se acerca corriendo.
+## Cuánto avanzó de verdad en el video; con menos, para atrás. Solo se traslada para ese lado. Bastante más lejos que esto no es un salto creíble: antes se acerca corriendo.
 @export var distance := 0.0
 
 

@@ -7,14 +7,15 @@ const RUN_SPEED := 620.0       # píxeles por segundo
 const TOO_FAR := 1.4           # veces lo que saltó en el video
 const CLOSE := 0.5             # píxeles: menos que esto no se movió
 const SHADOW_BY_DAY := 0.4
-const FORWARD := 2             # filas de la hoja de correr: de costado
-const BACKWARD := 6
-const CIRCLES: Array[int] = [1, 2]   # filas de la hoja de caminar: avanza en diagonal y retrocede de costado, sin dejar de mirarlo
-const LEG := 0.5               # vueltas de la animación en cada mitad del arco
-const LEG_TIME := 0.7          # segundos
-const LURKS := 1.4             # segundos agazapado en cada punta
+const FORWARD := 2             # fila de la hoja de caminar o correr: de costado, hacia el otro
+const ROUND: Array[int] = [2, 1, 0, 7, 6, 5, 4, 3]   # filas de la hoja de caminar: va, gira, vuelve y gira. Siempre hacia donde mira
+const LEGS: Array[int] = [2, 6]   # las que camina de largo
+const LEG := 0.4               # metros: no lo saca de su círculo
+const BEND := 0.06             # metros que avanza en cada dirección al girar
+const SLOWLY := 0.7            # metros por segundo
+const TURN := 0.07             # segundos en cada dirección al girar en el lugar
+const LURKS := 0.8             # segundos agazapado antes de dar la vuelta
 const HOLDS := 2.0             # segundos quieto cuando le viene un golpe
-const STEP := Vector2(0.7071, -0.7071)   # un metro hacia el costado de la pantalla
 const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
 const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
 
@@ -40,9 +41,14 @@ var _is_running := false
 var _is_busy := false
 var _is_gone := false         # terminó con algo que no se deshace: caer, irse
 var _run_turns := 0.0
-var _arc := 0.0               # cuánto lleva del arco: 0 en su lugar, 2 en la otra punta
-var _arc_to := 0.0
-var _lurks_for := randf() * LURKS
+var _walked := 0.0            # metros que lleva de la vuelta, si rodea
+var _is_circling := false
+var _has_circled := false     # una sola vez: después espera agazapado
+var _is_walking := false
+var _row := FORWARD           # hacia dónde mira mientras rodea
+var _turn_left := 0.0
+var _step := 1                # al mecerse va y viene
+var _lurks_for := LURKS
 var _last_position: Vector2
 var _time := randf() * TAU
 
@@ -88,10 +94,13 @@ func take_pose(pose: StringName) -> void:
 	super(pose)
 	_pose = pose
 	if _clip != _clip_of(pose):
+		_has_circled = false
+		_lurks_for = LURKS * randf_range(0.5, 1.5)   # no todos a la vez
 		_begin(_clip_of(pose))
 
 
 func act(animation: StringName, color := Color.WHITE) -> void:
+	_is_circling = false
 	await settle()
 	if _is_gone:
 		return
@@ -110,6 +119,7 @@ func act(animation: StringName, color := Color.WHITE) -> void:
 
 func act_last(color := Color.WHITE) -> void:
 	# Cae donde lo agarró el golpe, pero no en el aire
+	_is_circling = false
 	while _is_running or (_is_busy and _clip.sheet.phases[_frame] == ActionSheet.Phase.AIR):
 		await get_tree().process_frame
 	if _is_gone:
@@ -144,7 +154,7 @@ func time_to_hit(animation: StringName) -> float:
 
 
 func settle() -> void:
-	while _is_busy or (_acting != &"" and _player.current_animation == _acting):
+	while _is_busy or (_row != FORWARD and not _is_circling) or (_acting != &"" and _player.current_animation == _acting):
 		await get_tree().process_frame
 	z_index = 0
 
@@ -158,9 +168,9 @@ func holds_with(animation: StringName) -> bool:
 
 
 func hold_still() -> Vector2:
-	_arc_to = _arc
+	_is_circling = false
 	_lurks_for = HOLDS
-	return position + _place * scale
+	return position + _on_round() * scale
 
 
 func body_position() -> Vector2:
@@ -187,11 +197,10 @@ func _accompany(animation: StringName) -> void:
 
 func _do(animation: StringName) -> void:
 	_is_busy = true
-	_arc_to = _arc
+	_is_circling = false
 	var clip := _clip_of(animation)
-	if clip.sheet.moves():
-		_arc = 0   # al terminar vuelve a su lugar
-		_arc_to = 0
+	if clip.moves():
+		_walked = 0   # al terminar vuelve a su lugar
 		# Si está muy lejos para un salto creíble, primero se acerca corriendo
 		var way := _way_to_rival(clip.sheet)
 		var extra := way.length() - clip.sheet.distance * TOO_FAR
@@ -209,10 +218,12 @@ func _begin(clip: FighterClip) -> void:
 	_frame_left = clip.sheet.seconds_of(_frame)
 	_from = _place
 	_way = Vector2.ZERO
-	if clip.sheet.moves() and _is_busy:
+	if clip.moves() and _is_busy:
 		# El que pega avanza hasta el otro; el que no, vuelve a su lugar
-		_way = (_way_to_rival(clip.sheet) if clip.sheet.hit >= 0 else _on_arc()) - _place
-	_show(clip.sheet)
+		_way = (_way_to_rival(clip.sheet) if clip.sheet.hit >= 0 else _on_round()) - _place
+	_step = 1
+	if not _is_circling:
+		_show(clip.sheet)
 
 
 func _advance(delta: float) -> void:
@@ -220,14 +231,20 @@ func _advance(delta: float) -> void:
 		_show(_clip.sheet)   # venía corriendo
 	_frame_left -= delta
 	while _frame_left <= 0:
-		if _frame < _clip.end():
+		if _clip.sways and not _is_busy:
+			if _frame + _step < _clip.first or _frame + _step > _clip.end():
+				_step = -_step
+			_frame += _step
+			_frame_left += _clip.sway_seconds(_frame)
+			continue
+		elif _frame < _clip.end():
 			_frame += 1
 		elif _is_busy and _clip.then != null:
 			_begin(_clip.then)
 			return
 		elif _is_busy and not _is_gone:
 			_is_busy = false
-			_place = _on_arc()
+			_place = _on_round()
 			if not _clip.stays:
 				_begin(_clip_of(_pose))
 				return
@@ -258,51 +275,86 @@ func _run(delta: float) -> void:
 		_begin(_clip)
 
 
-## Rodea mientras espera. Falso si está quieto: ahí se ve su pose.
+## Rodea: va y vuelve caminando una vez, y espera agazapado de cara al otro. Falso si está quieto: ahí se ve su pose.
 func _circle(delta: float) -> bool:
 	if walks == null:
 		return false
-	_lurks_for -= delta
-	if _arc == _arc_to and _lurks_for <= 0:
-		_arc_to = 2.0 if _clip.circles and _arc == 0 else 0.0
-		_lurks_for = LURKS
-	if _arc == _arc_to:
+	if not _is_circling:
+		_is_walking = false
+		if _turns_to(FORWARD, delta):
+			return true
+		_lurks_for -= delta
+		_is_circling = _lurks_for <= 0 and (_walked > 0 or (_clip.circles and not _has_circled))
 		return false
-	_lurks_for = LURKS * randf_range(0.7, 1.3)
-	_arc = move_toward(_arc, _arc_to, delta / LEG_TIME)
-	_place = _on_arc()
+	if not _is_walking and _turns_to(_row_at(_walked), delta):
+		return true
+	_is_walking = true
+	_row = _row_at(_walked)
+	_run_turns += SLOWLY * delta / walks.stride_of(_row)
+	_walked += SLOWLY * delta
+	if _walked >= LEGS.size() * LEG + (ROUND.size() - LEGS.size()) * BEND:
+		_walked = 0
+		_is_circling = false
+		_has_circled = true
+	_place = _on_round()
 	_from = _place
 	_way = Vector2.ZERO
-	var row := CIRCLES[0] if _arc < 1 else CIRCLES[1]
-	_dye_with(walks.mask)
-	var turns := (_arc if _arc < 1 else 2 - _arc) * LEG
-	_draw_frame(walks.texture, WalkSheet.STEPS + 1, walks.rows, row * (WalkSheet.STEPS + 1) + walks.column_at(turns), walks.feet, _walk_size())
+	_draw_step(walks, _walk_size())
 	return true
 
 
-## Dónde lo deja el arco: avanza en diagonal hacia el otro y después retrocede derecho, con el largo de sus pasos.
-func _on_arc() -> Vector2:
-	if walks == null:
-		return Vector2.ZERO
-	var place := _leg(CIRCLES[0]) * minf(_arc, 1) - _leg(CIRCLES[1]) * maxf(_arc - 1, 0)
-	return place * Vector2(_forward(), 1)
+## Gira en el lugar, pasando por las direcciones del medio. Falso si ya mira para ahí.
+func _turns_to(row: int, delta: float) -> bool:
+	if _row == row:
+		return false
+	_turn_left -= delta
+	if _turn_left <= 0:
+		_turn_left = TURN
+		_row = posmod(_row + (1 if posmod(row - _row, walks.rows) <= walks.rows / 2 else -1), walks.rows)
+	_dye_with(walks.mask)
+	_draw_frame(walks.texture, WalkSheet.STEPS + 1, walks.rows, _row * (WalkSheet.STEPS + 1), walks.feet, _walk_size())
+	return _row != row
 
 
-func _leg(row: int) -> Vector2:
-	return IsoProjection.to_screen(Vector2.from_angle(PI / 4 - row * PI / 4)) * walks.stride_of(row) * LEG / walks.size * _walk_size()
+func _row_at(walked: float) -> int:
+	for row in ROUND:
+		walked -= LEG if row in LEGS else BEND
+		if walked < 0:
+			return row
+	return ROUND[-1]
+
+
+## Hasta dónde llegó rodeando. Cada tramo tiene uno igual al revés: termina donde empezó.
+func _on_round() -> Vector2:
+	var place := Vector2.ZERO
+	var left := _walked
+	for row in ROUND:
+		var meters := minf(left, LEG if row in LEGS else BEND)
+		place += _toward(row) * meters
+		left -= meters
+	return place * run_size / runs.size * Vector2(_forward(), 1)
 
 
 func _walk_size() -> float:
 	return run_size * walks.size / runs.size
 
 
-## Un cuadro de la corrida, según cuánto avanzó de verdad.
+## Un cuadro de la corrida, según cuánto avanzó de verdad y para dónde.
 func _show_run(moved: Vector2) -> void:
-	var stride := IsoProjection.to_screen(STEP * runs.stride_of(FORWARD)).length() / runs.size * run_size
-	_run_turns += moved.length() / stride
-	var row := FORWARD if moved.x * _forward() >= 0 else BACKWARD
-	_dye_with(runs.mask)
-	_draw_frame(runs.texture, WalkSheet.STEPS + 1, runs.rows, row * (WalkSheet.STEPS + 1) + runs.column_at(_run_turns), runs.feet, run_size)
+	_row = runs.row_toward(IsoProjection.to_world(moved * Vector2(_forward(), 1)), FORWARD)
+	_run_turns += moved.length() / (_toward(_row) * runs.stride_of(_row) / runs.size * run_size).length()
+	_draw_step(runs, run_size)
+	_row = FORWARD
+
+
+func _draw_step(sheet: WalkSheet, size: float) -> void:
+	_dye_with(sheet.mask)
+	_draw_frame(sheet.texture, WalkSheet.STEPS + 1, sheet.rows, _row * (WalkSheet.STEPS + 1) + sheet.column_at(_run_turns), sheet.feet, size)
+
+
+## Un metro hacia donde mira esa fila, en pantalla y sin espejar.
+func _toward(row: int) -> Vector2:
+	return IsoProjection.to_screen(Vector2.from_angle(PI / 4 - row * PI / 4))
 
 
 func _show(sheet: ActionSheet) -> void:

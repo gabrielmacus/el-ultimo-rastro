@@ -55,3 +55,48 @@ func test_the_shadow_hides_and_moves_with_its_owner() -> void:
 	tent.show()
 	assert_true(shadow.visible)
 	assert_eq(shadow.position, Vector2(40, 20))
+
+
+## Para cualquiera que camine: en cada cuadro la sombra nace donde pisa, y a ninguna hora queda en una raya.
+func test_every_shadow_starts_at_the_foot_and_has_a_body() -> void:
+	for path in _sheets_in("res://modules"):
+		var sheet: WalkSheet = load(path)
+		while sheet != null:
+			_check_shadow(sheet, path)
+			sheet = sheet.faster
+
+
+func _check_shadow(sheet: WalkSheet, path: String) -> void:
+	var picture: Sprite2D = autofree(Sprite2D.new())
+	picture.texture = sheet.texture
+	picture.hframes = WalkSheet.STEPS + 1
+	picture.vframes = sheet.rows
+	picture.offset = -sheet.feet
+	picture.scale = Vector2.ONE * sheet.size
+	var image := Image.load_from_file(ProjectSettings.globalize_path(sheet.texture.resource_path))
+	var footing := Footing.new(image, picture.hframes, picture.vframes)
+	Footing._known[sheet.texture] = footing
+	var shadow: CastShadow = autofree(CastShadow.new())
+	var farthest := 0.0
+	var thinnest := 1.0
+	for frame in picture.hframes * picture.vframes:
+		picture.frame = frame
+		shadow.follow(picture, false, sheet.slope_of(frame / picture.hframes))
+		var foot := (footing.point(frame, Vector2.ZERO) + picture.offset) * sheet.size
+		farthest = maxf(farthest, shadow._silhouette.position.distance_to(foot) - footing.gap(frame) * sheet.size)
+		for hour: float in [0, 180, 360, 540, 720]:
+			shadow.stretch(ShadowLayer.reach_at(hour))
+			thinnest = minf(thinnest, absf(shadow._silhouette.transform.determinant()) / sheet.size ** 2)
+	Footing._known.erase(sheet.texture)
+	assert_lt(farthest, 0.5, "%s: despegada del pie, en píxeles" % path)
+	assert_gt(thinnest, 0.15, "%s: la sombra queda en una raya" % path)
+
+
+func _sheets_in(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with("_sheet.tres"):
+			found.append(folder.path_join(file))
+	for inner in DirAccess.get_directories_at(folder):
+		found.append_array(_sheets_in(folder.path_join(inner)))
+	return found

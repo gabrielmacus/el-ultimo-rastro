@@ -47,8 +47,7 @@ func _physics_process(delta: float) -> void:
 	var position_now := IsoProjection.to_world(global_position)
 	ActorsModule.place_actor.handle(tribesman_id, position_now)
 	var mood := AnimalsModule.get_mood.handle(tribesman_id)
-	_shape.is_sunk = ActorsModule.get_condition.is_held(tribesman_id)
-	_shape.is_lame = ActorsModule.get_condition.is_lame(tribesman_id)
+	_shape.feel(tribesman_id)
 	_shape.walk(velocity)
 	if velocity.is_zero_approx() and mood != Mood.Kind.CLASHING:
 		_look_at_explorer(position_now)
@@ -68,8 +67,8 @@ func _look_at_explorer(place: Vector2) -> void:
 
 
 func _open_to_talk(mood: Mood.Kind, place: Vector2) -> void:
-	var is_open := not _has_met and mood in [Mood.Kind.ROAMING, Mood.Kind.GREETING] \
-		and TribesModule.get_attitude.handle(tribe, explorer_id) != Attitude.Kind.HOSTILE
+	var is_open := not _has_met and not ActorsModule.get_condition.is_held(tribesman_id) and mood in [Mood.Kind.ROAMING, Mood.Kind.GREETING] \
+		and TribesModule.get_attitude.of_person(tribesman_id, explorer_id) != Attitude.Kind.HOSTILE
 	if is_open and _place_id == 0:
 		_place_id = PlacesModule.add_place.handle(tribe.meeting, place)
 		TargetView.show_as(OfferPlacesHandler.KIND, _place_id, _shape)
@@ -106,12 +105,15 @@ func _on_clash_ended(event: ClashEndedEvent) -> void:
 
 func _on_crushed(event: AnimalCrushedEvent) -> void:
 	if event.animal_id == tribesman_id:
-		_fall()
+		_fall(event.hazard)
 
 
 # Si estaba peleando, cae el dibujo que se veía
-func _fall() -> void:
+func _fall(pit: HazardData = null) -> void:
 	_has_fallen = true
+	if pit != null:
+		FallenBody.drop(self, _shape, pit)
+		return
 	if ClashStage.lay(tribesman_id):
 		return
 	_shape.stop()

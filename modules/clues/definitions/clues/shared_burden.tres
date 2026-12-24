@@ -8,4 +8,4 @@ script = ExtResource("1_clue")
 id = &"shared_burden"
 question = ExtResource("2_question")
 text = "Se toca las raíces del brazo. «Cada uno de nosotros carga un poco de ella. Así duerme.»"
-note = "Los Cuidadores llevan raíces a propósito. Dicen que así ella duerme."
+note = "Los Odrakai llevan raíces a propósito. Dicen que así ella duerme."

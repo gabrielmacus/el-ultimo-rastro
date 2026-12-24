@@ -2,7 +2,7 @@ class_name TribeType
 extends Resource
 ## Ficha de una tribu.
 
-## En plural: "Los Cuidadores".
+## En plural: "Los Odrakai".
 @export var display_name: String
 @export var bond := Bond.Kind.HIDES
 ## Uno de ellos, si hay que pelear. También dice a qué velocidad camina y hasta dónde ve.

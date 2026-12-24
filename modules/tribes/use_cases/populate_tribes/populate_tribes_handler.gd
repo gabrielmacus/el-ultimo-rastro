@@ -3,7 +3,7 @@ extends RefCounted
 ## Pone la gente que falte: al llegar a la zona, y cada mañana. Los de la aldea cerca de ella, los otros por ahí.
 
 const RESIDENTS := 3
-const VISITORS := 2
+const VISITORS := 2   # de cada una
 const AROUND_HOME := Vector2(4, 9)   # metros, desde y hasta
 const AROUND_EXPLORER := Vector2(10, 26)   # metros, desde y hasta
 const ATTEMPTS := 500
@@ -31,8 +31,9 @@ func handle() -> void:
 		return
 	for i in RESIDENTS - _tribes.count(true):
 		_place(_tribes.owner, true, _tribes.home, AROUND_HOME)
-	for i in VISITORS - _tribes.count(false):
-		_place(_tribes.visitor, false, _get_position.handle(_tribes.explorers[0]), AROUND_EXPLORER)
+	for tribe in _tribes.visitors:
+		for i in VISITORS - _tribes.of(tribe).size():
+			_place(tribe, false, _get_position.handle(_tribes.explorers[0]), AROUND_EXPLORER)
 
 
 func _place(tribe: TribeType, is_resident: bool, center: Vector2, reach: Vector2) -> void:

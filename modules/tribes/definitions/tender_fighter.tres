@@ -43,7 +43,7 @@ ExtResource("6_scared"): 1
 
 [resource]
 script = ExtResource("1_type")
-display_name = "Cuidador"
+display_name = "Odrakai"
 health = 24
 moves = Array[ExtResource("2_move")]([SubResource("strike"), SubResource("circle"), SubResource("shout")])
 loot = Dictionary[ExtResource("3_res"), int]({

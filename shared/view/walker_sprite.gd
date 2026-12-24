@@ -8,7 +8,11 @@ extends Node2D
 signal stepped
 
 const ALL := &"walkers"
-const SUNK := 40.0   # píxeles
+const PEEKS := 15.0  # píxeles que asoma la cabeza por encima del medio del pozo: menos que su borde de atrás
+const STRUGGLES := 9.0     # qué tan rápido forcejea
+const LYING := Color(0.5, 0.47, 0.47)   # abajo hay poca luz
+const HOLE: Shader = preload("res://shared/view/hole.gdshader")
+const INNER := Vector2(43.2, 21.0)   # píxeles por metro del hueco, sin el borde de tierra
 const SINKS := 7.0   # qué tan rápido cae y sale
 const LIMP := 5.0        # píxeles que se hunde al pisar con la pierna lastimada
 const LEANS := 0.07      # y cuánto se inclina
@@ -29,7 +33,7 @@ const SOLE_COVER: Shader = preload("res://shared/view/sole_cover.gdshader")
 
 var speed := 0.0   # a cuánto se movió recién, en metros por segundo; 0 = quieto
 var is_fighting := false
-## Si está metido en un pozo: se lo ve más abajo.
+## Si está metido en un pozo: se lo ve más abajo, y solo por el hueco.
 var is_sunk := false
 ## Si renguea.
 var is_lame := false
@@ -48,6 +52,7 @@ var _last_place: Vector2
 var _is_acting := false   # se ve otra hoja, por ejemplo trabajando
 var _lift := 0.0   # cuánto más arriba del piso está, por ejemplo sobre una plataforma
 var _depth := 0.0
+var _hole := Vector2.ZERO   # el medio del pozo, en pantalla
 var _time := randf() * TAU   # cada uno a su ritmo, para que no parezcan copias
 
 
@@ -80,7 +85,7 @@ func _physics_process(delta: float) -> void:
 	var moved := IsoProjection.to_world(global_position - _last_place)
 	var meters := moved.length()
 	_last_place = global_position
-	_depth = lerpf(_depth, SUNK if is_sunk else 0.0, 1 - exp(-SINKS * delta))
+	_depth = lerpf(_depth, maxf(_height() - PEEKS, 0) if is_sunk else 0.0, 1 - exp(-SINKS * delta))
 	_lift = RaisedFloor.height_at(get_tree(), global_position) - _depth
 	if is_instance_valid(_shadow):
 		_shadow.move_to(global_position + Vector2.UP * _lift)
@@ -88,6 +93,11 @@ func _physics_process(delta: float) -> void:
 	# Si algo lo desvía, mira para donde va de verdad
 	if speed > 0 and speed < TOO_FAST:
 		face(moved)
+	if is_sunk:
+		speed = 0.0   # forcejea, no camina
+		if sheet.is_long:
+			face(Vector2.ONE)   # de costado no entraría
+	_tell_hole(global_position.y)
 	var gait := sheet.gait_at(speed, _gait)
 	if gait != _gait:
 		_use(gait)
@@ -112,9 +122,74 @@ func _process(delta: float) -> void:
 	var limp := maxf(0, sin(_turns * TAU)) if is_lame and speed > 0 else 0.0
 	picture.position.y += limp * LIMP
 	picture.rotation = limp * LEANS * (-1 if _is_mirrored else 1)
+	if is_sunk:
+		var pull := sin(_time * STRUGGLES) * maxf(0, sin(_time * 1.7) + 0.4)
+		picture.position.x += pull * 2
+		picture.rotation = pull * 0.05
 	var breath := sin(_time * BREATHS) * BREATH if speed == 0 and not is_fighting else 0.0
 	picture.scale.y = _gait.size * (1 + breath)
 	_show_frame()
+
+
+## Si algo lo tiene atrapado, o renguea.
+func feel(id: int) -> void:
+	var condition := ActorsModule.get_condition
+	is_sunk = condition.is_down(id)
+	is_lame = condition.is_lame(id)
+	if is_sunk and not _is_clipped():
+		_open_hole(condition.held_at(id), condition.held_wide(id))
+
+
+## Cae al fondo de un pozo y no se levanta más. En metros.
+func lie_in(place: Vector2, wide: float) -> void:
+	stop()
+	is_sunk = true
+	_open_hole(place, wide)
+	_tell_hole(-INF)
+	if sheet.is_long:
+		face(Vector2(1, -1))   # tumbado de costado
+	_use(sheet)
+	picture.frame_coords = Vector2i(0, _row)
+	picture.scale = Vector2(-sheet.size if _is_mirrored else sheet.size, sheet.size) * 0.85
+	# El de cuatro patas queda echado, con las patas tapadas por el borde de adelante
+	var turn := 0.25 if sheet.is_long else -PI / 2
+	var middle := Vector2.UP * (INNER.y * wide + _height() * 0.15) if sheet.is_long else Vector2.UP.rotated(turn) * _height() * 0.42
+	var tween := create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(picture, "position", _hole - global_position + (Vector2.ZERO if sheet.is_long else Vector2(0, 7)) - middle, 0.25)
+	tween.tween_property(picture, "rotation", turn, 0.25)
+	tween.tween_property(picture, "modulate", LYING, 0.25)
+
+
+func _height() -> float:
+	var height := Footing.of(sheet.texture, picture.hframes, sheet.rows).height * sheet.size if sheet.texture != null else 0.0
+	return height if height > 0 else 60.0   # sin pantalla no hay imagen
+
+
+func _is_clipped() -> bool:
+	return _hole != Vector2.ZERO
+
+
+func _open_hole(place: Vector2, wide: float) -> void:
+	_hole = IsoProjection.to_screen(place)
+	if picture.material == null:
+		picture.material = ShaderMaterial.new()
+		(picture.material as ShaderMaterial).shader = HOLE
+	(picture.material as ShaderMaterial).set_shader_parameter("hole_at", _hole)
+	(picture.material as ShaderMaterial).set_shader_parameter("hole_half", INNER * wide)
+
+
+# Lo que está más abajo que el piso se ve solo por el hueco. Al terminar de salir, se ve todo
+func _tell_hole(ground: float) -> void:
+	if not _is_clipped():
+		return
+	var look := picture.material as ShaderMaterial
+	look.set_shader_parameter("ground_at", ground)
+	if is_sunk or _depth > 2:
+		return
+	_hole = Vector2.ZERO
+	look.set_shader_parameter("hole_half", Vector2.ZERO)
+	if look.shader == HOLE:
+		picture.material = null
 
 
 ## Dónde pisa, en pantalla: ahí se decide qué lo tapa.
@@ -217,7 +292,11 @@ func _show_frame() -> void:
 
 
 func _drop_shadow(foot: Vector2, is_mirrored: bool, slope: float, across := Vector2.ZERO) -> void:
-	if is_instance_valid(_shadow):
+	if _is_clipped() and is_instance_valid(_shadow):
+		_shadow.hide()   # adentro no hay sol
+		_underfoot.hide()
+		_blades.hide()
+	elif is_instance_valid(_shadow):
 		_shadow.visible = is_visible_in_tree()
 		_shadow.follow(picture, is_mirrored, slope, across)
 		_darken_underfoot(foot)

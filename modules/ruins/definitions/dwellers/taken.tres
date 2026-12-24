@@ -44,7 +44,7 @@ ExtResource("7_trapped"): 1
 
 [resource]
 script = ExtResource("1_type")
-display_name = "Tomado por la planta"
+display_name = "Enraizado"
 health = 26
 moves = Array[ExtResource("2_move")]([SubResource("strike"), SubResource("sway"), SubResource("grab")])
 loot = Dictionary[ExtResource("3_res"), int]({

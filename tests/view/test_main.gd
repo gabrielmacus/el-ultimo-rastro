@@ -299,7 +299,6 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 	var burner: TribeType = load("res://modules/tribes/definitions/burner.tres")
 	(_main.get_node("Tribes") as TribesView).tribes = [tender, burner]
 	_main._open_map(9)
-	assert_eq(TribesModule.get_host.handle(null), burner, "la primera zona no es de quien te recibe mal")
 	var people: Array[TribesmanView] = []
 	for child in _main.get_node("Tribes").get_children():
 		people.append(child as TribesmanView)
@@ -308,6 +307,9 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 
 	var friend: TribesmanView = people.filter(func(man: TribesmanView) -> bool: return man.tribe == burner)[0]
 	var foe: TribesmanView = people.filter(func(man: TribesmanView) -> bool: return man.tribe == tender)[0]
+	# Algo muy malo les hizo
+	TribesModule.get_opinion.handle(tender).trust = -OpinionData.LIMIT
+	EventBus.publish(InfectionSpreadEvent.new(_player.explorer_id, 1, 0))
 	var place := _clear_place()
 	_player.global_position = IsoProjection.to_screen(place)
 	# Con un enemigo cerca, el amigo no charla: lo defiende

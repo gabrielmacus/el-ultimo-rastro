@@ -2,9 +2,9 @@ class_name Deed
 extends RefCounted
 ## Lo que hizo un explorador que una tribu no se olvida.
 
-enum Kind { NONE, ROOTS, TRADED, HELPED, WRONGED, SAVED, FELLED, FELLED_ENEMY, LOOTED, FOUGHT_BESIDE, FELL_BESIDE, ABANDONED }
+enum Kind { NONE, ROOTS, TRADED, HELPED, WRONGED, SAVED, FELLED, FELLED_ENEMY, LOOTED, FOUGHT_BESIDE, FELL_BESIDE, ABANDONED, BETRAYED }
 
-## Cuánto cambia la confianza. HELPED y WRONGED dependen de lo que dice la opción del lugar.
+## Cuánto cambia la confianza. HELPED, WRONGED y BETRAYED dependen de lo que dice la opción del lugar.
 const WORTH: Dictionary[Kind, int] = {
 	Kind.TRADED: 1,
 	Kind.SAVED: 2,

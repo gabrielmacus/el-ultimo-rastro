@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ResourceType" format=3]
+
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="1_type"]
+[ext_resource type="Texture2D" path="res://modules/gathering/view/pictures/healing_herb.png" id="picture"]
+
+[resource]
+script = ExtResource("1_type")
+picture = ExtResource("picture")
+id = &"remedy"
+display_name = "Remedio odrakai"
+cures_infection = true
+health_when_used = 4
+description = "Lo preparan los Odrakai. Achica la marca y da algo de vida."
+use_name = "Tomar"
+color = Color(0.45, 0.6, 0.3, 1)

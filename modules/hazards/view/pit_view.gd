@@ -1,7 +1,7 @@
 class_name PitView
 extends Node2D
 ## Un pozo de caza. Tapado son hojas secas, como tantas otras, pero demasiado juntas y con las puntas de las ramas que las
-## sostienen: se nota si uno mira bien. Cuando alguien cae queda abierto, y cuando sale, se lo rodea.
+## sostienen: se nota si uno mira bien. Cuando alguien cae queda abierto, y sigue siendo un pozo.
 
 const SPIKED_COVER: Texture2D = preload("res://modules/ruins/view/pictures/spike_pit_cover.png")
 const HOLLOW_COVER: Texture2D = preload("res://modules/ruins/view/pictures/hollow_pit_cover.png")
@@ -10,94 +10,60 @@ const BONES_AT := Vector2(20, 7)   # a un costado: se los ve antes de pisar
 const SPIKED: Texture2D = preload("res://modules/ruins/view/pictures/spike_pit.png")
 const HOLLOW: Texture2D = preload("res://modules/ruins/view/pictures/hollow_pit.png")
 const RIM := 1.13          # el borde de tierra, por fuera del hueco
-const WIDE := 1.35         # cuánto más ancho se ve que lo que atrapa: el que pisa el borde también resbala
-const LIP := WalkerSprite.SUNK + 6   # píxeles que tapa el piso de adelante: todo lo que se hundió, hasta los pies
-const LIP_WIDE := 22.0     # y para cada lado: lo que ocupa una persona. Más ancho, taparía lo que hay adelante
 const FLY: Texture2D = preload("res://modules/ruins/view/pictures/fly.png")   # con las alas arriba, y abajo
 const FLAPS := 14.0        # veces por segundo
 const FLIES := 4
 const BLOWN: Array[Texture2D] = [
 	preload("res://modules/ruins/view/pictures/loose_leaf_1.png"), preload("res://modules/ruins/view/pictures/loose_leaf_2.png"),
 	preload("res://modules/ruins/view/pictures/loose_leaf_3.png")]
-const LET_OUT := 0.5       # metros desde el borde hasta quien ya salió
+const RUBBLE: Array[Texture2D] = [preload("res://modules/world/view/things/rock_1.png"), preload("res://modules/world/view/things/rock_2.png"), preload("res://modules/world/view/things/rock_3.png")]
+# Los pinchos de adelante, en puntos de su dibujo: van por encima del que cayó.
+# No puede ser `const`: Godot 4.7.2 guarda mal una lista de listas de puntos, y a veces dibujaba cualquier cosa
+static var _front_spikes: Array[PackedVector2Array] = [
+	PackedVector2Array([Vector2(88, 71), Vector2(93, 78), Vector2(93, 121), Vector2(84, 121), Vector2(84, 80)]),
+	PackedVector2Array([Vector2(129, 98), Vector2(135, 106), Vector2(136, 132), Vector2(127, 132), Vector2(126, 106)]),
+	PackedVector2Array([Vector2(200, 83), Vector2(204, 91), Vector2(203, 128), Vector2(194, 128), Vector2(196, 92)]),
+]
 
 var hazard: HazardData
-## El material del piso, para tapar las piernas de quien está adentro.
-var ground: Material
 
-var _lip := Polygon2D.new()
+var _front := Node2D.new()
 var _moving := Node2D.new()   # lo que delata qué hay abajo
 var _seconds := 0.0
 var _was_open := false
-var _is_shut := false
+var _was_filled := false
 
 
 func _ready() -> void:
 	z_index = -1
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_lip.material = ground
-	_lip.z_index = 1   # a la altura de las personas: el orden lo da el lugar
-	_lip.position.y = _half().y
-	var arc := PackedVector2Array()
-	for i in 17:
-		var side := cos(PI * i / 16)
-		var x := side * LIP_WIDE
-		arc.append(Vector2(x, sqrt(maxf(0, 1 - pow(x / _half().x, 2))) * _half().y - _half().y))
-	arc.append(Vector2(-LIP_WIDE, LIP - _half().y))
-	arc.append(Vector2(LIP_WIDE, LIP - _half().y))
-	_lip.polygon = arc
-	_lip.hide()
-	add_child(_lip)
+	_front.z_index = 1   # a la altura de las personas: el orden lo da el lugar
+	_front.position.y = 2
+	_front.draw.connect(_draw_front)
+	add_child(_front)
 	_moving.draw.connect(_draw_moving)
 	add_child(_moving)
-	EventBus.subscribe(ActorFreedEvent, _on_freed)
-
-
-func _exit_tree() -> void:
-	EventBus.unsubscribe(ActorFreedEvent, _on_freed)
-
-
-## Alguien quedó adentro.
-func open() -> void:
-	_lip.show()
 
 
 func _process(delta: float) -> void:
-	if hazard.is_open != _was_open:
+	if hazard.is_open != _was_open or hazard.is_filled != _was_filled:
 		_was_open = hazard.is_open
+		_was_filled = hazard.is_filled
 		queue_redraw()
+		_front.queue_redraw()
 	_seconds += delta
 	_moving.queue_redraw()
 
 
-# Recién cuando no queda nadie encima se vuelve algo que se rodea: si no, lo dejaría encerrado
-func _physics_process(_delta: float) -> void:
-	if not hazard.is_open or _is_shut or _lip.visible or hazard.leads_to != HazardData.NOWHERE:
-		return
-	var reach := hazard.type.radius * WIDE + LET_OUT
-	for walker: WalkerSprite in get_tree().get_nodes_in_group(WalkerSprite.ALL):
-		if IsoProjection.to_world(walker.global_position).distance_to(hazard.position) < reach:
-			return
-	_is_shut = true
-	var outline := PackedVector2Array()
-	for i in 12:
-		outline.append(hazard.position + Vector2.from_angle(TAU * i / 12) * hazard.type.radius)
-	var obstacle := ObstacleView.new()
-	obstacle.outlines = [outline]
-	add_child(obstacle)
-
-
-func _on_freed(event: ActorFreedEvent) -> void:
-	if event.actor_id in hazard.struck:
-		_lip.hide()
-
-
 func _half() -> Vector2:
-	return Vector2(45, 22.6) * hazard.type.radius * WIDE
+	return Vector2(45, 22.6) * hazard.hole()
 
 
 func _draw() -> void:
+	if hazard.is_filled:
+		_draw_rubble()
+		return
 	if hazard.is_open:
 		_draw_hole()
 		return
@@ -119,7 +85,7 @@ func _draw_moving() -> void:
 			var at := Vector2(cos(turn) * (10 + 5 * i), -16 + sin(turn * 1.7) * 7)
 			var one := Vector2(FLY.get_width() / 2.0, FLY.get_height())
 			_moving.draw_texture_rect_region(FLY, Rect2(at, one * StillSprite.SIZE), Rect2(Vector2(one.x * (int(_seconds * FLAPS + i) % 2), 0), one))
-	elif hazard.type.sign_shown == HazardSign.Kind.DRAFT and (not hazard.is_open or hazard.leads_to != HazardData.NOWHERE):
+	elif hazard.type.sign_shown == HazardSign.Kind.DRAFT and not hazard.is_filled:
 		for i in 6:
 			var part := fposmod(_seconds * 0.45 + i / 6.0, 1)
 			var at := Vector2(sin(part * 9 + i * 2) * 9 + (i - 2.5) * 6, -part * 46)
@@ -132,3 +98,26 @@ func _draw_hole() -> void:
 	var picture := SPIKED if hazard.type.sign_shown == HazardSign.Kind.BONES else HOLLOW
 	var size := _half() * 2 * RIM
 	draw_texture_rect(picture, Rect2(-size / 2, size), false)
+
+
+func _draw_front() -> void:
+	if not hazard.is_open or hazard.type.sign_shown != HazardSign.Kind.BONES:
+		return
+	var size := _half() * 2 * RIM
+	for spike in _front_spikes:
+		var points := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for point in spike:
+			uvs.append(point / SPIKED.get_size())
+			points.append((uvs[-1] - Vector2.ONE / 2) * size - _front.position)
+		_front.draw_colored_polygon(points, Color.WHITE, uvs, SPIKED)
+
+
+# Se derrumbó lo de abajo: quedó lleno de piedras y hojas
+func _draw_rubble() -> void:
+	var size := HOLLOW_COVER.get_size() * StillSprite.SIZE
+	draw_texture_rect(HOLLOW_COVER, Rect2(-size / 2, size), false)
+	for i in 5:
+		var rock := RUBBLE[i % RUBBLE.size()]
+		var wide := Vector2(26 - i * 2, (26 - i * 2) * rock.get_height() / float(rock.get_width()))
+		draw_texture_rect(rock, Rect2(Vector2(-22 + i * 11, -7 + (i * 7) % 12) - wide / 2, wide), false)

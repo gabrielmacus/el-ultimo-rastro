@@ -8,6 +8,9 @@ var explorers: Array[int] = []
 var others: Dictionary[int, StringName] = {}   # los demás que andan por el mapa, con su bando
 var fierce: Array[int] = []   # de esos, los que atacan
 var held: Dictionary[int, float] = {}   # segundos que le quedan a cada uno que está atrapado
+var held_by: Dictionary[int, HazardData] = {}   # en cuál
+var comes_from: Dictionary[int, Vector2] = {}   # de qué lado venía: por ahí sale
+var climbing: Dictionary[int, bool] = {}   # los que ya están saliendo
 var hollows: Dictionary[Vector2, Vector2] = {}   # dónde hay algo hueco debajo, y adónde se cae
 
 var _next_id := 1
@@ -16,6 +19,7 @@ var _next_id := 1
 func clear() -> void:
 	hazards.clear()
 	held.clear()
+	climbing.clear()
 	hollows.clear()
 
 

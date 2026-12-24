@@ -24,6 +24,7 @@ func before_each() -> void:
 	EncountersModule.register()
 	InfectionModule.register()
 	TribesModule.register()
+	RuinsModule.register()
 	PlacesModule.register()
 	EventBus.subscribe(OpinionChangedEvent, func(event: OpinionChangedEvent) -> void: _changes.append(event))
 	var map := MapData.new(40)
@@ -147,7 +148,7 @@ func test_what_they_remember_goes_with_you_to_the_next_zone() -> void:
 
 func test_some_options_need_a_welcome() -> void:
 	var option := PlaceOption.new()
-	option.needs_welcome = true
+	option.least = Attitude.Kind.NEUTRAL
 	option.outcomes = [PlaceOutcome.new()]
 	_place.options = [option]
 	PlacesModule.enter_place.handle(_me, PlacesModule.add_place.handle(_place, Vector2(20, 20)))
@@ -156,6 +157,68 @@ func test_some_options_need_a_welcome() -> void:
 	_choose(-3)
 
 	assert_false(PlacesModule.can_choose.handle(option))
+
+
+func test_what_happens_alone_with_one_is_known_by_the_rest_only_if_he_tells() -> void:
+	var man := _alone_with_one()
+	_choose(-3)
+	assert_eq(_trust(_owner), 0, "nadie más lo vio")
+	assert_eq(TribesModule.get_attitude.of_person(man, _me), Attitude.Kind.HOSTILE, "él sí lo sabe")
+
+	EventBus.publish(DayStartedEvent.new())
+
+	assert_eq(_trust(_owner), -3)
+
+
+func test_who_is_gone_tells_nothing() -> void:
+	var man := _alone_with_one()
+	_choose(-3)
+	EventBus.publish(AnimalLeftEvent.new(man))
+	EventBus.publish(ZoneReachedEvent.new(2))
+	assert_eq(_trust(_owner), 0)
+
+
+func test_if_another_one_saw_it_they_all_know() -> void:
+	_alone_with_one()
+	ActorsModule.place_actor.handle(TribesModule._populate._tribes.of(_owner)[1], Vector2(22, 20))
+	_choose(-3)
+	assert_eq(_trust(_owner), -3)
+
+
+func test_helping_one_tribe_can_betray_another_when_they_find_out() -> void:
+	_visitor.bond = Bond.Kind.TENDS
+	_owner.bond = Bond.Kind.BURNS
+	var outcome := PlaceOutcome.new()
+	outcome.trust = 2
+	outcome.upsets = {Bond.Kind.TENDS: 2}
+	EventBus.publish(OptionChosenEvent.new(_me, PlaceData.new(1, _place, Vector2.ZERO), PlaceOption.new(), outcome))
+	assert_eq(_trust(_owner), 2)
+	assert_eq(_trust(_visitor), 0, "todavía no lo saben")
+	EventBus.publish(ZoneReachedEvent.new(2))
+	assert_eq(_trust(_visitor), -2)
+
+
+func test_a_friend_is_not_robbed_and_only_kin_get_everything() -> void:
+	var rob := PlaceOption.new()
+	rob.most = Attitude.Kind.NEUTRAL
+	var ask := PlaceOption.new()
+	ask.least = Attitude.Kind.KIN
+	PlacesModule.enter_place.handle(_me, PlacesModule.add_place.handle(_place, Vector2(20, 20)))
+	assert_true(PlacesModule.can_choose.is_offered(rob))
+	assert_false(PlacesModule.can_choose.is_offered(ask))
+	_choose(4)
+	assert_false(PlacesModule.can_choose.is_offered(rob))
+	assert_true(PlacesModule.can_choose.is_offered(ask))
+
+
+# Con uno de la aldea, y los demás lejos
+func _alone_with_one() -> int:
+	_move_people(_owner, Vector2(39, 39))
+	var man := TribesModule._populate._tribes.of(_owner)[0]
+	ActorsModule.place_actor.handle(man, Vector2(20, 20))
+	_place = _owner.meeting
+	EventBus.publish(PlaceEnteredEvent.new(_me, PlaceData.new(1, _place, Vector2(20, 20))))
+	return man
 
 
 func _move_people(tribe: TribeType, place: Vector2) -> void:

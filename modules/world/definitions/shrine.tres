@@ -16,3 +16,5 @@ amount = 1
 far_from_start = 18.0
 clearing = 4.0
 bases = Array[ExtResource("base")]([SubResource("Base_0")])
+hides_until = 5.4
+hides_beside = 1.35

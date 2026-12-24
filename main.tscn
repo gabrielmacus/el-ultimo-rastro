@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://modules/ruins/view/ruins.tscn" id="29_ruins"]
 [ext_resource type="PackedScene" path="res://modules/clues/view/sketch.tscn" id="31_sketch"]
 [ext_resource type="Script" path="res://modules/infection/view/mark_view.gd" id="32_mark"]
+[ext_resource type="Script" path="res://modules/ruins/view/ruin_track.gd" id="33_track"]
 
 [node name="Main" type="Node2D" unique_id=9408244]
 physics_interpolation_mode = 2
@@ -40,6 +41,10 @@ script = ExtResource("1_lquwl")
 [node name="Map" parent="." unique_id=1387227799 instance=ExtResource("2_7mycd")]
 
 [node name="RootSigns" parent="." instance=ExtResource("18_roots")]
+
+[node name="RuinTrack" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("33_track")
 
 [node name="Shadows" type="Node2D" parent="."]
 physics_interpolation_mode = 1

@@ -41,7 +41,9 @@ static func register() -> void:
 	EventBus.subscribe(PlaceLeftEvent, _ambush.handle)
 	EventBus.subscribe(ExplorerJoinedEvent,
 		func(event: ExplorerJoinedEvent) -> void: animals.explorers.append(event.explorer_id))
+	EventBus.subscribe(HazardLaidEvent, func(event: HazardLaidEvent) -> void: animals.holes.append(event.hazard))
 	EventBus.subscribe(MapGeneratedEvent, func(_event: MapGeneratedEvent) -> void:
+		animals.holes.clear()
 		for id in animals.ids():
 			animals.remove(id)
 			EventBus.publish(AnimalLeftEvent.new(id)))

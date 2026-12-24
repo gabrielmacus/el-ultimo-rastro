@@ -8,4 +8,4 @@ script = ExtResource("1_clue")
 id = &"cracked_door"
 question = ExtResource("2_question")
 text = "«La puerta tiene una grieta», dice, y sonríe. «Con bastante fuego, se abre.»"
-note = "Los Quemadores dicen que la puerta tiene una grieta, y que con fuego se abre."
+note = "Los Nairuma dicen que la puerta tiene una grieta, y que con fuego se abre."

@@ -10,6 +10,7 @@ extends Node2D
 @export var soils: Array[RootSoil] = []
 
 const MARGIN := 120.0   # píxeles alrededor de lo que se ve: se pinta antes de que haga falta
+const DUG := 60.0       # píxeles por metro alrededor de un pozo
 const DROP := 32        # puntos de lado de la gota
 
 var _stretches: Array[RootStretchView] = []
@@ -26,15 +27,26 @@ func _ready() -> void:
 	_drop = _round()
 	_sap.draw.connect(_draw_sap)
 	EventBus.subscribe(MapGeneratedEvent, _on_map_generated)
+	EventBus.subscribe(HazardLaidEvent, _on_hazard_laid)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(MapGeneratedEvent, _on_map_generated)
+	EventBus.unsubscribe(HazardLaidEvent, _on_hazard_laid)
 
 
 # Recién cuando todos recibieron el mapa se sabe de quién es la tierra
 func _on_map_generated(event: MapGeneratedEvent) -> void:
 	_spread.call_deferred(event.map)
+
+
+# Quien cavó un pozo ahí sacó también las raíces
+func _on_hazard_laid(event: HazardLaidEvent) -> void:
+	var hole := Rect2(IsoProjection.to_screen(event.hazard.position), Vector2.ZERO).grow(event.hazard.hole() * DUG)
+	for one: RootStretchView in _stretches.duplicate():
+		if one.area().intersects(hole):
+			_stretches.erase(one)
+			one.queue_free()
 
 
 func _spread(map: MapData) -> void:

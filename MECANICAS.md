@@ -13,8 +13,8 @@ va a programar acá. Las reglas de código están en [AGENTS.md](AGENTS.md).
 ## 1. De qué se trata
 
 Un explorador infectado por una planta busca su cura y descubre que la plaga puede llegar a toda la humanidad. La planta y todo lo infectado son un mismo
-ser. En la selva viven tribus que eran un solo pueblo y se dividieron por ella: unas la cuidan, otras la queman y otras se
-esconden.
+ser. En la selva viven tribus que eran un solo pueblo y se dividieron por ella: los Odrakai la mantienen dormida, los Nairuma la combaten y los Varkai
+se apartan.
 
 **La vuelta del juego:** llegar a una zona → elegir en el mapa qué juntar, a quién acercarse y qué evitar → resolver los
 encuentros con cartas u opciones → preparar cartas en el campamento → leer las señales de la planta hasta dar con la raíz madre → zona nueva.
@@ -222,7 +222,7 @@ lo que ese otro le provoca (`Feeling`):
 | `IGNORES` | Sigue de largo | Mismo bando, o gente que duda del explorador |
 
 - El bando es `Side` y los enemigos son `Enemies`, en la ficha. Los del mismo bando no se pelean.
-- Hoy: jaguar persigue; puma, cuidadores y quemadores se defienden; ocelote y escondidos escapan. Cuidadores y quemadores son enemigos.
+- Hoy: jaguar persigue; puma, Odrakai y Nairuma se defienden; ocelote y Varkai escapan. Odrakai y Nairuma son enemigos.
 - **Pelea entre ellos** (`Clash`): al acercarse a 3 m se plantan frente a frente y pelean 8 s. Gana al azar, con más chance el que tiene más vida en ese momento, y queda con la
   mitad. El otro cae: el cuerpo se ve un rato y deja algo para juntar. A la mañana aparece otro. Pasa solo a menos de 13 m del explorador, y después hay 4 h del juego sin otra.
 - **Se ve con los dibujos de la pelea** (`ClashStage`, en `encounters.tscn`): se miden, chocan y se pegan de cerca dos o tres veces, se
@@ -283,10 +283,10 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 
 - Con E se entra al lugar elegido (sección 2), a 3 m o menos. Se ve una escena con un texto y hasta 3 opciones.
 - **`PlaceType`**: texto, opciones, intercambios y, si es alguien con nombre, `Person`.
-- **`PlaceOption`**: lo que cuesta (`Resources`, `Energy`, `Minutes`), si pide que la tribu no te quiera lejos
-  (`Needs Welcome`) y si anticipa lo que se gana (`Tells Gains`).
+- **`PlaceOption`**: lo que cuesta (`Resources`, `Energy`, `Minutes`), cómo tiene que tratarte la tribu (`Least`, y `Most`: a un amigo no se le roba), si hay que saber dónde está la
+  ruina (`Needs Ruin`) y si anticipa lo que se gana (`Tells Gains`).
 - **`PlaceOutcome`**: lo que pasa. Con más de uno, sale uno al azar según `Weight` y la opción dice "Puede salir bien o mal".
-  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), una emboscada (`Ambush`), una pista (`Clues`), el paso a otra zona
+  Puede dar recursos, cartas, vida, energía, palabras, confianza (`Trust`), enojo de otras tribus (`Upsets`), el rastro a la ruina (`Shows Ruin`), una emboscada (`Ambush`), una pista (`Clues`), el paso a otra zona
   (`Opens Way`) o el paso siguiente de una historia (`Next Step`).
 - Se elige **una sola vez**. Irse sin elegir no lo gasta. En un lugar se puede salir lastimado, pero nunca caer.
 - `places` no aplica nada: publica `OptionChosenEvent` y **cada módulo aplica lo suyo**.
@@ -301,26 +301,39 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 
 | Tribu | Vínculo con la planta (`Bond`) | Sin raíces | Con raíces |
 |---|---|---|---|
-| Los Cuidadores | `TENDS` | Te quieren lejos | Confían |
-| Los Quemadores | `BURNS` | Confían | Te quieren lejos |
-| Los Escondidos | `HIDES` | Dudan | Dudan |
+| Los Odrakai | `TENDS` | Desconfían | Confían |
+| Los Nairuma | `BURNS` | Confían | Desconfían |
+| Los Varkai | `HIDES` | Dudan | Dudan |
 
-- Hay dos por zona: una dueña, con aldea y 3 personas, y otra de paso, con 2. Cada mañana se repone la gente que falta.
+
+Las fichas conservan el nombre de antes: `tender` son los Odrakai, `burner` los Nairuma y `hidden` los Varkai.
+
+**Cada una sabe algo que hace falta, y pide algo.** Se consigue ayudando, con un cambio que duele, o robando con riesgo:
+
+| Tribu | Qué sabe | Qué pide | El otro camino |
+|---|---|---|---|
+| Odrakai | Remedios: achican la marca y dan vida. La vida casi no se consigue de otro modo | 2 hierbas venenosas, para dormir una raíz | Pagar con 5 de vida, o robarle dos |
+| Nairuma | Los signos: hacen falta para las palancas, los intercambios y los ecos | Que le cuentes dónde está la ruina. Enoja a los Odrakai | Pagar una fruta por un signo, o robar una tablilla |
+| Varkai | Rastros y trampas: muestran el camino a la ruina (`RuinTrack`) | Que le cuentes por dónde andan los otros. Enoja a las otras dos | Pagar 2 fibras por el rastro, o robar una red |
+
+- Las tres andan por cada zona: una dueña, con aldea y 3 personas, y las otras de paso, con 2 cada una. Cada mañana se repone la gente que falta.
 - La dueña nunca se repite en la zona siguiente. En la primera zona no es una que reciba mal.
 - Los de la aldea no se alejan de ella, y los de la misma tribu caminan juntos.
 - A quien no sea hostil se le puede hablar una vez. Cada tribu tiene su encuentro (`Meeting`, un `PlaceType`).
 
-## 12. Confianza (karma)
+## 12. Confianza
 
 *Módulo `tribes`.*
 
-Opinión = primera impresión (+2, 0 o -2, por las raíces) + confianza (de -4 a +4, por lo que hizo el explorador).
+Opinión = primera impresión (+2, 0 o -2, por las raíces) + confianza (de -5 a +5, por lo que hizo el explorador).
 
 | Opinión | Trato (`Attitude`) | Efecto |
 |---|---|---|
-| 2 o más | Confían | Se acercan a saludar, hablan e intercambian |
-| de -1 a 1 | Dudan | Dejan pasar y se les puede hablar |
-| -2 o menos | Te quieren lejos | Avisan, atacan, no intercambian ni curan |
+| 4 o más | Sos uno de los suyos (`KIN`) | Además, dan sin pedir nada a cambio |
+| 2 o 3 | Confían (`FRIENDLY`) | Se acercan a saludar, hablan, intercambian y ayudan en las peleas |
+| de -1 a 1 | Dudan (`NEUTRAL`) | Dejan pasar y se les puede hablar |
+| -2 | Desconfían (`WARY`) | Dejan pasar, pero no hacen tratos ni curan. Todavía se los puede ayudar |
+| -3 o menos | Te quieren lejos (`HOSTILE`) | Avisan, atacan, y no hablan |
 
 | Lo que pasó (`Deed`) | Confianza |
 |---|---|
@@ -332,7 +345,10 @@ Opinión = primera impresión (+2, 0 o -2, por las raíces) + confianza (de -4 a
 
 - **Solo cuenta lo que vieron.** Vencer a alguien cuenta si hay uno de esa tribu, en pie, a menos de 13 m. Robar sin que nadie se
   despierte no cambia nada. Al escribir una opción, poné `Trust` solo si la tribu se entera, y que el texto lo diga.
-- La confianza va con el explorador de zona en zona. Es de la tribu entera, no de cada persona.
+- **Uno y los suyos son cosas distintas.** Lo que pasa a solas con uno lo sabe ese, y te trata distinto ya. Los demás se enteran si alguno lo vio, o cuando él lo cuenta: a la mañana siguiente, o al
+  pasar de zona. Si ya no está, no cuenta nada (`NewsData`).
+- **Los pedidos chocan** (`Upsets`): lo que se cuenta a una tribu enoja a otra cuando se entera, en ese mismo momento.
+- La confianza va con el explorador de zona en zona.
 - Se ve en un aviso al volver al mapa, con el motivo (`NewsNotice`), y en la pestaña "Tribus" de la mochila.
 
 **Ampliar:** un `Deed` nuevo se avisa en `RememberDeedHandler` y se escribe en `OpinionText`.
@@ -409,8 +425,8 @@ La ropa sale de la tribu: no hay un dibujo propio por persona.
 - **No hay un camino marcado.** Es una sola planta (`SpreadRootsHandler`): de la raíz madre salen raíces largas que llegan a las ruinas y a toda
   la zona, por debajo de la tierra y de la selva, y asoman de a tramos (`RootStretch`). Cada tramo sale de la tierra, se abre en raicitas y se vuelve a meter.
 - Cerca de la raíz madre son más gruesas, asoman más seguido y se las ve salir de ella. La savia corre hacia allá. El juego no lo explica: se entiende mirando.
-- Cambian según de quién es la tierra (`RootSoil`): con piedras arrimadas donde salen en la de los Cuidadores, quemadas y con brotes nuevos en la de los
-  Quemadores, finas y pocas en la de los Escondidos.
+- Cambian según de quién es la tierra (`RootSoil`): con piedras arrimadas donde salen en la de los Odrakai, quemadas y con brotes nuevos en la de los
+  Nairuma, finas y pocas en la de los Varkai.
 - **La raíz madre está cerrada.** Se abre con una flor de luna (1 h), que hay que ir a buscar, o por la fuerza: 60 de energía, 4 h y 8 de vida, sin que pueda tumbarlo. Las dos dan
   las mismas pistas, y como la segunda no pide nada que haya que encontrar, nadie queda trabado. El texto dice qué falta: un hueco con forma de flor. La misma flor
   también saca una raíz del cuerpo (sección 9): hay que elegir en qué se usa.
@@ -434,7 +450,7 @@ Tribus, Historias y Rastro.
 
 Es la primera parte del camino a la pirámide. La historia de fondo, que el jugador descubre de a poco y **nunca se cuenta de entrada**:
 hace siglos una civilización encerró a la planta debajo de una pirámide, porque no la pudo destruir. Las tribus descienden de
-ella. Los Cuidadores llevan raíces a propósito, para mantenerla dormida.
+ella. Los Odrakai llevan raíces a propósito, para mantenerla dormida.
 
 - Hay tres preguntas (`ClueQuestion`): qué es, dónde está y cómo se entra. Cada una se responde con 2 pistas (`Needed`), de cualquier origen.
 - Un lugar dice en `Clues`, de cada `PlaceOutcome`, qué pistas puede dar. **Aparece una sola:** de las que faltan, la de la pregunta más
@@ -501,7 +517,7 @@ El orden de `register()` en `main.gd` importa: un módulo va después de los que
 - **Al juntar** suena un golpe cada 45 minutos del juego, como mucho: un árbol son dos (`GatheringView.struck`). Si el trabajo está dibujado, suena en el cuadro en que pega.
 - **Pasos:** uno por cada pisada del explorador (`WalkerSprite.stepped`), distinto en piso duro (`Hard Step`). A los demás no se los oye caminar.
 - **Al empezar una pelea** la música del mapa se corta enseguida y el ambiente se apaga: la de pelea entra de golpe y llega a lo más intenso en 5 segundos.
-- **Los peligros** (sección 20) suenan de donde vienen: el piso que tiembla, las hojas del pozo, el golpe, y el pasto donde alguien se escondió. A más de 14 m no se oyen.
+- **Los peligros** (sección 21) suenan de donde vienen: el piso que tiembla, las hojas del pozo, el golpe, y el pasto donde alguien se escondió. A más de 14 m no se oyen.
 - **Adentro de una ruina** (`RuinSound`, con su ficha `ruin_sounds.tres`) no hay música y casi no suena nada: goteras y, cada tanto, un golpe lejano. Así se siente lo fuerte. Las paredes
   raspan mientras avanzan, más rápido con cada palanca equivocada; la piedra se oye rodar más fuerte cuanto más cerca está.
 - Hay tres canales, con su volumen en `default_bus_layout.tres`: música, ambiente y efectos. Un limitador en la salida evita que la mezcla sature.
@@ -533,22 +549,26 @@ Le pasa lo mismo al explorador, a los animales y a la gente.
 
 | Peligro | Cómo avisa | Qué hace |
 |---|---|---|
-| Pozo de pinchos | Hojas juntas, con huesos y moscas | Saca 10 de vida (30 a los demás), deja rengo y atrapa: 1,8 s al explorador, 25 s a los otros. Queda abierto y se rodea |
-| Pasadizo a las catacumbas | Hojas que se mueven con el aire que sale de abajo | Saca 2 y el explorador cae en una sala de la ruina. Queda abierto: se puede bajar a propósito |
+| Pozo de pinchos | Hojas juntas, con huesos y moscas | Saca 10 de vida (30 a los demás), deja rengo y atrapa: 1,8 s al explorador, 25 s a los otros. Queda abierto, y sigue siendo un pozo |
+| Pasadizo a las catacumbas | Hojas que se mueven con el aire que sale de abajo | Saca 2 y el explorador cae en una sala de la ruina. Queda abierto: se puede bajar a propósito. Si la ruina se derrumba, se llena de piedras y ya no es un pozo |
 | Piedra que rueda | El piso tiembla y se la oye 1,6 s antes | Saca 7 y deja rengo. No persigue: alcanza con correrse. Solo adentro de las ruinas |
 | Paredes que se cierran | Se traban las puertas y tiembla 1,5 s antes | Dejan al explorador con 1 de vida, afuera; al resto lo aplastan. Solo adentro |
 | Techo que se cae | Tiembla todo 2,5 s antes y caen piedras detrás | Persigue hacia la salida al que sacó la máscara. Saca 5 cada vez que lo alcanza, y le vuelve a dar ventaja. Solo adentro |
 | Piso flojo | Una losa rajada, que tiembla y se raja más con alguien encima | Aguanta 0,6 s sumando las pasadas. Saca 2 y se cae a la sala de abajo. Solo adentro |
 
 - **Al explorador un peligro nunca lo tumba:** queda con 1 de vida. Un animal sí puede caer, y deja lo mismo que si lo vencían.
+- **Un pozo abierto agarra siempre,** a cualquiera que pise el hueco, las veces que sea y lo haya abierto quien lo haya abierto. El que sale trepa por donde vino y queda parado
+  afuera del borde. El que muere queda adentro, y lo que deja, en el borde. Los animales y la gente rodean el que ya se ve, salvo que persigan o escapen de alguien a menos de 3 m.
+  Mientras está adentro nadie pelea, acecha ni conversa.
+- **Los pozos se ven enteros:** nada de lo que está adelante los tapa. Cuánto tapa cada cosa del mapa lo dice `Lo que tapa` de su ficha (`ThingKind`), y alrededor se sacan plantas y raíces.
 - **Rengo** va al 60 % de su velocidad hasta descansar, dormir o vendarse en el campamento.
 - **No hay una cantidad fija de pozos** (`PlaceHazardsHandler`). Cada uno necesita un motivo para estar ahí (`Motive`): los de pinchos, un paso por donde se
   llega a la aldea; los otros, que abajo haya una sala. Y además lo pide el ritmo (`rhythm.tres`): por lo menos 26 m de calma entre uno y otro, y solo donde se
   caminan más de 34 m sin que pase nada. Siempre se puede pasar al costado.
-- Los de la aldea saben dónde están los suyos y no caen. Quien persigue al explorador, sí.
+- Los de la aldea saben dónde están los suyos y no caen, mientras estén tapados. Quien persigue al explorador, sí.
 
-**Medido** en 80 zonas, por los caminos más cortos: algo a la vista cada 4 s; el rato más largo sin nada, unos 11 s en una zona típica y 19,6 s en la peor. De 0 a 3 pozos de
-pinchos, casi siempre 1; pasadizo, en 50 de 80.
+**Medido** en 120 zonas, por los caminos más cortos: algo a la vista cada 4 s; el rato más largo sin nada, unos 11 s en una zona típica y 22 s en la peor. De 0 a 4 pozos de
+pinchos, casi siempre 1; pasadizo, en 62 de 120.
 
 **Ampliar:** otro peligro es una ficha `HazardType`: el que atrapa, con sus segundos; el que rueda, con `Speed` y `Warns For`; el que cede, con `Bears`; el que
 tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
@@ -589,12 +609,12 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 
 - **El Guardián.** Parece una estatua más de la entrada. Apenas nadie la ve (a más de 13 m de su lugar y del que elige) aparece en la sala del fondo, y nunca se la ve moverse: quedan su pedestal vacío y marcas de arrastre. Al sacar la máscara
   despierta y persigue a 3,6 m/s: quien corre siempre escapa (se probó en 40 ruinas; lo más cerca que llega es 4,3 m). El derrumbe no lo frena.
-- **Los tomados por la planta.** Dos, dormidos en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) durante 0,9 s o los toca; antes levantan la cabeza, y si vuelve el silencio se calman. Despacio no oyen. Tardan 1,8 s en
+- **Los enraizados.** Dos, dormidos en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) durante 0,9 s o los toca; antes levantan la cabeza, y si vuelve el silencio se calman. Despacio no oyen. Tardan 1,8 s en
   levantarse, van lento (1,6 m/s) y no se rinden: después de una pelea que no terminó quedan aturdidos 4 s y siguen.
-- A ninguno se lo asusta (`Fearless`): la carta se gasta y se lee "No le da miedo". Los tomados se **arraigan** (`rooted.tres`): cada golpe pega más fuerte que el anterior, así que conviene terminar rápido.
-- La pelea se ve adentro de la ruina (`Underground Picture` de `battle.tscn`). El Guardián y los tomados tienen dibujos provisorios.
+- A ninguno se lo asusta (`Fearless`): la carta se gasta y se lee "No le da miedo". Los enraizados se **afirman** (`rooted.tres`): cada golpe pega más fuerte que el anterior, así que conviene terminar rápido.
+- La pelea se ve adentro de la ruina (`Underground Picture` de `battle.tscn`). El Guardián y los enraizados tienen dibujos provisorios.
 
-Simulado, 400 peleas por caso, con el mazo inicial y con uno mejorado (lanza, escudo y máscara de más): un tomado, 100 y 100 % de victorias; dos, 75 y 91 %; el Guardián, 49 y 74 %; Guardián y un tomado, 9 y 27 %.
+Simulado, 400 peleas por caso, con el mazo inicial y con uno mejorado (lanza, escudo y máscara de más): un enraizado, 100 y 100 % de victorias; dos, 75 y 91 %; el Guardián, 49 y 74 %; Guardián y un enraizado, 9 y 27 %.
 Al Guardián conviene escaparle, y es a propósito.
 
 **La máscara de piedra** (carta, 8 usos): asusta a todos los rivales a la vez. No se consigue en otro lado. Simulado, 400 peleas por caso, con el mazo inicial y con la máscara de más:

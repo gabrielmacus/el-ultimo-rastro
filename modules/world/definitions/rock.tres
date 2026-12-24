@@ -26,3 +26,5 @@ chances = Dictionary[int, float]({
 spacing = 2.6
 can_mirror = true
 bases = Array[ExtResource("base")]([SubResource("Base_0"), SubResource("Base_1"), SubResource("Base_2")])
+hides_until = 2.3
+hides_beside = 0.75

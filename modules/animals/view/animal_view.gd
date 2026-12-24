@@ -61,8 +61,7 @@ func _physics_process(delta: float) -> void:
 	ActorsModule.place_actor.handle(animal_id, IsoProjection.to_world(global_position))
 	var mood := AnimalsModule.get_mood.handle(animal_id)
 	if _walker != null:
-		_walker.is_sunk = ActorsModule.get_condition.is_held(animal_id)
-		_walker.is_lame = ActorsModule.get_condition.is_lame(animal_id)
+		_walker.feel(animal_id)
 		_walker.walk(velocity)
 		_face_rival(mood)
 		_walker.is_fighting = mood == Mood.Kind.CLASHING
@@ -155,12 +154,15 @@ func _on_clash_ended(event: ClashEndedEvent) -> void:
 
 func _on_crushed(event: AnimalCrushedEvent) -> void:
 	if event.animal_id == animal_id:
-		_fall()
+		_fall(event.hazard)
 
 
 # Si estaba peleando, cae el dibujo que se veía
-func _fall() -> void:
+func _fall(pit: HazardData = null) -> void:
 	_has_fallen = true
+	if pit != null and _walker != null:
+		FallenBody.drop(self, _walker, pit)
+		return
 	if ClashStage.lay(animal_id):
 		return
 	if _walker != null:

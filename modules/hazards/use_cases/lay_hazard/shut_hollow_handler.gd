@@ -11,7 +11,8 @@ func _init(hazards: HazardRepository) -> void:
 
 ## `within` es lo que se derrumbó, en metros.
 func handle(within: Rect2) -> void:
-	for hazard in _hazards.hazards:
+	for hazard: HazardData in _hazards.hazards.duplicate():
 		if hazard.leads_to != HazardData.NOWHERE and within.has_point(hazard.leads_to):
 			hazard.leads_to = HazardData.NOWHERE
-			hazard.is_open = true
+			hazard.is_filled = true
+			_hazards.hazards.erase(hazard)

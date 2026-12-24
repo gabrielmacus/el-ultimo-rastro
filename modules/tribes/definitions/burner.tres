@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1_tribe")
-display_name = "Los Quemadores"
+display_name = "Los Nairuma"
 bond = 1
 fighter = ExtResource("2_fighter")
 meeting = ExtResource("3_meeting")

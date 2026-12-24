@@ -13,6 +13,7 @@ func _init(tribes: TribeRepository) -> void:
 func handle(place: PlaceType) -> TribeType:
 	if place != null and place.person != null:
 		return place.person.tribe
-	if _tribes.visitor != null and _tribes.visitor.meeting == place:
-		return _tribes.visitor
+	for tribe in _tribes.visitors:
+		if tribe.meeting == place:
+			return tribe
 	return _tribes.owner

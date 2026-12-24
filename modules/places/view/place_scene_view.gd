@@ -32,7 +32,7 @@ func _ready() -> void:
 	_scenery.modulate = light.lerp(Color.WHITE, 0.35)
 	($Scenery/Stage/Spot as Node2D).add_child(picture.instantiate())
 	_title.text = type.display_name
-	_text.text = type.text
+	_text.text = StoryText.read(type.text)
 	_gains.hide()
 	_show_options()
 	_villager.hide()
@@ -64,8 +64,9 @@ func _show_host(tribe: TribeType) -> void:
 	_villager.feathers = tribe.feathers
 	if type != tribe.meeting:
 		_title.text += "  ·  %s" % tribe.display_name
-	if TribesModule.get_attitude.handle(tribe, explorer_id) == Attitude.Kind.HOSTILE:
-		_talk.hide()
+	var attitude := TribesModule.get_attitude.of_host(tribe, explorer_id)
+	_talk.visible = attitude > Attitude.Kind.WARY
+	if attitude == Attitude.Kind.HOSTILE:
 		_villager.arm = 0.4
 		_text.text = "Te cierran el paso y te muestran las lanzas. Con vos no quieren hablar."
 
@@ -98,6 +99,8 @@ func _show_options() -> void:
 		_options.remove_child(child)
 		child.queue_free()
 	for option in type.options:
+		if not PlacesModule.can_choose.is_offered(option):
+			continue
 		var view: OptionView = option_scene.instantiate()
 		_options.add_child(view)
 		view.show_option(option)
@@ -112,7 +115,7 @@ func _on_clue_found(event: ClueFoundEvent) -> void:
 func _on_option_chosen(event: OptionChosenEvent) -> void:
 	_options.hide()
 	_talk.hide()
-	_text.text = event.outcome.text
+	_text.text = StoryText.read(event.outcome.text)
 	_gains.text = PlaceText.gains(event.outcome).replace("\n", "     ")
 	if _clue != null:
 		_text.text += "\n" + _clue.text

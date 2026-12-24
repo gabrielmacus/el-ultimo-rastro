@@ -7,6 +7,7 @@ const ROOM := 1.5          # metros libres alrededor: siempre se puede pasar al 
 const FROM_START := 14.0   # metros
 const TRIES := 14          # lugares que se prueban en cada paso
 const EVERY := 4           # de los puntos del camino, uno cada tantos: alcanza y es mucho más rápido
+const WIDEST := 0.65       # metros: el pozo más grande, tapado
 const SPREAD := 2.5        # metros a los costados del medio del paso
 
 var _hazards: HazardRepository
@@ -147,4 +148,5 @@ func _has_room(place: Vector2) -> bool:
 	for i in 12:
 		if not map.is_walkable(Vector2i((place + Vector2.from_angle(TAU * i / 12) * ROOM).floor())):
 			return false
-	return map.things.all(func(thing: ThingPlacement) -> bool: return thing.position.distance_to(place) > thing.reach() + ROOM)
+	return map.things.all(func(thing: ThingPlacement) -> bool:
+		return thing.position.distance_to(place) > thing.reach() + ROOM and not thing.hides(place, HazardData.HOLE * WIDEST))

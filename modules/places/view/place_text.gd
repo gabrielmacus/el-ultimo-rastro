@@ -8,8 +8,10 @@ static func cost(option: PlaceOption) -> String:
 	var parts := _amounts(option.resources, "-%d %s")
 	if option.energy > 0:
 		parts.append("-%d energía" % option.energy)
-	if option.needs_welcome:
-		parts.append("Si no desconfían de vos")
+	if option.least > Attitude.Kind.WARY and option.least < Attitude.Kind.KIN:
+		parts.append("Si no desconfían de vos" if option.least == Attitude.Kind.NEUTRAL else "Si confían en vos")
+	if option.needs_ruin:
+		parts.append("Si sabés dónde está")
 	if option.minutes > 0:
 		parts.append(GameTime.duration(option.minutes))
 	if not option.is_risky() and option.outcomes[0].health < 0:

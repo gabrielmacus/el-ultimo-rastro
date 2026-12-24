@@ -25,7 +25,7 @@ func change_welcome(event: WelcomeChangedEvent) -> void:
 
 func _feeling(attitude: Attitude.Kind) -> Feeling.Kind:
 	match attitude:
-		Attitude.Kind.FRIENDLY:
+		Attitude.Kind.FRIENDLY, Attitude.Kind.KIN:
 			return Feeling.Kind.GREETS
 		Attitude.Kind.HOSTILE:
 			return Feeling.Kind.GUARDS

@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/meat.tres" id="10_meat"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/hide.tres" id="11_hide"]
 [ext_resource type="Resource" path="res://modules/gathering/definitions/resources/moon_flower.tres" id="12_flower"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/remedy.tres" id="13_remedy"]
 [ext_resource type="PackedScene" path="res://modules/language/view/notebook.tscn" id="21_notebook"]
 [ext_resource type="PackedScene" path="res://modules/tribes/view/tribes_page.tscn" id="22_tribes"]
 [ext_resource type="PackedScene" path="res://modules/stories/view/stories_page.tscn" id="23_stories"]
@@ -26,7 +27,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1_view")
-items = Array[ExtResource("2_6mc1s")]([ExtResource("3_n8avq"), ExtResource("4_5hebc"), ExtResource("5_bbcdn"), ExtResource("6_o0va7"), ExtResource("7_tq2ae"), ExtResource("8_u3dbm"), ExtResource("9_1xwm2"), ExtResource("10_meat"), ExtResource("11_hide"), ExtResource("12_flower")])
+items = Array[ExtResource("2_6mc1s")]([ExtResource("3_n8avq"), ExtResource("4_5hebc"), ExtResource("5_bbcdn"), ExtResource("6_o0va7"), ExtResource("7_tq2ae"), ExtResource("8_u3dbm"), ExtResource("9_1xwm2"), ExtResource("10_meat"), ExtResource("11_hide"), ExtResource("12_flower"), ExtResource("13_remedy")])
 card_scene = ExtResource("20_card")
 
 [node name="Open" type="Button" parent="."]

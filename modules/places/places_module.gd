@@ -1,7 +1,7 @@
 class_name PlacesModule
 extends RefCounted
 ## Registro del módulo: los lugares donde se elige qué hacer. Va después de TargetsModule, GatheringModule, EnergyModule,
-## InfectionModule y TribesModule: les pregunta si se puede pagar una opción. Lo que pasa lo aplica cada módulo.
+## InfectionModule, RuinsModule y TribesModule: les pregunta si se puede pagar una opción. Lo que pasa lo aplica cada módulo.
 
 static var add_place: AddPlaceHandler
 static var move_place: MovePlaceHandler
@@ -24,7 +24,7 @@ static func register() -> void:
 	enter_place = EnterPlaceHandler.new(places)
 	can_choose = CanChooseHandler.new(
 		places, GatheringModule.has_resources, EnergyModule.get_energy, InfectionModule.get_infection,
-		TribesModule.get_host, TribesModule.get_attitude)
+		TribesModule.get_host, TribesModule.get_attitude, RuinsModule.find_ruin)
 	choose_option = ChooseOptionHandler.new(places, can_choose, RandomNumberGenerator.new())
 	leave_place = LeavePlaceHandler.new(places)
 	_offer_places = OfferPlacesHandler.new(places)

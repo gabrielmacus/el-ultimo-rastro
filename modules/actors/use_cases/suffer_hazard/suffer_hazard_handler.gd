@@ -14,7 +14,13 @@ func handle(event: ActorStruckEvent) -> void:
 	if event.held_for > 0:
 		actor.is_held = true
 		actor.held_at = event.hazard.position
+		actor.held_wide = event.hazard.hole()
+		actor.climbs_to = Vector2.INF
 	actor.is_lame = actor.is_lame or event.hazard.type.leaves_lame
+
+
+func climb(event: ActorClimbedEvent) -> void:
+	_actors.get_actor(event.actor_id).climbs_to = event.position
 
 
 func let_go(event: ActorFreedEvent) -> void:

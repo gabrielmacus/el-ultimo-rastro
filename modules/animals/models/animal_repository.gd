@@ -5,6 +5,7 @@ extends RefCounted
 var map: MapData
 var types: Array[AnimalType] = []
 var quiet_until := 0.0   # minuto del juego hasta el que no se buscan entre ellos
+var holes: Array[HazardData] = []   # los pozos del mapa
 var explorers: Array[int] = []   # a quiénes pueden perseguir
 
 var _animals: Dictionary[int, AnimalData] = {}

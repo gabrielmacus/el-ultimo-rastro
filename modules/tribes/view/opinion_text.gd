@@ -3,18 +3,24 @@ extends RefCounted
 ## Escribe lo que una tribu piensa del explorador. Nunca con números.
 
 const COLORS: Dictionary[Attitude.Kind, Color] = {
+	Attitude.Kind.KIN: Ink.GREEN,
 	Attitude.Kind.FRIENDLY: Ink.GREEN,
 	Attitude.Kind.NEUTRAL: Ink.OCHRE,
+	Attitude.Kind.WARY: Ink.OCHRE,
 	Attitude.Kind.HOSTILE: Ink.RED,
 }
 const TITLES: Dictionary[Attitude.Kind, String] = {
+	Attitude.Kind.KIN: "Sos uno de los suyos",
 	Attitude.Kind.FRIENDLY: "Confían en vos",
 	Attitude.Kind.NEUTRAL: "No saben qué pensar de vos",
+	Attitude.Kind.WARY: "Desconfían de vos",
 	Attitude.Kind.HOSTILE: "Te quieren lejos",
 }
 const MEANINGS: Dictionary[Attitude.Kind, String] = {
+	Attitude.Kind.KIN: "Te dan lo que a otros no.",
 	Attitude.Kind.FRIENDLY: "Se acercan a saludarte, hablan e intercambian con vos.",
 	Attitude.Kind.NEUTRAL: "Te dejan pasar y podés hablarles, pero no se acercan.",
+	Attitude.Kind.WARY: "Te dejan pasar, pero no hacen tratos con vos.",
 	Attitude.Kind.HOSTILE: "Te echan, te atacan si te acercás, y no hablan ni intercambian.",
 }
 const REASONS: Dictionary[Deed.Kind, String] = {
@@ -28,6 +34,7 @@ const REASONS: Dictionary[Deed.Kind, String] = {
 	Deed.Kind.LOOTED: "Te llevaste lo de uno de los suyos, que acababa de caer.",
 	Deed.Kind.FOUGHT_BESIDE: "Uno de los suyos peleó a tu lado, y ganaron juntos.",
 	Deed.Kind.FELL_BESIDE: "Uno de los suyos cayó por ayudarte, y vos seguiste peleando hasta ganar.",
+	Deed.Kind.BETRAYED: "Se enteraron de lo que le contaste a otra tribu.",
 	Deed.Kind.ABANDONED: "Escapaste y dejaste peleando solo a uno de los suyos.",
 }
 
@@ -38,6 +45,10 @@ static func change(tribe: TribeType, before: int, now: int) -> String:
 	if attitude == Attitude.of(before):
 		return "%s %s en vos" % [tribe.display_name, "confían más" if now > before else "confían menos"]
 	match attitude:
+		Attitude.Kind.KIN:
+			return "Para %s ya sos de los suyos" % tribe.display_name.replace("Los ", "los ")
+		Attitude.Kind.WARY:
+			return "%s ahora desconfían de vos" % tribe.display_name
 		Attitude.Kind.FRIENDLY:
 			return "%s ahora confían en vos" % tribe.display_name
 		Attitude.Kind.HOSTILE:

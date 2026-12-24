@@ -6,6 +6,7 @@ const FEELS_FROM := 16.0   # metros: más lejos no se siente temblar el piso
 const SHAKE := 5.0         # píxeles
 const HIT_SHAKE := 9.0
 const BARE := 0.6         # metros sin plantas alrededor de un pozo: las sacó quien lo cavó
+const IN_FRONT := Vector2(0.9, 0.9)   # metros: adelante, más, que lo taparían
 const CALMS := 5.0         # qué tan rápido se le pasa
 const RED := Color(1.6, 0.5, 0.4)
 
@@ -76,9 +77,9 @@ func _on_laid(event: HazardLaidEvent) -> void:
 		return
 	var view := PitView.new()
 	view.hazard = event.hazard
-	view.ground = map.ground_material()
 	_show(event.hazard, view)
-	map.clear_plants(event.hazard.position, event.hazard.type.radius * PitView.WIDE + BARE)
+	map.clear_plants(event.hazard.position, event.hazard.hole() + BARE)
+	map.clear_plants(event.hazard.position + IN_FRONT, event.hazard.hole() + BARE)
 
 
 func _on_rock_set_off(event: RockSetOffEvent) -> void:
@@ -107,9 +108,6 @@ func shake(pixels: float) -> void:
 
 
 func _on_struck(event: ActorStruckEvent) -> void:
-	if _views.get(event.hazard.id) is PitView:
-		if event.held_for > 0:
-			(_views[event.hazard.id] as PitView).open()
 	if event.actor_id != explorer.explorer_id:
 		return
 	_shake = HIT_SHAKE

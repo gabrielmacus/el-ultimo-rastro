@@ -18,6 +18,7 @@ static var _start_collapse: StartCollapseHandler
 static var _enter_ruin: EnterRuinHandler
 static var _crawl_out: CrawlOutHandler
 static var _follow_rock: FollowRockHandler
+static var _reveal_ruin: RevealRuinHandler
 
 
 static func register() -> void:
@@ -36,6 +37,7 @@ static func register() -> void:
 	_enter_ruin = EnterRuinHandler.new(ruins)
 	_crawl_out = CrawlOutHandler.new(ruins, HealthModule.get_health)
 	_follow_rock = FollowRockHandler.new(ruins)
+	_reveal_ruin = RevealRuinHandler.new(ruins)
 	TargetsModule.add_offer.handle(_offer_treasures.handle)
 	TargetsModule.add_offer.handle(_offer_mechanisms.handle)
 	EventBus.subscribe(MapGeneratedEvent, func(_event: MapGeneratedEvent) -> void: ruins.ruins.clear())
@@ -44,6 +46,7 @@ static func register() -> void:
 	EventBus.subscribe(AnimalAppearedEvent, func(event: AnimalAppearedEvent) -> void: ruins.others.append(event.animal_id))
 	EventBus.subscribe(TribesmanAppearedEvent, func(event: TribesmanAppearedEvent) -> void: ruins.others.append(event.id))
 	EventBus.subscribe(AnimalLeftEvent, func(event: AnimalLeftEvent) -> void: ruins.others.erase(event.animal_id))
+	EventBus.subscribe(OptionChosenEvent, _reveal_ruin.handle)
 	EventBus.subscribe(TargetUsedEvent, _take_treasure.handle)
 	EventBus.subscribe(TargetUsedEvent, _use_mechanism.handle)
 	EventBus.subscribe(TreasureTakenEvent, _start_collapse.handle)   # antes que las pantallas: ellas preguntan si se cae

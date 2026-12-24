@@ -1,6 +1,6 @@
 class_name DwellerData
 extends RefCounted
-## Alguien que vive adentro de una ruina y espera quieto: la estatua que la cuida, o uno tomado por la planta.
+## Alguien que vive adentro de una ruina y espera quieto: la estatua que la cuida, o un enraizado.
 
 var id: int
 var type: AnimalType

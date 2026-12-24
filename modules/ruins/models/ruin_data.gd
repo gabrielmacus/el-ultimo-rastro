@@ -29,6 +29,7 @@ var rolls_in := 0.0         # segundos hasta la próxima piedra
 var rock: HazardData        # la última que soltó
 var inside: Array[int] = []   # los exploradores que están adentro
 var carried: Array[TreasureData] = []   # lo que sacaron en esta entrada: es de ellos recién afuera
+var is_known := false       # si un explorador ya sabe dónde está
 var is_shut := false        # la entrada se vino abajo
 
 

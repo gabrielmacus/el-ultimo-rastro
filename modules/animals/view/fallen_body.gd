@@ -18,6 +18,13 @@ static func lay(view: Node2D, shape: Node2D, on_back := false) -> void:
 	_fade(view, tween)
 
 
+## En un pozo: queda abajo, sobre los pinchos.
+static func drop(view: Node2D, shape: WalkerSprite, pit: HazardData) -> void:
+	_let_go(view)
+	shape.lie_in(pit.position, pit.hole())
+	_fade(view, view.create_tween())
+
+
 ## El que ya tiene su dibujo de caído: solo queda ahí.
 static func rest(view: Node2D) -> void:
 	_let_go(view)

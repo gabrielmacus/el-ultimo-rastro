@@ -14,14 +14,14 @@ const NICHE := Vector2(352, 300)
 const PETALS := 5
 const GLOW := Color("e9f4ff")
 const HOLLOW := Color("071009")
-# De dónde a dónde va cada una, con su comba, en píxeles de la imagen
-const WAYS: Array[PackedVector2Array] = [
-	[Vector2(300, 140), Vector2(300, 260), Vector2(318, 380), Vector2(306, 470)],
-	[Vector2(425, 165), Vector2(396, 260), Vector2(410, 380), Vector2(392, 485)],
-	[Vector2(262, 215), Vector2(320, 250), Vector2(385, 350), Vector2(452, 420)],
-	[Vector2(446, 225), Vector2(390, 270), Vector2(330, 340), Vector2(262, 400)],
-	[Vector2(262, 345), Vector2(320, 420), Vector2(385, 440), Vector2(450, 365)],
-	[Vector2(340, 150), Vector2(352, 200), Vector2(345, 250), Vector2(352, 292)],
+# De dónde a dónde va cada una, con su comba, en píxeles de la imagen. No es `const` por lo mismo que en PitView
+static var _ways: Array[PackedVector2Array] = [
+	PackedVector2Array([Vector2(300, 140), Vector2(300, 260), Vector2(318, 380), Vector2(306, 470)]),
+	PackedVector2Array([Vector2(425, 165), Vector2(396, 260), Vector2(410, 380), Vector2(392, 485)]),
+	PackedVector2Array([Vector2(262, 215), Vector2(320, 250), Vector2(385, 350), Vector2(452, 420)]),
+	PackedVector2Array([Vector2(446, 225), Vector2(390, 270), Vector2(330, 340), Vector2(262, 400)]),
+	PackedVector2Array([Vector2(262, 345), Vector2(320, 420), Vector2(385, 440), Vector2(450, 365)]),
+	PackedVector2Array([Vector2(340, 150), Vector2(352, 200), Vector2(345, 250), Vector2(352, 292)]),
 ]
 
 @export var picture: Texture2D
@@ -54,7 +54,7 @@ func _on_option_chosen(event: OptionChosenEvent) -> void:
 func _draw() -> void:
 	var foot := Vector2(picture.get_width() / 2.0, picture.get_height() - sink / StillSprite.SIZE)
 	draw_set_transform(-foot * StillSprite.SIZE, 0, Vector2.ONE * StillSprite.SIZE)
-	for way in WAYS:
+	for way in _ways:
 		_draw_root(way, WIDTH + 7, Color(0.02, 0.06, 0.04, 0.75 * (1 - _opened)))
 		_draw_root(way, WIDTH, LIT)
 	if _opened == 0:

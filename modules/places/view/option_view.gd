@@ -8,7 +8,7 @@ extends Button
 
 
 func show_option(option: PlaceOption) -> void:
-	_title.text = option.text
+	_title.text = StoryText.read(option.text)
 	_cost.text = PlaceText.cost(option)
 	_cost.visible = _cost.text != ""
 	_promise.text = PlaceText.promise(option)

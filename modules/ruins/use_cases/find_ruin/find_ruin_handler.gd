@@ -21,6 +21,11 @@ func at(place: Vector2) -> RuinData:
 	return null
 
 
+## Si algún explorador ya sabe dónde está la de esta zona.
+func is_known() -> bool:
+	return _ruins.ruins.any(func(ruin: RuinData) -> bool: return ruin.is_known)
+
+
 func mechanism(id: int) -> MechanismData:
 	return _ruins.mechanism(id)
 

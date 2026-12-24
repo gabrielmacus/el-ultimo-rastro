@@ -44,7 +44,7 @@ health = 10
 [sub_resource type="Resource" id="option_1"]
 script = ExtResource("2_place_option")
 text = "Pedir que te curen"
-needs_welcome = true
+least = 2
 resources = Dictionary[ExtResource("6_resource_type"), int]({
 ExtResource("8_healing_herb"): 1
 })

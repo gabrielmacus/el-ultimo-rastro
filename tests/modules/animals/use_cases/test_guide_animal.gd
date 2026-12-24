@@ -729,6 +729,24 @@ func test_if_you_win_nobody_goes_on() -> void:
 	assert_eq(_animals.get_animal(friend).rival, 0)
 
 
+func test_goes_round_a_pit_it_can_see() -> void:
+	var pit := HazardData.new(1, load("res://modules/hazards/definitions/hunting_pit.tres") as HazardType, HERE + Vector2(20, 0))
+	_animals.holes = [pit]
+	_put(20)
+	var animal := _animals.get_animal(_animal)
+	for is_seen: bool in [true, false]:
+		pit.is_open = is_seen
+		var fell := false
+		for start in 8:
+			_actors.get_actor(_animal).position = pit.position + Vector2.from_angle(TAU * start / 8) * 2
+			for i in 100:
+				animal.direction = _where().direction_to(pit.position)
+				animal.decides_in = 1
+				_actors.get_actor(_animal).position += _guide.handle(_animal, 0.05) * 0.05
+				fell = fell or _where().distance_to(pit.position) < pit.hole()
+		assert_eq(fell, not is_seen, "a la vista, lo rodea" if is_seen else "tapado, no sabe que está")
+
+
 func _finish(standing: Array[int], result: EncounterResult.Kind, friend: int) -> void:
 	var foes: Array[FoeData] = []
 	for id in standing:

@@ -11,3 +11,5 @@ chances = Dictionary[int, float]({
 })
 spacing = 1.3
 can_mirror = true
+hides_until = 1.3
+hides_beside = 0.3

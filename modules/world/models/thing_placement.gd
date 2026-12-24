@@ -31,6 +31,16 @@ func outlines() -> Array[PackedVector2Array]:
 	return found
 
 
+## Si, para quien mira, tapa algo que está ahí y mide ese radio. En metros.
+func hides(place: Vector2, radius: float) -> bool:
+	var from := place - position
+	var behind := -(from.x + from.y) / sqrt(2)
+	var beside := absf(from.x - from.y) / sqrt(2)
+	if kind.hides_until == 0 or behind + radius < 0 or behind - radius > kind.hides_until:
+		return false
+	return beside < radius + (kind.hides_beside if behind + radius > kind.hides_after else ThingKind.STEM)
+
+
 ## Metros desde donde se apoya hasta su borde más lejano.
 func reach() -> float:
 	var farthest := 0.0

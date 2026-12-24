@@ -54,7 +54,7 @@ outcomes = Array[ExtResource("outcome")]([SubResource("start_2_outcome")])
 script = ExtResource("place")
 id = &"yaras_brother_start"
 display_name = "Yara"
-text = "Sale de atrás de un árbol con las manos vacías. «No grites. Los míos no saben que hablo con vos.» Aprendió tu idioma de otra expedición, y le cuesta. «Mi hermano se fue con los que queman. ¿Lo buscás por mí?»"
+text = "Sale de atrás de un árbol con las manos vacías. «No grites. Los míos no saben que hablo con vos.» Aprendió tu idioma de otra expedición, y le cuesta. «Mi hermano se fue con los Nairuma. ¿Lo buscás por mí?»"
 options = Array[ExtResource("option")]([SubResource("start_0_option"), SubResource("start_1_option"), SubResource("start_2_option")])
 person = ExtResource("person_yara")
 
@@ -111,7 +111,7 @@ person = ExtResource("person_tupa")
 [sub_resource type="Resource" id="brother"]
 script = ExtResource("step")
 id = &"brother"
-note = "Yara busca a su hermano Tupa, que se fue con los Quemadores. Me dio una pulsera para que él la reconozca. Las raíces siguen: capaz lo cruzo más adelante."
+note = "Yara busca a su hermano Tupa, que se fue con los Nairuma. Me dio una pulsera para que él la reconozca. Las raíces siguen: capaz lo cruzo más adelante."
 scene = SubResource("brother_scene")
 zones_later = 1
 waits_zones = 2
@@ -120,7 +120,7 @@ if_late = &"claim"
 [sub_resource type="Resource" id="brother_paid"]
 script = ExtResource("step")
 id = &"brother_paid"
-note = "Yara busca a su hermano Tupa, que se fue con los Quemadores. Me dio una pulsera para que él la reconozca, y todas sus hierbas. Las raíces siguen: capaz lo cruzo más adelante."
+note = "Yara busca a su hermano Tupa, que se fue con los Nairuma. Me dio una pulsera para que él la reconozca, y todas sus hierbas. Las raíces siguen: capaz lo cruzo más adelante."
 scene = SubResource("brother_scene")
 zones_later = 1
 waits_zones = 2

@@ -1,63 +1,92 @@
 [gd_resource type="Resource" script_class="PlaceType" format=3]
 
-[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
-[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
-[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
-[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="4_resource"]
-[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="5_trade_type"]
-[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/healing_herb.tres" id="20_r"]
-[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/water.tres" id="21_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/fruit_for_herbs.tres" id="22_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="23_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/herbs_for_net.tres" id="24_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/poison_for_flower.tres" id="25_r"]
-[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
-[ext_resource type="Resource" path="res://modules/clues/definitions/clues/guarded_seal.tres" id="41_clue"]
-[ext_resource type="Resource" path="res://modules/clues/definitions/clues/shared_burden.tres" id="42_clue"]
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="e0"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="e1"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="e2"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="e3"]
+[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="e4"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="e5"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="e6"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/remedy.tres" id="e7"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/guarded_seal.tres" id="e8"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/shared_burden.tres" id="e9"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/poison_herb.tres" id="e10"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/fruit_for_herbs.tres" id="e11"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="e12"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/herbs_for_net.tres" id="e13"]
 
-[sub_resource type="Resource" id="out_0"]
-script = ExtResource("3_place_outcome")
-text = "Se sienta con vos, dibuja en la tierra y repite, despacio, hasta que lo decís bien."
-teaches = 1
+[sub_resource type="Resource" id="odrakai_help_0"]
+script = ExtResource("e2")
+text = "@odrakai_help_done"
+trust = 2
+resources = Dictionary[ExtResource("e3"), int]({
+ExtResource("e7"): 1
+})
+clues = Array[ExtResource("e6")]([ExtResource("e8"), ExtResource("e9")])
 
-[sub_resource type="Resource" id="option_0"]
-script = ExtResource("2_place_option")
-text = "Pedirle que te enseñe"
-minutes = 30
-outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0")])
+[sub_resource type="Resource" id="odrakai_help"]
+script = ExtResource("e1")
+text = "@odrakai_help"
+resources = Dictionary[ExtResource("e3"), int]({
+ExtResource("e10"): 2
+})
+minutes = 60
+least = 1
+outcomes = Array[ExtResource("e2")]([SubResource("odrakai_help_0")])
 
-[sub_resource type="Resource" id="out_1"]
-script = ExtResource("3_place_outcome")
-text = "Riega con tu agua una raíz que asoma. Después te llena las manos de hierbas."
-trust = 1
-resources = Dictionary[ExtResource("4_resource"), int]({
-ExtResource("20_r"): 3
+[sub_resource type="Resource" id="odrakai_blood_0"]
+script = ExtResource("e2")
+text = "@odrakai_blood_done"
+health = -5
+resources = Dictionary[ExtResource("e3"), int]({
+ExtResource("e7"): 1
 })
 
-[sub_resource type="Resource" id="option_1"]
-script = ExtResource("2_place_option")
-text = "Dejarle una ofrenda para ella"
-resources = Dictionary[ExtResource("4_resource"), int]({
-ExtResource("21_r"): 1
+[sub_resource type="Resource" id="odrakai_blood"]
+script = ExtResource("e1")
+text = "@odrakai_blood"
+least = 2
+outcomes = Array[ExtResource("e2")]([SubResource("odrakai_blood_0")])
+
+[sub_resource type="Resource" id="odrakai_steal_0"]
+script = ExtResource("e2")
+text = "@odrakai_steal_well"
+weight = 3.0
+resources = Dictionary[ExtResource("e3"), int]({
+ExtResource("e7"): 2
 })
-outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_1")])
 
-[sub_resource type="Resource" id="out_ask"]
-script = ExtResource("3_place_outcome")
-text = "Se queda callado, midiendo cuánto decirte."
-clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue")])
+[sub_resource type="Resource" id="odrakai_steal_1"]
+script = ExtResource("e2")
+text = "@odrakai_steal_badly"
+weight = 2.0
+health = -5
+trust = -3
 
-[sub_resource type="Resource" id="option_ask"]
-script = ExtResource("2_place_option")
-text = "Preguntarle qué cuidan"
-minutes = 20
-outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_ask")])
+[sub_resource type="Resource" id="odrakai_steal"]
+script = ExtResource("e1")
+text = "@odrakai_steal"
+most = 2
+outcomes = Array[ExtResource("e2")]([SubResource("odrakai_steal_0"), SubResource("odrakai_steal_1")])
+
+[sub_resource type="Resource" id="odrakai_kin_0"]
+script = ExtResource("e2")
+text = "@odrakai_kin_done"
+resources = Dictionary[ExtResource("e3"), int]({
+ExtResource("e7"): 1
+})
+
+[sub_resource type="Resource" id="odrakai_kin"]
+script = ExtResource("e1")
+text = "@odrakai_kin"
+least = 4
+outcomes = Array[ExtResource("e2")]([SubResource("odrakai_kin_0")])
 
 [resource]
-script = ExtResource("1_place_type")
+script = ExtResource("e0")
 id = &"tender_meeting"
-display_name = "Un cuidador"
-verb = "Hablar con un cuidador"
-text = "Te mira las raíces de la mano y baja la lanza. Para él, sos de la familia."
-options = Array[ExtResource("2_place_option")]([SubResource("option_0"), SubResource("option_1"), SubResource("option_ask")])
-trades = Array[ExtResource("5_trade_type")]([ExtResource("22_r"), ExtResource("23_r"), ExtResource("24_r"), ExtResource("25_r")])
+display_name = "Un odrakai"
+verb = "Hablar con un odrakai"
+text = "@odrakai_meet"
+options = Array[ExtResource("e1")]([SubResource("odrakai_help"), SubResource("odrakai_blood"), SubResource("odrakai_steal"), SubResource("odrakai_kin")])
+trades = Array[ExtResource("e4")]([ExtResource("e11"), ExtResource("e12"), ExtResource("e13")])

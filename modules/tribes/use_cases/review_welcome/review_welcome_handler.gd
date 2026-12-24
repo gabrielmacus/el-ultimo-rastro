@@ -23,8 +23,14 @@ func handle(explorer_id: int, deed: Deed.Kind) -> void:
 			continue
 		known.last_deed = deed
 		known.last_change = known.opinion - before
-		EventBus.publish(WelcomeChangedEvent.new(_tribes.of(tribe), Attitude.of(known.opinion)))
+		for id in _tribes.of(tribe):
+			tell_one(id, explorer_id)
 		EventBus.publish(OpinionChangedEvent.new(tribe, deed, before, known.opinion))
+
+
+## Uno solo cambió de opinión.
+func tell_one(id: int, explorer_id: int) -> void:
+	EventBus.publish(WelcomeChangedEvent.new([id] as Array[int], _get_attitude.of_person(id, explorer_id)))
 
 
 ## La primera impresión, cuando todavía no hay nada que avisar.

@@ -1,6 +1,6 @@
 class_name RuinFires
 extends Node2D
-## Los fuegos de la entrada de una ruina: los mantienen los Cuidadores. El resplandor se nota desde antes de verla, y de noche
+## Los fuegos de la entrada de una ruina: los mantienen los Odrakai. El resplandor se nota desde antes de verla, y de noche
 ## alumbran. Si la entrada se viene abajo, se apagan.
 
 const EVERY := 0.09      # segundos entre un temblor y otro

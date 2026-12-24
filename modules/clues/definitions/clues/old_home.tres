@@ -8,4 +8,4 @@ script = ExtResource("1_clue")
 id = &"old_home"
 question = ExtResource("2_question")
 text = "«Nosotros vivíamos ahí», dice. «Donde el río se mete en la tierra. Nos fuimos una noche, sin apagar el fuego.»"
-note = "Los Escondidos vivían ahí, donde el río se mete en la tierra."
+note = "Los Varkai vivían ahí, donde el río se mete en la tierra."

@@ -2,6 +2,8 @@ class_name ThingKind
 extends Resource
 ## Ficha de algo que el mapa reparte solo (árboles, rocas, plantas): dónde aparece y cuánto.
 
+const STEM := 0.3   # metros: lo que tapa un tronco, para cada lado
+
 @export var id: StringName
 ## Cómo responde a quien la pisa o la toca.
 @export var contact := Contact.Kind.UNSET
@@ -19,6 +21,13 @@ extends Resource
 @export var raised: RaisedGround
 ## Si también se puede ver espejado.
 @export var can_mirror := false
+@export_group("Lo que tapa")
+## Hasta cuántos metros por detrás tapa el piso, para quien mira. 0 = nada.
+@export var hides_until := 0.0
+## Desde cuántos: antes, solo el tronco. En algo sin copa, 0.
+@export var hides_after := 0.0
+## Cuántos metros para cada lado.
+@export var hides_beside := 0.0
 @export_group("Lugares únicos")
 ## Si es mayor que 0, hay exactamente esta cantidad, escondidas en cualquier lado donde se camine.
 @export var amount := 0

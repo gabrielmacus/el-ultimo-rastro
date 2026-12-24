@@ -35,7 +35,7 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 - El objetivo final es una pirámide antigua, en lo profundo de la selva. Debajo está encerrada la planta, el origen de la plaga.
 - El explorador empieza buscando su cura, y termina queriendo frenar la plaga antes de que llegue a toda la humanidad.
 - Una civilización la encerró hace siglos, porque no la pudo destruir. Se descubre de a poco: nunca se cuenta de entrada.
-- Los Cuidadores protegen la pirámide para que ella no salga. No son malvados. Llevan raíces a propósito, para mantenerla dormida.
+- Los Odrakai protegen la pirámide para que ella no salga. No son malvados. Llevan raíces a propósito, para mantenerla dormida.
 - Se llega juntando pistas, no siguiendo un camino. Las raíces del piso son señales de la planta, y no una línea: más cerca de su origen y de las ruinas, y distintas
   según la tribu.
 - El interior de la pirámide pone a prueba todo lo aprendido, y la pelea final es con las cartas.
@@ -52,13 +52,14 @@ Gabriel aprobó hacer una sola ruina chica. Al jugarla la encontró prometedora 
 
 - Ruinas que se recorren por dentro. Va a haber enemigos propios, pocos; lo principal siguen siendo los peligros del lugar.
 - La sala de las paredes que se cierran: se frena con la palanca del signo tallado en el piso, o trabándola con una columna.
-- Una estatua que cambia de lugar cuando nadie la ve y despierta con el derrumbe, y dos tomados por la planta que duermen y se despiertan con el ruido. Propuesto por Claude.
+- Una estatua que cambia de lugar cuando nadie la ve y despierta con el derrumbe, y dos enraizados (los tomó la planta) que duermen y se despiertan con el ruido. Propuesto por Claude.
 - Sacar la máscara derrumba la ruina y hay que escapar corriendo. Se tiene que poder ganar la primera vez.
 - Al salir con algo, la entrada se derrumba.
 - Lo que se saca se pierde si se sale a la rastra.
 - La máscara de piedra, una carta que no se consigue en otro lado.
 - Dos pozos: el de pinchos y el que da a las catacumbas.
 
+- Las tribus son los Nairuma, los Varkai y los Odrakai, en lugar de las de antes. Provisorio hasta que opine Rocío: los Odrakai mantienen dormida a la planta, los Nairuma la combaten y los Varkai se apartan; Yara es odrakai y Tupa se fue con los Nairuma.
 - La infección aprieta: se empieza con una marca, sube en cada zona, y ningún remedio la saca del todo. Qué pasa en el máximo no está decidido.
 - Dormir da energía, no vida. Hay mucho menos suelto en el mapa, para que haga falta tratar con la gente.
 

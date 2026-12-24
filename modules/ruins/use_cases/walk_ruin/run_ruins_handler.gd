@@ -4,6 +4,7 @@ extends RefCounted
 
 const DOOR := 0.55         # metros hasta el medio de la entrada
 const WAY_OUT := 0.75
+const SEEN_FROM := 9.0     # metros: ya se ve la entrada
 const HEARS_FROM := 16.0   # metros: más lejos de quien esté adentro no se mueve nada
 const BREAKS_FROM := 1.7   # metros desde la piedra hasta la pared rajada
 
@@ -30,6 +31,7 @@ func handle(delta: float) -> void:
 
 func _look_for_a_door(id: int, place: Vector2) -> void:
 	for ruin in _ruins.ruins:
+		ruin.is_known = ruin.is_known or place.distance_to(ruin.door) <= SEEN_FROM
 		if not ruin.is_shut and place.distance_to(ruin.door) <= DOOR:
 			EventBus.publish(ActorSentEvent.new(id, ruin.arrival))
 			return

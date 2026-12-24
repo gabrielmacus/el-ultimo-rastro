@@ -78,7 +78,10 @@ archivo y con las tres columnas; la prueba lee esta misma tabla. Se borra al ent
 | `stone_figure.gd` | El Guardián, en el mapa | hilo del mapa y la ruina |
 | `guardian_fighter.tscn` | El Guardián, en la pelea | hilo del mapa y la ruina |
 | `statue_fighter_shape.gd` | La forma del Guardián en la pelea | hilo del mapa y la ruina |
-| `taken_drawn.tscn` | Los tomados en la pelea: usan el dibujo de los Cuidadores, teñido | hilo del mapa y la ruina |
+| `taken_drawn.tscn` | Los enraizados en la pelea: usan el dibujo de los Odrakai, teñido | hilo del mapa y la ruina |
 | `battle_backdrop.gd` | El fondo de los lugares donde se elige: una selva pintada con formas. En la pelea ya tiene su dibujo | hilo de los dibujos |
 | `mark_view.gd` | La marca de la infección, arriba al lado de la vida: crece un brote por paso, de 1 a 5 | hilo del mapa y la ruina |
+| `pit_view.gd` | El pasadizo tapado para siempre cuando se derrumba la ruina: hojas y cinco piedras prestadas del mapa. Quieto, un dibujo solo. 88 × 44 píxeles del juego (1,7 m de ancho). Queda debajo de los pies | hilo del mapa y la ruina |
+| `walker_sprite.gd` | Estar en un pozo: se usa el dibujo de caminar, hundido y recortado por el hueco. Vale para el explorador, la gente y los animales. Animado: caer, forcejear en el fondo y trepar, en 4 direcciones; y tendido sobre los pinchos, quieto, en una. El hueco mide 75 × 38 píxeles del juego. Pisa el fondo, no el borde | hilo del mapa y la ruina |
+| `ruin_track.gd` | El rastro que muestran los varkai: ramitas quebradas en el piso | hilo del mapa y la ruina |
 | `memory_shape.gd` | Los recuerdos de la planta | hilo de los dibujos |

@@ -18,7 +18,7 @@ static func register() -> void:
 	var tribes := TribeRepository.new()
 	var random := RandomNumberGenerator.new()
 	get_opinion = GetOpinionHandler.new(tribes)
-	get_attitude = GetAttitudeHandler.new(get_opinion, InfectionModule.get_infection)
+	get_attitude = GetAttitudeHandler.new(tribes, get_opinion, InfectionModule.get_infection)
 	get_host = GetHostHandler.new(tribes)
 	_populate = PopulateTribesHandler.new(
 		tribes, ActorsModule.add_actor, ActorsModule.get_position, get_attitude, random)
@@ -29,7 +29,10 @@ static func register() -> void:
 	EventBus.subscribe(ExplorerJoinedEvent,
 		func(event: ExplorerJoinedEvent) -> void: tribes.explorers.append(event.explorer_id))
 	EventBus.subscribe(AnimalLeftEvent, func(event: AnimalLeftEvent) -> void: tribes.remove(event.animal_id))
-	EventBus.subscribe(DayStartedEvent, func(_event: DayStartedEvent) -> void: _populate.handle())
+	EventBus.subscribe(DayStartedEvent, func(_event: DayStartedEvent) -> void:
+		_remember_deed.spread_news()
+		_populate.handle())
+	EventBus.subscribe(ZoneReachedEvent, func(_event: ZoneReachedEvent) -> void: _remember_deed.spread_news())
 	EventBus.subscribe(InfectionSpreadEvent,
 		func(event: InfectionSpreadEvent) -> void: _review_welcome.handle(event.explorer_id, Deed.Kind.ROOTS))
 	EventBus.subscribe(InfectionRecededEvent,

@@ -8,4 +8,4 @@ script = ExtResource("1_clue")
 id = &"elders_fire"
 question = ExtResource("2_question")
 text = "«Nuestros abuelos le prendieron fuego», dice. «Siguió viva. Entonces la taparon.»"
-note = "Los Quemadores dicen que el fuego no la mató, y que por eso la taparon."
+note = "Los Nairuma dicen que el fuego no la mató, y que por eso la taparon."

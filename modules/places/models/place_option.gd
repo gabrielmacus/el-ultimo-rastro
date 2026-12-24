@@ -7,8 +7,12 @@ extends Resource
 @export var resources: Dictionary[ResourceType, int] = {}
 @export var energy := 0
 @export var minutes := 0
-## Solo si la tribu de ahí no lo quiere lejos.
-@export var needs_welcome := false
+## Cómo lo tiene que recibir la tribu de ahí, por lo menos. Lo que piden los que confían del todo no se ve hasta entonces.
+@export var least := Attitude.Kind.HOSTILE
+## Y como mucho: a un amigo no se le roba. Más allá, la opción no se ve.
+@export var most := Attitude.Kind.KIN
+## Hay que saber dónde está la ruina de la zona.
+@export var needs_ruin := false
 @export_group("Lo que puede pasar")
 ## Si se dice antes de elegir lo que se va a ganar. En una historia, mejor que no.
 @export var tells_gains := true

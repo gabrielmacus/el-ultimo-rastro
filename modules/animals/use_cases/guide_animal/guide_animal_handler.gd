@@ -20,6 +20,8 @@ const FACE_TO_FACE := Vector2(0.7071, -0.7071)   # de izquierda a derecha para q
 const GIVES_UP := 12.0   # segundos persiguiendo a otro sin alcanzarlo
 const RESTS_MINUTES := 60.0   # hasta buscar a otro, si no lo alcanzó
 const LEAVES_MINUTES := 20.0   # lo más que tarda en irse el que abandona una pelea
+const KEEPS_OFF := 0.5   # metros que deja hasta el borde de un pozo
+const HEADLONG := 3.0   # metros: con el otro así de cerca, no mira por dónde pisa
 const TOUCHES := 1.1   # metros: tan cerca, despierta aunque no haya ruido
 
 var _animals: AnimalRepository
@@ -51,11 +53,36 @@ func _init(
 
 
 func handle(id: int, delta: float) -> Vector2:
-	if _get_pace.handle(id) == 0:
-		return Vector2.ZERO   # atrapado: ni camina ni agarra a nadie
+	if _get_pace.handle(id) == 0:   # atrapado: ni camina, ni agarra a nadie, ni sigue con lo que hacía
+		var trapped := _animals.get_animal(id)
+		if trapped.rival != 0:
+			_clash.stop(id)
+		trapped.mood = Mood.Kind.ROAMING
+		trapped.is_hidden = false
+		return Vector2.ZERO
 	if _is_still(id, delta):
 		return Vector2.ZERO
-	return _steering.unstick(_animals.get_animal(id), _get_position.handle(id), _decide(id, delta) * _get_pace.handle(id), delta)
+	return _steering.unstick(_animals.get_animal(id), _get_position.handle(id), _go_round(id, _decide(id, delta)) * _get_pace.handle(id), delta)
+
+
+# El pozo que ya se ve, o que pusieron los suyos, lo rodea. Persiguiendo o escapando muy justo, no lo mira
+func _go_round(id: int, velocity: Vector2) -> Vector2:
+	if not _animals.has_animal(id) or velocity.is_zero_approx():
+		return velocity
+	var animal := _animals.get_animal(id)
+	var place := _get_position.handle(id)
+	if animal.mood in [Mood.Kind.CHASING, Mood.Kind.LEAVING] \
+			and place.distance_to(_place_of(animal.target, _get_position.handle(_nearest_explorer(place)))) <= HEADLONG:
+		return velocity
+	for hole in _animals.holes:
+		if hole.is_filled or not (hole.is_open or (hole.side != &"" and hole.side == animal.type.side)):
+			continue
+		var towards := place.direction_to(hole.position)
+		if place.distance_to(hole.position) > hole.hole() + KEEPS_OFF or velocity.dot(towards) <= 0:
+			continue
+		var aside := towards.orthogonal()
+		return aside * velocity.length() * (1.0 if velocity.dot(aside) >= 0 else -1.0)
+	return velocity
 
 
 # Duerme, se está levantando o quedó aturdido. Quien corre cerca lo inquieta, y si sigue lo despierta; quien casi lo toca, enseguida
@@ -173,8 +200,8 @@ func _look_around(id: int, animal: AnimalData, position: Vector2, explorer_id: i
 	var others := _animals.ids()
 	others.append(explorer_id)
 	for other in others:
-		if other == id:
-			continue
+		if other == id or (other != explorer_id and _get_pace.handle(other) == 0):
+			continue   # el que está en un pozo no es de temer, ni se lo alcanza
 		var distance := position.distance_to(_get_position.handle(other))
 		var reach := sight * KEEPS_TRACK if is_attentive and (other == animal.target or other in feared) else sight
 		if distance > reach:

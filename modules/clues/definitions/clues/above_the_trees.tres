@@ -8,4 +8,4 @@ script = ExtResource("1_clue")
 id = &"above_the_trees"
 question = ExtResource("2_question")
 text = "«Es más alta que los árboles», dice, y no levanta la vista. «Ningún pájaro se le para encima.»"
-note = "Un escondido dice que es más alta que los árboles, y que ningún pájaro se le para encima."
+note = "Un varkai dice que es más alta que los árboles, y que ningún pájaro se le para encima."

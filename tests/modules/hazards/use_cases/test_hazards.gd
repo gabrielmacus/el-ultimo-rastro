@@ -35,6 +35,7 @@ func before_each() -> void:
 	EventBus.subscribe(ActorStruckEvent, func(event: ActorStruckEvent) -> void:
 		_struck.append(event)
 		change.handle(event.actor_id, -event.damage))
+	EventBus.subscribe(ActorClimbedEvent, suffer.climb)
 	EventBus.subscribe(ActorFreedEvent, suffer.let_go)
 	_me = _actors.add(ActorData.new(HERE, 4))
 	_health.add(_me, EXPLORER_HEALTH)
@@ -58,20 +59,56 @@ func test_a_pit_holds_whoever_steps_on_it_for_a_while() -> void:
 		assert_true(_condition.is_held(id))
 		assert_eq(_pace.handle(id), 0.0, "adentro no se camina")
 		assert_true(pit.is_open, "ahora se ve")
-	_run.handle(_pit.holds_explorer)
+	_climb_out(_me, _pit.holds_explorer)
 	assert_false(_condition.is_held(_me))
 	assert_true(_condition.is_held(_animal), "a un animal le cuesta más salir")
-	_run.handle(_pit.holds_others)
+	_climb_out(_animal, _pit.holds_others)
 	assert_false(_condition.is_held(_animal))
 
 
-func test_an_open_pit_catches_nobody_else() -> void:
-	_hazards.add(_pit, HERE)
-	_run.handle(0.1)
-	_actors.get_actor(_animal).position = HERE
-	_run.handle(0.1)
+func test_an_open_pit_catches_you_every_time() -> void:
+	var pit := _hazards.add(_pit, HERE)
+	_health.change_maximum(_me, 100)
+	_health.change(_me, 100)
+	for time in 3:
+		var before := _health.health_of(_me)
+		_actors.get_actor(_me).position = HERE + Vector2(pit.hole() - 0.05, 0) * (0.5 if time == 0 else 1.0)
+		_run.handle(0.1)
+		assert_eq(_struck.size(), time + 1, "vez %d" % (time + 1))
+		assert_eq(_health.health_of(_me), before - _pit.damage, "siempre lastima lo mismo")
+		assert_true(_condition.is_down(_me))
+		_climb_out(_me, _pit.holds_explorer)
+		assert_false(_condition.is_held(_me))
 
-	assert_eq(_struck.size(), 1)
+
+func test_the_pit_an_animal_opened_catches_the_explorer() -> void:
+	var pit := _hazards.add(_pit, HERE + Vector2(10, 0))
+	pit.side = &"wild"
+	_hazards.others[_animal] = &"other"
+	_run.handle(0.1)
+	assert_true(pit.is_open)
+	assert_eq(_struck.back().actor_id, _animal)
+	_actors.get_actor(_me).position = pit.position
+	_run.handle(0.1)
+	assert_eq(_struck.back().actor_id, _me)
+	var neighbor := _actors.add(ActorData.new(pit.position, 4))
+	_health.add(neighbor, 40)
+	_hazards.others[neighbor] = &"wild"
+	_run.handle(0.1)
+	assert_eq(_struck.back().actor_id, neighbor, "abierto, también los que lo cavaron")
+
+
+func test_you_climb_out_on_the_side_you_came_from_and_stay_out() -> void:
+	var pit := _hazards.add(_pit, HERE)
+	for way: Vector2 in [Vector2.RIGHT, Vector2.UP, Vector2(-1, 1).normalized()] as Array[Vector2]:
+		_actors.get_actor(_me).position = HERE + way * 0.5
+		_struck.clear()
+		_climb_out(_me, _pit.holds_explorer)
+		assert_false(_condition.is_held(_me))
+		assert_gt(_place_of_me().distance_to(HERE), pit.hole(), "queda parado afuera")
+		assert_gt((_place_of_me() - HERE).dot(way), 0.0)
+		_run_for(1)
+		assert_eq(_struck.size(), 1, "quieto, no vuelve a caer")
 
 
 func test_those_who_dug_the_pit_know_where_it_is() -> void:
@@ -131,6 +168,10 @@ func test_a_rock_that_kills_an_animal_leaves_what_it_drops() -> void:
 
 	assert_eq(crushed.size(), 1)
 	assert_not_null(crushed[0].dropped)
+	var pit := _hazards.hazards[0]
+	assert_eq(crushed[0].hazard, pit, "se lo ve en ese pozo")
+	assert_gt(crushed[0].position.distance_to(pit.position), pit.hole(), "lo que deja, afuera")
+	assert_lt(crushed[0].position.distance_to(pit.position), pit.hole() + 1)
 	assert_false(animals.has_animal(_animal))
 
 
@@ -162,6 +203,7 @@ func test_a_hollow_pit_sends_the_explorer_down_and_stays_open() -> void:
 	ShutHollowHandler.new(_hazards).handle(Rect2(290, 290, 40, 40))
 	_run.handle(0.1)
 	assert_eq(sent.size(), 2, "derrumbada, ya no se baja")
+	assert_true(pit.is_filled, "y se ve tapado")
 
 
 func test_a_loose_slab_bears_you_a_moment() -> void:
@@ -187,6 +229,17 @@ func test_the_limp_goes_away_in_the_camp() -> void:
 		assert_almost_eq(ActorsModule.get_pace.handle(id), GetPaceHandler.LAME, 0.001)
 		EventBus.publish(cure)
 		assert_eq(ActorsModule.get_pace.handle(id), 1.0)
+
+
+# Hasta que sale, moviéndose como en el juego
+func _climb_out(id: int, seconds: float) -> void:
+	for i in roundi((seconds + 0.1) / 0.02):
+		_run.handle(0.02)
+		_actors.get_actor(id).position += _condition.slips(id) * 0.02
+
+
+func _place_of_me() -> Vector2:
+	return _actors.get_actor(_me).position
 
 
 func _roll(from: Vector2, to: Vector2) -> void:

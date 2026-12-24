@@ -21,6 +21,10 @@ extends Resource
 @export var clues: Array[ClueType] = []
 ## Cuánto más confía en el explorador la tribu de ahí. Negativo = menos.
 @export var trust := 0
+## Cuánto les duele a otras tribus, según su vínculo con la planta, cuando se enteran.
+@export var upsets: Dictionary[Bond.Kind, int] = {}
+## Muestra el rastro hasta la ruina de la zona.
+@export var shows_ruin := false
 ## Si es de una historia, a qué paso va. Vacío = se termina ahí.
 @export var next_step: StringName
 ## Al irse, pasa a la zona siguiente.

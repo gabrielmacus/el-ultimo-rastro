@@ -35,7 +35,8 @@ static func register() -> void:
 	EventBus.subscribe(AnimalLeftEvent, func(event: AnimalLeftEvent) -> void:
 		hazards.others.erase(event.animal_id)
 		hazards.fierce.erase(event.animal_id)
-		hazards.held.erase(event.animal_id))
+		hazards.held.erase(event.animal_id)
+		hazards.climbing.erase(event.animal_id))
 	EventBus.subscribe(TrapSetEvent, func(event: TrapSetEvent) -> void:
 		if event.type.speed > 0:
 			_roll_rock.handle(event.type, event.way)

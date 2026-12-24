@@ -8,4 +8,4 @@ script = ExtResource("1_clue")
 id = &"guarded_seal"
 question = ExtResource("2_question")
 text = "«Más allá no hay nada para vos», dice. Pero mira una piedra redonda, hundida en el barro, y baja la voz."
-note = "Los Cuidadores vigilan unas piedras redondas, con un sello. No quieren que siga."
+note = "Los Odrakai vigilan unas piedras redondas, con un sello. No quieren que siga."

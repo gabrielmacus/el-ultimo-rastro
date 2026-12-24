@@ -1,40 +1,89 @@
 [gd_resource type="Resource" script_class="PlaceType" format=3]
 
-[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="1_place_type"]
-[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="2_place_option"]
-[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="3_place_outcome"]
-[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="4_resource"]
-[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="5_trade_type"]
-[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fruit.tres" id="20_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/fiber_for_poison.tres" id="21_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/fruit_for_herbs.tres" id="22_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/water_for_meat.tres" id="23_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/hide_for_shield.tres" id="24_r"]
-[ext_resource type="Resource" path="res://modules/language/definitions/trades/herbs_for_net.tres" id="25_r"]
-[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="40_clue"]
-[ext_resource type="Resource" path="res://modules/clues/definitions/clues/old_home.tres" id="41_clue"]
-[ext_resource type="Resource" path="res://modules/clues/definitions/clues/above_the_trees.tres" id="42_clue"]
+[ext_resource type="Script" path="res://modules/places/models/place_type.gd" id="e0"]
+[ext_resource type="Script" path="res://modules/places/models/place_option.gd" id="e1"]
+[ext_resource type="Script" path="res://modules/places/models/place_outcome.gd" id="e2"]
+[ext_resource type="Script" path="res://modules/gathering/models/resource_type.gd" id="e3"]
+[ext_resource type="Script" path="res://modules/language/models/trade_type.gd" id="e4"]
+[ext_resource type="Script" path="res://modules/cards/models/card_type.gd" id="e5"]
+[ext_resource type="Script" path="res://modules/clues/models/clue_type.gd" id="e6"]
+[ext_resource type="Resource" path="res://modules/gathering/definitions/resources/fiber.tres" id="e7"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/bolas.tres" id="e8"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/above_the_trees.tres" id="e9"]
+[ext_resource type="Resource" path="res://modules/clues/definitions/clues/old_home.tres" id="e10"]
+[ext_resource type="Resource" path="res://modules/cards/definitions/cards/net.tres" id="e11"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/fiber_for_poison.tres" id="e12"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/stone_for_bolas.tres" id="e13"]
+[ext_resource type="Resource" path="res://modules/language/definitions/trades/hide_for_shield.tres" id="e14"]
 
-[sub_resource type="Resource" id="out_0"]
-script = ExtResource("3_place_outcome")
-text = "Come sin sacarte los ojos de encima. Recién entonces habla, muy bajito."
+[sub_resource type="Resource" id="varkai_track_0"]
+script = ExtResource("e2")
+text = "@varkai_track_done"
 trust = 1
-teaches = 2
-clues = Array[ExtResource("40_clue")]([ExtResource("41_clue"), ExtResource("42_clue")])
+shows_ruin = true
 
-[sub_resource type="Resource" id="option_0"]
-script = ExtResource("2_place_option")
-text = "Dejarle comida en el piso"
-resources = Dictionary[ExtResource("4_resource"), int]({
-ExtResource("20_r"): 1
+[sub_resource type="Resource" id="varkai_track"]
+script = ExtResource("e1")
+text = "@varkai_track"
+resources = Dictionary[ExtResource("e3"), int]({
+ExtResource("e7"): 2
 })
-outcomes = Array[ExtResource("3_place_outcome")]([SubResource("out_0")])
+least = 1
+outcomes = Array[ExtResource("e2")]([SubResource("varkai_track_0")])
+
+[sub_resource type="Resource" id="varkai_betray_0"]
+script = ExtResource("e2")
+text = "@varkai_betray_done"
+trust = 2
+cards = Array[ExtResource("e5")]([ExtResource("e8")])
+clues = Array[ExtResource("e6")]([ExtResource("e9"), ExtResource("e10")])
+upsets = Dictionary[int, int]({
+0: 2,
+1: 2
+})
+
+[sub_resource type="Resource" id="varkai_betray"]
+script = ExtResource("e1")
+text = "@varkai_betray"
+least = 1
+outcomes = Array[ExtResource("e2")]([SubResource("varkai_betray_0")])
+
+[sub_resource type="Resource" id="varkai_steal_0"]
+script = ExtResource("e2")
+text = "@varkai_steal_well"
+weight = 3.0
+cards = Array[ExtResource("e5")]([ExtResource("e11")])
+
+[sub_resource type="Resource" id="varkai_steal_1"]
+script = ExtResource("e2")
+text = "@varkai_steal_badly"
+weight = 2.0
+health = -4
+trust = -3
+
+[sub_resource type="Resource" id="varkai_steal"]
+script = ExtResource("e1")
+text = "@varkai_steal"
+most = 2
+outcomes = Array[ExtResource("e2")]([SubResource("varkai_steal_0"), SubResource("varkai_steal_1")])
+
+[sub_resource type="Resource" id="varkai_kin_0"]
+script = ExtResource("e2")
+text = "@varkai_kin_done"
+shows_ruin = true
+cards = Array[ExtResource("e5")]([ExtResource("e11")])
+
+[sub_resource type="Resource" id="varkai_kin"]
+script = ExtResource("e1")
+text = "@varkai_kin"
+least = 4
+outcomes = Array[ExtResource("e2")]([SubResource("varkai_kin_0")])
 
 [resource]
-script = ExtResource("1_place_type")
+script = ExtResource("e0")
 id = &"hidden_meeting"
-display_name = "Un escondido"
-verb = "Hablar con un escondido"
-text = "No se acerca, pero tampoco corre. Mira para los costados, como si alguien pudiera oírlos."
-options = Array[ExtResource("2_place_option")]([SubResource("option_0")])
-trades = Array[ExtResource("5_trade_type")]([ExtResource("21_r"), ExtResource("22_r"), ExtResource("23_r"), ExtResource("24_r"), ExtResource("25_r")])
+display_name = "Un varkai"
+verb = "Hablar con un varkai"
+text = "@varkai_meet"
+options = Array[ExtResource("e1")]([SubResource("varkai_track"), SubResource("varkai_betray"), SubResource("varkai_steal"), SubResource("varkai_kin")])
+trades = Array[ExtResource("e4")]([ExtResource("e12"), ExtResource("e13"), ExtResource("e14")])

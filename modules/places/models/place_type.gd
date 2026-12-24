@@ -4,7 +4,7 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
-## Lo que dice el cartel: "Hablar con un cuidador". Con alguien con nombre no hace falta.
+## Lo que dice el cartel: "Hablar con un odrakai". Con alguien con nombre no hace falta.
 @export var verb: String
 @export_multiline var text: String
 @export var options: Array[PlaceOption] = []

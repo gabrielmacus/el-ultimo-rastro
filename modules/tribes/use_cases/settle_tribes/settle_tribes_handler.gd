@@ -1,6 +1,6 @@
 class_name SettleTribesHandler
 extends RefCounted
-## Al llegar a una zona: qué tribu es la dueña y cuál anda de paso. La dueña nunca es la de la zona anterior, y en la
+## Al llegar a una zona: qué tribu es la dueña; las demás andan de paso. La dueña nunca es la de la zona anterior, y en la
 ## primera es una que no reciba mal.
 
 var _tribes: TribeRepository
@@ -30,8 +30,7 @@ func handle(map: MapData, types: Array[TribeType], home: ThingKind) -> void:
 	var candidates := types.filter(func(tribe: TribeType) -> bool:
 		return not _is_hostile(tribe) if is_first else tribe != _tribes.owner)
 	_tribes.owner = candidates[_random.randi_range(0, candidates.size() - 1)]
-	var others := types.filter(func(tribe: TribeType) -> bool: return tribe != _tribes.owner)
-	_tribes.visitor = others[_random.randi_range(0, others.size() - 1)]
+	_tribes.visitors = types.filter(func(tribe: TribeType) -> bool: return tribe != _tribes.owner)
 	_tribes.map = map
 	_tribes.home = map.start
 	for thing in map.things:

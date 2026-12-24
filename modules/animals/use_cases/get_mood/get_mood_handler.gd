@@ -36,3 +36,11 @@ func unrest_of(id: int) -> float:
 ## A quién oyó el que duerme.
 func disturbed_by(id: int) -> int:
 	return _animals.get_animal(id).disturbed_by
+
+
+## Segundos que le falta quedarse quieto, porque recién despierta o quedó aturdido. Dormido, no se sabe.
+func still_for(id: int) -> float:
+	if not _animals.has_animal(id):
+		return 0
+	var animal := _animals.get_animal(id)
+	return INF if animal.is_asleep else maxf(animal.still_for, 0)

@@ -287,6 +287,7 @@ def main():
     p.add_argument("--solo-vistas", action="store_true", help="dibujar las direcciones y no filmar, para mirarlas antes")
     p.add_argument("--alto", type=int, default=tramo.ALTO, help="alto del cuerpo en la celda, sin contar plumas ni armas")
     p.add_argument("--cuadros", type=int, default=10)
+    p.add_argument("--lento", action="store_true", help="camina tan despacio que una vuelta entera ocupa casi todo el video")
     p.add_argument("--fps", type=int, default=12)
     p.add_argument("--intentos", type=int, default=INTENTOS, help="cuántas veces filmar cada dirección si no pasa el control")
     p.add_argument("--semilla", type=int, default=7)
@@ -296,7 +297,7 @@ def main():
     a = p.parse_args()
     tramo.ALTO = a.alto
     ANIMAL, ZURDO = a.patas == 4, a.zurdo
-    tramo.CORRE = a.movimiento == "correr"
+    tramo.CORRE, tramo.LENTO = a.movimiento == "correr", a.lento
     pedidas = [v for v in VISTAS if v in a.direcciones.upper().split(",")]
     if not pedidas or not (a.personaje or a.vistas or a.desde):
         p.error("falta --personaje, --vistas o --desde, o ninguna dirección es válida (S,SE,E,NE,N)")

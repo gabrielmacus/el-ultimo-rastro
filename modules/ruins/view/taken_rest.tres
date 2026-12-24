@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RestSheet" format=3]
+
+[ext_resource type="Script" path="res://modules/ruins/view/rest_sheet.gd" id="1_rest"]
+[ext_resource type="Texture2D" path="res://modules/ruins/view/taken_rest.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_rest")
+texture = ExtResource("2_texture")
+columns = 6
+foot = Vector2(104, 138)
+beds = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 5), PackedInt32Array(3, 4, 5)])

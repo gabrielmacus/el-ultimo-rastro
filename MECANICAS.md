@@ -589,7 +589,7 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 
 - **El Guardián.** Parece una estatua más de la entrada. Apenas nadie la ve (a más de 13 m de su lugar y del que elige) aparece en la sala del fondo, y nunca se la ve moverse: quedan su pedestal vacío y marcas de arrastre. Al sacar la máscara
   despierta y persigue a 3,6 m/s: quien corre siempre escapa (se probó en 40 ruinas; lo más cerca que llega es 4,3 m). El derrumbe no lo frena.
-- **Los tomados por la planta.** Dos, dormidos de pie en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) durante 0,9 s o los toca; antes se sacuden y giran, y si vuelve el silencio se calman. Despacio no oyen. Tardan 1,8 s en
+- **Los tomados por la planta.** Dos, dormidos en la sala de las raíces, que la primera vez avisa cómo pasar. Los despierta quien corre a menos de 4,5 m (`Hears`) durante 0,9 s o los toca; antes levantan la cabeza, y si vuelve el silencio se calman. Despacio no oyen. Tardan 1,8 s en
   levantarse, van lento (1,6 m/s) y no se rinden: después de una pelea que no terminó quedan aturdidos 4 s y siguen.
 - A ninguno se lo asusta (`Fearless`): la carta se gasta y se lee "No le da miedo". Los tomados se **arraigan** (`rooted.tres`): cada golpe pega más fuerte que el anterior, así que conviene terminar rápido.
 - La pelea se ve adentro de la ruina (`Underground Picture` de `battle.tscn`). El Guardián y los tomados tienen dibujos provisorios.

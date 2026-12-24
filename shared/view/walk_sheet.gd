@@ -22,6 +22,8 @@ const SLACK := deg_to_rad(8)   # para no saltar entre dos direcciones cuando cam
 @export var strides := PackedFloat32Array([1.8])
 ## En qué pasos (de 1 a 10) se apoya un pie. Sale de medir la hoja (`comfy/herramientas/pisadas.py`).
 @export var footfalls := PackedInt32Array([1, 6])
+## Arrastra un pie: ese sí se desliza por el piso, y no pisa. El otro queda plantado como el de cualquiera.
+@export var drags_a_foot := false
 ## Al caer queda panza arriba, como un animal de cuatro patas. Si no, queda acostado.
 @export var falls_on_back := false
 ## Es más largo que ancho, como un animal: en diagonal, pisa a distinta altura adelante y atrás.

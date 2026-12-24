@@ -7,7 +7,8 @@ from scipy.spatial import cKDTree
 CELDA = 256
 ALTO = 191      # alto del personaje parado, en la celda
 PISO = 226      # dónde pisa cuando está parado
-CORRE = False   # al correr la vuelta es más corta, el cuerpo va más bajo y a veces no pisa ningún pie
+CORRE = False
+LENTO = False   # camina despacio: una vuelta entera ocupa casi todo el video   # al correr la vuelta es más corta, el cuerpo va más bajo y a veces no pisa ningún pie
 VAIVEN = 3      # al caminar, la cabeza baja en promedio esto
 REVOLEA = 45    # grados: un arma que se lleva derecha se inclina hasta 30 al correr
 PEOR_EMPALME = 1.5   # salto del último cuadro al primero, comparado con el salto típico
@@ -130,6 +131,9 @@ def elegir(cuadros, vista, n=10, bucle=True, minimo=14, maximo=34):
     D = np.stack([np.abs(chicos - c).mean(1) for c in chicos])
     s = pierna(cuadros, vista)
     inicios, claridad = izquierda_adelante(cuadros, vista, s)
+    fase = inicios
+    if LENTO:   # puede empezar en cualquier momento: después se gira para arrancar con la izquierda adelante
+        inicios, minimo, maximo = range(1, T), 32, T - 3
     opciones = []
     for t in inicios:
         for L in range(minimo, maximo + 1):
@@ -145,6 +149,9 @@ def elegir(cuadros, vista, n=10, bucle=True, minimo=14, maximo=34):
     if not opciones:
         return None, {"error": "no encontré un ciclo completo"}
     _, idx, t, L, cierre, empalme = min(opciones, key=lambda o: o[0])
+    if LENTO and len(fase):
+        k = min(range(n), key=lambda i: min(abs(idx[i] - f - v) for f in fase for v in (-L, 0, L)))
+        idx = idx[k:] + idx[:k]
     return idx, {"inicio": int(t), "largo": L, "cierre": round(float(cierre), 2), "empalme": round(float(empalme), 2), "claridad_pierna": round(claridad, 2)}
 
 

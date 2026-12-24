@@ -60,6 +60,9 @@ tope de 3 vueltas por segundo: quien va más rápido que `3 x paso` patina lo qu
 Su paso se mide en los videos (`zancada.corriendo`), porque en la hoja el pie da saltos demasiado grandes. Un arma en alto o un animal
 estirado no entran en el cuadro al tamaño normal: van más chicos en la hoja y `Size` lo compensa.
 
+**Muy lento, o rengo:** `hoja.py --lento` toma una vuelta larga, que ocupa casi todo el video. Si es distinto de cada lado, se filman también SE, E
+y NE con `--zurdo`, sin espejar. `ocho_lados.py` junta todo en la hoja del juego, y `descanso.py` arma la de dormir y levantarse (`RestSheet`).
+
 ## Muchos de una vez
 
     tanda.py lista.json comfy\tanda-01 --mostrar     (dice qué haría)
@@ -74,7 +77,7 @@ mal: se tocan las que hay que rehacer y el pedido queda escrito abajo. Un agente
 `casos\` (las imágenes quedan en la PC de dibujos, fuera del repositorio) guarda los errores y las falsas alarmas que ya tuvimos, con su respuesta correcta. Sumá la imagen y su línea a `casos.json`, corregí
 el control y corré `medir_controles.py` (con `--sin-placa` mide solo color y arma). Los casos de `prueba` no se usan para ajustar. Ojo: los de cara y giro ya se miraron al ajustar; para medirlos de nuevo en serio, sumar casos de otro personaje.
 
-**Pisadas:** `pisadas.py <ficha _sheet.tres>` busca en qué pasos se apoya un pie y lo escribe en `footfalls`. Ahí `WalkerSprite` avisa con `stepped`.
+**Pisadas:** `pisadas.py <ficha _sheet.tres>` busca en qué pasos se apoya un pie y lo escribe en `footfalls`. Ahí `WalkerSprite` avisa con `stepped`. Quien arrastra un pie lleva `drags_a_foot` en su ficha: pisa solo con el otro.
 
 **Tamaño parejo:** `tamano.py` controla que cada uno mida lo mismo en todas las direcciones, quieto, caminando y corriendo, y que las cosas
 quietas midan lo que pide su lista. Con `--corregir <ficha>` lleva cada dirección al tamaño común, con su tranco. `hoja.py` y los que pasan al

@@ -4,6 +4,7 @@
 
 Se mira de costado, que es donde se separan las piernas. Caminando, el pie se apoya cuando están más abiertas; corriendo, cuando el
 cuerpo vuelve a tocar el piso. En cuatro patas se mira por separado adelante y atrás.
+Quien arrastra un pie (`drags_a_foot`) pisa solo con el otro, el izquierdo, que es el que va adelante en el primer paso.
 """
 import re
 import sys
@@ -47,6 +48,7 @@ if __name__ == "__main__":
         t = f.read_text(encoding="utf-8")
         dibujo = f.parent / re.search(r'Texture2D" path="[^"]*/([^"/]+)"', t)[1]
         v = pisadas(np.asarray(Image.open(dibujo).convert("RGBA")), "_run_" in f.name, 4 if "falls_on_back = true" in t else 2)
+        v = v[:1] if "drags_a_foot = true" in t else v
         linea = f"footfalls = PackedInt32Array({', '.join(map(str, v))})\n"
         t = re.sub(r"^footfalls = .*\n", "", t, flags=re.M)
         f.write_text(re.sub(r"^(strides = .*\n)", lambda m: m[1] + linea, t, flags=re.M), encoding="utf-8", newline="\n")

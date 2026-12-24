@@ -65,6 +65,20 @@ def limpiar(cuadros):
     return [Image.fromarray(a.astype(np.uint8)) for a in arr], tocados
 
 
+def aclarar(cuadros, desde, hasta):
+    """Lleva la luz de esos cuadros a la del primero, canal por canal. Los más claros van aparte: ahí está el filo del arma."""
+    corte = [3, 10, 30, 50, 70, 90, 96, 99]
+    escala = lambda x: np.percentile(x[x[..., 3] > 127][:, :3], corte, axis=0)
+    ref = escala(np.asarray(cuadros[0]))
+    for i in range(desde, hasta + 1):
+        x = np.asarray(cuadros[i]).astype(np.float32).copy()
+        m, h = x[..., 3] > 127, escala(x)
+        for k in range(3):
+            x[..., k][m] = np.interp(x[..., k][m], [0, *(np.maximum.accumulate(h[:, k]) + np.arange(len(corte)) * .01), 256], [0, *ref[:, k], 255])
+        cuadros[i] = Image.fromarray(x.clip(0, 255).astype(np.uint8))
+    return cuadros
+
+
 def ajeno(cuadros):
     """Cuánto de cada cuadro tiene un color que el personaje quieto no tiene, en partes de su cuerpo: un destello, una estela."""
     base = np.asarray(cuadros[0])
@@ -131,10 +145,13 @@ def main():
     p.add_argument("--desde", type=int, default=0), p.add_argument("--hasta", type=int, default=-1)
     p.add_argument("--cuadros"), p.add_argument("--golpe-en", type=int, default=-1), p.add_argument("--en-mano", default=""), p.add_argument("--paleta", nargs="+")
     p.add_argument("--amagues", type=int, nargs="+", default=[]), p.add_argument("--en-el-lugar", action="store_true"), p.add_argument("--igual", action="store_true")
+    p.add_argument("--aclarar", type=int, nargs=2, help="del cuadro tal al tal, en el aire: el video los oscurece o los pone amarillos; vuelven a la luz del primero")
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     crudos = list(hoja.leer_video(a.video))
     cuadros, tocados = limpiar(crudos)
+    if a.aclarar:
+        cuadros = aclarar(cuadros, *a.aclarar)
     if a.paleta:
         cuadros = paleta.sin_estela(cuadros)
         diseño = Image.open(a.paleta[0]).convert("RGBA")

@@ -9,5 +9,6 @@ script = ExtResource("1_sheet")
 texture = ExtResource("2_texture")
 mask = ExtResource("3_mask")
 size = 0.391
-strides = PackedFloat32Array(3.08, 3.17, 3.26, 3.00, 3.08, 3.00, 3.26, 3.17)
+strides = PackedFloat32Array(3.08, 3.17, 2.25, 3.00, 3.08, 2.13, 3.26, 2.73)
 footfalls = PackedInt32Array(3, 8)
+carries_on_one_side = true

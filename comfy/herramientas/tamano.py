@@ -131,21 +131,27 @@ class Ficha:
     def celda(self, fila, columna, de=None):
         return (de or self.hoja).crop((columna * CELDA, fila * CELDA, (columna + 1) * CELDA, (fila + 1) * CELDA))
 
-    def filas(self, columnas):
-        return {v: [self.celda(i, c) for c in columnas] for i, v in enumerate(VISTAS)}
+    def filas(self, columnas, izquierda=False):
+        """Con `izquierda`, las que van para ese lado: en quien lleva algo en una mano no son espejos, y se controlan aparte."""
+        return {v: [self.celda((8 - i) % 8 if izquierda else i, c) for c in columnas] for i, v in enumerate(VISTAS)}
 
 
 def revisar(ficha):
     """Todo lo que está mal en una ficha de caminar y en su hoja de correr. Vacío si está pareja."""
+    lados = (False, True) if "carries_on_one_side = true" in Path(ficha).read_text(encoding="utf-8") else (False,)
+    return [("izquierda, " if z else "") + malo for z in lados for malo in _revisar_lado(ficha, z)]
+
+
+def _revisar_lado(ficha, izquierda):
     camina, malos = Ficha(ficha), []
-    m, tiembla = medidas(camina.filas(range(1, 11)), camina.largo)
+    m, tiembla = medidas(camina.filas(range(1, 11), izquierda), camina.largo)
     malos += [f"{v} caminando: {x:.2f} de lo común" for v, x in indices(m, camina.largo).items() if abs(x - 1) > MARGEN]
     malos += [f"{v} caminando: cambia {x:.0%} de un cuadro a otro" for v, x in tiembla.items() if x > MARGEN_CUADRO]
-    q, _ = medidas(camina.filas([0]), camina.largo)
+    q, _ = medidas(camina.filas([0], izquierda), camina.largo)
     malos += [f"{v} quieto: {q[v][0] / m[v][0]:.2f} de lo que mide caminando" for v in VISTAS if abs(q[v][0] / m[v][0] - 1) > MARGEN + .02]
     if camina.correr:
         corre = Ficha(camina.correr)
-        r, _ = medidas(corre.filas(range(1, 11)), corre.largo)
+        r, _ = medidas(corre.filas(range(1, 11), izquierda), corre.largo)
         razon = {v: r[v][0] * corre.size / m[v][0] / camina.size for v in VISTAS}
         comun = 1 if camina.largo else np.median(list(razon.values()))   # una persona se inclina: baja en todas parecido
         margen = MARGEN_CORRER if camina.largo else MARGEN_INCLINADO

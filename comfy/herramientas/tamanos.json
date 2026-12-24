@@ -1,12 +1,12 @@
 {
  "modules/actors/view/explorer.png": "4493de9cd6d58f65a81b2a689f3dc765",
- "modules/actors/view/explorer_run.png": "3a1fe8a4967a9b809dfe8e926ab12310",
- "modules/animals/view/jaguar.png": "12ea1cdfda0d8c43a97c7a7baa56348b",
- "modules/animals/view/jaguar_run.png": "fb2e10df9ce3c9268ddcc646170c9bd5",
- "modules/animals/view/ocelot.png": "8d6cbaa69eea8d6264ce659fe61bcec8",
- "modules/animals/view/ocelot_run.png": "b393993997b935d61aeadffd4d042044",
+ "modules/actors/view/explorer_run.png": "3a5a7969b0ee9e5affa6673117e957be",
+ "modules/animals/view/jaguar.png": "4b97241845b1e5ab16bc9c3be5b41958",
+ "modules/animals/view/jaguar_run.png": "bc521442798e8b4745a14e8764dc5e8c",
+ "modules/animals/view/ocelot.png": "0e80a784b54d7c54d7a182231ae4f2b1",
+ "modules/animals/view/ocelot_run.png": "bf04db0099f0e8d83be9c495a2263bf3",
  "modules/animals/view/puma.png": "37fe0f533beffe813daf5bca9b2879cf",
- "modules/animals/view/puma_run.png": "873ed3a22357a489591e939ff5412f95",
- "modules/tribes/view/tribesman.png": "2bb359fb5795bebc07ad57eef1d5617d",
- "modules/tribes/view/tribesman_run.png": "25231b7596fc12301ea7d63b34a98348"
+ "modules/animals/view/puma_run.png": "e233832756394e1d4561b58e19d930bf",
+ "modules/tribes/view/tribesman.png": "00728371f310461c2f1fd703ded27e13",
+ "modules/tribes/view/tribesman_run.png": "b428bbe18057ab904be3430716f31081"
 }

@@ -26,6 +26,8 @@ const SLACK := deg_to_rad(8)   # para no saltar entre dos direcciones cuando cam
 @export var falls_on_back := false
 ## Es más largo que ancho, como un animal: en diagonal, pisa a distinta altura adelante y atrás.
 @export var is_long := false
+## Lleva algo en una mano. Espejado, le cambiaría de mano al girar: cada dirección va con su propio dibujo.
+@export var carries_on_one_side := false
 @export_group("Ir más rápido")
 ## La hoja que se usa desde esa velocidad, por ejemplo corriendo. Sin ninguna, usa siempre esta.
 @export var faster: WalkSheet

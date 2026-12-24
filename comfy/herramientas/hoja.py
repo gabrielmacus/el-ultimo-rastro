@@ -24,6 +24,7 @@ NOMBRE = {"S": "sur (frente)", "SE": "sureste (frente-costado)", "E": "este (cos
 ARCHIVO = {"sur": "S", "sureste": "SE", "este": "E", "noreste": "NE", "norte": "N"}
 GUIAS = Path(__file__).parent / "guias"  # el explorador en cada dirección: muestra la pose, no la ropa
 INTENTOS = 3  # el primero y hasta 2 más, con otra semilla
+ZURDO = False    # lleva el arma en la izquierda: dado vuelta, es el lado izquierdo de un diestro
 ANIMAL = False   # cuatro patas: cambian los pedidos y los controles
 MAGENTA = (255, 0, 255, 255)
 
@@ -45,8 +46,9 @@ ORIGEN = {"NE": ["SE"], "S": ["SE"], "E": ["NE", "SE"], "N": ["NE"]}
 def con_arma(vista, arma):
     if not arma:
         return ""
-    donde = "the hand nearest to the viewer" if vista == "E" else f"the hand on the {MANO[vista]} side of the image"
-    return f" The character always holds one {arma} upright in the right hand, which is {donde}; the other hand is empty."
+    lado = {"left": "right", "right": "left", "near": "far"}[MANO[vista]] if ZURDO else MANO[vista]
+    donde = f"the hand {'nearest to' if lado == 'near' else 'farthest from'} the viewer" if vista == "E" else f"the hand on the {lado} side of the image"
+    return f" The character always holds one {arma} upright in the {'left' if ZURDO else 'right'} hand, which is {donde}; the other hand is empty."
 
 
 def recortar(imagen):
@@ -268,7 +270,7 @@ def armar_hoja(hechas, bucle, n, carpeta, fps):
 
 
 def main():
-    global ANIMAL
+    global ANIMAL, ZURDO
     p = argparse.ArgumentParser(description="De la imagen de un personaje a su hoja animada en 8 direcciones.")
     p.add_argument("--personaje", type=Path, help="imagen del personaje, mirando en diagonal hacia abajo a la derecha")
     p.add_argument("--vistas", type=Path, help="carpeta con las direcciones ya dibujadas (…-sur.png, …-sureste.png…): no las vuelve a generar")
@@ -279,6 +281,7 @@ def main():
     p.add_argument("--direcciones", default=",".join(VISTAS), help="las otras tres salen espejadas")
     p.add_argument("--salida", type=Path, required=True)
     p.add_argument("--arma", default="", help="lo que lleva en la mano derecha, en inglés (wooden spear)")
+    p.add_argument("--zurdo", action="store_true", help="las vistas de --vistas lo tienen en la izquierda: sus espejos son el lado que falta de un diestro")
     p.add_argument("--patas", type=int, choices=[2, 4], default=2, help="4 = animal de cuatro patas")
     p.add_argument("--retoque", default="", help="antes de empezar, corregir el personaje: qué cambiar, en inglés")
     p.add_argument("--solo-vistas", action="store_true", help="dibujar las direcciones y no filmar, para mirarlas antes")
@@ -292,7 +295,7 @@ def main():
     p.add_argument("--lado", type=int, default=768)
     a = p.parse_args()
     tramo.ALTO = a.alto
-    ANIMAL = a.patas == 4
+    ANIMAL, ZURDO = a.patas == 4, a.zurdo
     tramo.CORRE = a.movimiento == "correr"
     pedidas = [v for v in VISTAS if v in a.direcciones.upper().split(",")]
     if not pedidas or not (a.personaje or a.vistas or a.desde):

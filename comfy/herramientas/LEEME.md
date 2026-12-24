@@ -13,6 +13,8 @@ $py = "$env:LOCALAPPDATA\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Sc
 - `--arma "wooden spear"`: lo que lleva en la mano derecha. Controla que cada vista la tenga de ese lado.
 - `--alto`: alto del cuerpo en la celda, sin contar plumas ni armas (191 es el explorador con sombrero).
 - `--direcciones`: por defecto S,SE,E,NE,N. Las otras tres salen espejadas.
+- `--zurdo`: para quien lleva algo en una mano. Espejado, le cambiaría de mano: se filman también las vistas con el objeto en la mano
+  izquierda, y sus espejos son los lados que le faltan a un diestro. En la ficha del juego va `Carries On One Side`.
 - `--vistas carpeta`: usa direcciones ya dibujadas (`…-sur.png`, `…-sureste.png`…). Conviene para que todas las animaciones partan de las mismas.
 - `--desde carpeta\intermedios`: rehace la hoja con videos ya generados, sin usar la placa salvo para las caras.
 - `--desde … --rehacer E,N --personaje …`: vuelve a dibujar y filmar solo esas direcciones y reutiliza las demás.
@@ -131,3 +133,10 @@ repite. Mirar solo `revision.png`. `pisos.py` escribe directo en `modules/world/
 `sonidos.py` genera la música y los efectos de `sonidos.json` con Stable Audio 3 Medium (con `--modelo open-1.0`, el anterior), de a uno y al
 final de la cola. Sin `--enviar` solo revisa el pedido. `escuchar.py` los mide y arma una página para elegir: las mediciones encuentran
 cortes, silencios y saturación, pero no dicen si suena bien.
+
+## Colores y lados
+
+- `tono.py <ficha>`: lleva cada cuadro de una hoja de caminar o correr a los colores del dibujo quieto. El video los corre a rosado o a verde. Con
+  `--patas-traseras`, de espaldas, saca la franja blanca de las patas. Solo cambia colores.
+- `accion_al_juego.py --aclarar <desde> <hasta>`: lo mismo en una acción de pelea, para los cuadros en el aire, que salen oscuros.
+- `lados.py`: los lados del aldeano que no son espejos. Va siempre después de `hojas_del_juego.py`; si no, la lanza vuelve a cambiar de mano y falla una prueba.

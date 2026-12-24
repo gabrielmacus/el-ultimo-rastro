@@ -7,10 +7,11 @@ const FADE := 0.55          # segundos
 const SHAKES := 7.0         # píxeles
 const FALLS := 11.0
 const NEAR_EXIT := 3.2      # metros
+const SIGN_UP := 124.0      # píxeles del piso al cartel: arriba de la puerta
 const TAKES := 0.7           # segundos que se lo ve sacando algo
 const PUSHES := &"reach"      # el movimiento de bajar una palanca o empujar la columna
 const GRINDS := 2.2          # píxeles que tiembla mientras se cierran las paredes
-const SEES_SLEEPERS := 520.0 # píxeles
+const SEES_SLEEPERS := 2.5   # metros alrededor de la sala donde duermen
 const COLLAPSES := 4.5       # píxeles que tiembla mientras se cae
 const DUST_EVERY := 1.6      # segundos
 const DUST := Color(0.62, 0.55, 0.44, 0.75)
@@ -79,7 +80,7 @@ func _physics_process(delta: float) -> void:
 	_show_taking(delta)
 	var ruin := RuinsModule.find_ruin.handle(explorer.explorer_id)
 	var is_near := ruin != null and ActorsModule.get_position.handle(explorer.explorer_id).distance_to(ruin.way_out) < NEAR_EXIT
-	_exit_sign.visible = is_near
+	_exit_sign.visible = is_near and not ruin.carried.is_empty()   # si no, alcanza con ver la puerta
 	if ruin != null and ruin.chamber != null and ruin.chamber.state == ChamberData.State.CLOSING:
 		_grind(ruin.chamber, delta)
 	if ruin != null and not _knows_of_sleepers and ruin.collapse == null:
@@ -88,16 +89,14 @@ func _physics_process(delta: float) -> void:
 		_rain_dust(delta)
 	if touch != null:
 		touch.offer(&"camp", ruin == null)
-	if is_near:
+	if _exit_sign.visible:
 		_exit_sign.text = exit_words(ruin)
 		_exit_sign.reset_size()
-		_exit_sign.position = IsoProjection.to_screen(ruin.way_out) - Vector2(_exit_sign.size.x / 2, 96)
+		_exit_sign.position = IsoProjection.to_screen(ruin.way_out) - Vector2(_exit_sign.size.x / 2, SIGN_UP + _exit_sign.size.y)
 
 
 ## Antes de salir se sabe qué se lleva y que no se vuelve.
 static func exit_words(ruin: RuinData) -> String:
-	if ruin.carried.is_empty():
-		return "Salida"
 	var names := ruin.carried.map(func(treasure: TreasureData) -> String: return treasure.type.display_name)
 	return "Salir con %s\nLa entrada se va a venir abajo" % " y ".join(names)
 
@@ -170,9 +169,9 @@ func _grind(chamber: ChamberData, delta: float) -> void:
 # La primera vez que ve a uno durmiendo, cómo se pasa sin despertarlo
 func _warn_of_sleepers(ruin: RuinData) -> void:
 	for dweller in ruin.dwellers:
-		if dweller.type.hears > 0 and explorer.global_position.distance_to(IsoProjection.to_screen(ActorsModule.get_position.handle(dweller.id))) < SEES_SLEEPERS:
+		if dweller.type.hears > 0 and ruin.rooms[RuinPlan.Room.LOOSE].grow(SEES_SLEEPERS).has_point(IsoProjection.to_world(explorer.global_position)):
 			_knows_of_sleepers = true
-			notice.warn("Duermen de pie", "Despacio no te oyen: " + ("mové apenas la palanca" if TouchControls.is_used() else "mantené Shift al caminar"), Ink.RED)
+			notice.warn("Están dormidos", "Despacio no te oyen: " + ("mové apenas la palanca" if TouchControls.is_used() else "mantené Shift al caminar"), Ink.RED)
 			return
 
 

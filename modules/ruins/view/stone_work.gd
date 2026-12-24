@@ -10,8 +10,13 @@ const HIGH := 287           # y su alto
 const PAD := 8              # lo que se repite al lado de cada tramo, para que no se vea la costura
 const FLOOR_METRE := 133.0  # píxeles de la imagen del piso que ocupa un metro
 const FLOOR_SIDE := 512.0
+const SOLIDS := &"ruin_solids"   # lo que no se atraviesa
+const HUNG := &"ruin_hung"       # lo que cuelga de una pared; en `foot`, dónde toca el piso esa pared, y en `is_left`, cuál es
 const FLOOR: Texture2D = preload(DIR + "ruin_floor.png")
+const OVER: Texture2D = preload(DIR + "wall_top.png")
 const FLOODED: Texture2D = preload(DIR + "flooded_floor.png")
+const TOP := 128             # píxeles de la imagen que ocupa un metro de la parte de arriba de una pared
+const TOPS := 4              # metros que tarda en repetirse
 const WALLS: Array[Texture2D] = [preload(DIR + "wall_left.png"), preload(DIR + "wall_right.png")]
 
 static var _pictures: Dictionary[String, Texture2D] = {}   # si nadie las guarda, se borran antes de verse
@@ -19,10 +24,10 @@ static var _walls: Texture2D
 static var _plain: CanvasItemMaterial
 
 
-## Las dos caras de la pared, derechas y en una sola imagen, con un cuadrado blanco para lo que va de un color.
+## Las dos caras de la pared, derechas, y lo de arriba, en una sola imagen, con una tira blanca para lo que va de un color.
 static func walls() -> Texture2D:
 	if _walls == null:
-		var sheet := Image.create(LONG + PAD * 2, (HIGH + PAD) * 2 + PAD, false, Image.FORMAT_RGBA8)
+		var sheet := Image.create(TOP * TOPS + PAD * 2, (HIGH + PAD) * 2 + TOP * TOPS + PAD * 3, false, Image.FORMAT_RGBA8)
 		sheet.fill(Color.WHITE)
 		for face in WALLS.size():
 			var picture := WALLS[face].get_image()
@@ -34,17 +39,34 @@ static func walls() -> Texture2D:
 				var from := posmod(x - PAD, LONG)
 				var down := from / 2 if face == 0 else (LONG - 1 - from) / 2
 				sheet.blit_rect(picture, Rect2i(from, down, 1, HIGH), Vector2i(x, face * (HIGH + PAD)))
+		var stones := OVER.get_image()
+		if stones != null and not stones.is_empty():
+			stones.clear_mipmaps()
+			stones.convert(Image.FORMAT_RGBA8)
+			for x: int in [PAD - TOP * TOPS, PAD, PAD + TOP * TOPS]:   # lo que sobra alrededor es para que no se vea la costura
+				for y: int in [-TOP * TOPS, 0, TOP * TOPS]:
+					var to := Vector2i(x, (HIGH + PAD) * 2 + PAD + y)
+					var seen := Rect2i(to, stones.get_size()).intersection(Rect2i(0, (HIGH + PAD) * 2, TOP * TOPS + PAD * 2, TOP * TOPS + PAD * 2))
+					if seen.has_area():
+						sheet.blit_rect(stones, Rect2i(seen.position - to, seen.size), seen.position)
 		sheet.generate_mipmaps()
 		_walls = ImageTexture.create_from_image(sheet)
 	return _walls
 
 
 ## Qué parte de esa imagen le toca a una celda: de arriba a la izquierda a abajo a la derecha, hasta ese alto en píxeles del juego.
-static func wall_part(is_left: bool, along: int, tall: float) -> Rect2:
+static func wall_part(is_left: bool, along: int, tall: float, wide := 1.0) -> Rect2:
 	var whole := walls().get_size()
 	var high := minf(tall / SIZE, HIGH - 1)
 	var bottom := HIGH - 0.5 + (0 if is_left else HIGH + PAD)
-	return Rect2(Vector2(PAD + posmod(along, 3) * METRE, bottom - high) / whole, Vector2(METRE, high) / whole)
+	return Rect2(Vector2(PAD + posmod(along, 3) * METRE, bottom - high) / whole, Vector2(METRE * wide, high) / whole)
+
+
+## Y a una celda de la parte de arriba.
+static func top_part(cell: Vector2i, size := Vector2.ONE) -> Rect2:
+	var whole := walls().get_size()
+	var from := Vector2(PAD, (HIGH + PAD) * 2 + PAD) + Vector2(posmod(cell.x, TOPS), posmod(cell.y, TOPS)) * TOP
+	return Rect2(from / whole, size * TOP / whole)
 
 
 ## Dónde queda lo blanco.
@@ -72,7 +94,36 @@ static func lay(on: Node2D, name: String, place: Vector2) -> Sprite2D:
 static func hang(on: Node2D, name: String, foot: Vector2, is_left: bool, up := 0.0) -> Sprite2D:
 	var image := picture(name + ("_left" if is_left else "_right"))
 	var tall := (image.get_height() - image.get_width() / 2.0) * SIZE
-	return put(on, image, IsoProjection.to_screen(foot) + Vector2.UP * (up + tall / 2))
+	return hung(put(on, image, IsoProjection.to_screen(foot) + Vector2.UP * (up + tall / 2)), foot, is_left)
+
+
+static func hung(sprite: Sprite2D, foot: Vector2, is_left: bool) -> Sprite2D:
+	sprite.add_to_group(HUNG)
+	sprite.set_meta(&"foot", foot)
+	sprite.set_meta(&"is_left", is_left)
+	return sprite
+
+
+## Pone algo en un lugar, en metros, y no deja atravesarlo. `base`: lo que ocupa en el piso, en píxeles.
+static func solid(thing: Node2D, place: Vector2, base: PackedVector2Array) -> Node2D:
+	thing.position = IsoProjection.to_screen(place)
+	var body := StaticBody2D.new()
+	body.name = "Body"
+	body.add_to_group(SOLIDS)
+	var shape := CollisionPolygon2D.new()
+	shape.name = "Base"
+	shape.polygon = base
+	body.add_child(shape)
+	thing.add_child(body)
+	return thing
+
+
+## La base de una piedra ancha y finita, puesta de frente. `half`: la mitad de su ancho, en píxeles.
+static func slab_base(half: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in 12:
+		points.append(Vector2.from_angle(TAU * i / 12) * Vector2(half, 8))
+	return points
 
 
 ## Parado. `sink`: lo que asoma por debajo del punto donde está, en píxeles.

@@ -52,7 +52,9 @@ encuentros con cartas u opciones → preparar cartas en el campamento → leer l
 - **La zona tiene rincones** (`ZoneArea`, y su tipo en `AreaType`): claros, selva cerrada, pasos. Los lugares únicos van en los rincones que los aceptan (`Hosts`), y algunos
   se repiten poco. Lo que haga falta para seguir se marca con `Is Always There`: hay uno en cada zona. Hoy, la flor de luna.
 - **Lo que hace falta nunca queda de paso.** El comienzo, la salida y el rincón apartado (`Is Aside`) se eligen juntos (`ShapeZone`), para que pasar por él sea por lo menos el doble de
-  largo que ir derecho. En 40 mapas: 17 s derecho y 39 s buscando la flor (medianas, corriendo). Se lo sospecha desde lejos por lo que nombra `Heralds` de su ficha: columnas sueltas al costado del camino, cada vez más seguidas.
+  largo que ir derecho. En 40 mapas: 17 s derecho y 39 s buscando la flor (medianas, corriendo). Se lo sospecha desde lejos por lo que nombra `Heralds` de su ficha: columnas sueltas al costado del camino que de verdad se camina, cada vez
+  más seguidas, con piedras viejas en el piso. Siempre hay una donde ese camino se aparta del que va derecho a la salida, y desde ahí se ve la siguiente (`test_ruin_signs.gd`).
+- **Nada duro tapa el paso entre dos rincones** (`ShapeZone.is_in_the_way`): árboles, rocas y columnas sueltas caen al costado.
 - Al armar el mapa se saca lo que deje un lugar encerrado, así que siempre se llega a todo. Delante de los lugares queda un claro.
 - El explorador va siempre a 4 m/s y se lo ve corriendo. La gente y el jaguar caminan o corren según a cuánto van: es solo el dibujo.
 - **Solo se dibuja lo cercano a la cámara** del sotobosque y de las sombras de lo quieto: van en pedazos (`Patches`) que se muestran un poco antes de entrar en la pantalla.
@@ -265,7 +267,7 @@ Al sumar algo que pasa en el mapa, recorré la tabla: quién lo ve, a quién le 
 
 - La primera vez que el explorador está por perder (mitad de la vida, o un turno que lo puede tumbar), la planta le habla.
 - Desde ahí puede **escucharla** en una pelea: crece una raíz, pierde 2 de vida máxima y recibe la carta Raíces (2 usos).
-  Hasta 5 veces. Las raíces se ven en el cuerpo.
+  Hasta 5 veces. Por ahora no se ven en el cuerpo: esperan su dibujo.
 - La **flor de luna** saca una raíz y su carta, y devuelve los 2 de vida.
 - Tener raíces cambia la primera impresión de las tribus.
 
@@ -431,7 +433,7 @@ ella. Los Cuidadores llevan raíces a propósito, para mantenerla dormida.
 - Hay tres preguntas (`ClueQuestion`): qué es, dónde está y cómo se entra. Cada una se responde con 2 pistas (`Needed`), de cualquier origen.
 - Un lugar dice en `Clues`, de cada `PlaceOutcome`, qué pistas puede dar. **Aparece una sola:** de las que faltan, la de la pregunta más
   atrasada; si da igual, la primera de la lista. Nunca se repite.
-- Las dan la ruina cerrada, las mochilas del campamento abandonado, la gente de las tres tribus y la raíz madre.
+- Las dan el templo derrumbado, las mochilas del campamento abandonado, la gente de las tres tribus y la raíz madre.
 - **Nadie se traba:** la raíz madre da siempre una, y con las suyas alcanza para responder todo (lo controla `test_clues.gd`).
 - La planta cuenta su versión, en la que es la víctima. Las demás pistas la contradicen, y el jugador saca la conclusión.
 - Van con el explorador de zona en zona, y no se pierden al caer en una pelea.
@@ -543,7 +545,9 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 
 *Módulo `ruins`. Modelos: Indiana Jones, y Pharaoh's Tomb.*
 
-- Se entra y se sale **caminando** hasta la boca. Afuera todo queda como estaba. Adentro no se acampa y es siempre oscuro.
+- Se entra y se sale **caminando** hasta la boca, que siempre está en una pared del fondo, de las que se ven de frente. Por eso no lleva cartel; aparece uno solo si se lleva algo, para decir qué pasa al
+  salir. Afuera todo queda como estaba. Adentro no se acampa y es siempre oscuro.
+- **Se la reconoce desde afuera:** a los lados de la boca hay dos fuegos, prendidos de día y de noche, que se apagan cuando se viene abajo. El templo derrumbado es otro lugar, sin entrada: por eso no se llama ruina.
 - Es una ronda de salas y una más abajo, en el medio (`RuinPlan`). La semilla decide tamaños y para dónde mira. Al fondo se llega por la sala que se cierra; el otro lado de la ronda
   está tapado. Al sacar la máscara se derrumba el paso por donde se llegó y se abre el tapado: **siempre hay salida** (una prueba lo mira en 300 semillas).
 - **Tentar la suerte.** La flor de luna está a mitad de camino y alcanza para abrir la raíz madre. Al fondo está la carta difícil, y abajo una ofrenda. Cada cosa que se saca
@@ -557,8 +561,10 @@ tira a otro lado, con `Drops`. Su dibujo va en `HazardsView`.
 - **La huida** (`CollapseData`). Al sacar la máscara la ruina se cae desde el fondo hacia la salida, a 2,2 m/s, y nunca queda a más de 7 m del que corre. Se escapa por una galería larga, que se abre
   recién ahí, marcada con luz que entra por el techo. Corriendo son unos 16 s y se sale sin un golpe; rengo y después de quedarse 3 s mirando, también se sale (60 semillas).
 - **Cada sala se reconoce** (`RoomDressing`): la entrada, con estatuas, huesos y las huellas de otro que entró; la de las piedras escritas; la del altar, con fuegos; la de las raíces que laten; y la
-  de abajo, inundada. Es solo dibujo, pero estatuas, braseros y altar no se atraviesan.
-- Una piedra que rueda puede abrir la pared rajada, y queda un paso.
+  de abajo, inundada. Es solo dibujo, pero nada de lo que está parado se atraviesa: estatuas, braseros, altar, huesos, palancas y piedras escritas.
+- **Nada se encima** (`test_ruin_in_order.gd`, en 30 ruinas): lo sólido no pisa otra cosa ni una pared, lo que cuelga tiene una pared entera detrás, las raíces no tapan una losa floja, las piedras
+  escritas no tapan lo que se saca, y a todo se llega.
+- Una piedra que rueda puede abrir la pared rajada, más baja que las otras, y queda un paso.
 - **Lo que se saca es del explorador recién al salir.** Si un peligro lo deja con 1 de vida, sale a la rastra y sin nada de eso.
 - Al salir con algo, la entrada se viene abajo, y también los pasadizos. Si se sale sin nada, se puede volver a entrar.
 

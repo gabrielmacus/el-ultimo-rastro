@@ -19,6 +19,7 @@ const DOORWAY := 3    # metros de pasillo de cada lado de esa sala
 const LEVERS: Array[Vector2] = [Vector2(-1.75, 2.45), Vector2(1.75, 2.45), Vector2(1.75, -2.45)]   # metros desde el medio
 const COLUMN := Vector2(-2.1, 0)
 const GALLERY := 3    # metros de ancho de la galería por la que se escapa
+const OUT := 0.45     # metros de la pared donde está la puerta: tocándola se sale
 const NICHES: Array[float] = [0.3, 0.68]   # en qué parte del largo hay un hueco donde meterse
 
 enum Room { DOOR, HALFWAY, DEEPEST, LOOSE, BELOW, CLOSING }
@@ -74,9 +75,8 @@ func lay(ruin: RuinData) -> void:
 	for i in WIDE:
 		ruin.crack.append(_cell(shaft.position + Vector2i(i, 0)))
 
-	_dig(Rect2i(EDGE - 1, door.end.y - 3, 1, WIDE))
-	ruin.way_out = _place(Vector2(EDGE - 0.5, door.end.y - 2))
-	ruin.arrival = _place(Vector2(EDGE + 1.6, door.end.y - 2))
+	ruin.way_out = _place(Vector2(EDGE + OUT, door.end.y - 2))
+	ruin.arrival = _place(Vector2(EDGE + 1.9, door.end.y - 2))
 	ruin.landing = _place(Vector2(below.position) + Vector2(1.5, below.size.y - 1.5))
 	_put(ruin.type.halfway, Vector2(halfway.get_center()) + Vector2(0.5, 0.5))
 	_put(ruin.type.deepest, Vector2(deepest.get_center()) + Vector2(1.5, 0.5))
@@ -196,11 +196,11 @@ func _place_rect(area: Rect2) -> Rect2:
 	return Rect2(_place(area.position), Vector2.ZERO).expand(_place(area.end))
 
 
-# Dada vuelta, espejada, o las dos cosas
+# Dada vuelta, espejada, o las dos cosas, pero la salida siempre en una pared del fondo: ahí se ve la puerta
 func _any_turn() -> Transform2D:
-	var x := Vector2.RIGHT if _random.randf() < 0.5 else Vector2.LEFT
-	var y := Vector2.DOWN if _random.randf() < 0.5 else Vector2.UP
-	var turn := Transform2D(x, y, Vector2.ZERO) if _random.randf() < 0.5 else Transform2D(y, x, Vector2.ZERO)
+	var side := 1 if _random.randf() < 0.5 else -1
+	var turn := Transform2D(Vector2.RIGHT, Vector2.DOWN * side, Vector2.ZERO) if _random.randf() < 0.5 \
+		else Transform2D(Vector2.DOWN, Vector2.RIGHT * side, Vector2.ZERO)
 	var corner := Rect2(Vector2.ZERO, Vector2.ZERO).expand(turn * Vector2.ONE * SIZE)
 	turn.origin = -corner.position
 	return turn

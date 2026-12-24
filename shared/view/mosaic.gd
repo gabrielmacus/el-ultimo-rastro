@@ -12,12 +12,12 @@ var _triangles := PackedInt32Array()
 var _parts := PackedVector2Array()
 
 
-## Una forma sin entrantes. `parts`: qué punto de la imagen va en cada esquina, de 0 a 1.
-func polygon(corners: PackedVector2Array, color: Color, parts := PackedVector2Array()) -> void:
+## Una forma sin entrantes. `parts`: qué punto de la imagen va en cada esquina, de 0 a 1. `shades`: un color por esquina, encima del otro.
+func polygon(corners: PackedVector2Array, color: Color, parts := PackedVector2Array(), shades := PackedColorArray()) -> void:
 	var first := _points.size()
 	for i in corners.size():
 		_points.append(corners[i])
-		_colors.append(color)
+		_colors.append(color if shades.is_empty() else color * shades[i])
 		_parts.append(blank if parts.is_empty() else parts[i])
 	for i in range(2, corners.size()):
 		_triangles.append_array([first, first + i - 1, first + i])

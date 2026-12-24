@@ -13,9 +13,12 @@ const RIM := 1.13          # el borde de tierra, por fuera del hueco
 const WIDE := 1.35         # cuánto más ancho se ve que lo que atrapa: el que pisa el borde también resbala
 const LIP := WalkerSprite.SUNK + 6   # píxeles que tapa el piso de adelante: todo lo que se hundió, hasta los pies
 const LIP_WIDE := 22.0     # y para cada lado: lo que ocupa una persona. Más ancho, taparía lo que hay adelante
-const FLY := Color("14100c")
+const FLY: Texture2D = preload("res://modules/ruins/view/pictures/fly.png")   # con las alas arriba, y abajo
+const FLAPS := 14.0        # veces por segundo
 const FLIES := 4
-const BLOWN: Array[Color] = [Color("a8863f"), Color("7f8a3a"), Color("8a5a30")]   # hojas
+const BLOWN: Array[Texture2D] = [
+	preload("res://modules/ruins/view/pictures/loose_leaf_1.png"), preload("res://modules/ruins/view/pictures/loose_leaf_2.png"),
+	preload("res://modules/ruins/view/pictures/loose_leaf_3.png")]
 const LET_OUT := 0.5       # metros desde el borde hasta quien ya salió
 
 var hazard: HazardData
@@ -109,17 +112,20 @@ func _draw() -> void:
 # Moscas sobre los huesos, u hojas que levanta el aire que sale de abajo
 func _draw_moving() -> void:
 	if hazard.type.sign_shown == HazardSign.Kind.BONES:
+		if hazard.is_open:
+			return   # los huesos se fueron abajo, y las moscas también
 		for i in FLIES:
 			var turn := _seconds * (2.3 + 0.7 * i) + i * 2.0
 			var at := Vector2(cos(turn) * (10 + 5 * i), -16 + sin(turn * 1.7) * 7)
-			_moving.draw_rect(Rect2(at.round(), Vector2(3, 2)), FLY)
+			var one := Vector2(FLY.get_width() / 2.0, FLY.get_height())
+			_moving.draw_texture_rect_region(FLY, Rect2(at, one * StillSprite.SIZE), Rect2(Vector2(one.x * (int(_seconds * FLAPS + i) % 2), 0), one))
 	elif hazard.type.sign_shown == HazardSign.Kind.DRAFT and (not hazard.is_open or hazard.leads_to != HazardData.NOWHERE):
 		for i in 6:
 			var part := fposmod(_seconds * 0.45 + i / 6.0, 1)
 			var at := Vector2(sin(part * 9 + i * 2) * 9 + (i - 2.5) * 6, -part * 46)
-			var color := BLOWN[i % BLOWN.size()]
-			color.a = sin(part * PI)
-			_moving.draw_rect(Rect2(at.round(), Vector2(5, 3) if sin(part * 20 + i) > 0 else Vector2(3, 4)), color)
+			var leaf := BLOWN[i % BLOWN.size()]
+			_moving.draw_set_transform(at, sin(part * 9 + i) * 0.9, Vector2.ONE * StillSprite.SIZE)
+			_moving.draw_texture(leaf, -leaf.get_size() / 2, Color(Color.WHITE, sin(part * PI)))
 
 
 func _draw_hole() -> void:

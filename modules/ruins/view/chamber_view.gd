@@ -3,23 +3,23 @@ extends Node2D
 ## La sala que se cierra, en pantalla: las dos paredes que avanzan y empujan, las palancas, la columna y el dibujo del piso.
 
 const LOW := 10.0          # píxeles: la pared de adelante va cortada, para no tapar a nadie
-const ENGRAVED: Shader = preload("res://modules/ruins/view/engraved.gdshader")
-const MARK := 2.3          # metros que mide el dibujo del piso
 const RAILS: Array[float] = [-3.5, 3.5]   # metros desde el medio de la pared
-const RING := 1.5          # metros del medio al borde tallado que lo rodea
 const PANEL := 3.0          # metros de cada tramo de pared con pinchos
 const SPIKES := 40.0        # píxeles de la imagen que asoman a cada lado
 const COLUMN_SINK := 6.0    # píxeles
+const COLUMN_BASE := 0.3    # metros
 const FALLS_IN := 0.45     # segundos que tarda en caer la columna
 const LEANS := 1.1          # radianes: cuán parada está la columna cuando empieza a caer
 
 var chamber: ChamberData
 var origin: Vector2        # metros: la esquina de la ruina
+var is_tall: Callable      # si en una pared se puede colgar algo
 
 var _blocks := Node2D.new()
 var _lying := Node2D.new()
 var _standing: StillSprite
 var _slabs := Node2D.new()   # las puertas trabadas
+var _low_slab := Rect2()     # la de adelante: qué ocupa, en metros
 var _shapes: Array[CollisionPolygon2D] = []
 var _stones: Dictionary[MechanismData, SignStone] = {}
 var _shown := -1.0
@@ -55,14 +55,21 @@ func _physics_process(delta: float) -> void:
 	_fall = move_toward(_fall, 1.0, delta / FALLS_IN) if column.is_used else 0.0
 	if _fall != before:
 		_lying.queue_redraw()
-	_standing.visible = not column.is_used and _is_uncovered(column)
+	_show(_standing, not column.is_used and _is_uncovered(column))
 	for mechanism in _stones:
-		_stones[mechanism].visible = _is_uncovered(mechanism)
+		_show(_stones[mechanism], _is_uncovered(mechanism))
 		if _stones[mechanism].is_down != mechanism.is_used:
 			_stones[mechanism].is_down = mechanism.is_used
 	_slabs.visible = chamber.state == ChamberData.State.CLOSING
 	if chamber.half != _shown:
 		_follow()
+
+
+# Lo que no se ve tampoco se choca
+func _show(thing: Node2D, is_seen: bool) -> void:
+	if thing.visible != is_seen:
+		thing.visible = is_seen
+		(thing.get_node("Body/Base") as CollisionPolygon2D).set_deferred(&"disabled", not is_seen)
 
 
 func _is_uncovered(mechanism: MechanismData) -> bool:
@@ -91,58 +98,43 @@ func _corners(area: Rect2, up := 0.0) -> PackedVector2Array:
 		func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner) + Vector2.UP * up))
 
 
+# Lo que nombra la palanca que corresponde, tallado en el piso
 func _show_mark() -> void:
-	var mark := Sprite2D.new()
-	mark.texture = chamber.answer().meaning.picture
-	# Acostado en el piso, con la parte de arriba para el fondo
-	var pixel := MARK / maxf(mark.texture.get_width(), mark.texture.get_height())
-	mark.transform = Transform2D(
-		IsoProjection.to_screen(Vector2(1, -1) * pixel * sqrt(0.5)), IsoProjection.to_screen(Vector2(1, 1) * pixel * sqrt(0.5)),
-		IsoProjection.to_screen(chamber.center))
-	mark.material = ShaderMaterial.new()
-	(mark.material as ShaderMaterial).shader = ENGRAVED
-	mark.z_index = -3
-	var ring := Node2D.new()
-	ring.z_index = -3
-	ring.position = mark.position
-	ring.draw.connect(func() -> void:
-		for wide: float in [RING, RING - 0.14]:
-			ring.draw_polyline(_circle(wide), RuinView.CRACK, 2))
-	add_child(ring)
-	add_child(mark)
-
-
-func _circle(radius: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for i in 33:
-		points.append(IsoProjection.to_screen(Vector2.from_angle(TAU * i / 32) * radius))
-	return points
+	for name_of: String in ["floor_ring", "floor_sign_" + chamber.answer().meaning.id]:
+		StoneWork.lay(self, name_of, chamber.center).z_index = -3
 
 
 func _show_mechanism(mechanism: MechanismData) -> void:
-	var spot := IsoProjection.to_screen(mechanism.position)
 	if mechanism.is_column():
 		_standing = StoneWork.stand("push_column", COLUMN_SINK)
 		_standing.name = "Column"
-		_standing.position = spot
-		add_child(_standing)
+		add_child(StoneWork.solid(_standing, mechanism.position, IsoProjection.circle_to_screen(COLUMN_BASE)))
 		TargetView.show_as(OfferMechanismsHandler.KIND, mechanism.id, _standing)
 		return
 	var stone := SignStone.new()
 	stone.word = mechanism.word
 	stone.has_lever = true
-	stone.position = spot
-	add_child(stone)
+	add_child(StoneWork.solid(stone, mechanism.position, StoneWork.slab_base(SignStone.LEVER_HALF)))
 	_stones[mechanism] = stone
 	TargetView.show_as(OfferMechanismsHandler.KIND, mechanism.id, stone)
 
 
-# En la pared del fondo, la única que se ve de frente: la losa que cae, y a los lados los rieles
+# En la pared del fondo, la única que se ve de frente: la losa que cae, y a los lados los rieles. En la de adelante, su borde de arriba
 func _hang_doors() -> void:
 	add_child(_slabs)
+	_slabs.z_index = -2
+	_slabs.draw.connect(func() -> void:
+		var on := Mosaic.new()
+		on.blank = StoneWork.blank()
+		_block_up(on, _low_slab, LOW)
+		on.draw(_slabs, StoneWork.walls()))
 	for side: int in [-1, 1]:
 		var out := chamber.along * side
 		if out.dot(Vector2.ONE) > 0:
+			for cell in chamber.doors:
+				if (origin + Vector2(cell) + Vector2(0.5, 0.5) - chamber.center).dot(out) > 0:
+					var one := Rect2(origin + Vector2(cell), Vector2.ONE)
+					_low_slab = _low_slab.merge(one) if _low_slab.has_area() else one
 			continue
 		var is_left := out.y < 0
 		var middle := Vector2.ZERO
@@ -154,7 +146,9 @@ func _hang_doors() -> void:
 				count += 1
 		StoneWork.hang(_slabs, "door_slab", middle / count - out * 0.5, is_left)
 		for rail: float in RAILS:
-			StoneWork.hang(self, "teeth_wall", chamber.center + out * chamber.half_long + chamber.across * rail, is_left)
+			var foot := chamber.center + out * chamber.half_long + chamber.across * rail
+			if is_tall.call(foot, is_left):
+				StoneWork.hang(self, "teeth_wall", foot, is_left)
 
 
 func _draw_blocks() -> void:
@@ -164,18 +158,31 @@ func _draw_blocks() -> void:
 			continue
 		var out := chamber.across * side
 		var is_behind := out.dot(Vector2.ONE) < 0
-		var tall := RuinView.TALL if is_behind else LOW
-		var ground := _corners(area)
 		var on := Mosaic.new()
-		on.polygon(PackedVector2Array([ground[3], ground[2], ground[2] + Vector2.UP * tall, ground[3] + Vector2.UP * tall]), RuinView.TOP)
-		on.polygon(PackedVector2Array([ground[2], ground[1], ground[1] + Vector2.UP * tall, ground[2] + Vector2.UP * tall]), RuinView.TOP)
-		var top := _corners(area, tall)
-		on.polygon(top, RuinView.TOP.lightened(0.14))
-		for i in 4:
-			on.line(top[i], top[(i + 1) % 4], RuinView.RIM, 3)
-		on.draw(_blocks)
+		on.blank = StoneWork.blank()
+		_block_up(on, area, RuinView.TALL if is_behind else LOW)
+		on.draw(_blocks, StoneWork.walls())
 		if is_behind:
 			_draw_spikes(area, out.y < 0)
+
+
+# Un bloque de piedra, metro por metro: las dos caras que se ven, y lo de arriba
+func _block_up(on: Mosaic, area: Rect2, tall: float) -> void:
+	for along in ceili(area.size.x):
+		var wide := minf(1, area.size.x - along)
+		var from := Vector2(area.position.x + along, area.end.y)
+		RuinView.draw_face(on, IsoProjection.to_screen(from), IsoProjection.to_screen(from + Vector2(wide, 0)), tall, true, along, wide)
+	for along in ceili(area.size.y):
+		var wide := minf(1, area.size.y - along)
+		var from := Vector2(area.end.x, area.end.y - along)
+		RuinView.draw_face(on, IsoProjection.to_screen(from), IsoProjection.to_screen(from - Vector2(0, wide)), tall, false, along, wide)
+	for x in ceili(area.size.x):
+		for y in ceili(area.size.y):
+			var part := Rect2(area.position + Vector2(x, y), (area.size - Vector2(x, y)).min(Vector2.ONE))
+			on.polygon(_corners(part, tall), RuinView.TOP, RuinView.in_corners(StoneWork.top_part(Vector2i(x, y), part.size)))
+	var top := _corners(area, tall)
+	for i in 4:
+		on.line(top[i], top[(i + 1) % 4], RuinView.RIM, 2)
 
 
 # La cara que avanza, de a tramos

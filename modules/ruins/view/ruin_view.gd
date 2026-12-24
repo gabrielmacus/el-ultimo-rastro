@@ -3,12 +3,18 @@ extends Node2D
 ## Una ruina por dentro: el piso, las paredes y lo que hay para sacar. Las paredes de adelante se ven cortadas, para que nunca tapen
 ## a quien camina.
 
+const ALL := &"ruin_views"
 const TALL := 97.0        # píxeles de alto de una pared: dos metros y medio
 const SHADED := Color(0.84, 0.84, 0.88)   # la cara que da menos a la luz
-const TOP := Color("3a352d")
+const TOP := Color(0.95, 0.92, 0.88)      # lo de arriba: su dibujo ya es oscuro
+const FADES: Array[float] = [1.0, 0.8, 0.42, 0.12]   # la piedra se pierde en lo oscuro, a tantas celdas del piso
+const LOW := 8.0          # píxeles: lo más baja que se ve una pared
 const RIM := Color("6a604f")
-const CRACK := Color("17130f")
 const CHUNK := 8          # celdas de cada pedazo que se dibuja junto: así cada luz pesa solo donde llega
+const CRACKED := 55.0     # píxeles de alto de la pared rajada: más baja que las otras, así se ve que ahí hay algo
+const MURAL_APART := 1.4   # metros entre una y otra
+const MURAL_HIDES := Vector2(48, 64)   # píxeles: lo que tapa para cada lado y para arriba
+const MURAL_OUT := 0.2     # metros más lejos de la pared que lo demás: es ancha
 const ALTAR_SINK := 18.5  # píxeles que asoma su esquina de adelante
 
 var ruin: RuinData
@@ -19,32 +25,39 @@ var explorer: Node2D
 var _walls := StaticBody2D.new()
 var _chunks: Array[Node2D] = []
 var _stones: Array[Node] = []
+var _cracked: Sprite2D   # la pared rajada
 var _treasures: Dictionary[int, Node2D] = {}
 
 
 func _ready() -> void:
 	y_sort_enabled = true
+	add_to_group(ALL)
 	add_child(_walls)
 	_lay_floor()
 	var dressing := RoomDressing.new()
 	dressing.ruin = ruin
 	dressing.is_tall = _is_tall
 	add_child(dressing)
-	add_child(glow(IsoProjection.to_screen(ruin.way_out), 1.5, Color(0.85, 0.95, 0.8), 1.1))
+	add_child(glow(IsoProjection.to_screen(ruin.way_out), 1.5, Color(0.85, 0.95, 0.8), 0.7))
 	for treasure in ruin.treasures:
 		_show_treasure(treasure)
 	if ruin.chamber != null:
 		var chamber := ChamberView.new()
 		chamber.chamber = ruin.chamber
 		chamber.origin = ruin.origin
+		chamber.is_tall = _is_tall
 		add_child(chamber)
 		_show_murals()
+	if not ruin.crack.is_empty():
+		var is_left := ruin.crack[0].y == ruin.crack[-1].y
+		var foot := ruin.origin + Vector2(ruin.crack[0] + ruin.crack[-1]) / 2 + (Vector2(0.5, 1) if is_left else Vector2(1, 0.5))
+		_cracked = StoneWork.put(self, StoneWork.picture("cracked_wall_left" if is_left else "cracked_wall_right"), IsoProjection.to_screen(foot) + Vector2.UP * CRACKED / 2)
 	_build_walls()
 
 
 # En la sala de antes están los mismos signos, cada uno con lo que nombra: a quien mira le alcanza
 func _show_murals() -> void:
-	var spots := ruin.wall_spots(RuinPlan.Room.HALFWAY, true)
+	var spots := _mural_spots()
 	var words: Array[WordType] = []
 	for mechanism in ruin.chamber.mechanisms:
 		if not mechanism.is_column():
@@ -54,8 +67,28 @@ func _show_murals() -> void:
 		var stone := SignStone.new()
 		stone.word = words[i]
 		stone.shows_picture = true
-		stone.position = IsoProjection.to_screen(spots[i * (spots.size() - 1) / (words.size() - 1)])
-		add_child(stone)
+		var spot := spots[i]
+		if spot in ruin.wall_spots(RuinPlan.Room.HALFWAY, true):
+			spot += RuinData.foot_of_wall(ruin.rooms[RuinPlan.Room.HALFWAY], spot).direction_to(spot) * MURAL_OUT
+		add_child(StoneWork.solid(stone, spot, StoneWork.slab_base(SignStone.WIDE_HALF)))
+
+
+# Contra las paredes del fondo si entran, y si no, contra las de adelante. Separadas, y sin tapar lo que se saca
+func _mural_spots() -> PackedVector2Array:
+	var spots := ruin.wall_spots(RuinPlan.Room.HALFWAY, true)
+	spots.append_array(ruin.wall_spots(RuinPlan.Room.HALFWAY, false).slice(spots.size()))
+	var found := PackedVector2Array()
+	for spot in spots:
+		if Array(found).all(func(other: Vector2) -> bool: return other.distance_to(spot) >= MURAL_APART) \
+				and ruin.treasures.all(func(treasure: TreasureData) -> bool: return not _hides(spot, treasure.position)):
+			found.append(spot)
+	return found
+
+
+# Si una piedra puesta en un lugar taparía lo que hay en otro
+func _hides(spot: Vector2, other: Vector2) -> bool:
+	var apart := IsoProjection.to_screen(spot - other)
+	return absf(apart.x) < MURAL_HIDES.x and apart.y > -16 and apart.y < MURAL_HIDES.y
 
 
 ## Se derrumbó o se abrió algo.
@@ -64,6 +97,9 @@ func change(place: Vector2, is_open: bool) -> void:
 		chunk.queue_redraw()
 	_build_walls()
 	if is_open:
+		if ruin.crack.is_empty() and _cracked != null:
+			_cracked.queue_free()
+			_cracked = null
 		return
 	for hall in ruin.halls:
 		if not hall.is_closed:
@@ -112,14 +148,8 @@ func _show_treasure(treasure: TreasureData) -> void:
 		shape.look = 0
 		shape.sink = ALTAR_SINK
 	if treasure.type.base > 0:
-		var body := StaticBody2D.new()
-		body.name = "Body"
-		var base := CollisionPolygon2D.new()
-		base.name = "Base"
-		base.polygon = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(
-			func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner * treasure.type.base)))
-		body.add_child(base)
-		spot.add_child(body)
+		StoneWork.solid(spot, treasure.position, PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)].map(
+			func(corner: Vector2) -> Vector2: return IsoProjection.to_screen(corner * treasure.type.base))))
 	add_child(spot)
 	_treasures[treasure.id] = spot
 	TargetView.show_as(OfferTreasuresHandler.KIND, treasure.id, shape)
@@ -146,6 +176,14 @@ static func glow(place: Vector2, wide: float, tint: Color, energy: float) -> Poi
 
 
 func _drop_stone(spot: Vector2) -> void:
+	var stone := _pile_stone(spot)
+	stone.position.y -= 40
+	stone.create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT) \
+		.tween_property(stone, "position:y", stone.position.y + 40, 0.45)
+	_stones.append(stone)
+
+
+func _pile_stone(spot: Vector2) -> StillSprite:
 	var stone := StillSprite.new()
 	stone.pictures = rubble
 	stone.look = hash(spot) % rubble.size()
@@ -153,10 +191,7 @@ func _drop_stone(spot: Vector2) -> void:
 	stone.material = StoneWork.plain()
 	stone.position = IsoProjection.to_screen(spot)
 	add_child(stone)
-	stone.position.y -= 40
-	stone.create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT) \
-		.tween_property(stone, "position:y", stone.position.y + 40, 0.45)
-	_stones.append(stone)
+	return stone
 
 
 # Las celdas de pared que tocan el piso, juntas de a filas: así no hay esquinitas donde engancharse
@@ -195,6 +230,33 @@ func _touches_floor(cell: Vector2i) -> bool:
 	return false
 
 
+# A cuántas celdas está el piso más cercano. Las del piso, 0
+func _depth(cell: Vector2i) -> int:
+	for far in FADES.size():
+		for x in range(-far, far + 1):
+			for y in range(-far, far + 1):
+				if maxi(absi(x), absi(y)) == far and not _is_wall(cell + Vector2i(x, y)):
+					return far
+	return FADES.size()
+
+
+# Una luz por esquina de la celda, de arriba a la izquierda en redondo: el promedio de las cuatro que se tocan ahí
+func _corner_shades(cell: Vector2i, of: Callable) -> PackedColorArray:
+	var shades := PackedColorArray()
+	for corner: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.ONE, Vector2i.DOWN]:
+		var sum := Color(0, 0, 0, 0)
+		for other: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, -Vector2i.ONE]:
+			sum += of.call(cell + corner + other) as Color
+		shades.append(sum / 4)
+	return shades
+
+
+func _shade_at(cell: Vector2i) -> Color:
+	var depth := _depth(cell)
+	var light := FADES[depth] if depth < FADES.size() else 0.0
+	return Color(light, light, light)
+
+
 func _lay_floor() -> void:
 	var across := ceili(float(ruin.map.size) / CHUNK)
 	for sum in across * 2 - 1:
@@ -219,7 +281,7 @@ func _draw_chunk(canvas: Node2D, from: Vector2i) -> void:
 			var cell := from + Vector2i(x, sum - x)
 			if not _is_wall(cell):
 				_draw_flag(wet if _is_in(RuinPlan.Room.BELOW, cell) else dry, cell)
-			elif _touches_floor(cell):
+			elif _depth(cell) < FADES.size():
 				_draw_wall(walls, cell)
 	dry.draw(canvas, StoneWork.FLOOR)
 	wet.draw(canvas, StoneWork.FLOODED)
@@ -239,11 +301,19 @@ func _quad(cell: Vector2i, inset: float, up := 0.0) -> PackedVector2Array:
 
 func _draw_flag(on: Mosaic, cell: Vector2i) -> void:
 	var here := Vector2(cell)
-	on.polygon(_quad(cell, 0), _tint_at(cell), PackedVector2Array(
-		[here, here + Vector2.RIGHT, here + Vector2.ONE, here + Vector2.DOWN].map(StoneWork.floor_part)))
+	on.polygon(_quad(cell, 0), Color.WHITE, PackedVector2Array(
+		[here, here + Vector2.RIGHT, here + Vector2.ONE, here + Vector2.DOWN].map(StoneWork.floor_part)), _corner_shades(cell, _tint_at))
 
 
-# Cada sala tiene su piedra
+## De qué color es la piedra del piso en un lugar, en metros: lo que se apoya ahí va del mismo.
+static func tint_of(tree: SceneTree, place: Vector2) -> Color:
+	for view: RuinView in tree.get_nodes_in_group(ALL):
+		if view.ruin.bounds().has_point(place):
+			return view._tint_at(view.ruin.cell_at(place))
+	return Color.WHITE
+
+
+# Cada sala tiene su piedra, y de una a otra cambia de a poco
 func _tint_at(cell: Vector2i) -> Color:
 	for room in RoomDressing.TINTS:
 		if _is_in(room, cell):
@@ -256,37 +326,41 @@ func _is_in(room: RuinPlan.Room, cell: Vector2i) -> bool:
 
 
 func _draw_wall(on: Mosaic, cell: Vector2i) -> void:
-	var faces_left := not _is_wall(cell + Vector2i.DOWN)    # la cara que mira abajo a la izquierda
-	var faces_right := not _is_wall(cell + Vector2i.RIGHT)
-	var corner := not faces_left and not faces_right and not _is_wall(cell + Vector2i.ONE)
-	var tall := _height_at(cell) if faces_left or faces_right or corner else 0.0
+	var tall := _wall_height(cell)
 	var here := Vector2(cell)
-	if tall > 0:   # los costados que dan a otra pared más baja
-		for side: Array in [[Vector2(0, 1), Vector2(1, 1)], [Vector2(1, 1), Vector2(1, 0)]]:
-			var one := _corner(here + (side[0] as Vector2))
-			var other := _corner(here + (side[1] as Vector2))
-			on.polygon(PackedVector2Array([one, other, other + Vector2.UP * tall, one + Vector2.UP * tall]), TOP)
-	if faces_left:
-		_draw_face(on, _corner(here + Vector2(0, 1)), _corner(here + Vector2(1, 1)), tall, true, cell.x)
-	if faces_right:
-		_draw_face(on, _corner(here + Vector2(1, 1)), _corner(here + Vector2(1, 0)), tall, false, -cell.y)
-	on.polygon(_quad(cell, -0.01, tall), TOP)
+	# Las caras se ven donde lo de adelante es más bajo, sea piso u otra pared
+	if tall > _wall_height(cell + Vector2i.DOWN):     # la que mira abajo a la izquierda
+		draw_face(on, _corner(here + Vector2(0, 1)), _corner(here + Vector2(1, 1)), tall, true, cell.x)
+	if tall > _wall_height(cell + Vector2i.RIGHT):
+		draw_face(on, _corner(here + Vector2(1, 1)), _corner(here + Vector2(1, 0)), tall, false, -cell.y)
+	on.polygon(_quad(cell, 0, tall), TOP, in_corners(StoneWork.top_part(cell)), _corner_shades(cell, _shade_at))
 	# El canto iluminado de lo que da al piso
 	var top := _quad(cell, 0, tall)
 	for edge: Array in [[Vector2i.UP, 0, 1], [Vector2i.RIGHT, 1, 2], [Vector2i.DOWN, 2, 3], [Vector2i.LEFT, 3, 0]]:
 		if not _is_wall(cell + (edge[0] as Vector2i)):
-			on.line(top[edge[1] as int], top[edge[2] as int], RIM, 3)
+			var from := top[edge[1] as int]
+			var to := top[edge[2] as int]
+			var more := from.direction_to(to)   # un píxel más, para que no queden dientes entre una celda y otra
+			on.line(from - more, to + more, RIM, 2)
+
+
+# Las que se ven de frente llegan hasta arriba; el resto queda cortado bajito. El piso, 0
+func _wall_height(cell: Vector2i) -> float:
+	if not _is_wall(cell):
+		return 0.0
 	if cell in ruin.crack:
-		_draw_crack(on, cell, tall)
+		return CRACKED
+	var faces := not _is_wall(cell + Vector2i.DOWN) or not _is_wall(cell + Vector2i.RIGHT) or not _is_wall(cell + Vector2i.ONE)
+	return _height_at(cell) if faces else LOW
 
 
-## Si la pared que toca el piso ahí está entera, y las de al lado también: para colgarle algo.
-func _is_tall(foot: Vector2, is_left: bool) -> bool:
+## Si la pared que toca el piso ahí está entera, y tantas de cada lado también: para colgarle algo. `foot`: en metros.
+func _is_tall(foot: Vector2, is_left: bool, beside := 1) -> bool:
 	var cell := ruin.cell_at(foot + (Vector2.UP if is_left else Vector2.LEFT) * 0.5)
 	var along := Vector2i.RIGHT if is_left else Vector2i.DOWN
-	for i in range(-1, 2):
+	for i in range(-beside, beside + 1):
 		var one := cell + along * i
-		if not _is_wall(one) or _is_wall(one + (Vector2i.DOWN if is_left else Vector2i.RIGHT)) or _height_at(one) < TALL:
+		if not _is_wall(one) or _is_wall(one + (Vector2i.DOWN if is_left else Vector2i.RIGHT)) or _wall_height(one) < TALL:
 			return false
 	return true
 
@@ -296,21 +370,18 @@ func _height_at(cell: Vector2i) -> float:
 	for back in range(1, 4):
 		for side: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP]:
 			if not _is_wall(cell - Vector2i.ONE * back + side):
-				return clampf((back - 1) * 32.0 + 8, 8, TALL)
+				return clampf((back - 1) * 32.0 + LOW, LOW, TALL)
 	return TALL
 
 
-static func _draw_face(on: Mosaic, from: Vector2, to: Vector2, tall: float, is_left: bool, along: int) -> void:
+## Una cara de ladrillo, de un metro de largo o de una parte.
+static func draw_face(on: Mosaic, from: Vector2, to: Vector2, tall: float, is_left: bool, along: int, wide := 1.0) -> void:
 	var up := Vector2.UP * tall
-	var part := StoneWork.wall_part(is_left, along, tall)
+	var part := StoneWork.wall_part(is_left, along, tall, wide)
 	on.polygon(PackedVector2Array([from, to, to + up, from + up]), Color.WHITE if is_left else SHADED, PackedVector2Array(
 		[Vector2(part.position.x, part.end.y), part.end, Vector2(part.end.x, part.position.y), part.position]))
 
 
-func _draw_crack(on: Mosaic, cell: Vector2i, tall: float) -> void:
-	var middle := _corner(Vector2(cell) + Vector2(0.5, 0.5))
-	var from := middle + Vector2.UP * tall
-	var last := from + Vector2(-10, -6)
-	for step: Vector2 in [Vector2(6, 5), Vector2(-3, 4), Vector2(8, 3), Vector2(2, 6), Vector2(-5, 7), Vector2(4, 8)] as Array[Vector2]:
-		on.line(last, last + step, CRACK, 3)
-		last += step
+## Las esquinas de un rectángulo, desde la de arriba a la izquierda, en redondo.
+static func in_corners(area: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)])

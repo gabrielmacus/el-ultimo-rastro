@@ -27,6 +27,7 @@ func handle(map: MapData, types: Array[RuinType]) -> void:
 			random.seed = hash([map.start, thing.position])
 			var plan := RuinPlan.new(random)
 			plan.lay(ruin)
+			ruin.loose_floors = plan.loose_floors()
 			for treasure in ruin.treasures:
 				treasure.id = next_id
 				next_id += 1
@@ -36,5 +37,5 @@ func handle(map: MapData, types: Array[RuinType]) -> void:
 					next_id += 1
 			_ruins.ruins.append(ruin)
 			EventBus.publish(RuinDugEvent.new(ruin))
-			for place in plan.loose_floors():
+			for place in ruin.loose_floors:
 				EventBus.publish(TrapSetEvent.new(type.loose_floor, PackedVector2Array([place]), ruin.landing))

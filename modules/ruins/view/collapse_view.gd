@@ -7,6 +7,8 @@ const STONES := 3             # una piedra cada tantas celdas
 const SHAFT_EVERY := 6.5      # metros
 const DAYLIGHT := Color(0.86, 0.95, 0.82)
 const BEAM := 190.0           # píxeles de alto
+const SHINES := 0.3           # lo más que alumbra
+const CLEAR := 48.0           # píxeles: no cae encima de otra cosa
 const FALLS := 0.35           # segundos
 
 var ruin: RuinData
@@ -38,19 +40,40 @@ func _physics_process(_delta: float) -> void:
 			continue
 		_fallen[cell] = true
 		var spot := ruin.origin + Vector2(cell) + Vector2(0.5, 0.5)
-		if hash(cell) % STONES == 0 and spot.distance_to(here) < SEEN_FROM:
+		if hash(cell) % STONES == 0 and spot.distance_to(here) < SEEN_FROM and _is_clear(spot):
 			_drop(spot)
+
+
+func _is_clear(place: Vector2) -> bool:
+	var spot := to_global(IsoProjection.to_screen(place))
+	return get_tree().get_nodes_in_group(StoneWork.SOLIDS).all(func(body: Node2D) -> bool:
+		return body.global_position.distance_to(spot) > CLEAR)
 
 
 func _open_shaft(place: Vector2) -> void:
 	var spot := IsoProjection.to_screen(place)
 	add_child(RuinView.glow(spot, 1.1, DAYLIGHT, 1.0))
-	var beam := Polygon2D.new()
-	beam.polygon = PackedVector2Array([Vector2(-12, -BEAM), Vector2(12, -BEAM), Vector2(38, 0), Vector2(0, 14), Vector2(-38, 0)])
-	beam.vertex_colors = PackedColorArray([
-		Color(DAYLIGHT, 0.32), Color(DAYLIGHT, 0.32), Color(DAYLIGHT, 0.06), Color(DAYLIGHT, 0.04), Color(DAYLIGHT, 0.06)])
+	var beam := Node2D.new()
 	beam.position = spot
+	beam.material = CanvasItemMaterial.new()
+	(beam.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	beam.draw.connect(_draw_beam.bind(beam))
 	add_child(beam)
+
+
+# Se pierde hacia los costados y en las dos puntas: ningún borde se nota
+func _draw_beam(on: Node2D) -> void:
+	var light := Mosaic.new()
+	for side: float in [-1.0, 1.0]:
+		for part: Array in [[0.0, 0.3, 0.0, 1.0], [0.3, 1.0, 1.0, 0.0]]:   # desde y hasta qué alto, y cuánto alumbra en cada uno
+			var from := part[0] as float
+			var to := part[1] as float
+			light.polygon([
+				Vector2(0, -BEAM * (1 - from)), Vector2(side * lerpf(16, 44, from), -BEAM * (1 - from)),
+				Vector2(side * lerpf(16, 44, to), -BEAM * (1 - to)), Vector2(0, -BEAM * (1 - to))],
+				Color.WHITE, PackedVector2Array(),
+				[Color(DAYLIGHT, SHINES * (part[2] as float)), Color(DAYLIGHT, 0), Color(DAYLIGHT, 0), Color(DAYLIGHT, SHINES * (part[3] as float))])
+	light.draw(on)
 
 
 func _drop(place: Vector2) -> void:

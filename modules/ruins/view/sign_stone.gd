@@ -2,10 +2,13 @@ class_name SignStone
 extends Node2D
 ## Una piedra parada con un signo de las tribus tallado. Puede tener al lado el dibujo de lo que nombra, o una palanca.
 
-const SIZE := 0.55           # más grande que lo demás: el signo se tiene que poder leer
+const LEVER_SIZE := 0.5      # más grande que lo demás: el signo se tiene que poder leer
+const WIDE_SIZE := 0.42
+const LEVER_HALF := 20.0     # píxeles: la mitad de lo que ocupa en el piso
+const WIDE_HALF := 27.0
 const FOOT := 5.0            # píxeles que asoma debajo de donde está
-const LEVER_FACE := Rect2(22, 14, 40, 92)    # la parte lisa, en la imagen
-const WIDE_FACE := Rect2(16, 16, 128, 88)
+const LEVER_FACE := Rect2(25, 16, 33, 84)    # la parte lisa, en la imagen
+const WIDE_FACE := Rect2(28, 16, 104, 82)
 const CARVED := Color("2a2119")
 const EDGE := Color("d8c7a4")      # la luz en el borde del tallado
 const LIT := Color(1.0, 0.82, 0.55)   # la luz que la deja leer
@@ -26,11 +29,12 @@ func _ready() -> void:
 
 func _draw() -> void:
 	var stone := StoneWork.picture("sign_stone_wide" if not has_lever else "sign_lever_down" if is_down else "sign_lever_up")
-	var size := stone.get_size() * SIZE
+	var scaled := LEVER_SIZE if has_lever else WIDE_SIZE
+	var size := stone.get_size() * scaled
 	var corner := Vector2(-size.x / 2, FOOT - size.y)
 	draw_texture_rect(stone, Rect2(corner, size), false)
 	var area := LEVER_FACE if has_lever else WIDE_FACE
-	var face := Rect2(corner + area.position * SIZE, area.size * SIZE)
+	var face := Rect2(corner + area.position * scaled, area.size * scaled)
 	var glyph := face.size.x if has_lever else face.size.x / 2 - 3
 	var from := face.position + Vector2(0, (face.size.y - glyph) / 2)
 	for shade: Array in [[EDGE, 1.2], [CARVED, 0.0]]:

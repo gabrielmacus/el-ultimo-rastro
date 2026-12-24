@@ -2,10 +2,11 @@ class_name FloodedFloor
 extends Node2D
 ## Las gotas que caen en el agua de una sala y se abren en círculos.
 
-const SHINE := Color(0.62, 0.82, 0.86)
+const DROP := "water_drop"   # una fila, de recién caída a casi borrada
+const FRAMES := 4
 const EVERY := 0.08   # segundos entre un cuadro y otro
-const LIVES := 2.2    # segundos que dura cada círculo
-const WIDE := 0.9     # metros
+const LIVES := 1.2    # segundos que dura cada círculo
+const WIDE := 0.6     # metros
 
 var area: Rect2       # metros
 
@@ -39,7 +40,8 @@ func _draw_rings() -> void:
 	for ring in _rings:
 		if ring.z <= 0 or ring.z >= LIVES:
 			continue
-		var points := PackedVector2Array()
-		for i in 25:
-			points.append(IsoProjection.to_screen(Vector2(ring.x, ring.y) + Vector2.from_angle(TAU * i / 24) * WIDE * ring.z / LIVES))
-		_drops.draw_polyline(points, Color(SHINE, 0.55 * (1 - ring.z / LIVES)), 1.5)
+		var picture := StoneWork.picture(DROP)
+		var one := Vector2(picture.get_width() / float(FRAMES), picture.get_height())
+		var size := one * StoneWork.SIZE
+		_drops.draw_texture_rect_region(picture, Rect2(IsoProjection.to_screen(Vector2(ring.x, ring.y)) - size / 2, size),
+			Rect2(Vector2(one.x * floorf(ring.z / LIVES * FRAMES), 0), one))

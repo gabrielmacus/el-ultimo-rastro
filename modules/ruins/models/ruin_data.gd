@@ -19,6 +19,7 @@ var halls: Array[HallData] = []
 var treasures: Array[TreasureData] = []
 var chamber: ChamberData    # la sala de las paredes que se cierran, o null
 var dwellers: Array[DwellerData] = []   # los que viven adentro
+var loose_floors := PackedVector2Array()   # las losas flojas de siempre
 var spare_floors := PackedVector2Array()   # las losas que recién se aflojan cuando despierta
 var crack: Array[Vector2i] = []   # las celdas de la pared rajada. Vacío = ya se rompió
 var collapse: CollapseData   # si se está viniendo abajo

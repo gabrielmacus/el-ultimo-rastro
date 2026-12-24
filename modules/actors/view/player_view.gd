@@ -42,6 +42,11 @@ func work(gesture: StringName, toward: Vector2, progress: float) -> void:
 	_shape.work(gesture, toward, progress)
 
 
+## Cuánto lo sube el piso donde está parado.
+func floor_lift() -> Vector2:
+	return _shape.floor_lift()
+
+
 ## Lo mismo, para donde ya está mirando.
 func work_ahead(gesture: StringName, progress: float) -> void:
 	work(gesture, ActorsModule.get_facing.handle(explorer_id), progress)

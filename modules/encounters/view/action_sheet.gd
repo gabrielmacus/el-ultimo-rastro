@@ -24,6 +24,8 @@ const FREEZE := 0.1    # segundos que se clava en el cuadro del golpe
 @export var phases: Array[Phase] = []
 ## El cuadro del golpe, o -1 si no pega.
 @export var hit := -1
+## Los cuadros en que amaga sin llegar a tocar: en cada uno el otro se echa atrás.
+@export var feints: PackedInt32Array = []
 ## Hasta dónde llega adelante en el cuadro del golpe, contado desde donde está parado: la garra, la boca o el arma.
 @export var reach := 0.0
 ## Entre qué alturas está lo que pega, en ese cuadro.

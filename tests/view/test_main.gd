@@ -74,7 +74,7 @@ func test_every_resource_can_be_gathered() -> void:
 			continue
 		found[source.type.resource.id] = true
 		Input.action_press(&"gather")
-		await wait_physics_frames(ceili(source.type.minutes / GatheringView.MINUTES_PER_SECOND * 60) + 3)
+		await wait_physics_frames(ceili(maxf(source.type.minutes / GatheringView.MINUTES_PER_SECOND, GatheringView.SHORTEST) * 60) + 3)
 		Input.action_release(&"gather")
 		await wait_physics_frames(2)
 

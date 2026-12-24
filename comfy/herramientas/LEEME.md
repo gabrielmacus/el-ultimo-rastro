@@ -84,6 +84,9 @@ diferencia salta casi siempre; con 5 %, menos de la mitad de las veces.
 **Gestos cortos, sin filmar:** `armar_poses.py` pone una detrás de otra unas pocas poses fijas, con los pies en el mismo lugar (agacharse, estirar la mano, hablar), y
 `accion_al_juego.py` las pasa al juego igual que un video. Cada pose se dibuja de una vez desde el diseño: retocar otra pose deja brazos o armas de más.
 
+Si el video trae algo inventado que no se mueve (una piedra en el piso), `sacar_ajeno.py` lo borra.
+De pie, un gesto mide lo mismo que su hoja de caminar: si no, falla una prueba. Para poses de 1024 es `--escala .25`; para videos con `--cuerpo 400`, `.482`.
+
 **Acciones para la pelea:** `filmar_accion.py` filma la acción avanzando de verdad de un lado al otro del cuadro, y
 `accion.py` mide qué pies apoyan, propone las fases (aviso, impulso, aire, impacto, recuperación) y avisa si un pie apoyado se corre.
 Vale para cualquiera: el cuerpo solo avanza en el aire o dando pasos. `accion_al_juego.py <video> <nombre> [--golpe]` la pasa al juego. Con `--en-mano` se dice qué tiene en la mano, con `--cuadros 0-20,34-40` qué cuadros usar y con `--golpe-en` en cuál pega. Antes

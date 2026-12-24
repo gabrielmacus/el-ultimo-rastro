@@ -129,6 +129,7 @@ func _put_away(resource: ResourceType) -> void:
 	item.scale = Vector2.ONE * PICTURE_SIDE / resource.picture.get_height()
 	item.z_index = 1
 	gatherer.add_child(item)
+	item.offset = gatherer.floor_lift() / item.scale
 	item.position = HANDS
 	var tween := item.create_tween()
 	tween.tween_property(item, "position", HANDS + Vector2(0, -8), 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)

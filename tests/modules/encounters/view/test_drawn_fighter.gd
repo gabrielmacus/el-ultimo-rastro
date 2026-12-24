@@ -220,6 +220,19 @@ func test_each_card_is_seen_with_its_own_object() -> void:
 	assert_eq(fighter._clip_of(&"guarding"), fighter.clips[&"guarding_shield"], "sigue cubierto después de jugar otra")
 
 
+func test_the_rival_shies_away_from_each_feint() -> void:
+	var one := _add("res://modules/encounters/view/explorer_drawn.tscn", Vector2.ZERO)
+	var other := _add(SCENES[1], Vector2(500, 0))
+	one.rival = other
+	one.clips[&"scare"] = one.clips[&"scare"].duplicate()
+	one.clips[&"scare"].sheet = one.clips[&"scare"].sheet.duplicate()
+	one.clips[&"scare"].sheet.feints = [3]
+	one.act(&"scare")
+	assert_true(other.is_still())
+	await wait_until(func() -> bool: return not other.is_still(), 1)
+	assert_eq(other._clip, other.clips[&"hurt"])
+
+
 func test_whoever_is_awaited_still_arrives() -> void:
 	var fighter := _add(SCENES[1], Vector2.ZERO)
 	assert_eq(fighter._clip_of(&"leap_countered"), fighter.clips[&"hurt"], "le ganaron de mano")

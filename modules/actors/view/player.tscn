@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://modules/actors/view/work_drawing.gd" id="4_work"]
 [ext_resource type="Resource" path="res://modules/actors/view/work/explorer_chop_down_action.tres" id="5_down"]
 [ext_resource type="Resource" path="res://modules/actors/view/work/explorer_chop_up_action.tres" id="6_up"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_mine_down_action.tres" id="mine_down"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_mine_up_action.tres" id="mine_up"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_cut_down_action.tres" id="cut_down"]
+[ext_resource type="Resource" path="res://modules/actors/view/work/explorer_cut_up_action.tres" id="cut_up"]
 [ext_resource type="Resource" path="res://modules/actors/view/work/explorer_pick_up_down_action.tres" id="pick_up_down"]
 [ext_resource type="Resource" path="res://modules/actors/view/work/explorer_pick_up_up_action.tres" id="pick_up_up"]
 [ext_resource type="Resource" path="res://modules/actors/view/work/explorer_reach_down_action.tres" id="reach_down"]
@@ -41,6 +45,16 @@ script = ExtResource("4_work")
 down = ExtResource("talk_down")
 up = ExtResource("talk_up")
 
+[sub_resource type="Resource" id="mine"]
+script = ExtResource("4_work")
+down = ExtResource("mine_down")
+up = ExtResource("mine_up")
+
+[sub_resource type="Resource" id="cut"]
+script = ExtResource("4_work")
+down = ExtResource("cut_down")
+up = ExtResource("cut_up")
+
 [node name="Player" type="CharacterBody2D" unique_id=723990914]
 motion_mode = 1
 wall_min_slide_angle = 0.0
@@ -54,6 +68,8 @@ script = ExtResource("2_byddx")
 sheet = ExtResource("3_sheet")
 works = Dictionary[StringName, ExtResource("4_work")]({
 &"chop": SubResource("Chop"),
+&"mine": SubResource("mine"),
+&"cut": SubResource("cut"),
 &"pick_up": SubResource("pick_up"),
 &"reach": SubResource("reach"),
 &"fill": SubResource("fill"),

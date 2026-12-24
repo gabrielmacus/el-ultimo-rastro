@@ -258,6 +258,12 @@ func flinch() -> void:
 	_interrupt(clip, clip.first + FLINCHES)
 
 
+## Se echa atrás en su lugar, si no está haciendo otra cosa.
+func shy_away() -> void:
+	if not _is_busy and not _is_gone:
+		flinch()
+
+
 ## Salta para atrás esa distancia, en píxeles suyos. Negativa: hasta su lugar.
 func spring_back(distance := -1.0) -> void:
 	var back := clips[&"leap"].then
@@ -345,6 +351,8 @@ func _advance(delta: float) -> void:
 			return
 		elif _frame < _clip.end():
 			_frame += 1
+			if _is_busy and _frame in _clip.sheet.feints and rival is DrawnFighter:
+				(rival as DrawnFighter).shy_away()
 		elif _is_busy and _clip.then != null:
 			_begin(_clip.then)
 			return

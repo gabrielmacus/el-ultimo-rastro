@@ -1,6 +1,6 @@
 extends GutTest
-## Controla que nada se haga sin su movimiento ni se muestre sin su dibujo, y además cuenta qué sigue con formas provisorias, sin sonido o con el dibujo de otra cosa. Sale al correr las
-## pruebas, así nadie tiene que acordarse. Qué hacer con cada una está en DIBUJOS.md.
+## Controla que nada se haga sin su movimiento ni se muestre sin su dibujo, y además cuenta qué sigue con formas
+## provisorias, sin sonido o con el dibujo de otra cosa. Sale al correr las pruebas, así nadie tiene que acordarse. Qué hacer con cada una está en DIBUJOS.md.
 
 const RESOURCES := "res://modules/gathering/definitions/resources/"
 const CARDS := "res://modules/cards/definitions/cards/"
@@ -58,6 +58,30 @@ func test_every_act_on_the_map_has_its_gesture() -> void:
 	var works := _works()
 	for gesture: StringName in [CampView.GESTURE, PlacesView.REACH, PlacesView.TALK]:
 		assert_true(works.has(gesture), gesture)
+
+
+## Al empezar un gesto no se achica ni se agranda: de pie mide lo mismo que caminando.
+func test_every_gesture_measures_the_same_as_walking() -> void:
+	var walking: WalkSheet = load("res://modules/actors/view/explorer_sheet.tres")
+	var works := _works()
+	for gesture in works:
+		for action: ActionSheet in [works[gesture].down, works[gesture].up]:
+			var own := _height_of(action.texture, action.columns, action.rows, action.phases.size())
+			var usual := _height_of(walking.texture, WalkSheet.STEPS + 1, walking.rows, 1)
+			assert_almost_eq(own / usual, 1.0, 0.07, "%s: %s" % [gesture, action.resource_path])
+
+
+# De pie: todas empiezan o terminan así
+func _height_of(texture: Texture2D, columns: int, rows: int, frames: int) -> float:
+	var picture := texture.get_image()
+	if picture.is_compressed():
+		picture.decompress()
+	var size := Vector2i(picture.get_width() / columns, picture.get_height() / rows)
+	var tallest := 0
+	for frame: int in [0, frames - 1]:
+		var corner := Vector2i(frame % columns, frame / columns) * size
+		tallest = maxi(tallest, picture.get_region(Rect2i(corner, size)).get_used_rect().size.y)
+	return tallest
 
 
 func _without_picture(where: String, scenes: Dictionary) -> Array[String]:

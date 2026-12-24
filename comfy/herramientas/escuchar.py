@@ -15,10 +15,19 @@ from scipy.signal import butter, find_peaks, lfilter, resample_poly, sosfilt, st
 MODELOS = {"open-1.0": "Stable Audio Open 1.0", "3-medium": "Stable Audio 3 Medium",
            "nuevos": "Nuevos, con Stable Audio 3 Medium"}
 TITULOS = {"exploracion": "Música de exploración", "exploracion_noche": "Música de noche", "pelea": "Música de pelea", "pelea_tribal": "Música de pelea, más tribal", "pasos": "Pasos",
-           "machetazo": "Machetazo", "rugido": "Rugido", "rugido_puma": "Puma", "rugido_ocelote": "Ocelote", "grito_tribu": "Grito de guerra de una tribu", "carta": "Carta", "ambiente_dia": "Ambiente de día",
+           "machetazo": "Machetazo", "rugido": "Rugido", "rugido_puma": "Puma", "rugido_ocelote": "Ocelote", "grito_tribu": "Grito de guerra de una tribu",
+           "grito_cuidadores": "Cuidadores: grito de ataque",
+           "quejido_cuidadores": "Cuidadores: al recibir un golpe",
+           "saludo_cuidadores": "Cuidadores: saludo",
+           "grito_quemadores": "Quemadores: grito de ataque",
+           "quejido_quemadores": "Quemadores: al recibir un golpe",
+           "saludo_quemadores": "Quemadores: saludo",
+           "grito_escondidos": "Escondidos: grito de ataque",
+           "quejido_escondidos": "Escondidos: al recibir un golpe",
+           "saludo_escondidos": "Escondidos: saludo", "carta": "Carta", "ambiente_dia": "Ambiente de día",
            "ambiente_noche": "Ambiente de noche", "amanecer": "Amanecer", "juntar": "Juntar algo",
            "comienzo_pelea": "Comienzo de la pelea", "golpe": "Golpe recibido", "ganar": "Ganar", "perder": "Perder"}
-GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1), "grito_tribu": (1, 1)}   # cuántos se esperan
+GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1), "grito_tribu": (1, 1), "grito_cuidadores": (1, 1), "quejido_cuidadores": (1, 1), "grito_quemadores": (1, 1), "quejido_quemadores": (1, 1), "grito_escondidos": (1, 1), "quejido_escondidos": (1, 1)}   # cuántos se esperan
 MUSICA = ("exploracion", "exploracion_noche", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
 EN_JUEGO = {"exploring": "Música de exploración", "night": "Música de noche", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
             "fighting": "Música de pelea", "step": "Pasos", "blade": "Machetazo en la pelea", "chop": "Talar",

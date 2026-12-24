@@ -32,12 +32,14 @@ func _ready() -> void:
 	if encounters != null:
 		encounters.battle_opened.connect(_on_battle_opened)
 		encounters.clashes.attacked.connect(func(type: AnimalType) -> void: play(sounds.voices.get(type)))
-		encounters.clashes.landed.connect(func() -> void: play(sounds.hurt))
+		encounters.clashes.landed.connect(_on_landed)
 	EventBus.subscribe(ResourceGatheredEvent, _on_gathered)
+	EventBus.subscribe(AnimalGreetedEvent, _on_greeted)
 
 
 func _exit_tree() -> void:
 	EventBus.unsubscribe(ResourceGatheredEvent, _on_gathered)
+	EventBus.unsubscribe(AnimalGreetedEvent, _on_greeted)
 
 
 # El día se consulta, como hace la luz: si se pierde una pelea ya amaneció, pero recién se oye al volver al mapa
@@ -83,6 +85,15 @@ func _on_gathered(_event: ResourceGatheredEvent) -> void:
 	play(sounds.gathered)
 
 
+func _on_greeted(event: AnimalGreetedEvent) -> void:
+	play(sounds.greetings.get(event.type))
+
+
+func _on_landed(on: AnimalType) -> void:
+	play(sounds.hurt)
+	play(sounds.groans.get(on))
+
+
 func _on_battle_opened(battle: BattleView) -> void:
 	_is_fighting = true
 	_fighters = _who_fights()
@@ -98,6 +109,7 @@ func _on_shown(event: GameEvent) -> void:
 	if event is EncounterEndedEvent:
 		_music.change_to(null)
 	play(sounds.in_battle(event, _fighters))
+	play(sounds.groan_in(event, _fighters))
 
 
 func _on_battle_closed() -> void:

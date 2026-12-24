@@ -13,6 +13,8 @@ extends Resource
 ## Cada golpe mientras se junta, según de dónde se saca.
 @export var strokes: Dictionary[ResourceSourceType, SoundType] = {}
 @export var gathered: SoundType
+## Cómo saluda cada uno cuando se arrima, según su ficha.
+@export var greetings: Dictionary[AnimalType, SoundType] = {}
 @export_group("Pelea")
 @export var encounter: SoundType
 @export var card: SoundType
@@ -21,6 +23,8 @@ extends Resource
 ## Cómo suena cada uno cuando ataca, según su ficha. Quien no está no suena: nadie usa la voz de otro.
 @export var voices: Dictionary[AnimalType, SoundType] = {}
 @export var hurt: SoundType
+## Cómo se queja cada uno al recibir un golpe. Suena junto con el golpe.
+@export var groans: Dictionary[AnimalType, SoundType] = {}
 @export var endings: Dictionary[EncounterResult.Kind, SoundType] = {}
 
 
@@ -39,3 +43,9 @@ func in_battle(event: GameEvent, fighters: Dictionary[int, AnimalType] = {}) -> 
 		var ended: EncounterEndedEvent = event
 		return endings.get(ended.result)
 	return null
+
+
+## El quejido del que recibe el golpe. Quien no tiene uno propio, o al que lastima el veneno, no se queja.
+func groan_in(event: GameEvent, fighters: Dictionary[int, AnimalType]) -> SoundType:
+	var hit := event as ActorHurtEvent
+	return null if hit == null or hit.is_poison else groans.get(fighters.get(hit.actor_id))

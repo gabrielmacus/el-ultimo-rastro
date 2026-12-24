@@ -4,11 +4,20 @@
 [ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
 [ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
 [ext_resource type="Resource" path="res://modules/animals/view/jaguar_run_sheet.tres" id="run"]
+[ext_resource type="Resource" path="res://modules/animals/view/jaguar_sheet.tres" id="walk"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_pounce_action.tres" id="jaguar_pounce"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_return_action.tres" id="jaguar_return"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_hurt_action.tres" id="jaguar_hurt"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_roar_action.tres" id="jaguar_roar"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/jaguar_fall_action.tres" id="jaguar_fall"]
+
+[sub_resource type="Resource" id="prowl"]
+script = ExtResource("clip")
+sheet = ExtResource("jaguar_pounce")
+first = 16
+last = 16
+loops = false
+circles = true
 
 [sub_resource type="Resource" id="back"]
 script = ExtResource("clip")
@@ -87,6 +96,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"idle": SubResource("idle"),
 &"leap": SubResource("pounce"),
 &"claw": SubResource("pounce"),
+&"circle_ready": SubResource("prowl"),
 &"circle": SubResource("pounce"),
 &"roar": SubResource("roar"),
 &"leap_ready": SubResource("crouched"),
@@ -99,6 +109,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"fall": SubResource("fall")
 })
 runs = ExtResource("run")
+walks = ExtResource("walk")
 run_size = 1.55
 chest = 150.0
 

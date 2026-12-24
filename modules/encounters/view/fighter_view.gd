@@ -81,6 +81,11 @@ func step_time(_distance: float) -> float:
 	return STEP_TIME
 
 
+## Dónde está parado, para ir hasta él. Lo que venga lo espera ahí.
+func hold_still() -> Vector2:
+	return position
+
+
 ## Si con esto espera firme en su lugar.
 func holds_with(_animation: StringName) -> bool:
 	return false

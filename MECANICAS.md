@@ -164,7 +164,8 @@ anima de a uno. Todo `await` tiene que terminar siempre, o la pelea se traba: no
 **Quien pelea dibujado** (`DrawnFighter`): el pie que apoya no se mueve. El cuerpo avanza solo en los cuadros de aire, o corriendo con
 su tranco si el otro está más lejos que un salto creíble; así le llega justo, esté donde esté. El golpe se siente en el cuadro que dice
 su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
-El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
+El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear (`Circles` en su `FighterClip`) da unos pasos en arco sin dejar
+de mirar al otro, se agazapa y vuelve; quien lo ataca le llega donde esté. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
 
 **Medido** con el mazo inicial y leyendo las cartas: jaguar 91 % de victorias, jaguar + aldeano 91 %, dos aldeanos 95 %,
 jaguar + puma 34 %, tres aldeanos 49 %. Jugando al azar, contra el jaguar, 29 %. Con un cuidador al lado: jaguar 100 %
@@ -193,7 +194,7 @@ lo que ese otro le provoca (`Feeling`):
 
 - **El que escapa mira a todos los que lo asustan**, no solo al más cercano, y no cambia de rumbo por poco: si no, entre dos iba y
   venía sin parar. Si está acorralado, lo alcanzan.
-- **Nadie queda trabado** (`Steering.unstick`): si camina 1,5 s sin alejarse ni medio metro, prueba otro rumbo un momento y después
+- **Nadie queda trabado** (`Steering.unstick`): si camina 1,5 s sin alejarse ni medio metro, prueba otro rumbo, nunca el mismo, un momento y después
   sigue con lo suyo. Vale para todos y para todo lo que hagan.
 
 **Acción y consecuencia.** Nadie actúa solo: `Company` decide a quién ayuda cada uno y si le conviene pelear.

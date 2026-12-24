@@ -47,6 +47,27 @@ func test_an_attack_never_slides_and_reaches_the_other() -> void:
 			assert_almost_eq((farthest + _reach_of(fighter)) * fighter.scale.x, apart - fighter.rival.front(), 0.5, "le llega justo")
 
 
+func test_who_circles_keeps_watching_and_is_hit_where_it_stands() -> void:
+	for scene: String in ["res://modules/encounters/view/jaguar_drawn.tscn", "res://modules/encounters/view/puma_drawn.tscn", "res://modules/encounters/view/tender_drawn.tscn"]:
+		var fighter := _add(scene, Vector2.ZERO)
+		var side := signf((fighter.get_node("Drawing") as Node2D).scale.x)
+		await fighter.take_pose(&"circle_ready")
+		await wait_until(func() -> bool: return fighter._arc == 2, 6)
+		assert_gt(fighter._place.y, 20.0, "se corrió de costado")
+		assert_lt(absf(fighter._place.x), 40.0, "sin irse para adelante")
+
+		var stands := fighter.hold_still()
+		await fighter.act(&"hurt")
+		await fighter.settle()
+		assert_almost_eq(fighter.position + fighter._place * fighter.scale, stands, Vector2.ONE * 0.01, "el golpe no lo cambia de lugar")
+
+		fighter.rival = _add(SCENES[0], Vector2(500 * side, 0))
+		await fighter.act(&"circle")
+		assert_almost_eq(fighter._place.y, 0.0, 0.5, "le llega desde ahí")
+		await fighter.settle()
+		assert_eq(fighter._place, Vector2.ZERO, "vuelve a su lugar")
+
+
 func test_an_action_without_a_picture_still_ends() -> void:
 	for scene in SCENES:
 		var fighter := _add(scene, Vector2.ZERO)

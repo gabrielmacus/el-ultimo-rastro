@@ -4,10 +4,19 @@
 [ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
 [ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
 [ext_resource type="Resource" path="res://modules/animals/view/puma_run_sheet.tres" id="run"]
+[ext_resource type="Resource" path="res://modules/animals/view/puma_sheet.tres" id="walk"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_pounce_action.tres" id="puma_pounce"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_return_action.tres" id="puma_return"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_hurt_action.tres" id="puma_hurt"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/puma_fall_action.tres" id="puma_fall"]
+
+[sub_resource type="Resource" id="prowl"]
+script = ExtResource("clip")
+sheet = ExtResource("puma_pounce")
+first = 14
+last = 14
+loops = false
+circles = true
 
 [sub_resource type="Resource" id="back"]
 script = ExtResource("clip")
@@ -71,6 +80,7 @@ script = ExtResource("view")
 clips = Dictionary[StringName, ExtResource("clip")]({
 &"leap": SubResource("pounce"),
 &"claw": SubResource("pounce"),
+&"circle_ready": SubResource("prowl"),
 &"circle": SubResource("pounce"),
 &"leap_ready": SubResource("crouched"),
 &"claw_ready": SubResource("half"),
@@ -82,6 +92,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"idle": SubResource("idle")
 })
 runs = ExtResource("run")
+walks = ExtResource("walk")
 run_size = 1.55
 chest = 150.0
 

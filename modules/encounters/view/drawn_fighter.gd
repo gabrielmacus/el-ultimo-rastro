@@ -9,6 +9,11 @@ const CLOSE := 0.5             # píxeles: menos que esto no se movió
 const SHADOW_BY_DAY := 0.4
 const FORWARD := 2             # filas de la hoja de correr: de costado
 const BACKWARD := 6
+const CIRCLES: Array[int] = [1, 2]   # filas de la hoja de caminar: avanza en diagonal y retrocede de costado, sin dejar de mirarlo
+const LEG := 0.5               # vueltas de la animación en cada mitad del arco
+const LEG_TIME := 0.7          # segundos
+const LURKS := 1.4             # segundos agazapado en cada punta
+const HOLDS := 2.0             # segundos quieto cuando le viene un golpe
 const STEP := Vector2(0.7071, -0.7071)   # un metro hacia el costado de la pantalla
 const UNDERFOOT: Shader = preload("res://shared/view/underfoot.gdshader")
 const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
@@ -17,6 +22,8 @@ const SILHOUETTE: Shader = preload("res://shared/view/silhouette.gdshader")
 @export var clips: Dictionary[StringName, FighterClip] = {}
 ## Con qué corre, si tiene que acercarse o cambiar de lugar.
 @export var runs: WalkSheet
+## Con qué camina, si rodea. Se ve del mismo tamaño que corriendo.
+@export var walks: WalkSheet
 ## Cuánto más grande que su cuadro se ve esa hoja acá.
 @export var run_size := 1.0
 ## Del medio del cuerpo a su frente: hasta ahí llega quien lo ataca.
@@ -33,6 +40,9 @@ var _is_running := false
 var _is_busy := false
 var _is_gone := false         # terminó con algo que no se deshace: caer, irse
 var _run_turns := 0.0
+var _arc := 0.0               # cuánto lleva del arco: 0 en su lugar, 2 en la otra punta
+var _arc_to := 0.0
+var _lurks_for := randf() * LURKS
 var _last_position: Vector2
 var _time := randf() * TAU
 
@@ -61,6 +71,8 @@ func _process(delta: float) -> void:
 		_run(delta)
 	elif not _is_busy and moved.length() > CLOSE:
 		_show_run(moved)
+	elif not _is_busy and not _is_gone and _circle(delta):
+		pass
 	else:
 		_advance(delta)
 	_drawing.position = _place
@@ -145,6 +157,12 @@ func holds_with(animation: StringName) -> bool:
 	return _clip_of(animation).stays
 
 
+func hold_still() -> Vector2:
+	_arc_to = _arc
+	_lurks_for = HOLDS
+	return position + _place * scale
+
+
 func body_position() -> Vector2:
 	return _drawing.global_position
 
@@ -169,8 +187,11 @@ func _accompany(animation: StringName) -> void:
 
 func _do(animation: StringName) -> void:
 	_is_busy = true
+	_arc_to = _arc
 	var clip := _clip_of(animation)
 	if clip.sheet.moves():
+		_arc = 0   # al terminar vuelve a su lugar
+		_arc_to = 0
 		# Si está muy lejos para un salto creíble, primero se acerca corriendo
 		var way := _way_to_rival(clip.sheet)
 		var extra := way.length() - clip.sheet.distance * TOO_FAR
@@ -190,7 +211,7 @@ func _begin(clip: FighterClip) -> void:
 	_way = Vector2.ZERO
 	if clip.sheet.moves() and _is_busy:
 		# El que pega avanza hasta el otro; el que no, vuelve a su lugar
-		_way = (_way_to_rival(clip.sheet) if clip.sheet.hit >= 0 else Vector2.ZERO) - _place
+		_way = (_way_to_rival(clip.sheet) if clip.sheet.hit >= 0 else _on_arc()) - _place
 	_show(clip.sheet)
 
 
@@ -206,7 +227,7 @@ func _advance(delta: float) -> void:
 			return
 		elif _is_busy and not _is_gone:
 			_is_busy = false
-			_place = Vector2.ZERO
+			_place = _on_arc()
 			if not _clip.stays:
 				_begin(_clip_of(_pose))
 				return
@@ -235,6 +256,44 @@ func _run(delta: float) -> void:
 		_drawing.hide()
 	else:
 		_begin(_clip)
+
+
+## Rodea mientras espera. Falso si está quieto: ahí se ve su pose.
+func _circle(delta: float) -> bool:
+	if walks == null:
+		return false
+	_lurks_for -= delta
+	if _arc == _arc_to and _lurks_for <= 0:
+		_arc_to = 2.0 if _clip.circles and _arc == 0 else 0.0
+		_lurks_for = LURKS
+	if _arc == _arc_to:
+		return false
+	_lurks_for = LURKS * randf_range(0.7, 1.3)
+	_arc = move_toward(_arc, _arc_to, delta / LEG_TIME)
+	_place = _on_arc()
+	_from = _place
+	_way = Vector2.ZERO
+	var row := CIRCLES[0] if _arc < 1 else CIRCLES[1]
+	_dye_with(walks.mask)
+	var turns := (_arc if _arc < 1 else 2 - _arc) * LEG
+	_draw_frame(walks.texture, WalkSheet.STEPS + 1, walks.rows, row * (WalkSheet.STEPS + 1) + walks.column_at(turns), walks.feet, _walk_size())
+	return true
+
+
+## Dónde lo deja el arco: avanza en diagonal hacia el otro y después retrocede derecho, con el largo de sus pasos.
+func _on_arc() -> Vector2:
+	if walks == null:
+		return Vector2.ZERO
+	var place := _leg(CIRCLES[0]) * minf(_arc, 1) - _leg(CIRCLES[1]) * maxf(_arc - 1, 0)
+	return place * Vector2(_forward(), 1)
+
+
+func _leg(row: int) -> Vector2:
+	return IsoProjection.to_screen(Vector2.from_angle(PI / 4 - row * PI / 4)) * walks.stride_of(row) * LEG / walks.size * _walk_size()
+
+
+func _walk_size() -> float:
+	return run_size * walks.size / runs.size
 
 
 ## Un cuadro de la corrida, según cuánto avanzó de verdad.
@@ -276,7 +335,7 @@ func _draw_frame(texture: Texture2D, columns: int, rows: int, frame: int, foot: 
 func _way_to_rival(sheet: ActionSheet) -> Vector2:
 	if rival == null:
 		return Vector2(sheet.distance * _forward(), 0)
-	var apart := (rival.position - position) / scale
+	var apart := (rival.hold_still() - position) / scale
 	return Vector2(apart.x - _forward() * (sheet.reach + rival.front() / absf(scale.x)), apart.y)
 
 

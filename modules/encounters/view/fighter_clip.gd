@@ -10,6 +10,8 @@ extends Resource
 @export var loops := false
 ## Si se queda así hasta que le digan cómo esperar, por ejemplo cubierto.
 @export var stays := false
+## Si, mientras espera así, rodea al otro: unos pasos en arco, y vuelve.
+@export var circles := false
 ## Lo que hace enseguida después, por ejemplo volver a su lugar.
 @export var then: FighterClip
 

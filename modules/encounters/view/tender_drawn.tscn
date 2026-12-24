@@ -4,12 +4,21 @@
 [ext_resource type="Script" path="res://modules/encounters/view/drawn_fighter.gd" id="view"]
 [ext_resource type="Script" path="res://modules/encounters/view/fighter_clip.gd" id="clip"]
 [ext_resource type="Resource" path="res://modules/tribes/view/tribesman_run_sheet.tres" id="run"]
+[ext_resource type="Resource" path="res://modules/tribes/view/tribesman_sheet.tres" id="walk"]
 [ext_resource type="Shader" path="res://modules/tribes/view/dye.gdshader" id="dye"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_thrust_action.tres" id="tribe_thrust"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_return_action.tres" id="tribe_return"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_hurt_action.tres" id="tribe_hurt"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_shout_action.tres" id="tribe_shout"]
 [ext_resource type="Resource" path="res://modules/encounters/view/sheets/tribe_fall_action.tres" id="tribe_fall"]
+
+[sub_resource type="Resource" id="prowl"]
+script = ExtResource("clip")
+sheet = ExtResource("tribe_thrust")
+first = 5
+last = 5
+loops = false
+circles = true
 
 [sub_resource type="Resource" id="back"]
 script = ExtResource("clip")
@@ -94,6 +103,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"idle": SubResource("idle"),
 &"leap": SubResource("thrust"),
 &"claw": SubResource("thrust"),
+&"circle_ready": SubResource("prowl"),
 &"circle": SubResource("thrust"),
 &"roar": SubResource("shout"),
 &"leap_ready": SubResource("drawn_back"),
@@ -106,6 +116,7 @@ clips = Dictionary[StringName, ExtResource("clip")]({
 &"fall": SubResource("fall")
 })
 runs = ExtResource("run")
+walks = ExtResource("walk")
 run_size = 1.35
 chest = 30.0
 

@@ -158,6 +158,11 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(PlantSpokeEvent, _on_plant_spoke)
 
 
+## Se abrió con el primer turno ya anunciado: mientras tanto se traían los dibujos.
+func catch_up() -> void:
+	_add(_show_turn)
+
+
 ## La pantalla ya se destapó: se muestra lo que haya en la fila.
 func begin() -> void:
 	await _wait(READING_TIME)

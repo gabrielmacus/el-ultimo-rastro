@@ -75,7 +75,7 @@ func _check_shadow(sheet: WalkSheet, path: String) -> void:
 	picture.scale = Vector2.ONE * sheet.size
 	var image := Image.load_from_file(ProjectSettings.globalize_path(sheet.texture.resource_path))
 	var footing := Footing.new(image, picture.hframes, picture.vframes)
-	Footing._known[sheet.texture] = footing
+	Footing._known[sheet.texture.resource_path] = footing
 	var shadow: CastShadow = autofree(CastShadow.new())
 	var farthest := 0.0
 	var thinnest := 1.0
@@ -87,7 +87,7 @@ func _check_shadow(sheet: WalkSheet, path: String) -> void:
 		for hour: float in [0, 180, 360, 540, 720]:
 			shadow.stretch(ShadowLayer.reach_at(hour))
 			thinnest = minf(thinnest, absf(shadow._silhouette.transform.determinant()) / sheet.size ** 2)
-	Footing._known.erase(sheet.texture)
+	Footing._known.erase(sheet.texture.resource_path)
 	assert_lt(farthest, 0.5, "%s: despegada del pie, en píxeles" % path)
 	assert_gt(thinnest, 0.15, "%s: la sombra queda en una raya" % path)
 

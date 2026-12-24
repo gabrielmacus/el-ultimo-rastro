@@ -187,6 +187,10 @@ punta queda encima del cuerpo del otro (`strikes_from`, `reach` y `fronts` de su
 su ficha, y el sonido de la jugada empieza un poco antes. Es una regla para todos: la ficha dice qué hace el cuerpo, no quién es.
 El que queda sin vida cae ahí mismo. A quien lo esperan firme (`Stays`), llega igual aunque le ganen de mano. El que avisa que va a rodear va y vuelve caminando una vez, sin salir de su círculo, y espera agazapado (`Circles` en su
 `FighterClip`), o se mece en guardia (`Sways`); quien lo ataca le llega donde esté. **Nadie se traslada para donde no camina el dibujo**: ni en la pelea ni en el mapa. Ir de costado o para atrás pide una hoja hecha para eso. Si alguno de la pelea no tiene dibujo, se ven todos con las formas provisorias.
+
+**Sumar un peleador dibujado:** en `encounters.tscn`, su escena de formas en `Fighters` y la **ruta** de la dibujada en `Drawn Fighters`. Nada más: qué imágenes usa se lee de esa escena,
+y se cargan y se sueltan solas (`DrawnCast`, sección 23). Ninguna otra escena ni ficha del juego tiene que nombrar sus hojas, o quedan cargadas siempre: lo mira una prueba.
+
 Cada carta se juega con su objeto en la mano (`Held`), y lo que se lanza o atrapa se ve llegar hasta el otro (`Thrown`): la red cae encima, las raíces brotan del piso.
 **Lo que alcanza a todos** se ve en todos: reculan a la vez, en el cuadro del golpe, menos los que no tienen miedo (`Fearless`).
 **Amagar** (`feints` de la `ActionSheet`): en esos cuadros el otro se echa atrás, sea quien sea. Hoy, la antorcha, dos veces. Es solo dibujo.
@@ -597,6 +601,10 @@ Todo esto es solo dibujo: se ve igual y ninguna regla cambia.
   alumbre un poco (su imagen es negra alrededor): si toca una parte, corta los grupos. Las sombras se ordenan por imagen (`CastShadow`).
 - **Medido** en 26 lugares de 3 zonas (dibujos por cuadro, sin animales): lo típico, 75; el peor, 130, igual de día que de noche. La meta es no pasar de 150.
 - **Lo que se dibuja con formas de colores** (la ruina por dentro) se junta en una sola (`Mosaic`).
+- **Los dibujos de pelea se cargan recién cuando hacen falta** (`DrawnCast`), de fondo: cuando alguien avisa, persigue, acecha o pelea. Si no llegaron, en el mapa sigue con su dibujo de caminar, y
+  la pelea los espera con la pantalla tapada. Al empezar una pelea se suelta lo que no usa, y el resto a los 20 segundos sin que nadie lo pida. Lo que todavía se ve, un caído por ejemplo, dura hasta que se va.
+  Medido en una PC, en memoria de imágenes: explorando 542 MB (antes 1287), en pelea entre 854 y 987, y otra vez 547 después de cinco peleas. La pelea se ve a los 0,4 s, que es lo que tarda en taparse la pantalla.
+- **Nada guarda una imagen para siempre** si se puede soltar: `Footing` guarda la medida, no la imagen.
 - **Lo tapado no se dibuja:** en una pelea o un lugar, el mapa se guarda (`MapCurtain`).
 - Nada que copie la pantalla entera (`CanvasGroup`, `BackBufferCopy`, sombreadores que leen la pantalla): en un celular es carísimo.
 - En el celular hay un tope de 60 cuadros por segundo (`run/max_fps.mobile`).

@@ -16,7 +16,7 @@ Se construye con un provisorio y el definitivo entra después, sin tocar las reg
 | Qué | Provisorio | Definitivo |
 |---|---|---|
 | Animal en el mapa | copiar `modules/animals/view/feline.tscn`, con sus colores | un `WalkerSprite` llamado `Shape` en su escena |
-| Animal o persona en la pelea | su escena en `Fighters` de `encounters.tscn`, como `puma_fighter.tscn` | sumar la dibujada a `Drawn Fighters` |
+| Animal o persona en la pelea | su escena en `Fighters` de `encounters.tscn`, como `puma_fighter.tscn` | sumar la ruta de la dibujada a `Drawn Fighters` |
 | Cosa del mapa | una escena con un `Shape` de formas simples (`rock_shape.gd`) | un `StillSprite` llamado `Shape` |
 | Lugar | nada: usa `Usual Picture` de `places.tscn` | su dibujo en `Pictures` |
 | Carta | en `Animation` de su ficha, el movimiento que más se le parezca | su movimiento en `Clips` de `explorer_drawn.tscn`; si es el de otra carta con otro objeto, `movimiento_objeto`, como `shoot_mud` |

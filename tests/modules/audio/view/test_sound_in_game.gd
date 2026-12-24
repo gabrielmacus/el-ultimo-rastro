@@ -61,6 +61,10 @@ func test_a_blow_is_told_when_it_is_seen() -> void:
 	deck.assign(deck.filter(func(card: CardData) -> bool: return card.type.damage > 0))
 	EventBus.publish(AnimalAppearedEvent.new(999, load(JAGUAR) as AnimalType, Vector2.ZERO))
 	EventBus.publish(ExplorerCaughtEvent.new(_explorer.explorer_id, {999: load(JAGUAR) as AnimalType}))
+	var encounters: EncountersView = _game.get_node("Encounters")
+	while encounters.get_child(0) is not BattleView:   # se traen los dibujos
+		OS.delay_msec(5)
+		await get_tree().process_frame
 	await _wait_in_battle(3)
 	EncountersModule.play_card.handle(EncountersModule.get_encounter.handle().hand[0], 999)
 	assert_does_not_have(told, "ActorHurtEvent", "ya se resolvió, pero todavía no se ve")

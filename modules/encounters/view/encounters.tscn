@@ -1,12 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://modules/encounters/view/jaguar_drawn.tscn" id="50_jaguar"]
-[ext_resource type="PackedScene" path="res://modules/encounters/view/puma_drawn.tscn" id="52_puma"]
-[ext_resource type="PackedScene" path="res://modules/encounters/view/tender_drawn.tscn" id="53_tender"]
-[ext_resource type="PackedScene" path="res://modules/encounters/view/burner_drawn.tscn" id="54_burner"]
-[ext_resource type="PackedScene" path="res://modules/encounters/view/hidden_drawn.tscn" id="55_hidden"]
-[ext_resource type="PackedScene" path="res://modules/encounters/view/ocelot_drawn.tscn" id="56_ocelot"]
-[ext_resource type="PackedScene" path="res://modules/encounters/view/explorer_drawn.tscn" id="51_explorer"]
 [ext_resource type="Script" path="res://modules/encounters/view/encounters_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://modules/encounters/view/battle_transition.gd" id="2_transition"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/battle.tscn" id="3_battle"]
@@ -30,7 +23,6 @@
 [ext_resource type="PackedScene" path="res://modules/encounters/view/guardian_fighter.tscn" id="43_scene"]
 [ext_resource type="Resource" path="res://modules/ruins/definitions/dwellers/taken.tres" id="34_type"]
 [ext_resource type="PackedScene" path="res://modules/encounters/view/taken_fighter.tscn" id="44_scene"]
-[ext_resource type="PackedScene" path="res://modules/encounters/view/taken_drawn.tscn" id="57_taken"]
 
 [node name="Encounters" type="CanvasLayer"]
 process_mode = 3
@@ -47,16 +39,16 @@ ExtResource("32_type"): ExtResource("42_scene"),
 ExtResource("33_type"): ExtResource("43_scene"),
 ExtResource("34_type"): ExtResource("44_scene")
 })
-drawn_fighters = Dictionary[ExtResource("5_type"), PackedScene]({
-ExtResource("6_jaguar"): ExtResource("50_jaguar"),
-ExtResource("10_puma"): ExtResource("52_puma"),
-ExtResource("30_type"): ExtResource("53_tender"),
-ExtResource("31_type"): ExtResource("54_burner"),
-ExtResource("32_type"): ExtResource("55_hidden"),
-ExtResource("11_ocelot"): ExtResource("56_ocelot"),
-ExtResource("34_type"): ExtResource("57_taken")
+drawn_fighters = Dictionary[ExtResource("5_type"), String]({
+ExtResource("6_jaguar"): "res://modules/encounters/view/jaguar_drawn.tscn",
+ExtResource("10_puma"): "res://modules/encounters/view/puma_drawn.tscn",
+ExtResource("30_type"): "res://modules/encounters/view/tender_drawn.tscn",
+ExtResource("31_type"): "res://modules/encounters/view/burner_drawn.tscn",
+ExtResource("32_type"): "res://modules/encounters/view/hidden_drawn.tscn",
+ExtResource("11_ocelot"): "res://modules/encounters/view/ocelot_drawn.tscn",
+ExtResource("34_type"): "res://modules/encounters/view/taken_drawn.tscn"
 })
-drawn_explorer = ExtResource("51_explorer")
+drawn_explorer = "res://modules/encounters/view/explorer_drawn.tscn"
 
 [node name="Clashes" type="Node" parent="."]
 process_mode = 1

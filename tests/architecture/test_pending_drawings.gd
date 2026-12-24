@@ -21,7 +21,7 @@ func test_list_what_still_needs_a_drawing() -> void:
 	for type in encounters.fighters:
 		if not encounters.drawn_fighters.has(type):
 			missing.append("pelea: %s" % _name_of(type))
-	missing.append_array(_borrowed_acts(encounters.drawn_explorer))
+	missing.append_array(_borrowed_acts(load(encounters.drawn_explorer) as PackedScene))
 	missing.append_array(_mute(encounters.fighters.keys()))
 	gut.p("Falta dibujo o sonido (%d), ver DIBUJOS.md:" % missing.size())
 	for line in missing:
@@ -57,7 +57,7 @@ func test_every_card_and_resource_has_its_picture() -> void:
 ## Lo que se hace en el mapa sin juntar nada también se ve en el cuerpo.
 func test_what_is_thrown_is_drawn() -> void:
 	var encounters: EncountersView = _open("res://modules/encounters/view/encounters.tscn")
-	var explorer: DrawnFighter = autofree(encounters.drawn_explorer.instantiate())
+	var explorer: DrawnFighter = autofree((load(encounters.drawn_explorer) as PackedScene).instantiate())
 	for file in DirAccess.get_files_at(CARDS):
 		var card: CardType = load(CARDS + file.trim_suffix(".remap"))
 		if card.animation in [&"shoot", &"entangle"]:

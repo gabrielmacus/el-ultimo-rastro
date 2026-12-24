@@ -322,7 +322,7 @@ func test_someone_from_a_tribe_can_be_talked_to_or_fights() -> void:
 	foe.global_position = _player.global_position + Vector2(20, 0)
 	await _until(func() -> bool: return EncountersModule.get_encounter.handle() != null)
 	assert_eq(EncountersModule.get_encounter.handle().foes[0].type, tender.fighter)
-	var battle: BattleView = _main.get_node("Encounters").get_child(0)
+	var battle := await _opened_battle()
 	await _until((battle.get_node("Actions") as Control).is_visible_in_tree)
 	EncountersModule.flee.handle()
 	await _until(func() -> bool: return battle._continue.visible)
@@ -528,10 +528,20 @@ func test_scaring_everyone_makes_all_of_them_recoil() -> void:
 	await _until((battle.get_node("Actions") as Control).is_visible_in_tree)
 
 
+# Primero se traen los dibujos, con la pantalla tapada
+func _opened_battle() -> BattleView:
+	for i in 1000:
+		if _main.get_node("Encounters").get_child(0) is BattleView:
+			break
+		OS.delay_msec(5)   # las pruebas corren más rápido que el reloj, y el disco no
+		await get_tree().process_frame
+	return _main.get_node("Encounters").get_child(0)
+
+
 func _start_battle() -> BattleView:
 	_bring_jaguar().global_position = _player.global_position + Vector2(30, 0)
 	await _until(func() -> bool: return EncountersModule.get_encounter.handle() != null)
-	var battle: BattleView = _main.get_node("Encounters").get_child(0)
+	var battle := await _opened_battle()
 	await _until((battle.get_node("Actions") as Control).is_visible_in_tree)
 	return battle
 
@@ -545,7 +555,7 @@ func _start_battle_against_two() -> BattleView:
 	EventBus.publish(AnimalAppearedEvent.new(98, jaguar, Vector2.ZERO))
 	EventBus.publish(AnimalAppearedEvent.new(99, puma, Vector2.ZERO))
 	EventBus.publish(ExplorerCaughtEvent.new(_player.explorer_id, {98: jaguar, 99: puma}))
-	var battle: BattleView = _main.get_node("Encounters").get_child(0)
+	var battle := await _opened_battle()
 	await _until((battle.get_node("Actions") as Control).is_visible_in_tree)
 	return battle
 

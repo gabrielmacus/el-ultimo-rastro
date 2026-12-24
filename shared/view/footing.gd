@@ -4,7 +4,7 @@ extends RefCounted
 
 const IN_AIR := 0.3   # al saltar, qué parte de lo que sube se ve como separación de la sombra
 
-static var _known: Dictionary[Texture2D, Footing] = {}
+static var _known: Dictionary[String, Footing] = {}   # por su archivo: guardar la imagen no dejaría soltarla
 
 ## Lo que mide el primer cuadro de lado a lado, en píxeles de la hoja: visto de frente, su ancho.
 var width := 0.0
@@ -18,9 +18,10 @@ var _grounds := PackedFloat32Array()  # por fila, lo más bajo que llega
 
 
 static func of(texture: Texture2D, columns: int, rows: int) -> Footing:
-	if not _known.has(texture):
-		_known[texture] = Footing.new(texture.get_image(), columns, rows)
-	return _known[texture]
+	var name := texture.resource_path if texture.resource_path != "" else str(texture.get_instance_id())
+	if not _known.has(name):
+		_known[name] = Footing.new(texture.get_image(), columns, rows)
+	return _known[name]
 
 
 func _init(image: Image, columns: int, rows: int) -> void:

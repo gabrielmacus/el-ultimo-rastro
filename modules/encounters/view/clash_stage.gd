@@ -5,14 +5,18 @@ extends Node
 
 const ALERT_FOR := 0.8   # segundos que se ve el aviso al empezar
 
+const RESTLESS: Array[Mood.Kind] = [Mood.Kind.WARNING, Mood.Kind.CHASING, Mood.Kind.LURKING, Mood.Kind.CLASHING]
+
 static var _current: ClashStage
 
 ## Empieza a atacar uno de estos: para que suene.
 signal attacked(type: AnimalType)
+## Este puede pelear en cualquier momento, o ya está peleando.
+signal about_to_fight(id: int, type: AnimalType)
 ## A alguien le llegó un golpe.
 signal landed(on: AnimalType)
 
-## Con qué escena pelea cada uno.
+## Con qué escena pelea cada uno, de los que ya se trajeron. El que falta sigue con su dibujo de caminar.
 var scenes: Dictionary[AnimalType, PackedScene] = {}
 
 var _fighters: Dictionary[int, ClashFighter] = {}
@@ -35,6 +39,8 @@ func _exit_tree() -> void:
 static func follow(view: Node2D, walker: WalkerSprite, id: int, type: AnimalType, mood: Mood.Kind) -> void:
 	if _current == null:
 		return
+	if mood in RESTLESS:
+		_current.about_to_fight.emit(id, type)
 	var is_fighting := mood == Mood.Kind.CLASHING and walker.speed == 0
 	if is_fighting and not _current._fighters.has(id) and _current.scenes.has(type):
 		var fighter := ClashFighter.new(view, walker, type, _current.scenes[type])

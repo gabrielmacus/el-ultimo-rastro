@@ -15,6 +15,12 @@ extends Resource
 @export var gathered: SoundType
 ## Cómo saluda cada uno cuando se arrima, según su ficha.
 @export var greetings: Dictionary[AnimalType, SoundType] = {}
+## Qué grita cada uno, si no confía en el explorador, al verlo.
+@export var alarms: Dictionary[AnimalType, SoundType] = {}
+## Cuando duda de él y se le arrima demasiado.
+@export var warnings: Dictionary[AnimalType, SoundType] = {}
+## Cuando empieza a perseguirlo.
+@export var charges: Dictionary[AnimalType, SoundType] = {}
 @export_group("Pelea")
 @export var encounter: SoundType
 @export var card: SoundType
@@ -43,6 +49,16 @@ func in_battle(event: GameEvent, fighters: Dictionary[int, AnimalType] = {}) -> 
 		var ended: EncounterEndedEvent = event
 		return endings.get(ended.result)
 	return null
+
+
+## Lo que grita el que se fijó en el explorador. null = nada.
+func call_in(event: ExplorerNoticedEvent) -> SoundType:
+	match event.why:
+		ExplorerNoticedEvent.Why.TOO_CLOSE:
+			return warnings.get(event.type)
+		ExplorerNoticedEvent.Why.CHASED:
+			return charges.get(event.type)
+	return alarms.get(event.type)
 
 
 ## El quejido del que recibe el golpe. Quien no tiene uno propio, o al que lastima el veneno, no se queja.

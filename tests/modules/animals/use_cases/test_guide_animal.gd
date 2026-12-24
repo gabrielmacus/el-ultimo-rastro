@@ -457,6 +457,46 @@ func test_it_greets_once_and_only_if_it_trusts_you() -> void:
 	assert_eq(greeted, [friend] as Array[int])
 
 
+func test_who_does_not_trust_you_notices_you_once() -> void:
+	_put(30)
+	var noticed := _listen_to_notices()
+	var friend := _add_man(Vector2(5, 0), Temper.Kind.DEFENDS)
+	_animals.get_animal(friend).welcome = Feeling.Kind.GREETS
+	var hostile := _add_man(Vector2(-5, 0), Temper.Kind.DEFENDS)
+	var doubtful := _add_man(Vector2(0, 5.5), Temper.Kind.DEFENDS)
+	_animals.get_animal(doubtful).welcome = Feeling.Kind.IGNORES
+
+	for i in 3:
+		for id: int in [friend, hostile, doubtful]:
+			_guide.handle(id, 0.1)
+
+	assert_eq(noticed, [[hostile, ExplorerNoticedEvent.Why.SPOTTED], [doubtful, ExplorerNoticedEvent.Why.SPOTTED]])
+
+
+func test_it_notices_when_you_come_too_close() -> void:
+	_put(30)
+	var hostile := _add_man(Vector2(-5, 0), Temper.Kind.DEFENDS)
+	var doubtful := _add_man(Vector2(0, 5), Temper.Kind.DEFENDS)
+	_animals.get_animal(doubtful).welcome = Feeling.Kind.IGNORES
+	for id: int in [hostile, doubtful]:
+		_guide.handle(id, 0.1)
+	var noticed := _listen_to_notices()
+	_actors.get_actor(hostile).position = HERE + Vector2(-2.5, 0)
+	_actors.get_actor(doubtful).position = HERE + Vector2(0, 2)
+
+	for i in 3:
+		for id: int in [hostile, doubtful]:
+			_guide.handle(id, 0.1)
+
+	assert_eq(noticed, [[hostile, ExplorerNoticedEvent.Why.CHASED], [doubtful, ExplorerNoticedEvent.Why.TOO_CLOSE]])
+
+
+func _listen_to_notices() -> Array[Array]:
+	var noticed: Array[Array] = []
+	EventBus.subscribe(ExplorerNoticedEvent, func(event: ExplorerNoticedEvent) -> void: noticed.append([event.animal_id, event.why]))
+	return noticed
+
+
 func test_those_who_walk_together_stay_together() -> void:
 	_put(30)
 	var one := _add_man(Vector2(12, 0), Temper.Kind.DEFENDS)

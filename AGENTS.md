@@ -143,6 +143,6 @@ Correr las pruebas: `godot --headless --fixed-fps 60 --path . -s addons/gut/gut_
 | el sprite de otra cosa | un nodo que reemplaza a su `...Shape` y escucha los mismos eventos | `view/` de su módulo |
 | un sonido, u otra versión de uno | el archivo en `Files` de su ficha `SoundType`: con varios suena uno al azar. Sin archivos queda mudo | `modules/audio/definitions/sounds/` |
 | qué suena en un momento | su lugar en la ficha general, `sounds.tres` (`SoundSet`): las cartas van por su `Animation` y juntar por su `ResourceSourceType` | `modules/audio/definitions/` |
-| la voz de un animal o de una tribu | una ficha `SoundType`, sumada a `Voices` (ataca), `Groans` (recibe un golpe) o `Greetings` (saluda) de `sounds.tres` junto a su `AnimalType`. Sin voz propia queda en silencio | `modules/audio/definitions/` |
+| la voz de un animal o de una tribu | una ficha `SoundType`, sumada a `Voices` (ataca), `Groans` (recibe un golpe), `Greetings` (saluda), `Alarms` (ve al explorador y no confía), `Warnings` (duda y se le arrima) o `Charges` (lo persigue) de `sounds.tres` junto a su `AnimalType`. Sin voz propia queda en silencio | `modules/audio/definitions/` |
 | un momento nuevo que suene | un dato en `SoundSet`, y que `AudioView` escuche su evento. En la pelea no se usa el `EventBus`, que avisa antes de que se vea: se usa `shown` de `BattleView` | `modules/audio/` |
 | otra parte del juego | un módulo, registrado en `main.gd` | `modules/` |

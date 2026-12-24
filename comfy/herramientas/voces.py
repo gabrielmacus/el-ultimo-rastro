@@ -1,7 +1,7 @@
 """Prepara una frase hablada para escuchar. La planta sale limpia y con un efecto leve (otra voz más grave atrás y algo de
 eco); la gente de las tribus, sin efectos: tapan las consonantes.
 
-    <entorno de qwen3-tts>/python.exe voces.py <frase.wav> <carpeta de salida> <texto> [<nombre, si es de una tribu> [<hasta qué segundo>]]
+    <entorno de qwen3-tts>/python.exe voces.py <frase.wav> <carpeta de salida> <texto> [<nombre, si es de una tribu> [<desde-hasta, en segundos>]]
 
 Usa librosa, que está en ese entorno y no en el de ComfyUI."""
 import json, sys
@@ -43,7 +43,8 @@ carpeta = Path(sys.argv[2])
 carpeta.mkdir(parents=True, exist_ok=True)
 x, ritmo = leer(sys.argv[1])
 if len(sys.argv) > 5:
-    x = x[:, :int(float(sys.argv[5]) * ritmo)]
+    desde, hasta = (int(float(s) * ritmo) for s in sys.argv[5].split("-"))
+    x = x[:, desde:hasta]
 voz = librosa.resample(x.mean(axis=0), orig_sr=ritmo, target_sr=RITMO)
 limpia = recortar(np.array([voz, voz]), RITMO)
 if len(sys.argv) > 4:

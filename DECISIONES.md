@@ -26,6 +26,10 @@ Lo que ya se conversó sobre el juego, para no volver a discutirlo de cero. Leel
 - La interfaz es un cuaderno de explorador: papel, tinta y dibujos en pixel art, igual en todas las pantallas.
 - En los lugares, la sorpresa no se arruina.
 - Una tribu solo sabe lo que vio alguno de los suyos.
+- La gente de las tribus, además de gritos y ruidos, dice palabras en español ("¡Forastero!"). Suenan a hablante nativo y van sin efectos, para que se entiendan.
+- Las tribus saben unas pocas palabras sueltas en español por el trato con exploradores; entre ellas hablan su idioma, y los intercambios siguen siendo con símbolos.
+  *Propuesto por Claude, a confirmar por Rocío.*
+- La planta tiene voz hablada. La muestra gustó como base; sus textos van a cambiar.
 
 **Cómo se trabaja**
 - El código se comunica por eventos, y el contenido son fichas.

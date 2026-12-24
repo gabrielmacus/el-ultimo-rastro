@@ -9,6 +9,7 @@ var has_home := false
 var home := Vector2.ZERO   # si vive en algún lado, no se aleja
 var mood := Mood.Kind.ROAMING
 var target := 0   # a quién le presta atención
+var sees_explorer := false
 var fears: Array[int] = []   # de quiénes escapa
 var rival := 0   # con quién se está peleando
 var stands := Vector2.ZERO   # peleando: de qué lado del medio se plantó

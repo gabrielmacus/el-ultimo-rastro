@@ -31,6 +31,9 @@ TITULOS = {"exploracion": "Música de exploración", "exploracion_noche": "Músi
 GOLPES = {"pasos": (4, 6), "machetazo": (1, 2), "carta": (1, 1), "golpe": (1, 1), "grito_tribu": (1, 1), "grito_cuidadores": (1, 1), "quejido_cuidadores": (1, 1), "grito_quemadores": (1, 1), "quejido_quemadores": (1, 1), "grito_escondidos": (1, 1), "quejido_escondidos": (1, 1)}   # cuántos se esperan
 MUSICA = ("exploracion", "exploracion_noche", "pelea", "pelea_tribal", "ambiente_dia", "ambiente_noche")   # las que se repiten
 EN_JUEGO = {"tender_cry": "Cuidadores: ataque", "tender_groan": "Cuidadores: golpe recibido", "tender_greeting": "Cuidadores: saludo", 
+            "burner_alarm": "Quemadores, al verte: «¡Forastero!»", "burner_warning": "Quemadores, si dudan y te acercás: «¡Fuera de acá!»", "burner_charge": "Quemadores, al perseguirte: «¡A él!»",
+            "tender_alarm": "Cuidadores, al verte: «¡Forastero!»", "tender_warning": "Cuidadores, si te acercás de más: «¡Atrás!»",
+            "hidden_alarm": "Escondidos, al verte: «¡Forastero!»", "hidden_charge": "Escondidos, si te toman por enemigo: «¡Viene alguien!»",
             "burner_cry": "Quemadores: ataque", "burner_groan": "Quemadores: golpe recibido", "burner_greeting": "Quemadores: saludo", 
             "hidden_cry": "Escondidos: ataque", "hidden_groan": "Escondidos: golpe recibido", "hidden_greeting": "Escondidos: saludo", 
             "exploring": "Música de exploración", "night": "Música de noche", "day_ambience": "Ambiente de día", "night_ambience": "Ambiente de noche",
@@ -243,8 +246,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px;margin:8px 0;font-size
 .mal{color:var(--bad)}.bien{color:var(--good)}summary{cursor:pointer;font-size:14px}details p{font-size:14px}"""
 
 
+JUEGO_ARRIBA = "--juego-arriba" in sys.argv   # cuando lo nuevo ya está en el juego
+
+
 def main():
-    pagina, carpetas = Path(sys.argv[1]), [Path(c) for c in sys.argv[2:]]
+    pagina, carpetas = Path(sys.argv[1]), [Path(c) for c in sys.argv[2:] if c != "--juego-arriba"]
     pagina.mkdir(parents=True, exist_ok=True)
     partes = []
     for carpeta in carpetas:
@@ -273,7 +279,8 @@ def main():
             prompts = dict.fromkeys(fichas[a]["prompt"] for a in versiones)
             partes.append("</div><details><summary>Texto usado</summary>"
                           + "".join(f"<p lang=en>{html.escape(p)}</p>" for p in prompts) + "</details>")
-    partes.append("<h2>Como suenan en el juego</h2><p>Arriba, los nuevos de las tribus. Después, los que ya elegiste.</p><div class=v>")
+    nuevos, partes = partes, []
+    partes.append("<h2>Como suenan en el juego</h2><p>Primero las tribus; después, los que ya elegiste.</p><div class=v>")
     for clave, titulo in EN_JUEGO.items():
         archivos = sorted(a for a in ARCHIVOS.glob("*.*") if a.suffix in (".wav", ".mp3") and a.stem.rsplit("_", 1)[0] == clave)
         if archivos:
@@ -288,9 +295,9 @@ def main():
 <meta name="claude:search" content="Página para escuchar y elegir música y efectos de prueba de un juego en la jungla. Cada sonido tiene varias versiones con reproductor, espectrograma y mediciones, agrupadas por modelo y por sonido.">
 <meta name=viewport content="width=device-width"><style>{ESTILO}</style></head><body><main>
 <h1>Sonidos de prueba</h1>
-<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "sí" o "no, más agresivo". Los nuevos están arriba; abajo, todo como suena en el juego.</p>
+<p>Escuchá cada uno y decime cuál te gusta, por ejemplo: "sí" o "no, más agresivo". Lo nuevo está arriba.</p>
 <p>Las mediciones solo muestran si hay algo roto. No dicen si suena bien ni si se parece a lo pedido.</p>
-{''.join(partes)}</main></body></html>""", "utf-8")
+{''.join(partes + nuevos if JUEGO_ARRIBA else nuevos + partes)}</main></body></html>""", "utf-8")
 
 
 if __name__ == "__main__":
